@@ -1,6 +1,6 @@
 // FUNC 8006108c 40 MAIN0
 // MATCHING 8006108c 40
-// Portado de psx_tomba (psyq/libgpu/sys.c, _ctl); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _ctl); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -452,6 +452,7 @@ s32 _dws(RECT* arg0, s32* arg1);
 
 s32 _drs(RECT* arg0, s32* arg1);
 
+/* Psy-Q libgpu: writes a command to the GPU control port. */
 void _ctl(u32 arg0)
 {
     *GPU_STATUS = arg0;

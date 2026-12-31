@@ -5,6 +5,7 @@ extern char PLAYER[];
 extern void collidePlayerWithCat5Objects(void *);
 extern void collidePlayerWithCat2Objects(void *);
 
+/* Checks the player against the items and the enemies. */
 void collidePlayerCat5Cat2(void)
 {
     char *p = PLAYER;

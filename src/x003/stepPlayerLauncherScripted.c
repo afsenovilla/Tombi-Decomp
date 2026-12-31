@@ -8,6 +8,7 @@ extern void playerLauncherThrow(TObj *), playerLauncherScriptedPull(TObj *);
 extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 
+/* Runs the current step of the launcher that is used in a scene. */
 void stepPlayerLauncherScripted(TObj *o)
 {
     switch (o->step) {

@@ -4,6 +4,7 @@ extern unsigned short GAME;
 extern void a00SpawnL5Type7Child(void);
 extern void FUN_8011e4ec(void);
 
+/* Runs the current area's handler that spawns the child of layer 5 type 7 (areas 0 and 4). */
 void dispatchAreaItemUpdate(void)
 {
     if (GAME == 0) {

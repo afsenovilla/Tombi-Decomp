@@ -6,6 +6,7 @@ extern void initItemObject(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of an item that is thrown in an arc. */
 void updateTossedItem(TObj *o)
 {
     unsigned char t = o->b04;

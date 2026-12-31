@@ -11,6 +11,7 @@ extern short DRAW_FROZEN;
 extern void AnimLoadDuration(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* The researcher of the Mushroom Forest repeats what they know about the yellow Bonsugee. */
 void bonsugeeResearcherRepeatTalk(TObj *o)
 {
     V6 v;

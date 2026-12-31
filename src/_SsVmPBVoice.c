@@ -11,6 +11,7 @@ extern short _svm_sreg_buf[];     /* D_8009F150: 8 shadow SPU registers per voic
 extern unsigned char _svm_sreg_dirty[]; /* D_8009C918 */
 unsigned short note2pitch2(unsigned short note, unsigned short fine);
 
+/* Psy-Q libsnd voice manager: applies a pitch bend to one voice. */
 short _SsVmPBVoice(short voice, short seq_sep_no, short vabId, short prog, int pitch)
 {
     short bend;

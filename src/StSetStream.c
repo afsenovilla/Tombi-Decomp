@@ -1,6 +1,6 @@
 // FUNC 80067418 136 MAIN0
 // MATCHING 80067418 136
-// Portado de psx_tomba (psyq/libcd/c_005.c, StSetStream); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_005.c, StSetStream); MIT licence of the original project.
 #include "gv6.h"
 #define SKIP_ASM
 #include "common.h"
@@ -14,6 +14,7 @@ extern int ST_FUNC2;
 extern int StCHANNEL;
 extern int StEmu_Addr;
 
+/* Psy-Q libcd streaming: sets the mode, the frame range and the callbacks of the stream. */
 void StSetStream(u_long mode, u_long start_frame, u_long end_frame, void (*func1)(), void (*func2)())
 {
     StSetMask(1, start_frame, end_frame);

@@ -12,6 +12,7 @@ extern void AnimLoadDuration(TObj *o);
 extern int angleFromDelta(int, int);
 extern int flyingBugProbeBlocked(TObj *o, unsigned char a);
 
+/* Turns the insect little by little towards the player. */
 static __inline__ int turn(TObj *o)
 {
     int c, a;
@@ -33,6 +34,7 @@ static __inline__ int turn(TObj *o)
     return 1;
 }
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     if ((unsigned short)(PLAYER.d->p.whole - o->d->p.whole + 0x2d) >= 0x5b) return 0;
@@ -40,6 +42,7 @@ static __inline__ int near(TObj *o)
     return (unsigned short)(PLAYER.y.p.whole - o->y.p.whole + 0x50) < 0xa1;
 }
 
+/* The flying bug flies after the player. */
 void flyingBugChase(TObj *o)
 {
     switch (o->state) {

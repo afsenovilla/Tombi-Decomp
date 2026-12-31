@@ -6,6 +6,7 @@ extern void *D_80134D84;
 void FUN_8001fe6c(TObj *o);
 int FUN_8001fec0(TObj *o);
 
+/* The flying animal goes away after carrying the player. */
 void homingCarrierFlyerReturn(TObj *o)
 {
     switch (o->state) {

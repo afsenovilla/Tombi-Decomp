@@ -15,6 +15,8 @@ extern short D_1F800126;
 extern MATRIX D_1F800324;
 extern signed char D_800DE4A0;
 
+/* Draws one frame of play: player, every object category, area models, pause menu, fade and on-screen
+ * display. */
 void func_8005A55C(void)
 {
     gte_SetLightMatrix(&D_1F800324);

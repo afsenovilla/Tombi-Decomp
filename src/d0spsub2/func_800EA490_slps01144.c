@@ -31,6 +31,7 @@ extern struct DIRENTRY *func_8005854C(char *name, struct DIRENTRY *d); /* firstf
 extern struct DIRENTRY *func_8005855C(struct DIRENTRY *d); /* nextfile */
 extern void memCardReadFile(char *name, void *buf, int ofs, int len);
 
+/* Reads the list of the game's saves and the free blocks of a memory card. */
 int func_800EA490(Card *c, int card)
 {
     struct DIRENTRY d;

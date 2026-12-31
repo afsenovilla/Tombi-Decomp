@@ -1,6 +1,6 @@
 // FUNC 80067270 96 MAIN0
 // MATCHING 80067270 96
-// Portado de psx_tomba (psyq/libcd/c_002.c, StClearRing); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_002.c, StClearRing); MIT licence of the original project.
 #include "gv6.h"
 #define SKIP_ASM
 #include "common.h"
@@ -14,6 +14,7 @@ extern s32 StRingIdx2;
 extern s32 StRingIdx3;
 extern s32 ST_RING_SIZE;
 
+/* Psy-Q libcd streaming: empties the ring buffer. */
 void StClearRing(void)
 {
     StRingIdx3 = 0;

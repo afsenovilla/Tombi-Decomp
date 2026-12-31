@@ -18,6 +18,7 @@ extern unsigned char D_8009CFC6[];
 extern unsigned char D_8009CFC7;
 extern unsigned char D_800A60A3;
 
+/* Baccus Village: chooses the next conversation or scene by the room and the state of the events. */
 void npcSet07SceneStep0(TObj *o)
 {
     if (D_8009CDD9 == 0) {

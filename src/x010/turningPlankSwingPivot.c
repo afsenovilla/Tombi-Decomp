@@ -10,6 +10,7 @@ extern int rsin(int);
     o->wb8 = rcos(a) * (GRABBED_OBJECT->box0 - 12) >> 12;               \
     o->wba = -(rsin(a) * (GRABBED_OBJECT->box0 - 12)) >> 12
 
+/* Places the player who swings from a turning plank, and pushes the plank. */
 short turningPlankSwingPivot(TObj *o)
 {
     TObj *p = GRABBED_OBJECT;

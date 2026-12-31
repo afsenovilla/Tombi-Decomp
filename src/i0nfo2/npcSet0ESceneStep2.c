@@ -4,6 +4,7 @@
 extern unsigned char D_8009CFA8[];
 extern signed char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 
+/* Stonetown scene: the player is held while something in the room changes. */
 void npcSet0ESceneStep2(TObj *o)
 {
     switch (o->state) {

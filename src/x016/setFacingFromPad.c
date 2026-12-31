@@ -1,6 +1,8 @@
 // FUNC 800ef490 84 X016
 // MATCHING 800ef490 84
 extern volatile unsigned short PAD_PRESSED;
+
+/* Sets the side the player faces from the pad. */
 void setFacingFromPad(char *o)
 {
     unsigned short v = *(unsigned short *)(o + 0x2e) & 1;

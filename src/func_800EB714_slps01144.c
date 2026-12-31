@@ -31,6 +31,7 @@ extern void func_8011735C(void);
 extern void func_801165C0(void);
 extern void func_801151F8(void);
 
+/* Calls the function of the current area that handles this kind of object. */
 void func_800EB714(O *o)
 {
     switch (o->b04) {
@@ -53,6 +54,7 @@ void func_800EB714(O *o)
     }
 }
 
+/* Calls the function of the current area that handles this kind of object. */
 void func_800EB7C8(void)
 {
     /* per area (GAME.selectedArea); the retail jump table at the overlay start has the default for areas 2, 5, 8

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: saves the script's 64 variables on its stack. */
 void scriptOpPushVars(void)
 {
     ScriptContext* p = SCRIPT_CTX;

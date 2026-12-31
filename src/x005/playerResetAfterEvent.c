@@ -4,6 +4,7 @@
 extern unsigned char SLOPE_TILT_TABLE[];
 extern TObj *PLAYER_EXT;
 
+/* Gives the player back their normal state after an event. */
 void playerResetAfterEvent(TObj *o)
 {
     *(signed char *)&o->b0f = -8;

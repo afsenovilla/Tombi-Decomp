@@ -8,6 +8,7 @@ extern unsigned char D_800A57B8[], D_800A57BA;
 extern void func_8002F1DC_slpm80165(void);
 extern void updateObjectsLayer1(void);
 
+/* Runs the current step of a chick: falling or wandering. */
 void func_8002F12C(void)
 {
     register unsigned char *p asm("$4") = D_800A57B8;

@@ -16,6 +16,7 @@ extern void ObjSetFacingToPlayer(TObj *);
 extern void redFlowerChooseState(TObj *);
 extern int Rand(void);
 
+/* Checks if the object has reached the ground. */
 static __inline__ int Ground(TObj *o)
 {
     if (o->b69 == 1) {
@@ -29,6 +30,7 @@ static __inline__ int Ground(TObj *o)
     return 0;
 }
 
+/* The red flower makes a high jump forward. */
 void redFlowerWalkB(TObj *o)
 {
     int r;

@@ -52,6 +52,7 @@ extern void applyAnimVelocityX(TObj *, int);
     if (PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Hurt step of the player: flies back, loses vitality and lands. */
 void func_800FCE48(TObj *o)
 {
     TObj *q;
@@ -216,6 +217,7 @@ extern void applyAnimVelocityX(TObj *, int);
     if (U8(o, 0xd1) == 0 && PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Hurt step of the player: flies back, loses vitality and lands. */
 void playerStepHurtKnockback(TObj *o)
 {
     TObj *q;

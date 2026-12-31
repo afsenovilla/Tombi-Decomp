@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 
+/* Checks if an object stands on the rope chains. */
 int ropeChainsOverlapTest(TObj *o, TObj *e)
 {
     unsigned short dy0;

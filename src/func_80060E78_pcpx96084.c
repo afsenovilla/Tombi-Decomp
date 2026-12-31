@@ -16,6 +16,8 @@ extern int ** CAT4_OBJECT_LIST;
 extern int **CAT4_OBJECT_LIST_SAVED;
 extern void func_8005A3E0(int *o);
 
+/* Draws the visible category 4 objects (scenery and mechanisms). While the picture is frozen it repeats
+ * the last list. */
 void func_80060E78_pcpx96084(void)
 {
     if (DRAW_FROZEN != 0) {

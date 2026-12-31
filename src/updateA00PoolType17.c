@@ -3,9 +3,10 @@
 #include "TOBJ.H"
 extern void *A00_VARIANT0_SCENE_PART_ANIMS;
 extern int DAT_1f8002e8;
-extern void FUN_800202b4(TObj *o);
-extern void FUN_800187e4(TObj *o);
+extern void FUN_800202b4(TObj *o); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *o); /* ObjFree */
 
+/* Handler of a sprite of area 0 that is only drawn. */
 void updateA00PoolType17(TObj *o)
 {
     unsigned char b = o->b04;

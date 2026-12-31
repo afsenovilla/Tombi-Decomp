@@ -1,6 +1,7 @@
 // FUNC 8010e5e4 68 X003
 // MATCHING 8010e5e4 68
 #include "TOBJ.H"
+/* Makes the player rise faster and faster, up to a limit. */
 void playerAccelerateUpCapped(TObj *o)
 {
     o->velY -= 0x10;

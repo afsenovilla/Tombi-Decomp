@@ -8,6 +8,7 @@ extern short boxesOverlapSigned(TObj *, TObj *);
 extern short resolveHitResultD(TObj *, TObj *);
 extern void func_800EB894(int, int, int, int);
 
+/* Handles a weapon hitting the crow. */
 void func_8011E340_slps01144(TObj *a, TObj *o)
 {
     short r;

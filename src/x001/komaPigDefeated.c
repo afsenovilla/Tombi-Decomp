@@ -17,6 +17,7 @@ extern void applyAnimVelocityX(TObj *, unsigned short);
     o->box3 = p[1]; } \
     o->animTimer = ((A *)o->anim)->w6 & 0x3fff;
 
+/* The defeated Koma pig flies off the screen. */
 void komaPigDefeated(TObj *o)
 {
     switch (o->state) {

@@ -2,6 +2,7 @@
 // MATCHING 8005d510 104
 // FLAGS -O2 -G0
 // AS gnu
+/* Library function without a known name, called by StopCARD to restore the patched kernel state. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl psyq_8005d510\n.type psyq_8005d510,@function\npsyq_8005d510:\n"
 "	lui	$1,%hi(D_8009BC58)\n"

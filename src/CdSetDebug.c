@@ -1,6 +1,6 @@
 // FUNC 80064df0 24 MAIN0
 // MATCHING 80064df0 24
-// Portado de psx_tomba (psyq/libcd/sys.c, CdSetDebug); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdSetDebug); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -28,6 +28,7 @@ int CdReset(int mode);
 
 void CdFlush(void);
 
+/* Psy-Q libcd: sets the level of the debug messages. */
 s32 CdSetDebug(s32 level) {
     s32 lastLevel;
 
@@ -48,6 +49,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;

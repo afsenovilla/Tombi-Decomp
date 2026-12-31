@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern void drawStatsDigit(int, short, short);
 
+/* Draws a number of the ending statistics, without the zeros on the left. */
 void drawStatsNumber(int n, short x, short y)
 {
     int d[8];

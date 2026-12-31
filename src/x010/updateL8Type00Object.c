@@ -6,6 +6,7 @@ extern void cullObjectToDrawList(TObj *, short);
 extern void cullObjectToDrawListMargin(TObj *, short);
 extern void freeObjectLayer8(TObj *);
 
+/* Handler of a large scenery model that is drawn while it is near the screen. */
 void updateL8Type00Object(TObj *o)
 {
     switch (o->b04) {

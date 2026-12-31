@@ -8,6 +8,7 @@ extern unsigned char DAT_8009c990;
 extern unsigned char PLAYER_DECEL_PARAMS[];
 #define TS(i, o) (*(short *)(PLAYER_DECEL_PARAMS + (i) + (o)))
 
+/* Slows the player down while they attack, by outfit and floor. */
 void func_80110FDC(unsigned char *p)
 {
     unsigned u;
@@ -42,6 +43,7 @@ extern unsigned char DAT_8009c990;
 extern unsigned char PLAYER_DECEL_PARAMS[];
 #define TS(i, o) (*(short *)(PLAYER_DECEL_PARAMS + (i) + (o)))
 
+/* Slows the player down while they attack, by outfit and floor. */
 void playerAttackDecelerate(unsigned char *p)
 {
     unsigned u;

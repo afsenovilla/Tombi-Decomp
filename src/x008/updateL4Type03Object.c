@@ -1,12 +1,13 @@
 // FUNC 800edf94 504 X008
 // MATCHING 800edf94 504
 #include "TOBJ.H"
-extern void FUN_800202b4(TObj *);
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void l4Type03StepB(TObj *);
 extern void l4Type03Step(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 extern unsigned short GAME;
 
+/* Handler of an object that the player can hold and pull. */
 void updateL4Type03Object(TObj *o)
 {
     switch (o->b04) {

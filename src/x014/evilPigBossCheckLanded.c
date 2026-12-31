@@ -9,6 +9,7 @@
 extern short FUN_80040278(TObj *, short, short);
 extern short FUN_8004065c(TObj *, short, short, int);
 
+/* Checks if the Evil Pig that falls has reached the ground. */
 int func_8011D7B0(TObj *o)
 {
     if (o->b69 == 1) {
@@ -29,6 +30,7 @@ int func_8011D7B0(TObj *o)
 extern short FUN_80040278(TObj *, short, short);
 extern short probeWallAt(TObj *, short, short, int);
 
+/* Checks if the Evil Pig that falls has reached the ground. */
 int evilPigBossCheckLanded(TObj *o)
 {
     if (o->b69 == 1) {

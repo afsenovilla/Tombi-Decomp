@@ -1,6 +1,6 @@
 // FUNC 80068d24 388 MAIN0
 // MATCHING 80068d24 388
-// Portado de psx_tomba (psyq/libetc/intr_dma.c, trapIntrDMA); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr_dma.c, trapIntrDMA); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -20,6 +20,7 @@ extern unsigned long* dma_madr;
 
 void* startIntrDMA(void);
 
+/* Psy-Q libetc: calls the handler of each DMA channel that has finished. */
 void trapIntrDMA(void) {
     u32 mask;
     int i;

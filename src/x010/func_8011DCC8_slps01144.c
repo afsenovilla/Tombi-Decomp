@@ -24,6 +24,7 @@ extern void playSFX(int);
     else if (a->step == 10) { a->step = 4; a->state = 3; } \
     else a->step = 0x3f;
 
+/* Collision of the player with solid scenery, with a sound in some cases. */
 void func_8011DCC8_slps01144(TObj *a, TObj *b)
 {
     short w, dx, dy, h, pw, ph, d, k;

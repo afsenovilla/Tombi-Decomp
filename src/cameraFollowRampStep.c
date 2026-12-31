@@ -7,6 +7,8 @@
 #include "TOBJ.H"
 typedef struct { char p[0x24]; int d24; char q[0x70 - 0x28]; signed char b70, b71, b72, b73; } S;
 extern TObj PLAYER;
+
+/* Handles one stage of the camera's speed ramp. Returns 1 when the stage has ended. */
 static __inline__ int approach(S *o)
 {
     switch (o->b71) {
@@ -23,6 +25,8 @@ static __inline__ int approach(S *o)
     }
     return 0;
 }
+
+/* Lowers a value towards zero step by step. */
 static __inline__ int decel(S *o)
 {
     int v = o->d24;
@@ -38,6 +42,7 @@ static __inline__ int decel(S *o)
     return 1;
 }
 
+/* Speeds the camera up in the direction the player faces and slows it down afterwards. */
 void func_80028BE0(S *o)
 {
     TObj *p;
@@ -123,6 +128,8 @@ void func_80028BE0(S *o)
 #include "TOBJ.H"
 typedef struct { char p[0x24]; int d24; char q[0x70 - 0x28]; signed char b70, b71, b72, b73; } S;
 extern TObj PLAYER;
+
+/* Handles one stage of the camera's speed ramp. Returns 1 when the stage has ended. */
 static __inline__ int approach(S *o)
 {
     switch (o->b71) {
@@ -139,6 +146,8 @@ static __inline__ int approach(S *o)
     }
     return 0;
 }
+
+/* Lowers a value towards zero step by step. */
 static __inline__ int decel(S *o)
 {
     int v = o->d24;
@@ -154,6 +163,7 @@ static __inline__ int decel(S *o)
     return 1;
 }
 
+/* Speeds the camera up in the direction the player faces and slows it down afterwards. */
 void cameraFollowRampStep(S *o)
 {
     TObj *p;

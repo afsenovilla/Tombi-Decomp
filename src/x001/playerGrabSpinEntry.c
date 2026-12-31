@@ -14,9 +14,10 @@ typedef struct P { char pad[4]; char b4; char pad1[0xb]; short s10; } P;
 extern P *PLAYER_EXT;
 extern char *GRABBED_OBJECT;
 extern void FUN_80010dac();
-extern void FUN_8001fe94();
-extern void FUN_8001e560(int, int);
+extern void FUN_8001fe94(); /* AnimJump */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 
+/* Starts the spin around a grabbed object, with its sound and speed. */
 void playerGrabSpinEntry(O *o)
 {
     P *p; short v;

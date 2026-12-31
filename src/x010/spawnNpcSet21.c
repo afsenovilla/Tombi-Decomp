@@ -9,6 +9,7 @@ extern E28 *D_8012F52C;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the son who plays hide-and-seek in the jungle, while his event is open. */
 void spawnNpcSet21(TObj *o)
 {
     E28 *base;

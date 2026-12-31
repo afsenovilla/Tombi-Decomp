@@ -12,6 +12,7 @@ extern unsigned short PLAYER_Y_WHOLE;
 extern short E[];
 extern short VIEW_CAMERA_ROT_Y;
 
+/* Works out the distance between the camera and the player. */
 static __inline__ int calc(void)
 {
     int t;
@@ -22,6 +23,8 @@ static __inline__ int calc(void)
     return VIEW_CAMERA_Y - PLAYER_Y_WHOLE;
 }
 
+/* Moves the view one way while the player looks around, within the room's limits (the counterpart of
+ * cameraScrollToPlayerYB). */
 void func_80029564_slps01144(TObj *o)
 {
     char pad;
@@ -66,6 +69,7 @@ extern unsigned short PLAYER_Y_WHOLE;
 extern short E[];
 extern short VIEW_CAMERA_ROT_Y;
 
+/* Works out the distance between the camera and the player. */
 static __inline__ int calc(void)
 {
     int t;
@@ -76,6 +80,8 @@ static __inline__ int calc(void)
     return VIEW_CAMERA_Y - PLAYER_Y_WHOLE;
 }
 
+/* Moves the view one way while the player looks around, within the room's limits (the counterpart of
+ * cameraScrollToPlayerYB). */
 void cameraScrollToPlayerYA(TObj *o)
 {
     char pad;

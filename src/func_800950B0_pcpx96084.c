@@ -3,6 +3,7 @@
 // AS gnu
 #if defined(VERSION_PCPX_96084)
 // SN host-file call, break 0x104 (PCcreat).
+/* Development kit call PCcreat: creates a file on the host computer. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_800950B0_pcpx96084\n.type func_800950B0_pcpx96084,@function\nfunc_800950B0_pcpx96084:\n"
 "\tmove	$5,$4\n"

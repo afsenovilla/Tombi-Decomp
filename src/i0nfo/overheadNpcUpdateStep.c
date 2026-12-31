@@ -1,10 +1,11 @@
 // FUNC 800e8398 136 I0NFO
 // MATCHING 800e8398 136
 #include "TOBJ.H"
-extern void func_80020078(TObj *o, int a);
-extern void func_800202B4(TObj *o);
-extern void func_8001FEC0(TObj *o);
+extern void func_80020078(TObj *o, int a); /* cullObjectToDrawList */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 
+/* Animates a simple character while it is on screen. */
 void overheadNpcUpdateStep(TObj *o)
 {
     switch (o->step) {

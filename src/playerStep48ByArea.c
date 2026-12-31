@@ -19,6 +19,7 @@ extern void FUN_8011c758(O *);
 extern void FUN_8011d5f4(O *);
 extern void FUN_8011b47c(O *);
 
+/* Step 0x48 of the player: prepares them and runs the function of the current area. */
 void func_80106754(O *o)
 {
     if (o->a6 == 0) {
@@ -69,6 +70,7 @@ extern void FUN_8011c758(O *);
 extern void FUN_8011d5f4(O *);
 extern void FUN_8011b47c(O *);
 
+/* Step 0x48 of the player: prepares them and runs the function of the current area. */
 void playerStep48ByArea(O *o)
 {
     if (o->a6 == 0) {
@@ -127,6 +129,7 @@ extern void FUN_8011c758(O *);
 extern void FUN_8011d5f4(O *);
 extern void FUN_8011b47c(O *);
 
+/* Step 0x48 of the player: prepares them and runs the function of the current area. */
 void playerStep48ByArea(O *o)
 {
     if (o->a6 == 0) {

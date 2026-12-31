@@ -5,6 +5,7 @@ extern P *NEXT_PRIM;
 extern char *CURRENT_OT;
 extern void g(char *a, P *b);
 
+/* Queues a flat colour rectangle in front of the picture. */
 void addTilePrim(unsigned short *r, int a, int b, int c)
 {
     P *p = NEXT_PRIM;

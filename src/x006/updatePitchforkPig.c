@@ -19,12 +19,13 @@ static void *D_80122FC4[9] = {
     D_801230A8, D_801230CC, D_801230F0, D_80123118,
     D_80123134,
 };
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern void freeObjectLayer2(TObj *);
 extern void cullObjectWideWindow(TObj *);
 
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -33,6 +34,7 @@ static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
     o->box3 = d;
 }
 
+/* Handler of a pig with a pitchfork that walks, attacks and faints. */
 void updatePitchforkPig(TObj *o)
 {
     switch (o->b04) {

@@ -6,6 +6,7 @@ extern TObj *GRABBED_OBJECT;
 extern TObj *probeClimbGrabObject(TObj *, TObj *);
 extern void playerSetFallLean(TObj *);
 
+/* Keeps the player on the object that they climb, or makes them fall when it is no longer there. */
 void playerClimbFollowObject(TObj *o)
 {
     TObj *n;

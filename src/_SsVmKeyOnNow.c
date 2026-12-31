@@ -1,6 +1,6 @@
 // FUNC 80072ff0 1252 MAIN0
 // MATCHING 80072ff0 1252
-// Portado de psx_tomba (psyq/libsnd/vm_nowon.c, _SsVmKeyOnNow); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_nowon.c, _SsVmKeyOnNow); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -156,6 +156,7 @@ extern short _svm_stereo_mono;
 extern SPU_VOICE_REG _svm_sreg_buf[24];
 extern char _svm_sreg_dirty[24];
 
+/* Psy-Q libsnd voice manager: sets the volume and pitch of the current voice and marks it to start. */
 void _SsVmKeyOnNow(unsigned short vagCount, unsigned short pitch) {
     volatile int pad;
     unsigned chL;

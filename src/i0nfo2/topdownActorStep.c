@@ -2,8 +2,8 @@
 // MATCHING 800f0270 472
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void topdownActorPatrolVStep(TObj *o);
 extern void topdownActorPatrolHStep(TObj *o);
 extern void topdownActorPatrolDiagStepA(TObj *o);
@@ -12,6 +12,8 @@ extern void topdownActorTalkStep(TObj *o);
 extern unsigned char D_800A60A3;
 extern void **TOPDOWN_ACTOR_ANIMS[][3];
 
+/* Runs a character of the towns seen from above: patrol of its kind, or conversation when the player
+ * touches it. */
 void topdownActorStep(TObj *o)
 {
     short f;

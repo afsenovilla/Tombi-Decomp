@@ -4,6 +4,7 @@
 typedef struct { char p[7]; signed char b7; } U;
 extern U *PLAYER_EXT;
 
+/* Moves an object to the place where the weapon leaves the hand, by the aim direction. */
 void offsetByWeaponAim(TObj *o)
 {
     switch (PLAYER_EXT->b7) {

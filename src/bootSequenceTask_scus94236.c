@@ -2,12 +2,14 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/system/boot.c, bootSequenceTask); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/system/boot.c, bootSequenceTask); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
 // INCLUDE_ASM("nonmatchings/main/system/boot", bootSequenceTask);
+/* Main task of the program start: clears the state, then goes through the logos, the intro movie, the
+ * title and the game. */
 void bootSequenceTask(void)
 {
     u16 state;

@@ -3,14 +3,15 @@
 #include "TOBJ.H"
 typedef struct { unsigned char _p[0xa]; unsigned char ba, bb; short wc, we; } EX;
 extern void applyFrameVelocityX(TObj *);
-extern void func_80120438(TObj *);
+extern void func_80120438(TObj *); /* AnimAdvanceWithBox */
 extern int komaPigCheckLanded(TObj *);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern char MOVE_TABLE_0[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short *D_80138734[];
 extern unsigned short *D_80138738[];
 
+/* The Koma pig jumps. */
 void komaPigJump(TObj *o)
 {
     EX *x = (EX *)((char *)o + 0xb4);

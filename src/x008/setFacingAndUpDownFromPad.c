@@ -2,6 +2,7 @@
 // MATCHING 800ef4e4 164
 extern volatile unsigned short PAD_PRESSED;
 
+/* Sets the side the player faces from the pad, and notes up and down. */
 void setFacingAndUpDownFromPad(char *o)
 {
     unsigned short v = *(unsigned short *)(o + 0x2e) & 1;

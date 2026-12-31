@@ -2,6 +2,8 @@
 // MATCHING 80064318 148
 // FLAGS -O2 -G0
 // AS gnu
+/* Hand-written GTE library fragment (an unnamed piece of an object file). Its exact role is not
+ * identified. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl FGO_01_OBJ_CC\n.type FGO_01_OBJ_CC,@function\nFGO_01_OBJ_CC:\n"
 "	multu	$9,$11\n"

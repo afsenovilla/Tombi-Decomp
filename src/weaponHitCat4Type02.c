@@ -10,6 +10,8 @@ extern void FUN_800428c0(char *, char *);
 extern short LIST_COUNTER;
 extern void func_80020054(int, int, int, int);
 extern void func_8001E3D8(int);
+
+/* Handles a weapon hitting a category 4 type 2 object, which reacts by the side of the hit. */
 void weaponHitCat4Type02(char *a, char *b)
 {
     if (S32(b, 0x94) == 0 && FUN_8004461c(a, b) >= 0) {
@@ -31,6 +33,8 @@ void weaponHitCat4Type02(char *a, char *b)
 extern short FUN_8004461c(char *, char *);
 extern void FUN_800428c0(char *, char *);
 extern short LIST_COUNTER;
+
+/* Handles a weapon hitting a category 4 type 2 object, which reacts by the side of the hit. */
 void weaponHitCat4Type02(char *a, char *b)
 {
     if (S32(b, 0x94) == 0 && FUN_8004461c(a, b) >= 0) {

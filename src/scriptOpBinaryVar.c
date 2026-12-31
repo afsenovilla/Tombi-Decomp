@@ -5,6 +5,8 @@ extern unsigned char *SCRIPT_CTX;
 extern int SCRIPT_CODE;
 
 typedef struct { char pad[0x1090]; int v[1]; } VS;
+
+/* Script opcodes 0x1C to 0x2B: arithmetic and logic between a variable and another variable or a number. */
 void scriptOpBinaryVar(unsigned char op)
 {
     int tmp;

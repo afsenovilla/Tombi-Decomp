@@ -1,6 +1,6 @@
 // FUNC 80076378 140 MAIN0
 // MATCHING 80076378 140
-// Portado de psx_tomba (psyq/libspu/s_sr.c, _SpuIsInAllocateArea_); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_sr.c, _SpuIsInAllocateArea_); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
@@ -9,6 +9,7 @@ s32 SpuSetReverb(s32 on_off);
 
 int _SpuIsInAllocateArea(unsigned arg0);
 
+/* Psy-Q libspu: tells whether an address, in hardware units, is inside the reserved sound memory. */
 int _SpuIsInAllocateArea_(unsigned arg0) {
     int i;
 

@@ -13,8 +13,9 @@ extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern int AnimAdvanceWithBox(TObj *);
 extern void applyFrameVelocityX(TObj *);
 extern short TileCollideAt(TObj *, short, short);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 
+/* Sets the collision box of the object for its animation. */
 static __inline__ void SetBox(TObj *o)
 {
     unsigned char *p;
@@ -26,6 +27,7 @@ static __inline__ void SetBox(TObj *o)
     o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
 }
 
+/* Creates the object that goes with this one. */
 static __inline__ void Spawn(TObj *o)
 {
     TObj *n = FUN_80018448();
@@ -46,6 +48,7 @@ static __inline__ void Spawn(TObj *o)
         o->velV = 0x500; \
     o->y.raw += o->velV << 8;
 
+/* Start of Koma pig variant 2: hangs from another object until the player comes, then drops. */
 void komaPigSubtype02Step(TObj *o)
 {
     TObj *p;

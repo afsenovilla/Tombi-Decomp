@@ -5,6 +5,7 @@
 extern unsigned short AREA_VARIANT;
 extern void getBaseMatrix();
 
+/* Resets the camera and several scratchpad values to their defaults. No caller found. */
 void resetCameraScratchDefaults(void)
 {
     getBaseMatrix(((char*)&SPAD.bc0));

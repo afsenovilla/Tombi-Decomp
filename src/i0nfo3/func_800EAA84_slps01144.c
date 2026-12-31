@@ -28,6 +28,7 @@ extern unsigned char D_800A7C3A[];
 extern unsigned char D_800F02BC[];
 extern unsigned short D_800A7C3C[];
 
+/* Sets up the player on entering the tunnels. */
 void func_800EAA84(TObj *o)
 {
     TObj *p;

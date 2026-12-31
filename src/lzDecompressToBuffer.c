@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Clears the destination and decompresses LZ data into it. */
 void lzDecompressToBuffer(char* src, char* dst, char* len)
 {
     bzero(dst, len);

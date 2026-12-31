@@ -11,6 +11,7 @@ extern void tickAreaScript(void);
 extern void updateInventoryOverlay(void), FUN_800ebc30(void), updateObjectsLayer8(void), updateObjectsLayer7(void);
 extern void resetDrawLists(void), drawGameplayScene(void), FUN_8001dbdc(void);
 
+/* One frame of area mode 4: pause menu, script, objects, drawing and sound. */
 void func_8001B3EC(void)
 {
     NEXT_PRIM = (unsigned int)(LOAD_BUFFER_ALT + FRAME_BUFFER_INDEX * 0xc000) & 0xffffff;
@@ -47,6 +48,7 @@ extern void tickAreaScript(void);
 extern void updateInventoryOverlay(void), FUN_800ebc30(void), updateObjectsLayer8(void), updateObjectsLayer7(void);
 extern void resetDrawLists(void), drawGameplayScene(void), FUN_8001dbdc(void);
 
+/* One frame of area mode 4: pause menu, script, objects, drawing and sound. */
 void areaMode4Tick(void)
 {
     NEXT_PRIM = (unsigned int)(LOAD_BUFFER_ALT + FRAME_BUFFER_INDEX * 0xc000) & 0xffffff;

@@ -5,6 +5,7 @@
 
 extern void treasureChestGuardTalk(TObj *);
 
+/* Runs the conversation with the guard of the millennium treasure chest. */
 void stepTreasureChestGuardTalk(TObj *o)
 {
     if (o->b0c != 0x28) return;

@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
+/* Turns the object in the direction of its kind. */
 void func_8003E428_pcpx96084(unsigned char *o)
 {
     switch (o[3]) {

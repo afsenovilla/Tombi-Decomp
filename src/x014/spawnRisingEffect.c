@@ -5,6 +5,7 @@
 extern TObj *ObjAlloc(void);
 
 /* implicit int return (no value): keeps v0 live at the exit, so the delay slot stays empty */
+/* Creates a small effect that rises and vanishes. */
 int spawnRisingEffect(TObj *o, unsigned char n)
 {
     TObj *e = ObjAlloc();

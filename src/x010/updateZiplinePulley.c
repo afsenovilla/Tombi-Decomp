@@ -6,6 +6,7 @@ extern void ObjCullRegister(TObj *o);
 extern void ObjFreeDup(TObj *o);
 extern void ziplinePulleySlide(TObj *o);
 
+/* Handler of the pulley of the zip line, on which the player slides down. */
 void updateZiplinePulley(TObj *o)
 {
     switch (o->b04) {

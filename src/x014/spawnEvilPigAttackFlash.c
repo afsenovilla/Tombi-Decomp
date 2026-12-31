@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *ObjAlloc(void);
 
+/* Creates the flash of the Evil Pig's attack. */
 void spawnEvilPigAttackFlash(TObj *o)
 {
     TObj *n = ObjAlloc();

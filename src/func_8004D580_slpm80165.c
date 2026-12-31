@@ -8,6 +8,7 @@
 #define B0(p) ((unsigned short)(p)->box0)
 #define B2(p) ((unsigned short)(p)->box2)
 
+/* Box push-out with the first object's box mirrored by its facing. */
 void func_8004D580(TObj *o, TObj *e)
 {
     short ox;

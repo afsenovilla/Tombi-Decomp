@@ -10,6 +10,7 @@ extern void resolveHitResultG(TObj *, TObj *);
 extern void awardAPByArea(int, int, int, int);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Handles a weapon hitting the spear pig, whose shield stops weak weapons. */
 void spearPigWeaponHit(TObj *o, TObj *p)
 {
     int r;

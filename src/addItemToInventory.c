@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Adds an item to the inventory, with its message and sound. Returns how many the player has. */
 u_char addItemToInventory(u_long item_id, u_char qty, bool printMessage)
 {
     int i;

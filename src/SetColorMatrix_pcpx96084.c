@@ -2,6 +2,7 @@
 // AS.PCPX_96084 gnu
 #if defined(VERSION_PCPX_96084)
 // PrePre 8 version: JP C of src/SetColorMatrix_slps01144.c (SetColorMatrix) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: loads the light colour matrix into the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SetColorMatrix\n.type SetColorMatrix,@function\nSetColorMatrix:\n"
 "	lw	$8,0($4)\n"

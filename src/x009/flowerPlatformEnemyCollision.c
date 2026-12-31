@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern short tileCollideColumnAtX(TObj *, short, short, unsigned char);
 
+/* Collision of an enemy with a flower platform, on which it can stand. */
 void flowerPlatformEnemyCollision(TObj *o, TObj *e)
 {
     short t;

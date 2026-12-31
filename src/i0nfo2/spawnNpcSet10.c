@@ -5,7 +5,7 @@
 typedef struct {
     short type, w2, frame, w6, w8, wA, wC, wE, w10, w12, x, y, sub, bc;
 } SpawnA;
-extern TObj *func_800183B8();
+extern TObj *func_800183B8(); /* allocObjectLayer2 */
 extern TObj *SCRIPT_OBJECTS[];
 extern SpawnA *NPC_SET_10_RECORDS;
 #define PI_PARENT 
@@ -15,6 +15,7 @@ extern SpawnA *NPC_SET_10_RECORDS;
 #define PI_FF asm("s6")
 #define PI_P 
 #define PI_I 
+/* Creates the character of the Civilization Village. */
 void spawnNpcSet10(TObj *parent0)
 {
     register TObj *parent PI_PARENT = parent0;

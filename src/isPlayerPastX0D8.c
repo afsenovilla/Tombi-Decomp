@@ -5,6 +5,7 @@
 // PrePre 8 version of PAL x000 801363C4 (isPlayerPastX0D8.c): SLPS_01144 C of src/isPlayerPastX0D8.c (func_80134AB8_slps01144, twin score 1.000), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 #include "player.h"
 
+/* Returns 1 if the player is beyond horizontal position 0xD8. */
 int isPlayerPastX0D8(void)
 {
     return (*(short **)&PLAYER.obj.h)[1] > 0xe8;
@@ -12,6 +13,7 @@ int isPlayerPastX0D8(void)
 #else
 #include "player.h"
 
+/* Returns 1 if the player is beyond horizontal position 0xD8. */
 int isPlayerPastX0D8(void)
 {
     return (*(short **)&PLAYER.obj.h)[1] > 0xd8;

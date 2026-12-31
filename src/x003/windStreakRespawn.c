@@ -5,6 +5,7 @@
 
 extern int Rand(void);
 
+/* Puts a streak of wind back at the edge of the screen, at a random height and with a random look. */
 void windStreakRespawn(TObj *o)
 {
     short *p = &(*(short*)&SPAD.s186);

@@ -3,6 +3,7 @@
 typedef struct { short x, y; } Pos;
 extern Pos *PLAYER_D;
 
+/* Item condition: compares the player's depth with a value. */
 int subScreenCondPlayerD(unsigned char op, short val)
 {
     short v = PLAYER_D->y;

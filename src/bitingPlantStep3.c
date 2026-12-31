@@ -2,6 +2,8 @@
 // MATCHING 8012fe98 116
 #include "raw7.h"
 extern void f(void *);
+
+/* Runs the step where the biting plant bites the player, on its three parts. */
 void bitingPlantStep3(char *o)
 {
     char *p;

@@ -1,6 +1,6 @@
 // FUNC 80068c7c 44 MAIN0
 // MATCHING 80068c7c 44
-// Portado de psx_tomba (psyq/libetc/intr_vb.c, setIntrVSync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr_vb.c, setIntrVSync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -18,6 +18,7 @@ void* startIntrVSync(void);
 
 void trapIntrVSync(void);
 
+/* Psy-Q libetc: sets one of the vertical blank handlers. */
 void setIntrVSync(int index, void (*callback)(void))
 {
     if (callback != vb_callbacks[index]) {

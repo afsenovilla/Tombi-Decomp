@@ -8,6 +8,7 @@
 
 extern int tryStartItemInteraction(TObj *, int, int);
 
+/* Checks if the player is doing something else and can not start this. */
 static __inline__ short Blocked(void)
 {
     if ((*(unsigned char*)&PLAYER.obj.wac) >= 2) return 1;
@@ -17,6 +18,7 @@ static __inline__ short Blocked(void)
     return 1;
 }
 
+/* Moves the player to another room at the doors of the second section. */
 void checkScrollItemDoorB(TObj *o)
 {
     if ((*(short*)((char*)&SPAD.i168 + 2)) < 0x78 && (*(short*)((char*)&SPAD.i170 + 2)) == 0x546) {

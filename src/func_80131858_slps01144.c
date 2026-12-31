@@ -22,6 +22,8 @@ typedef struct O {
     unsigned short hce;
 } O;
 
+/* The first part of a chain bends little by little to the side that the player pushes, together with its
+ * neighbours. */
 void func_80131858_slps01144(O *o)
 {
     O *q, *r, *q2;

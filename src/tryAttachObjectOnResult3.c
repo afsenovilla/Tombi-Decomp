@@ -8,6 +8,7 @@
 #include "TOBJ.H"
 short objectBoxOverlapSide(TObj *o, TObj *e);
 
+/* Makes an object the one the player holds when they fall on it from above while biting. */
 void tryAttachObjectOnResult3(TObj *o, TObj *e)
 {
     short r = objectBoxOverlapSide(o, e);
@@ -26,6 +27,7 @@ void tryAttachObjectOnResult3(TObj *o, TObj *e)
 #include "TOBJ.H"
 short objectBoxOverlapSide(TObj *o, TObj *e);
 
+/* Makes an object the one the player holds when they fall on it from above while biting. */
 void tryAttachObjectOnResult3(TObj *o, TObj *e)
 {
     short r = objectBoxOverlapSide(o, e);
@@ -44,6 +46,7 @@ void tryAttachObjectOnResult3(TObj *o, TObj *e)
 #include "TOBJ.H"
 short objectBoxOverlapSide(TObj *o, TObj *e);
 
+/* Makes an object the one the player holds when they fall on it from above while biting. */
 void tryAttachObjectOnResult3(TObj *o, TObj *e)
 {
     short r = objectBoxOverlapSide(o, e);
@@ -61,6 +64,7 @@ void tryAttachObjectOnResult3(TObj *o, TObj *e)
 #include "TOBJ.H"
 short objectBoxOverlapSide(TObj *o, TObj *e);
 
+/* Makes an object the one the player holds when they fall on it from above while biting. */
 void tryAttachObjectOnResult3(TObj *o, TObj *e)
 {
     short r = objectBoxOverlapSide(o, e);

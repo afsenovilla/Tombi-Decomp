@@ -1,6 +1,6 @@
 // FUNC 80063f3c 20 MAIN0
 // MATCHING 80063f3c 20
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetSXSYfifo); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetSXSYfifo); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -59,6 +59,7 @@ void SetSZfifo3(int r0, int r1, int r2);
 
 void SetSZfifo4(int r0, int r1, int r2, int r3);
 
+/* Psy-Q libgte: loads the queue of screen coordinates. */
 void SetSXSYfifo(int r0, int r1, int r2)
 {
     gte_ldsxy0(r0);

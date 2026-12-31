@@ -3,10 +3,11 @@
 #include "TOBJ.H"
 extern void *DAT_8013ac2c;
 extern void *DAT_8013ac30;
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_80040278(TObj *, short, short);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* Step of Charles: hops away to the left. */
 void npcCharlesHopAway(TObj *o)
 {
     short r;

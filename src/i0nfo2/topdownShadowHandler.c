@@ -1,15 +1,16 @@
 // FUNC 800e94ac 416 I0NFO2
 // MATCHING 800e94ac 416
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o);
-extern void func_800202B4(TObj *o);
-extern void func_800187E4(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
+extern void func_800187E4(TObj *o); /* ObjFree */
 extern signed char GAME_PLAYER_MODE[];
 extern int SPR_DATA[];
 extern unsigned char PLAYER_VISIBLE;
 typedef struct { unsigned short w; short idx; char *p; int pad; } Ent94AC;
 extern Ent94AC TOPDOWN_SHADOW_DEFS[];
 
+/* Handler of the player's shadow in the rooms seen from above. */
 void topdownShadowHandler(TObj *o)
 {
     TObj *p;

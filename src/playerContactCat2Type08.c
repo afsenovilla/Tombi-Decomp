@@ -10,6 +10,7 @@ extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Contact of the player with a category 2 type 8 object: they bite it from above, or are hurt. */
 void func_801251AC(TObj *a, TObj *b)
 {
     short r;
@@ -87,6 +88,7 @@ extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Contact of the player with a category 2 type 8 object: they bite it from above, or are hurt. */
 void playerContactCat2Type08(TObj *a, TObj *b)
 {
     short r;

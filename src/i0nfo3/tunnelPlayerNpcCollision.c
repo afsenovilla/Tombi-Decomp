@@ -12,6 +12,7 @@ extern signed char D_800A60A1;
 extern unsigned short D_800A60A4[], D_800A60A6[], D_800A60A8[], D_800A60AA[];
 extern unsigned short TUNNEL_PLAYER_CONTACT_BOXES[][4];
 
+/* Checks the player against the characters and objects of the room. */
 void tunnelPlayerNpcCollision(void)
 {
     unsigned short *p;

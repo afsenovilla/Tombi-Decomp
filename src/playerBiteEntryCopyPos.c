@@ -15,6 +15,7 @@ typedef struct {
 extern R *BITTEN_OBJECT;
 extern void g(TO *o, int a);
 
+/* Starts holding a bitten object, taking its position. No caller found. */
 void playerBiteEntryCopyPos(TO *o)
 {
     o->s20 = 0;

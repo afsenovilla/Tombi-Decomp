@@ -19,6 +19,7 @@ extern void func_8001936C(void), func_80019374(void), func_8001937C(void);
 extern void func_800184B4(int, char *);
 extern void ThreadWaitFrames(int);
 
+/* Main task of the opening: boot logo, intro movie, title screen and options, one state per frame. */
 void func_80018BBC(void)
 {
     Task *t = D_1F8001D4;

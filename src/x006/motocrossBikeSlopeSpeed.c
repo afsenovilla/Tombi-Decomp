@@ -2,6 +2,7 @@
 // MATCHING 801196fc 500
 #include "TOBJ.H"
 
+/* Works out the bike's speed by the slope of the course. */
 static __inline__ void calc(TObj *o, short *p)
 {
     unsigned short u = (o->d8c - p[3]) & 0xfff;
@@ -24,6 +25,7 @@ static __inline__ void calc(TObj *o, short *p)
     }
 }
 
+/* Sets the bike's vertical speed by the slope of the ground at a jump. */
 void motocrossBikeSlopeSpeed(TObj *o)
 {
     o->step = 5;

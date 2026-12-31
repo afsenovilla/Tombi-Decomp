@@ -6,6 +6,7 @@
 extern int Rand(void);
 extern int ObjCullRegister(TObj *);
 
+/* A piece of the effect of the Real Evil Pig, which grows out from the centre. */
 void evilPigEffectSubtype6Step(TObj *o)
 {
     const short a[4] = { -90, 0, 90, 180 };

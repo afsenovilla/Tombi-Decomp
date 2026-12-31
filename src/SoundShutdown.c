@@ -4,6 +4,7 @@
 extern void f1(void);
 extern void f2(void);
 
+/* Stops the sound library. */
 void SoundShutdown(void)
 {
     SOUND_INITIALIZED = 0;

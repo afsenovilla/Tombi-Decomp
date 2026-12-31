@@ -12,6 +12,7 @@ extern short pushObjectOutOfObjectBoxC(TObj *, TObj *);
 extern short swingingRopeOverlapTest(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Collision of the player with the swinging rope, which hurts them. */
 void func_80123AE0_slps01144(TObj *a, TObj *b)
 {
     short r;

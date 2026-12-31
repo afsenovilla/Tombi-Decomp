@@ -6,6 +6,7 @@ typedef struct { char p0[0x48]; short w48, w4a, w4c, w4e, w50, w52, w54, w56, w5
 extern Tsk *D_1F8001D4;
 #define TASK_C D_1F8001D4
 
+/* Moves the player a little forward or back in depth. */
 void func_8001BFB4(void)
 {
     Tsk *t = TASK_C;
@@ -31,6 +32,7 @@ void func_8001BFB4(void)
 extern unsigned char D_800A60E0;
 extern TObj PLAYER;
 
+/* Moves the player a little forward or back in depth. */
 void playerDepthNudgeStep(TObj *o)
 {
     char pad[16];

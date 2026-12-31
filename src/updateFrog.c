@@ -54,6 +54,7 @@ extern void despawnObjectOffscreen(TObj *);
 extern void printInfoMessage(int, int);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Handler of the frog, which hops around and can be caught. */
 void func_8013210C(TObj *o)
 {
     switch (o->b04) {
@@ -361,6 +362,7 @@ extern void despawnObjectOffscreen(TObj *);
 extern void printInfoMessage(int, int);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Handler of the frog, which hops around and can be caught. */
 void updateFrog(TObj *o)
 {
     switch (o->b04) {

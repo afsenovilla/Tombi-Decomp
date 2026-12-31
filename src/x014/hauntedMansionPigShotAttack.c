@@ -5,11 +5,12 @@
 #include "gamestate.h"
 extern unsigned short TICK_COUNT;
 extern TObj *ObjAlloc(void);
-extern int func_800202B4(TObj *);
+extern int func_800202B4(TObj *); /* ObjCullRegister */
 extern void playSFX(int);
 extern void spawnEvilPigEffectEmitter(int, int, int);
 extern void loadEvilPigRoomClutRow(int, int);
 
+/* The shot of the Evil Pig of the mansion appears, comes down and attacks. */
 void hauntedMansionPigShotAttack(TObj *o)
 {
     int i;

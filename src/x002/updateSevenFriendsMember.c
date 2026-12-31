@@ -15,11 +15,12 @@ static void *D_8011FB7C[7] = {
     D_8011FC40, D_8011FC48, D_8011FC50, D_8011FC58,
     D_8011FC60, D_8011FC68, D_8011FC70,
 };
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void stepSevenFriendsMember(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of one of the seven friends in the gate room. */
 void updateSevenFriendsMember(TObj *o)
 {
     switch (o->b04) {

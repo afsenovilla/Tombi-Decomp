@@ -11,6 +11,7 @@ extern unsigned short D_800DE760;
 extern unsigned short BUTTON_MASK_A;
 extern void func_80041CE4(TObj *o, int v);
 
+/* Chooses the animation of standing, walking or running by the player's speed. */
 void func_80041F90_pcpx96084(TObj *o)
 {
     short v;

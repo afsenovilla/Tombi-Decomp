@@ -5,6 +5,7 @@
 extern short boxesOverlapSide(TObj *, TObj *);
 extern int resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of a weapon with a counted collectible. */
 void countedCollectibleWeaponHit(TObj *o, TObj *p)
 {
     if (p->b0c == 0 && boxesOverlapSide(o, p) != -1) {

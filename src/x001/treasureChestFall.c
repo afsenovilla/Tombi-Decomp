@@ -1,9 +1,10 @@
 // FUNC 80112520 200 X001
 // MATCHING 80112520 200
 #include "TOBJ.H"
-extern void func_800202b4(void);
-extern short func_80040278(TObj *o, int a, int b);
+extern void func_800202b4(void); /* ObjCullRegister */
+extern short func_80040278(TObj *o, int a, int b); /* TileCollideAt */
 
+/* The treasure chest falls to the ground. */
 void treasureChestFall(TObj *o)
 {
     func_800202b4();

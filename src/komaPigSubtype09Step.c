@@ -5,6 +5,8 @@ extern unsigned short *animp[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern void adv(void *), g(void *);
 extern char MOVE_TABLE_0[];
+
+/* Start of Koma pig variant 9: plays an animation in place. */
 void komaPigSubtype09Step(TObj *o)
 {
     unsigned char *q;

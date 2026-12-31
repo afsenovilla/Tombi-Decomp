@@ -6,6 +6,7 @@ extern short GRAB_POINT_OFFSET;
 extern short LIST_COUNTER;
 extern TObj *TOUCHED_OBJECT;
 
+/* Checks if the player can grab a jellyfish, and hangs them from it. */
 void jellyfishGrabProbe(TObj *a, TObj *b)
 {
     if (probeGrabPointInBoxA() != 0) {

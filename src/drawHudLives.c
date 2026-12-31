@@ -4,6 +4,8 @@
 typedef struct { char p[0x24]; unsigned short **tbl; char q[0x30 - 0x28]; unsigned short *dot; } O;
 void drawSpriteFrame(O *o, short x, short y, int k);
 void AddDrawMode(int, int);
+
+/* Draws the number of lives left. */
 void drawHudLives(O *o, short x, short y)
 {
     unsigned char *g = &GAME.playerLives;

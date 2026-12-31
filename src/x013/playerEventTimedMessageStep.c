@@ -8,9 +8,10 @@ typedef struct O {
     char p3[0x6a - 0x22]; char f6a;
     char p4[0x90 - 0x6b]; int d90;
 } O;
-extern void FUN_8001fec0(O *);
+extern void FUN_8001fec0(O *); /* AnimAdvance */
 extern int showMessageBoxDirectTimed(int, int, V *, int);
 
+/* Event step of the player: shows a message for a time. No caller found. */
 void playerEventTimedMessageStep(O *o)
 {
     V v;

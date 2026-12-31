@@ -10,6 +10,7 @@ extern int D_8013D90C[];
 extern void updateBackdropSpritePos(TObj *);
 extern void func_800188D0(TObj *);
 
+/* Handler of a background sprite that moves with the camera or crosses the screen. */
 void func_8012029C_scus94236(TObj *o)
 {
     unsigned short t;

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Runs the current area's handler for its used-item object. */
 void dispatchAreaItemDraw(void)
 {
     if (GAME.selectedArea == AREA00_VILLAGEOFALLBEGINNINGS) {

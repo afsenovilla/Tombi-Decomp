@@ -26,6 +26,7 @@ extern TObj *showMessageBoxDirect(int, int, void *);
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Conversation with a character who is glad to be home and says that the mermaid is above. */
 void homeSweetHomeTalk(TObj *o)
 {
     switch (o->state) {

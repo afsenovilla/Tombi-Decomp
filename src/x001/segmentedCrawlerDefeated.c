@@ -6,6 +6,7 @@ extern char MOVE_TABLE_2[];
 extern void *D_8013F1FC;
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
+/* The defeated segmented crawler flies off the screen with all its segments. */
 void segmentedCrawlerDefeated(TObj *o)
 {
     TObj *p;

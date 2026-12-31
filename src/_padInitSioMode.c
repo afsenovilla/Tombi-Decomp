@@ -5,6 +5,7 @@
 /* _padInitSioMode (US psx_tomba libpad/padmain.c) with the extra PAL tail (SIO reset handshake inlined). The asm clobber of $v0 only steers the register of the `command` load. */
 #include "padlocal.h"
 
+/* Psy-Q libpad: sets up the serial port for the current controller port and tries to resynchronise it. */
 int _padInitSioMode(padPort* port)
 {
     padSio* sio = PAD_SIO;

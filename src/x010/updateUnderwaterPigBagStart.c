@@ -5,6 +5,7 @@
 extern void underwaterPigBagEventStart(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scene of the Evil Pig bag under the water. */
 void updateUnderwaterPigBagStart(TObj *o)
 {
     switch (o->b04) {

@@ -14,6 +14,7 @@ static char DAT_80114c24[52] = {
 };
 extern void FUN_8001fe6c(TObj *);
 
+/* Sets the sprite of a weapon's trail. No caller found. */
 void initWeaponTrailSprite(TObj *o)
 {
     o->w1e = *(unsigned short *)(D_8007A724 + o->subtype * 12);

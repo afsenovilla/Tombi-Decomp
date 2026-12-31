@@ -5,6 +5,7 @@
 extern short boxesOverlapSigned(TObj *, TObj *);
 extern int resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of an object with one of the main objects of the area, which notes the side of the hit. */
 void areaInitAObjectCollision(TObj *o, TObj *e)
 {
     if (e->d94 == 0 && boxesOverlapSigned(o, e) >= 0) {

@@ -12,9 +12,10 @@ extern unsigned char ITEM_DROP_ENTRIES[][6];
 extern unsigned char *ITEM_DROP_LISTS[];
 extern AB ITEM_DROP_VELOCITIES[];
 extern unsigned char DAT_8009ce4a, DAT_8009d0b8;
-extern int FUN_8001f9e0(void);
+extern int FUN_8001f9e0(void); /* Rand */
 extern void spawnItemFromEntry(unsigned char *, V3 *, int, int, O *);
 
+/* Creates the items that an object drops, by its table. */
 void spawnItemDropsFromTable(O *o)
 {
     V3 v;

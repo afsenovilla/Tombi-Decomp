@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the companion that walks with the player. */
 void overheadSpawnFollower(TObj *o)
 {
     TObj *n = allocObjectLayer2();

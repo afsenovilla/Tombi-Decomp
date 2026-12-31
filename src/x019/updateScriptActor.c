@@ -8,12 +8,13 @@ typedef struct {
 } Ent5de4;
 extern Ent5de4 SCRIPT_ACTOR_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_800202b4(TObj *);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void scriptActorRun(TObj *);
 extern void scriptActorLeaveScene(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a character created by a scene script. */
 void updateScriptActor(TObj *o)
 {
     char pad[16];

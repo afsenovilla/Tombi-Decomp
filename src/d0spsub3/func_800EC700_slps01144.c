@@ -9,6 +9,7 @@ extern Text D_800FF57C;
 extern unsigned char D_8009E944[];
 extern void func_800EC920(int n);
 
+/* Draws how much is left of a magic item, as a percentage. */
 void func_800EC700(Menu *m, int i)
 {
     Slot *s = &D_800FF19C[i];

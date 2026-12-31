@@ -10,6 +10,7 @@ extern void func_800240BC(int);
 extern void func_800235D4(void);
 extern void ThreadCreate(int, void (*)(void));
 
+/* Psy-Q libcd: installs the CD-ROM interrupt handler. */
 void func_80024484_pcpx96084(int a)
 {
     func_800240BC(D_800AFDD8[a]);

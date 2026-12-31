@@ -1,6 +1,6 @@
 // FUNC 800610c8 80 MAIN0
 // MATCHING 800610c8 80
-// Portado de psx_tomba (psyq/libgpu/sys.c, _cwb); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _cwb); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -456,6 +456,7 @@ void _ctl(u32 arg0);
 
 s32 _getctl(s32 arg0);
 
+/* Psy-Q libgpu: sends a block of commands to the GPU by DMA. */
 s32 _cwb(s32* arg0, s32 arg1) {
     s32* var_a0;
     s32 i;

@@ -11,6 +11,7 @@ extern unsigned short BUTTON_MASK_A;
 extern volatile unsigned short PAD_PRESSED[];
 extern unsigned char GAME_PLAYER_MODE[];
 
+/* Changes the player's step by the wall they touch, and makes them fall when nothing supports them. */
 void playerCheckGroundAndFall(TObj *o)
 {
     int v;

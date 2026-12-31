@@ -15,6 +15,9 @@ extern unsigned char GAME_FADE_SCREEN_CONTROL, GAME_FADE_SCREEN_AMOUNT;
 extern int GAME;
 
 extern signed char D_8009B160;
+
+/* Draws one frame of play: player, every object category, area models, pause menu, fade and on-screen
+ * display. */
 void drawGameplayScene(void)
 {
     int u;
@@ -62,6 +65,8 @@ extern unsigned char GAME_FADE_SCREEN_CONTROL, GAME_FADE_SCREEN_AMOUNT;
 extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern signed char D_8009EE58;
 
+/* Draws one frame of play: player, every object category, area models, pause menu, fade and on-screen
+ * display. */
 void func_80043A90(void)
 {
     int u;
@@ -111,6 +116,8 @@ extern short DRAW_FROZEN;
 extern unsigned char GAME_FADE_SCREEN_CONTROL, GAME_FADE_SCREEN_AMOUNT;
 extern int GAME;
 
+/* Draws one frame of play: player, every object category, area models, pause menu, fade and on-screen
+ * display. */
 void drawGameplayScene(void)
 {
     int u;

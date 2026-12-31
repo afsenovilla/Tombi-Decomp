@@ -6,8 +6,9 @@
 extern TObj *GRABBED_OBJECT;
 extern void spawnHeldPuppyBaron(int, int, int, int);
 extern void spawnCaughtForestDwarf(int, int, int);
-extern void FUN_80026e0c(int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 
+/* Sets up what the player carries in this area: the puppy Baron, a caught dwarf and others. */
 void playerInitAreaHook(TObj *o)
 {
     GRABBED_OBJECT = 0;

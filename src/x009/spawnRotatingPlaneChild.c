@@ -8,6 +8,7 @@ typedef struct {
 extern E ROTATING_PLANE_CHILD_DEFS[];
 extern TObj *allocObjectLayer2(void);
 
+/* Creates one object that is attached to the turning platform. */
 TObj *spawnRotatingPlaneChild(TObj *o, int idx)
 {
     TObj *p = allocObjectLayer2();

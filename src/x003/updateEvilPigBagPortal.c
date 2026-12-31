@@ -15,13 +15,14 @@ static short D_80135AE8[12] = {
     0, 0, 0, 0, 0, 1, 2, 0,
     0x100, 0x200, 1, 2,
 };
-extern void FUN_8005f3c0(short *, char *);
-extern void FUN_80018cf0(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_8005f3c0(short *, char *); /* LoadImage */
+extern void FUN_80018cf0(TObj *); /* ObjListPush_1F800224 */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 extern void evilPigBagPortalOpen(TObj *);
 extern void evilPigBagPortalEnter(TObj *);
 
+/* Checks if the object is on the screen. */
 static __inline__ int onscreen(TObj *o)
 {
     if (GVARS.playerLanded == 0) return 0;
@@ -29,6 +30,7 @@ static __inline__ int onscreen(TObj *o)
     return (unsigned short)(SPAD.s186 - (o->y.p.whole + 0x10)) < 0xc9;
 }
 
+/* Handler of an Evil Pig bag: it only exists once it was found, and the player can go in through it. */
 void updateEvilPigBagPortal(TObj *o)
 {
     short buf[4];

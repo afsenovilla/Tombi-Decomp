@@ -15,12 +15,13 @@ extern unsigned char GAME_PLAYER_HEALTH[];
 extern void playerUpdateWaterLevel(TObj *);
 extern short getHazardDamage();
 extern void decreaseObjectTimer(TObj *, unsigned char);
-extern void FUN_8001e5f4(int, int);
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001f110(int);
+extern void FUN_8001f110(int); /* stopBgm */
 extern int playJingle(int);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 
+/* Works out how bad the effect of the hazard is, by the state of the events and the area. */
 static __inline__ short calc(void)
 {
     short c = GCD.bcffb != 0;
@@ -36,6 +37,8 @@ static __inline__ short calc(void)
 
 #define SET(a, b) { S16(o, 0xee) = a; S16(o, 0xf2) = b; break; }
 
+/* Handles touching a dangerous floor, a pit or water: takes vitality, goes back to the last safe place or
+ * starts swimming. */
 void playerHandleHazardContact(TObj *o, int arg)
 {
     short flag;

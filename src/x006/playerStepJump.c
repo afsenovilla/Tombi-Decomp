@@ -37,27 +37,28 @@ extern int GRABBED_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern short PLAYER_FOOT_OFFSET_BY_DIR[];
 extern T800F2B98 PLAYER_ANIM_TABLE;
-extern short FUN_8001fddc(int, int);
+extern short FUN_8001fddc(int, int); /* MulCos */
 extern void playerSetJumpRiseVelocity(TObj *);
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001e560(int, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern short spawnPlayerFootstepEffect(void);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void playerAirAccelerateX(TObj *);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
+extern void FUN_8010f0f4(TObj *); /* ObjGravityStep */
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
 extern void playerAirSpinToFall(TObj *);
-extern int FUN_8003facc(TObj *);
-extern void FUN_80040278(TObj *, short, short);
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern void FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern void playerJumpArea3Float(TObj *);
 extern void playerUpdateFall(TObj *);
 extern void playerLandFromJump(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern int playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 
+/* Player step: jump, higher while the button is held, and fall. */
 void playerStepJump(TObj *o)
 {
     T800F2B98 tab;

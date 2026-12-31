@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Moves the current task to its next step and empties the object pools. */
 void advanceAndResetPools(void)
 {
     Task* temp_v1;

@@ -11,6 +11,7 @@ extern short D_8007A1F0[], COS_TABLE[];
 extern short probeWallAt(O *, int, int, int);
 extern short probeCollisionAtDepthB(O *, short, short);
 
+/* Checks if the spiky lizard has a wall or a drop in front. */
 int spikyLizardCheckWall(O *o, short k)
 {
     unsigned short a, b;

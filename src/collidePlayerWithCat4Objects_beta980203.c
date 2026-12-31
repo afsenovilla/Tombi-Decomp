@@ -52,6 +52,7 @@ void landObjectOnObjectBox(TObj *o, TObj *e);
 void func_80043C74(TObj *o, TObj *e);
 void func_8011F3CC(TObj *o, TObj *e);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *o, TObj *e)
 {
     if ((unsigned short)(o->d->p.whole - e->d->p.whole + 0x2d) >= 0x5b)
@@ -63,6 +64,8 @@ static __inline__ short hit(TObj *o, TObj *e)
     return 1;
 }
 
+/* Tests the player against the category 4 objects (scenery and mechanisms) and runs the contact handler of
+ * each type and area. */
 void func_80051F44(TObj *o)
 {
     TObj **pp;

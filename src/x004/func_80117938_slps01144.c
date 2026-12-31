@@ -12,6 +12,7 @@ extern unsigned char D_8012EEDC[];
 #define SX (*(short*)&SPAD.s17e)
 #define SY (*(short*)((char*)&SPAD.i174 + 2))
 
+/* Fills the list of scenery models that are visible around the camera in area 4. */
 void func_80117938(L *o, unsigned char *base)
 {
     int *tbl = (int *)(base + 4);

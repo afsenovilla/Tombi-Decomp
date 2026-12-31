@@ -27,6 +27,7 @@ extern char D_800FAABC[];
 extern void func_800ED024(int pri);
 extern void func_800498AC_slps01144(L *l, int c, int tp);
 
+/* Draws the small list of options over the menu. */
 void func_800ED28C(void)
 {
     TILE *T = (TILE *)0x1F800014;

@@ -4,6 +4,7 @@ extern short *TASK_C;
 extern int LOADING_SCREEN_STATE;
 extern void drawLoadingSprites(int, int);
 
+/* Draws and animates the loading screen while a load is running. */
 void displayLoadingScreen(void)
 {
     short *o;

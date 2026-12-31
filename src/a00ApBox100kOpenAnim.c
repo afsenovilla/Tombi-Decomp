@@ -2,6 +2,7 @@
 // MATCHING 80121fe0 312
 #include "TOBJ.H"
 
+/* Step of the 100,000 AP box: opens the lid and throws out the prize. */
 void a00ApBox100kOpenAnim(TObj *o)
 {
     switch (o->b0c) {

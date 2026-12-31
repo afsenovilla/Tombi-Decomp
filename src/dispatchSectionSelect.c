@@ -4,6 +4,7 @@
 extern void func_800E9040(void);
 extern void func_8011611C(void);
 
+/* Runs the overlay's section step: section 0's or the others'. */
 void dispatchSectionSelect(void)
 {
     if (GAME.selectedSection == 0) {

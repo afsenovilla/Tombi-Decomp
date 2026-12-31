@@ -4,6 +4,7 @@ extern void area4Type07StepA(char *);
 extern void bitingPlantLungeStemA(char *);
 extern void area4Type07StepB(char *);
 
+/* Runs the step where the biting plant lunges at the player, on its three parts. */
 void bitingPlantLunge(char *o)
 {
     char *p;

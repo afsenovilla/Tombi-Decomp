@@ -14,6 +14,7 @@ typedef struct {
 } PL;
 extern short playerPushOutOfObjectBox(PL *, TObj *);
 
+/* Contact of the player with the object that appears when blue powder is used on a red flower. */
 void func_80121180(PL *p, TObj *o)
 {
     short r = playerPushOutOfObjectBox(p, o);
@@ -52,6 +53,7 @@ typedef struct {
 } PL;
 extern short playerPushOutOfObjectBox(PL *, TObj *);
 
+/* Contact of the player with the object that appears when blue powder is used on a red flower. */
 void redPlusBlueObjectContact(PL *p, TObj *o)
 {
     short r = playerPushOutOfObjectBox(p, o);

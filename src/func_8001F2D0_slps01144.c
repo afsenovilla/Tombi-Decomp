@@ -8,6 +8,7 @@ extern void SsSeqStop(short);
 extern void SsSeqClose(short);
 extern void SpuSetKey(int, unsigned long);
 
+/* Stops the music, fading it out or at once. */
 void func_8001F2D0(int fadeOut)
 {
     if (BGM_SEQ_ID != -1) {

@@ -6,6 +6,7 @@ extern P8 WAYPOINT_RIDE_PATH[];
 extern int SquareRoot0(int);
 extern short ratan2(int, int);
 
+/* Works out the direction and length of the next piece of the ride's path. */
 void waypointRideAdvanceSegment(char *o)
 {
     X *x = (X *)(o + 0xb4);

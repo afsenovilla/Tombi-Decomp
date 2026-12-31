@@ -12,6 +12,7 @@ extern void SfxPlay2(int, int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void freeObjectLayer2(TObj *);
 
+/* Checks if the two objects touch. */
 static __inline__ int Hit(TObj *o, TObj *p)
 {
     if (o->subtype && (unsigned short)(p->b.p.whole - o->b.p.whole + 0x2d) >= 0x5b)
@@ -24,6 +25,7 @@ static __inline__ int Hit(TObj *o, TObj *p)
     return 1;
 }
 
+/* What happens on contact: sound and falling leaves. */
 static __inline__ void Act(TObj *o)
 {
     SfxPlay2(0x39, 10);
@@ -37,6 +39,7 @@ static __inline__ void Act(TObj *o)
     o->step++;
 }
 
+/* Handler of a spot of area 0 where leaves fall when the player touches the plant. */
 void updateA00LeafShakeTrigger(TObj *o)
 {
     TObj *pl;

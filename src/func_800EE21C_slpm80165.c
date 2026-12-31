@@ -11,6 +11,7 @@ extern void spawnHeldPuppyBaron(int, int, int, int);
 extern void spawnCaughtForestDwarf(int, int, int);
 extern void FUN_80026e0c(int, int);
 
+/* Prepares the player on entering area 0: drawing depth, frog, tornado and landing. */
 void playerInitAreaHook(TObj *o)
 {
     GRABBED_OBJECT = 0;

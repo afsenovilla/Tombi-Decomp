@@ -11,6 +11,7 @@ extern unsigned char D_8012F088[];
 extern int getScrollOffsetX(void);
 extern int LoadImage(RECT *, void *);
 
+/* Animates the colours of the jungle and the river, and copies the palettes of the visible pieces. */
 void animateArea10Palettes(Q *q, unsigned char *base)
 {
     RECT r;

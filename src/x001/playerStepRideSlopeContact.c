@@ -14,12 +14,14 @@ extern void playerSetFallLean(TObj *);
 extern void playerCheckGroundAndFall(TObj *);
 
 #define LEAN(o) do { a_ = 0x10; (o)->timer = 10; (o)->d84 = 0; if ((o)->animFrame & 1) a_ = 0xf0; } while (0)
+/* Adds one to a value, up to its maximum. */
 static __inline__ short inc(unsigned char x)
 {
     if (x < 0xff) return x + 1;
     return x;
 }
 
+/* Player step: moves along with the slope they are touching. The exact case is not certain. */
 void func_80120698(TObj *o)
 {
     int a_;
@@ -107,12 +109,14 @@ extern void playerSetAngleFromSlope(TObj *);
 extern void playerSetFallLean(TObj *);
 extern void playerCheckGroundAndFall(TObj *);
 
+/* Adds one to a value, up to its maximum. */
 static __inline__ short inc(unsigned char x)
 {
     if (x < 0xff) return x + 1;
     return x;
 }
 
+/* Player step: moves along with the slope they are touching. The exact case is not certain. */
 void playerStepRideSlopeContact(TObj *o)
 {
     switch (o->state) {

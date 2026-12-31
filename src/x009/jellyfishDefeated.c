@@ -13,6 +13,7 @@ extern short TileCollideAt(TObj *, short, short);
 extern int checkMonsterHuntComplete(TObj *);
 extern void spawnItemDropAtPos(int, int, Fix16 *, int, int);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int wall(TObj *o, unsigned short d)
 {
     unsigned char b = o->b9d;
@@ -41,6 +42,7 @@ static __inline__ int wall(TObj *o, unsigned short d)
             o->velH = t - o->velX; \
     }
 
+/* The jellyfish is hit: loses strength, bounces, and gives its item when defeated. */
 void jellyfishDefeated(TObj *o)
 {
     switch (o->state) {

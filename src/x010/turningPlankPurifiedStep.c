@@ -4,6 +4,7 @@
 
 extern void turningPlankTurnStep(TObj *);
 
+/* The plank turns by itself, faster or slower as the player pushes it, once the jungle is purified. */
 void turningPlankPurifiedStep(TObj *o)
 {
     o->animFrame = 2;

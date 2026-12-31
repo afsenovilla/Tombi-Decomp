@@ -2,10 +2,11 @@
 // MATCHING 8011e40c 280
 #include "spad.h"
 #include "TOBJ.H"
-extern void FUN_80018cf0(TObj *);
+extern void FUN_80018cf0(TObj *); /* ObjListPush_1F800224 */
 extern void ObjFreeDup(TObj *);
 extern void l4Type16ObjectStep(TObj *, short);
 
+/* Handler of a plank or branch made of segments that bends under the weight. */
 void updateL4Type16Object(TObj *o)
 {
     unsigned char *p;

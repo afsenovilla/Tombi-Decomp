@@ -13,6 +13,7 @@ extern void FUN_8001fec0(char *);
 extern void FUN_8001fe6c(char *);
 extern void FUN_800187e4(char *);
 
+/* Handler of a small yellow bird that is only animated. */
 void FUN_8011935c(char *o)
 {
     unsigned char s = o[4];
@@ -52,6 +53,7 @@ extern void FUN_8001fec0(char *);
 extern void FUN_8001fe6c(char *);
 extern void FUN_800187e4(char *);
 
+/* Handler of a small yellow bird that is only animated. */
 void updateYellowChick(char *o)
 {
     unsigned char s = o[4];

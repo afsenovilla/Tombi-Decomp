@@ -4,6 +4,7 @@
 extern void spawnNpcSet09(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates the characters of Baccus Village. */
 void updateNpcSet09(TObj *o)
 {
     switch (o->b04) {

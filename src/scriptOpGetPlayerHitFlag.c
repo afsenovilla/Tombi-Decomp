@@ -3,6 +3,7 @@
 #include "scriptctx.h"
 #include "player.h"
 #include "TOBJ.H"
+/* Script opcode: returns the player's contact kind (+0x9E). */
 void scriptOpGetPlayerHitFlag(void)
 {
     ScriptCtx *p = SCRIPT_CTX;

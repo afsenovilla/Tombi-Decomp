@@ -2,6 +2,7 @@
 // MATCHING 8011eec0 228
 #include "TOBJ.H"
 
+/* Collision of the player with one of the main objects of the area. */
 void areaInitAPlayerCollision(TObj *o, TObj *e)
 {
     if ((unsigned short)(o->d->p.whole - e->d->p.whole + 0x3c) >= 0x79) return;

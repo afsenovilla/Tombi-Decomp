@@ -4,6 +4,7 @@ typedef struct { char p[0x14]; short row; char p16[8]; short sel; } Menu;
 extern unsigned short JOYPAD_STATE;
 extern void playSFX(int id);
 
+/* Moves the cursor over the item grid with the pad, for a number of items. */
 int subScreenMoveGridCursorN(Menu *m, int n)
 {
     unsigned short pad = JOYPAD_STATE;

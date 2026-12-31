@@ -18,6 +18,7 @@ void TileCollideAt(TObj *o, short x, short y);
 void AnimAdvance(TObj *o);
 void printInfoMessage(int a, int b);
 
+/* Actor of a scene script: says goodbye, waits and leaves the scene. */
 void scriptActorLeaveScene(TObj *o)
 {
     P6 pos;
@@ -102,6 +103,7 @@ void TileCollideAt(TObj *o, short x, short y);
 void AnimAdvance(TObj *o);
 void printInfoMessage(int a, int b);
 
+/* Actor of a scene script: says goodbye, waits and leaves the scene. */
 void scriptActorLeaveScene(TObj *o)
 {
     P6 pos;

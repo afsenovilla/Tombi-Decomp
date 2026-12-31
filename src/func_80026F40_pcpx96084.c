@@ -5,6 +5,7 @@
 typedef struct { char pad[0x46]; short n; } O26F40;
 extern O26F40 *D_800DE544;
 
+/* Counts a timer towards zero. Returns 1 while it runs. */
 int func_80026F40_pcpx96084(void)
 {
     char pad[0];

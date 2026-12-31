@@ -22,6 +22,7 @@ extern void segmentedCrawlerMove(P *);
 extern void segmentedCrawlerFollowParent(P *);
 extern void stepSegmentedCrawlerHurt(P *);
 
+/* Handler of a segment of the crawler: movement, hits and defeat. */
 void func_801334D4(P *o)
 {
     switch (o->t.b04) {
@@ -114,6 +115,7 @@ extern void segmentedCrawlerMove(P *);
 extern void segmentedCrawlerFollowParent(P *);
 extern void stepSegmentedCrawlerHurt(P *);
 
+/* Handler of a segment of the crawler: movement, hits and defeat. */
 void updateSegmentedCrawler(P *o)
 {
     switch (o->t.b04) {

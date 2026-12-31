@@ -18,6 +18,7 @@ extern void spawnLavaCavesPigShotFragments(TObj *);
 
 #define SFX() do { int c = 0xda; if (GAME.selectedSection == 7) c = 0xf2; playSFX(c); } while (0)
 
+/* Handler of the shots of the Evil Pig of the Lava Caves and their pieces. */
 void updateLavaCavesPigShot(TObj *o)
 {
     unsigned char *t;

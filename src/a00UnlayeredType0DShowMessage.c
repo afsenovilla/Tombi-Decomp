@@ -3,8 +3,9 @@
 #include "TOBJ.H"
 extern unsigned char DAT_a, DAT_b, DAT_c, GAME_PLAYER_MODE, DAT_e;
 extern TObj *showMessageBox(int, int, int, int);
-extern void FUN_80018980(TObj *);
+extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
 
+/* Shows a message box once and holds the player until it closes. */
 void a00UnlayeredType0DShowMessage(TObj *o)
 {
     TObj *q;

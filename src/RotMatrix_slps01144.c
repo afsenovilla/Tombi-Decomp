@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libgte: builds a rotation matrix from three angles. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotMatrix\n.type RotMatrix,@function\nRotMatrix:\n"
 "	lh	$15,0($4)\n"

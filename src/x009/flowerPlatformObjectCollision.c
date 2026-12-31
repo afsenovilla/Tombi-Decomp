@@ -6,6 +6,7 @@
 extern short testCollisionSegmentsAtX(TObj *, short, short, unsigned char);
 extern int resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of a weapon or thrown object with a flower platform. */
 void flowerPlatformObjectCollision(TObj *o, TObj *e)
 {
     short t;

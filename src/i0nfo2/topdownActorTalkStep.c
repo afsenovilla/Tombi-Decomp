@@ -25,6 +25,7 @@ extern void setEventComplete(int, int);
 extern void spawnItemPickupObject(int);
 extern void printInfoMessage(int, int);
 
+/* The character turns to the player, talks and starts or completes its event. */
 void topdownActorTalkStep(TObj *o)
 {
     B12 v;

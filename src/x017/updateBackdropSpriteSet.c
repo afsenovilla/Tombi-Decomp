@@ -14,6 +14,7 @@ extern void AnimAdvance(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of a background sprite fixed to the camera. */
 void updateBackdropSpriteSet(TObj *o)
 {
     switch (o->b04) {

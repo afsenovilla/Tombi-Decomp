@@ -5,6 +5,7 @@
 extern unsigned short D_8009F200;
 
 
+/* Moves the player left or right at a fixed speed while the button is held. */
 void func_801106F8_slps01144(TObj *a)
 {
     TObj *o = a;

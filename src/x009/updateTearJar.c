@@ -11,6 +11,7 @@ extern int ObjCullRegister(TObj *);
 extern void stepTearJar(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the jar with which the player catches the flower tears. */
 void updateTearJar(TObj *o)
 {
     switch (o->b04) {

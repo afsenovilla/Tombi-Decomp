@@ -21,6 +21,7 @@ extern void AddPrim(void *, SPRT *);
 extern void AddDrawMode(int, int);
 extern void drawSpriteFrame(void *, int, short, unsigned short);
 
+/* Draws the points counter in the menu. */
 void subScreenDrawDigitsSprite(Obj *o, short x, short y)
 {
     int started = 0;

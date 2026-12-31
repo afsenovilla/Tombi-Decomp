@@ -8,4 +8,5 @@
 
 void _SsStart(s32 use_vsync);
 
+/* Psy-Q libsnd: starts the sound system's tick. */
 void SsStart(void) { _SsStart(1); }

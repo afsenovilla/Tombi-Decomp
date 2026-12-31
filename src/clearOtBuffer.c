@@ -6,6 +6,8 @@
 // Japanese version of PAL main0 80018154 (clearOtBuffer.c): 364 -> 268.
 extern char AREA_MODEL_DRAW_LIST[];
 extern void *memset(void *, int, int);
+
+/* Clears the draw list of the area's models. */
 void clearOtBuffer(void)
 {
     memset(AREA_MODEL_DRAW_LIST, 0, 0x10c);
@@ -15,6 +17,8 @@ void clearOtBuffer(void)
 // Japanese version of PAL main0 80018154 (clearOtBuffer.c): 364 -> 268.
 extern char AREA_MODEL_DRAW_LIST[];
 extern void *memset(void *, int, int);
+
+/* Clears the draw list of the area's models. */
 void clearOtBuffer(void)
 {
     memset(AREA_MODEL_DRAW_LIST, 0, 0x10c);
@@ -22,6 +26,8 @@ void clearOtBuffer(void)
 #else
 extern char AREA_MODEL_DRAW_LIST[];
 extern void *memset(void *, int, int);
+
+/* Clears the draw list of the area's models. */
 void clearOtBuffer(void)
 {
     memset(AREA_MODEL_DRAW_LIST, 0, 0x16c);

@@ -16,6 +16,7 @@ extern void playSFX(int id);
 extern void func_8001E910_slps01144(int a, int b);
 extern void playSFXWithNote(int a, int b);
 
+/* Step of the event list: moves the cursor, changes page and shows the description of an event. */
 int func_800EF048(Menu *m)
 {
     int pages;

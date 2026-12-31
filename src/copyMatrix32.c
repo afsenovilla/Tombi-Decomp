@@ -25,6 +25,7 @@ extern VEC3 D_8009C61C;
 
 void applyLighting(u8* self);
 
+/* Copies a 32-byte matrix. */
 void copyMatrix32(s32* src, s32* dst)
 {
     s32 a, b, c, d;

@@ -23,6 +23,8 @@ extern unsigned short D_800A7BA6[];
 extern unsigned char D_800A7C24[];
 extern void **D_800F0338[][3];
 
+/* The character turns to the player, talks and starts or completes its event; one of them raises the
+ * maximum vitality. */
 void func_800EEE10(TObj *o)
 {
     short f;

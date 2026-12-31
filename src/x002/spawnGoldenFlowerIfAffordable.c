@@ -7,6 +7,7 @@
 extern unsigned int D_8009C98C;
 extern void ObjSpawnType0(short, short, void *);
 
+/* Creates the golden flower if the player has enough points and does not have it yet. */
 void spawnGoldenFlowerIfAffordable(void)
 {
     Fix16 v[3];

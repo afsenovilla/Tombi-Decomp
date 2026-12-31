@@ -13,6 +13,7 @@ extern P *FUN_80018448(void);
 extern void FUN_80018980(void);
 extern void a00UnlayeredType0DShowMessage(TObj *);
 
+/* Controller of area 0 that shows an explanation the first time the player does a certain action. */
 void func_8013676C_slps01144(TObj *o)
 {
     P *p;
@@ -82,6 +83,7 @@ extern P *FUN_80018448(void);
 extern void FUN_80018980(void);
 extern void a00UnlayeredType0DShowMessage(TObj *);
 
+/* Controller of area 0 that shows an explanation the first time the player does a certain action. */
 void updateA00UnlayeredType0D(TObj *o)
 {
     P *p;

@@ -4,6 +4,8 @@
 extern int weaponOnHitGetResult(TObj *, char *, int);
 extern void spawnImpactEffect(int, int, int, int);
 extern void SfxPlay(int);
+
+/* Like resolveHitResultC, with other impacts and sounds. */
 int resolveHitResultD(TObj *o, char *q, int r)
 {
     int ret = 1;

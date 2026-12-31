@@ -9,6 +9,7 @@ typedef struct {
     unsigned short uv2; char p3[6]; unsigned short uv3; char p4[2];
 } FT4;
 
+/* Changes the texture position of a scenery model between two pictures. */
 void uvAnimBgModelFlip(TObj *o)
 {
     short n;

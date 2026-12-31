@@ -41,6 +41,7 @@ extern char *modelDrawG4(void *o, char *f, char *vtx, unsigned long *ot);
 #define gte_avsz3() __asm__ volatile ("nop;nop;.word 0x4b58002d")
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the flat triangles of the model. */
 static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -85,6 +86,7 @@ static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the textured triangles of the model. */
 static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -131,6 +133,7 @@ static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws a model by its eight primitive groups without lighting. */
 void drawModelUnlit(char *f, unsigned long *ot)
 {
     f = modelDrawFT3(f, f + 4, ot);
@@ -181,6 +184,7 @@ extern char *modelDrawG4(void *o, char *f, char *vtx, unsigned long *ot);
 #define gte_avsz3() __asm__ volatile ("nop;nop;.word 0x4b58002d")
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the flat triangles of the model. */
 static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -225,6 +229,7 @@ static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the textured triangles of the model. */
 static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -271,6 +276,7 @@ static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws a model by its eight primitive groups without lighting. */
 void drawModelUnlit(char *f, unsigned long *ot)
 {
     f = modelDrawFT3(f, f + 4, ot);

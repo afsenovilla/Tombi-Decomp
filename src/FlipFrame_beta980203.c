@@ -5,6 +5,9 @@
 extern unsigned short FRAME_BUFFER_INDEX;
 extern char *CURRENT_OT, *prev;
 extern void PutDispEnv(void *), PutDrawEnv(void *), f(void *), DrawOTag(void *), ClearOTagR(void *, int);
+
+/* Swaps the double buffer: sets up the display and draw environments, starts drawing the finished ordering
+ * table and clears the other one. */
 void FlipFrame(void)
 {
     int n = FRAME_BUFFER_INDEX ^ 1;

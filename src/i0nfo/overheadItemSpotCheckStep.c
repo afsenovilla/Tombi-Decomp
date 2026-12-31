@@ -1,15 +1,16 @@
 // FUNC 800ee0f0 380 I0NFO
 // MATCHING 800ee0f0 380
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o);
-extern void func_80026C50(int a, int b, int c);
-extern void func_8004D620(int a, int b);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_80026C50(int a, int b, int c); /* addItemToInventory */
+extern void func_8004D620(int a, int b); /* printInfoMessage */
 extern unsigned char D_8009D064[];
 extern unsigned char D_8009D0AA, D_8009D0C8, D_8009D0D0, D_8009D0D1;
 extern signed char PLAYER_SUBSTATE[], PLAYER_STEP[], D_800A60E4[];
 extern short OVERHEAD_ITEM_SPOT_KINDS[];
 extern void *OVERHEAD_ITEM_SPOT_ANIM;
 
+/* When the player touches the spot, checks if they have the item it needs and gives the prize. */
 void overheadItemSpotCheckStep(TObj *o)
 {
     int got;

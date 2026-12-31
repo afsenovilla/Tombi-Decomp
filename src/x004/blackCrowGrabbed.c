@@ -5,6 +5,7 @@ extern void spawnItemNotification(int, int);
 extern void AnimLoadDuration(TObj *);
 extern void *D_80134614[];
 
+/* Sets the collision box of the object. */
 static __inline__ void set_box(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -13,6 +14,7 @@ static __inline__ void set_box(TObj *o, short a, short b, short c, short d)
     o->box3 = d;
 }
 
+/* The player holds the black crow. */
 void blackCrowGrabbed(TObj *o)
 {
     switch (o->state) {

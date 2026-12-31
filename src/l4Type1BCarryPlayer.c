@@ -10,6 +10,8 @@ extern short D_1F80016A_S;
 extern short COS_TABLE[];
 extern void playerSetAnim(TObj *, int, int);
 extern int AnimAdvance(TObj *);
+
+/* Walks the player to the centre of the platform of l4Type1BArea0Update and moves them with it. */
 void func_8011F904(TObj *o)
 {
     TObj *g;
@@ -99,6 +101,8 @@ extern TObj PLAYER;
 extern short COS_TABLE[];
 extern void playerSetAnim(TObj *, int, int);
 extern int AnimAdvance(TObj *);
+
+/* Walks the player to the centre of the platform of l4Type1BArea0Update and moves them with it. */
 void l4Type1BCarryPlayer(TObj *o)
 {
     TObj *g;
@@ -188,6 +192,8 @@ extern TObj PLAYER;
 extern short COS_TABLE[];
 extern void playerSetAnim(TObj *, int, int);
 extern int AnimAdvance(TObj *);
+
+/* Walks the player to the centre of the platform of l4Type1BArea0Update and moves them with it. */
 void l4Type1BCarryPlayer(TObj *o)
 {
     TObj *g;

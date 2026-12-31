@@ -6,10 +6,12 @@
 
 extern void *D_80138ED8;
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern int AnimAdvance(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of an animated sprite that exists only before Phoenix Mountain is purified. The condition is not
+ * certain. */
 void updateL3Type39Object(TObj *o)
 {
     switch (o->b04) {

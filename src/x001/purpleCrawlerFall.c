@@ -7,9 +7,10 @@ extern short COLLISION_HIT_HEIGHT, COLLISION_HIT_SURFACE;
 extern void AnimLoadDuration(TObj *o);
 extern int AnimAdvance(TObj *o);
 extern short TileCollideAt(TObj *o, short x, short y);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void purpleCrawlerChooseStep(TObj *);
 
+/* The purple crawler lets go of the wall, turns upright and falls to the ground. */
 void purpleCrawlerFall(TObj *o)
 {
     int r;

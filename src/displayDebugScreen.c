@@ -1,13 +1,14 @@
 // FUNC 8001a0f0 844 MAIN0
 // MATCHING 8001a0f0 844
 // VERSION SLPS_01144 slps01144 80019DBC 844
-// Portado de psx_tomba (gamestate.c, displayDebugScreen); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, displayDebugScreen); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
 #if defined(VERSION_SLPS_01144)
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
+/* Draws the debug area select and handles its cursor and buttons. */
 void func_80019DBC(void)
 {
     scratchpad* scratch = PSX_SCRATCH;
@@ -134,6 +135,7 @@ void func_80019DBC(void)
 #include "common.h"
 #include "game.h"
 
+/* Draws the debug area select and handles its cursor and buttons. */
 void displayDebugScreen(void)
 {
     scratchpad* scratch = PSX_SCRATCH;

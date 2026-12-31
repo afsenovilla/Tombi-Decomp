@@ -11,9 +11,10 @@ extern unsigned short PLAYER_D_WHOLE;
 extern short NEG_SIN_TABLE[];
 extern short COS_TABLE[];
 extern unsigned char PLAYER_DRAW_DEPTH;
-extern void FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a coloured particle of spawnColorBurst. */
 void updateColorBurstParticle(TObj *o)
 {
     SVec *p = &SV(o, 0);

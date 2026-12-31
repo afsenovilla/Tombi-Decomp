@@ -9,11 +9,12 @@ typedef struct O {
 } O;
 extern O *BITTEN_OBJECT;
 extern void playerAirAccelerateX(void);
-extern void FUN_8001fd94(O *);
-extern void FUN_800eeb5c(O *, int);
+extern void FUN_8001fd94(O *); /* ObjAddVelY7E */
+extern void FUN_800eeb5c(O *, int); /* PlayerSetAnimIfChanged */
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* The player holds a bitten object of kind 0x18. */
 void playerBiteHoldType18(O *o)
 {
     short flag;

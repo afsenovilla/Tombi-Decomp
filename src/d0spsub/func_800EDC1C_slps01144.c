@@ -7,6 +7,7 @@ extern unsigned short D_8009EE4C[];
 #define CNT D_8009EE4C[0]
 extern void playSFX(int id);
 
+/* Moves the cursor over the item grid with the pad. */
 int func_800EDC1C(Menu *m)
 {
     unsigned short pad = JOYPAD_STATE;

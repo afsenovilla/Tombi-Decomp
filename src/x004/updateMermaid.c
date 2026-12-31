@@ -2,10 +2,11 @@
 // MATCHING 80129524 168
 #include "TOBJ.H"
 extern void initMermaid(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void stepMermaidTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the mermaid. */
 void updateMermaid(TObj *o)
 {
     switch (o->b04) {

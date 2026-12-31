@@ -61,6 +61,7 @@ s32 getSfxVabOffset(u16 id);
 
 extern BgmDef AREA_BGM_DEFS[];
 
+/* Takes a voice for a sound effect and starts it. */
 s16 keyOnSFX(s32 id)
 {
     s32 voice = allocSfxVoice(id);

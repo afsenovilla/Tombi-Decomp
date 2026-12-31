@@ -13,6 +13,8 @@ extern G PLAYER;
 extern signed char GAME_PLAYER_MODE[];
 extern Fix16 VIEW_CAMERA_Y_FIX;
 
+/* Camera mode 6 of the second table: follows the player inside the horizontal limits of the room and stops
+ * the player from leaving the screen. */
 void cameraModeHandler6B(S *o)
 {
     Fix16 *f;

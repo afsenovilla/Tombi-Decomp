@@ -6,6 +6,7 @@ extern unsigned short D_800124F8;
 extern void drawSpriteFrame(void *, int, int, int);
 extern void AddDrawMode(int, int);
 
+/* Draws the number of lives left. */
 void drawRaceHudLives(void *o, short x, short y)
 {
     int n;

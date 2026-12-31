@@ -9,6 +9,7 @@ extern int D_1F80015C;
 extern void func_80018550(TObj *o);
 extern void func_8001A87C_pcpx96084(TObj *o);
 
+/* Handler of a sprite of area 0 that is only drawn. */
 void func_800352D4_pcpx96084(TObj *o)
 {
     unsigned char b = o->b04;

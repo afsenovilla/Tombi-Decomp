@@ -9,6 +9,7 @@ extern void func_80030620(TObj *);
 extern void func_80030A68_slps01144(TObj *);
 extern void SfxPlay2(int, int);
 
+/* Runs the step of the player's magic effect (type 0x4E) by its subtype and plays its sound. */
 void func_80030CDC_slps01144(TObj *o)
 {
     switch (o->subtype) {
@@ -31,6 +32,8 @@ void playerEffect4EStepC(unsigned char *o);
 void playerEffect4EStepD(unsigned char *o);
 void playerEffect4EStepB(unsigned char *o);
 void SfxPlay2(int a, int b);
+
+/* Runs the step of the player's magic effect (type 0x4E) by its subtype and plays its sound. */
 void playerEffect4EDispatchA(unsigned char *o)
 {
     switch (o[3]) {

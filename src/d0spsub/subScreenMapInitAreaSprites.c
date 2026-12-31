@@ -24,6 +24,7 @@ extern Sprite SUBSCREEN_MAP_AREA_SPRITES[];
 extern void *MAP_AREA_SPRITE_ANIMS[];
 extern int D_1F8002EC;
 
+/* Creates the sprites that cover the areas of the map not discovered yet. */
 void subScreenMapInitAreaSprites(void)
 {
     int n = 0;

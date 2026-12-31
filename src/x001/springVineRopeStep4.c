@@ -10,6 +10,7 @@ typedef struct {
 
 extern void *SPRING_VINE_ANIMS;
 
+/* Shapes the rope of the spring vine in its step 4 (repeated bounces). */
 void springVineRopeStep4(TObj *o)
 {
 

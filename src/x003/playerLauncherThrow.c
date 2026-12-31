@@ -8,12 +8,14 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void playSFX(int);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* The launcher throws the player. */
 void playerLauncherThrow(TObj *o)
 {
     TObj *p = &PLAYER;

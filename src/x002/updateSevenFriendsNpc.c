@@ -8,6 +8,7 @@ extern void sevenFriendsGoodLuckTalk(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a character of the Seven Friends event who talks to the player. */
 void updateSevenFriendsNpc(TObj *o)
 {
     switch (o->b04) {

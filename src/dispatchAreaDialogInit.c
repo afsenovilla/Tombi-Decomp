@@ -52,6 +52,8 @@ typedef struct msgBox {
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/message", drawInfoMessageText);
 
 extern void func_801172C0(void), func_8011336C(void), func_80110AF0(void), func_8011074C(void), func_80111668(void);
+
+/* Runs the current area's handler for its scene and dialogue object. */
 void dispatchAreaDialogInit(void)
 {
     switch (GAME.selectedArea) {
@@ -120,6 +122,7 @@ typedef struct msgBox {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/message", drawInfoMessageText);
 
+/* Runs the current area's handler for its scene and dialogue object. */
 void dispatchAreaDialogInit(void)
 {
     switch (GAME.selectedArea) {

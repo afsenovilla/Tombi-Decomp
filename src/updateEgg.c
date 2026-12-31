@@ -18,6 +18,7 @@ extern int PLAYER_POS, DAT_800a604c, DAT_800a6050;
 
 typedef struct { int a, b, c; } V3;
 
+/* Handler of an egg, which breaks when hit and lets out what it holds. */
 void FUN_8012e1c0(TObj *o)
 {
     TObj *n;
@@ -127,6 +128,7 @@ extern int PLAYER_POS, DAT_800a604c, DAT_800a6050;
 
 typedef struct { int a, b, c; } V3;
 
+/* Handler of an egg, which breaks when hit and lets out what it holds. */
 void updateEgg(TObj *o)
 {
     TObj *n;

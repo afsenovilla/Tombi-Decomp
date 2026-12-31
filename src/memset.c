@@ -11,6 +11,7 @@ extern void (*D_8005B850[2])(void);
 
 extern void (*D_8006F59C[])();
 
+/* C library: fills a block of memory with a byte. */
 void *memset(u_char *p, u_char c, int n) {
     u_char *s;
 

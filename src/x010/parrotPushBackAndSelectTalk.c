@@ -8,6 +8,7 @@ extern void *D_801322F0[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 
+/* The parrot pushes the player back and chooses what to say by the state of the events. */
 void parrotPushBackAndSelectTalk(TObj *o)
 {
     unsigned char s = o->state;

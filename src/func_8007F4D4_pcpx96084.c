@@ -6,6 +6,8 @@
 typedef struct O { char p0[6]; unsigned char s; char p1[5]; unsigned char t; char p2[0x94 - 13]; struct O *next; } O;
 extern void func_8007F548(O *);
 extern void func_8007F8A4(O *);
+
+/* Runs the step where the biting plant sways at rest, on its three parts. */
 void func_8007F4D4_pcpx96084(O *o)
 {
     int i;

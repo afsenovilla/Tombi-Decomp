@@ -30,6 +30,8 @@ extern void applyItemEffect(int d, void *arg, short x, short y, int flag);
     b->cnt[0] = 1;                       \
     b->cnt[1] = 1;
 
+/* Changes the shape of the object step by step, like a spring, and applies an item's effect. The object it
+ * belongs to is not certain. */
 void villagerNpcSpringMotion(TObj *o)
 {
     E *e = (E *)&o->wb4;
@@ -153,6 +155,8 @@ extern void applyItemEffect(void *d, void *arg, short x, short y, int flag);
     b->cnt[0] = 1;                       \
     b->cnt[1] = 1;
 
+/* Changes the shape of the object step by step, like a spring, and applies an item's effect. The object it
+ * belongs to is not certain. */
 void villagerNpcSpringMotion(TObj *o)
 {
     E *e = (E *)&o->wb4;

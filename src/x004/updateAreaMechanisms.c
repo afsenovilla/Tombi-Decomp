@@ -18,6 +18,7 @@ extern int stepAreaSwitchB(TObj *);
 extern void stepAreaRotatingPart(TObj *);
 extern void stepAreaEventDoor(TObj *);
 
+/* Handler of the switches, doors and moving parts of the area. */
 void updateAreaMechanisms(TObj *o)
 {
     int r;

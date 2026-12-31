@@ -29,6 +29,7 @@ extern unsigned char D_800A60A3;
 extern unsigned char D_800A60FA[];
 extern unsigned short D_800A60FC[];
 
+/* Sets up the player on entering a room seen from above, with their shadow and companion. */
 void overheadPlayerInit(TObj *o)
 {
     TObj *p;
@@ -126,6 +127,7 @@ extern unsigned char D_800A60A3;
 extern unsigned char D_800A60FA[];
 extern unsigned short D_800A60FC[];
 
+/* Sets up the player on entering a room seen from above, with their shadow and companion. */
 void overheadPlayerInit(TObj *o)
 {
     TObj *p;

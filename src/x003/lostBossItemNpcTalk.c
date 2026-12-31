@@ -24,18 +24,20 @@ static void *D_80138FD8[7] = {
     D_801394E0, D_801394E8, D_801394F8,
 };
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void AnimAdvance(TObj *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_80026e0c(int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* Conversation with the character who has lost something of his boss and asks the player to find it. */
 void lostBossItemNpcTalk(TObj *o)
 {
     int m, n;

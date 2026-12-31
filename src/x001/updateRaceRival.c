@@ -19,6 +19,7 @@ void raceRivalFinish(TObj *o);
 void raceRivalIdleWander(TObj *o);
 void raceRivalHopAway(TObj *o);
 
+/* Handler of the race rival: wait, run, climb, fall and reach the goal. */
 void updateRaceRival(TObj *o)
 {
     int d;

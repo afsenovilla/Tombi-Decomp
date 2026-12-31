@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 
+/* Returns the kind of contact with a wall or a slope, from the collision flags. */
 int playerGetWallContactKind(TObj *o)
 {
     int r = 0;
@@ -44,6 +45,7 @@ int playerGetWallContactKind(TObj *o)
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 
+/* Returns the kind of contact with a wall or a slope, from the collision flags. */
 int playerGetWallContactKind(TObj *o)
 {
     int r = 0;

@@ -3,6 +3,7 @@
 #include "gamestate.h"
 typedef struct { char p[3]; unsigned char b3; int d4; } S;
 
+/* Links the model data of the area with its second block, only in section 1. */
 void linkAreaModelBlock(S *a, S *b)
 {
     if (GAME.selectedSection == 1) {

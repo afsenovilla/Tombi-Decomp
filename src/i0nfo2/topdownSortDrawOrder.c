@@ -21,6 +21,7 @@ extern signed char PLAYER_DRAW_DEPTH;
 #define PI_O3 
 #define PI_O4 
 
+/* Sorts the player and the characters by height on the screen, so that the ones in front are drawn last. */
 void topdownSortDrawOrder(void)
 {
     TObj *list[64];

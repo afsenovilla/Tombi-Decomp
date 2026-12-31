@@ -7,6 +7,7 @@ extern unsigned short GAME, AREA_VARIANT, GAME_SELECTED_SECTION;
 extern unsigned char *PTR_DAT_80077b64[];
 extern char *TASK_C;
 
+/* Chooses the play mode of the current area and section. */
 void setAreaModeFromSection(void)
 {
     unsigned char *row = PTR_DAT_80077b64[GAME];
@@ -20,6 +21,7 @@ extern unsigned short GAME, AREA_VARIANT, GAME_SELECTED_SECTION;
 extern unsigned char *PTR_DAT_80077b64[];
 extern char *TASK_C;
 
+/* Chooses the play mode of the current area and section. */
 void setAreaModeFromSection(void)
 {
     unsigned char *row = PTR_DAT_80077b64[GAME + AREA_VARIANT];

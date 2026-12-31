@@ -13,6 +13,7 @@ extern TObj *showMessageBoxDirect(int, int, Fix16 *);
 /* do-while(0) macro: its loop notes end the sched block, so the a0 copy stays after the stores */
 #define SET_ANIM(o, a) do { (o)->anim = (a); AnimLoadDuration(o); } while (0)
 
+/* The pig with shield and spear shouts "Hongagaaa!". */
 void shieldSpearPigHongagaaaShout(TObj *o)
 {
     TObj *p;

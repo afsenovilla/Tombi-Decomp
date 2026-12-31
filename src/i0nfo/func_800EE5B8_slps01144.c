@@ -3,6 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 
+/* Hides the character. */
 void func_800EE5B8(TObj *o)
 {
     o->visible = 0;

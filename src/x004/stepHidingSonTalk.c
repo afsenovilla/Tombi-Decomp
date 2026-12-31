@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern void hidingSonTalk(TObj *);
 
+/* Runs the conversation with the son who plays hide-and-seek. */
 void stepHidingSonTalk(TObj *o)
 {
     switch (o->step) {

@@ -3,8 +3,9 @@
 #include "TOBJ.H"
 extern short COS_TABLE[];
 extern short NEG_SIN_TABLE[];
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 
+/* Creates the 32 pieces of a broken block. */
 void spawnBreakableBlockDebris(short x, short y, int z)
 {
     int i;

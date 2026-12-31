@@ -18,6 +18,7 @@ extern void *D_8012EA04[];
 extern unsigned char PLAYER;
 extern char MOVE_TABLE_3[], D_80077D30[];
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short blocked(TObj *o)
 {
     int d;
@@ -28,6 +29,7 @@ static __inline__ short blocked(TObj *o)
     return probeWallAt(o, o->h->p.whole + d, o->y.p.whole, o->animFrame) != 0;
 }
 
+/* Checks if the player has left the flower's place. */
 static __inline__ short leave(TObj *o)
 {
     if (o->wb4 == 3) {
@@ -36,6 +38,7 @@ static __inline__ short leave(TObj *o)
     return o->wb4 != GV2.bb1;
 }
 
+/* The red flower runs after the player. */
 void redFlowerChase(TObj *o)
 {
     short f;

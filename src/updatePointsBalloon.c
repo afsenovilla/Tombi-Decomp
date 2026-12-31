@@ -27,10 +27,11 @@ static short *D_80138630[5] = {
     (short *)D_801385E8,
 };
 extern int ObjCullRegister(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
 #define g ((G2 *)e)
 
+/* Handler of the number that shows the points just won. */
 void updatePointsBalloon(TObj *o)
 {
     E *e;

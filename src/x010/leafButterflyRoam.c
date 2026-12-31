@@ -6,9 +6,10 @@
 typedef struct { unsigned short a, b; } T4;
 extern T4 D_8012F398[];
 extern int Rand(void);
-extern int FUN_8001fec0(TObj *);
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern short MulNegSinScaled(int, short);
 
+/* Keeps the object below the upper limit of its place. */
 static __inline__ void lo(TObj *o, TObj *e)
 {
     short y = e->y.p.whole;
@@ -19,6 +20,7 @@ static __inline__ void lo(TObj *o, TObj *e)
     }
 }
 
+/* Keeps the object above the lower limit of its place. */
 static __inline__ void hi(TObj *o, TObj *e)
 {
     short y = e->y.p.whole;
@@ -29,6 +31,7 @@ static __inline__ void hi(TObj *o, TObj *e)
     }
 }
 
+/* Keeps the object below the top of the parent's box and starts its movement again. */
 static __inline__ void lo0(TObj *o, TObj *e)
 {
     short y = e->y.p.whole;
@@ -40,6 +43,7 @@ static __inline__ void lo0(TObj *o, TObj *e)
     }
 }
 
+/* Keeps the object above the bottom of the parent's box and starts its movement again. */
 static __inline__ void hi0(TObj *o, TObj *e)
 {
     short y = e->y.p.whole;
@@ -55,6 +59,7 @@ static __inline__ void hi0(TObj *o, TObj *e)
 #define HI(e) hi(o, e)
 #define MOVE() o->h->raw = o->d30 + hx; o->y.raw = o->d34 + ey
 
+/* The leaf butterfly flies around at random inside its area. */
 void leafButterflyRoam(TObj *o)
 {
     TObj *e = (TObj *)o->d90;

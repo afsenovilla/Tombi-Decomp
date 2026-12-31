@@ -11,6 +11,7 @@ extern void AnimLoadDuration(TObj *);
 extern void playerLauncherTurnToward(TObj *, int, int);
 extern int playerLauncherCheckCatch(TObj *);
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     unsigned short t;
@@ -24,6 +25,7 @@ static __inline__ int near(TObj *o)
     return t <= lim - 0x10;
 }
 
+/* The object that launches the player follows them with its head and tries to catch them. */
 void playerLauncherAim(TObj *o)
 {
     switch (o->state) {

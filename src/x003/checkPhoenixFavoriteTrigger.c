@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 
 
+/* Starts the end of event 0xAB when its count reaches 5. */
 void checkPhoenixFavoriteTrigger(TObj *o)
 {
     if (GCD.bce4f != 0xff && GCD.bd0e6 >= 5) {

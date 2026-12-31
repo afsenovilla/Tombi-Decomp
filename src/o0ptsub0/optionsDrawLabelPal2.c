@@ -6,6 +6,7 @@ extern char OPTIONS_PAL2_GLYPH_PALETTES[];
 extern int OPTIONS_STRINGS[];
 extern void titleDrawString(MenuItem *m, int a, int b, int c);
 
+/* Draws a text of the options screens with the third palette. */
 void optionsDrawLabelPal2(short x, short y, int i)
 {
     MenuItem m;

@@ -10,6 +10,7 @@ typedef struct {
 extern T80022FC8 D_800A24A0[];
 extern short func_80099B30(int, int, int, int, int, int, int);
 
+/* Plays a sound effect of a bank in a voice. */
 short func_80022FC8_pcpx96084(int a, int b, short c)
 {
     short (*tab)[4] = D_800A24A0[a].tab;

@@ -20,6 +20,7 @@ extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern void FUN_80027c74(S *o);
 extern void func_8002795C(S *o);
 
+/* Camera mode 3: straightens the tilt and follows the player in both axes until it has caught up. */
 void func_8002A0FC(S *o)
 {
     short v;
@@ -65,6 +66,7 @@ extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern void cameraFollowPlayerX(S *o);
 extern void cameraFollowPlayerY(S *o);
 
+/* Camera mode 3: straightens the tilt and follows the player in both axes until it has caught up. */
 void cameraModeHandler3(S *o)
 {
     short v;

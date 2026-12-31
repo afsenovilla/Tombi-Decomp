@@ -2,6 +2,7 @@
 // AS.PCPX_96084 gnu
 #if defined(VERSION_PCPX_96084)
 // PrePre 8 version: JP C of src/RotMatrixX_slps01144.c (RotMatrixX) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: rotates a matrix around the X axis. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotMatrixX\n.type RotMatrixX,@function\nRotMatrixX:\n"
 "	addu	$15,$4,$0\n"

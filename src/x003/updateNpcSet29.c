@@ -4,6 +4,7 @@
 extern void spawnNpcSet29(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates a group of characters of area 3. */
 void updateNpcSet29(TObj *o)
 {
     switch (o->b04) {

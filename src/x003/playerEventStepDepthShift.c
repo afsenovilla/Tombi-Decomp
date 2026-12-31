@@ -5,9 +5,10 @@
 extern TObj *PLAYER_EXT;
 extern int GAME[];
 extern unsigned char GAME_DISABLE_SELECT_MENU, GVARS_PLAYER_LANDED;
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Event step: the player moves in depth to another plane. */
 void playerEventStepDepthShift(TObj *o)
 {
     unsigned char t;

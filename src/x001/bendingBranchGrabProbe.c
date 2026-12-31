@@ -11,6 +11,7 @@ typedef struct {
     unsigned short ea;
 } P;
 
+/* Checks if the player can grab a bending branch, and hangs them from it. */
 void bendingBranchGrabProbe(P *o, TObj *e)
 {
     if (e->subtype == 6
@@ -36,6 +37,7 @@ typedef struct {
     unsigned short ea;
 } P;
 
+/* Checks if the player can grab a bending branch, and hangs them from it. */
 void bendingBranchGrabProbe(P *o, TObj *e)
 {
     if (e->subtype == 6

@@ -8,6 +8,7 @@ typedef struct { unsigned short a; unsigned short pad[0x118]; unsigned short bit
 extern unsigned short AREA_SECTION_COUNTS[];
 extern S GAME_SELECTED_SECTION;
 
+/* Tells whether something of the current section was already done. */
 int testSectionFlagBit(int n)
 {
     int i;
@@ -25,6 +26,7 @@ typedef struct { unsigned short a; unsigned short pad[0x118]; unsigned short bit
 extern unsigned short AREA_SECTION_COUNTS[];
 extern S GAME_SELECTED_SECTION;
 
+/* Tells whether something of the current section was already done. */
 int testSectionFlagBit(int n)
 {
     int i;

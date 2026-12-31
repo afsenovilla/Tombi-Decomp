@@ -10,6 +10,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Returns the horizontal offset that corresponds to the camera's current angle. */
 s16 getScrollOffsetX(void)
 {
     s32 x = D_800A38DC;
@@ -29,6 +30,7 @@ s16 getScrollOffsetX(void)
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Returns the horizontal offset that corresponds to the camera's current angle. */
 s16 getScrollOffsetX(void)
 {
     s32 x = D_800A38DC;

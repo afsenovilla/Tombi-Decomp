@@ -11,6 +11,7 @@ extern void *D_8011FA60[];
 void ObjListPush_1F80022C(TObj *o);
 void freeObjectLayer7(TObj *o);
 
+/* Handler of a background sprite that moves slower than the camera, by its depth. */
 void func_8011AA34_slps01144(TObj *o)
 {
     short x;

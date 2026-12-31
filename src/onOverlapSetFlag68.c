@@ -1,6 +1,7 @@
 // FUNC 80048d8c 220 MAIN0
 // MATCHING 80048d8c 220
 #include "TOBJ.H"
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *o, TObj *e)
 {
     if ((unsigned short)(o->d->p.whole - e->d->p.whole + 45) > 90)
@@ -11,6 +12,8 @@ static __inline__ short hit(TObj *o, TObj *e)
         return 1;
     return 0;
 }
+
+/* Marks the second object as touched when the two boxes overlap. */
 void onOverlapSetFlag68(TObj *o, TObj *e)
 {
     if (hit(o, e)) {

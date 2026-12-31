@@ -8,6 +8,7 @@ extern short objectBoxOverlapSideFacing(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 extern unsigned char DEBUG_INVINCIBLE;
 
+/* Contact of the player with the flying bug: the player bites it or gets hurt. */
 void flyingBugContact(unsigned char *a, unsigned char *b)
 {
     short r = objectBoxOverlapSideFacing(a, b);

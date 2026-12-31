@@ -1,13 +1,14 @@
 // FUNC 800ecf18 192 I0NFO
 // MATCHING 800ecf18 192
 #include "TOBJ.H"
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern signed char D_8009C93F[];
 extern signed char D_8009C942[];
 extern signed char PLAYER_SUBSTATE;
 extern signed char PLAYER_STEP;
 extern signed char D_800A60E4[];
 
+/* The character waits until the message closes and gives control back to the player. */
 void overheadActorWaitMessageStep(TObj *o)
 {
     TObj *p;

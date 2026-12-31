@@ -8,11 +8,13 @@ extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_A;
 
+/* Moves the player a little away from what they climb. */
 static __inline__ void turn(TObj *o)
 {
     Fix16 *p = o->h; int t = o->animFrame & 1; int h = p->p.whole; if (t) t = h + 0x10; else t = h - 0x10; p->p.whole = t;
 }
 
+/* Makes the player let go of the object they climb and jump, to the side of the held direction. */
 void playerClimbJumpOff(TObj *o)
 {
     volatile unsigned short *k;

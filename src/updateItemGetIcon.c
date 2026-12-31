@@ -40,6 +40,7 @@ typedef struct P {
     short wac;
 } P;
 
+/* Handler of the icon shown over the player when they obtain an item: appears, rises and goes away. */
 void func_8002C808(TObj *o)
 {
     P *p;
@@ -137,6 +138,7 @@ typedef struct P {
     short wac;
 } P;
 
+/* Handler of the icon shown over the player when they obtain an item: appears, rises and goes away. */
 void updateItemGetIcon(TObj *o)
 {
     P *p;

@@ -11,6 +11,8 @@ extern void AnimLoadDuration(TObj *);
 extern void func_8001A87C_pcpx96084(TObj *);
 extern void *D_80014000[];
 extern int DAT_1f8002d4[];
+
+/* Handler of the object of area 0 that throws out Koma pigs. */
 void func_80032C58_pcpx96084(TObj *o)
 {
     unsigned char s = o->b04;

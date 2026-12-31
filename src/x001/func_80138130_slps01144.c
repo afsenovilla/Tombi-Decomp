@@ -10,6 +10,7 @@ extern unsigned int D_8009E52C;
 extern unsigned short D_800A7B8E;
 extern Fix16 *PLAYER_H;
 
+/* Checks if the player stands in front of a character and presses the talk button. */
 int func_80138130_slps01144(unsigned char *o)
 {
     int r = 0;

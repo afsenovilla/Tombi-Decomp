@@ -6,6 +6,8 @@
 #include "game.h"
 
 
+/* Returns 1 when the player's current step is one of a fixed list. What the list stands for is not
+ * certain. */
 s16 isPlayerStateRestricted(void)
 {
     s16 r = 0;

@@ -7,6 +7,7 @@
 typedef struct { TObj t; char c0[0x18]; short we8; short wea; } PO;
 extern short GRAB_POINT_OFFSET;
 
+/* Tells whether the player's hand is inside a box and stores where to hang from. */
 int probeGrabPointInBoxA(PO *o, TObj *e)
 {
     short d, ad, t;
@@ -35,6 +36,7 @@ int probeGrabPointInBoxA(PO *o, TObj *e)
 typedef struct { TObj t; char c0[0x1c]; short we8; short wea; } PO;
 extern short GRAB_POINT_OFFSET;
 
+/* Tells whether the player's hand is inside a box and stores where to hang from. */
 int probeGrabPointInBoxA(PO *o, TObj *e)
 {
     short d, ad, t;
@@ -62,6 +64,7 @@ int probeGrabPointInBoxA(PO *o, TObj *e)
 typedef struct { TObj t; char c0[0x28]; short we8; short wea; } PO;
 extern short GRAB_POINT_OFFSET;
 
+/* Tells whether the player's hand is inside a box and stores where to hang from. */
 int probeGrabPointInBoxA(PO *o, TObj *e)
 {
     short d, ad, t;

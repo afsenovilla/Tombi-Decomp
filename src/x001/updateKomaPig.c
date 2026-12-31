@@ -26,6 +26,7 @@ extern void func_8012CA08(TObj *);
 extern void func_8012CB78(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the Koma pig in area 0: start by variant, normal states, hit, held and thrown. */
 void func_8012EFC4(TObjX *e)
 {
     TObj *o = &e->o;
@@ -185,6 +186,7 @@ extern void komaPigDefeated(TObj *);
 extern void komaPigGrabbedB(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the Koma pig in area 0: start by variant, normal states, hit, held and thrown. */
 void updateKomaPig(TObjX *e)
 {
     TObj *o = &e->o;

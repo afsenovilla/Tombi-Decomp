@@ -18,6 +18,7 @@ unsigned char *allocObjectLayer7(void);
 void areaMode6Tick(void);
 extern unsigned char *TASK_C;
 #define G TASK_C
+/* Area task, mode 6: sets the area up on its first call, then runs areaMode6Tick every frame. */
 void cutsceneAreaHandler(void)
 {
     unsigned char *e;

@@ -13,6 +13,7 @@ extern void playerLauncherSwing(TObj *);
 extern void playerLauncherThrow(TObj *);
 extern void playerLauncherPullPlayer(TObj *);
 
+/* Runs the current step of the launcher: wait, aim, grab, swing, throw and pull. */
 void stepPlayerLauncher(TObj *o)
 {
     switch (o->step) {

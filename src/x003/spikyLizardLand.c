@@ -2,11 +2,12 @@
 // MATCHING 80125834 376
 #include "spad.h"
 #include "TOBJ.H"
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 extern void AnimLoadDuration(TObj *);
 extern void *D_80139578;
 extern unsigned char SPIKY_LIZARD_ANIM_BOXES[];
 
+/* The spiky lizard gets up after it reaches the ground. */
 void spikyLizardLand(TObj *o)
 {
     unsigned char *p;

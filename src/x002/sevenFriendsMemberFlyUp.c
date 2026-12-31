@@ -4,6 +4,7 @@
 extern void *D_8009F32C[];
 extern void sevenFriendsMemberSetAnim(void *, int, int);
 
+/* One of the seven friends waits and then flies up out of the screen. */
 void sevenFriendsMemberFlyUp(TObj *o)
 {
     void *e = D_8009F32C[o->subtype];

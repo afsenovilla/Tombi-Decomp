@@ -49,6 +49,7 @@ typedef struct { unsigned char pad[0x28]; unsigned short w28, w2a, w2c, w2e; } Q
         }                                                    \
     }
 
+/* Step 0 of the player: stands still. */
 void func_800F13F0(TObj *o)
 {
     unsigned char c;
@@ -304,6 +305,7 @@ typedef struct { unsigned char pad[0x28]; unsigned short w28, w2a, w2c, w2e; } Q
         }                                                    \
     }
 
+/* Step 0 of the player: stands still. */
 void playerStepIdle(TObj *o)
 {
     unsigned char c;

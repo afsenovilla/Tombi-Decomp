@@ -13,12 +13,13 @@ static void *D_80122BF8[7] = {
     D_80122C38, D_80122C40, D_80122C48, D_80122C7C,
     D_80122CB0, D_80122CE4, D_80122CF4,
 };
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_80018ca4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern short FUN_8005e420(int, int); /* GetClut */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a sprite of the far background. */
 void updateBackdropSprite(TObj *o)
 {
     switch (o->b04) {

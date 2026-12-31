@@ -2,15 +2,16 @@
 // MATCHING 80121870 492
 #include "TOBJ.H"
 extern unsigned int GAME_PLAYER_AP;
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void a00ApBox50kShowRequiredAp(TObj *);
 extern void setEventStarted(int, int, int);
 extern int setEventComplete(int, int);
 extern void a00ApBox50kHideDigits(TObj *);
 extern void a00ApBox50kSparkle(TObj *);
 extern void a00ApBox50kReward(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of the 50,000 AP box of area 0: shows the points needed, opens and gives its prizes. */
 void updateA00ApBox50k(TObj *o)
 {
     unsigned char s = o->b04;

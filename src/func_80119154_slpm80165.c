@@ -6,6 +6,7 @@
 extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a solid object that does not move. */
 void func_80119610(TObj *o)
 {
     switch (o->b04) {

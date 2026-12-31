@@ -1,8 +1,8 @@
 // FUNC 8011a418 548 X000
 // MATCHING 8011a418 548
 #include "TOBJ.H"
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern TObj *allocObjectLayer2(void);
 extern unsigned short TICK_COUNT;
 extern unsigned short PLAYER_D_WHOLE;
@@ -15,6 +15,7 @@ static void *DAT_8013b214[4] = {
     D_8013BA48, D_8013BA80, D_8013BA88, D_8013BA90,
 };
 
+/* Step of an object of area 0 that throws out a Koma pig when the player comes near. */
 void a00KomaPigSpawnerStep(TObj *o)
 {
     TObj *n;

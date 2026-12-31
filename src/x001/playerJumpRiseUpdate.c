@@ -5,6 +5,7 @@ extern volatile unsigned short PAD_PRESSED[];
 extern unsigned short BUTTON_MASK_B;
 extern void playerSetJumpRiseVelocity(void);
 
+/* Makes the jump higher while the jump button is held. */
 void playerJumpRiseUpdate(unsigned char *o)
 {
     unsigned short u;

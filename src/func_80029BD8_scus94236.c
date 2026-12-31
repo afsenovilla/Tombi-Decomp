@@ -12,6 +12,8 @@ extern signed char GAME_PLAYER_MODE;
 extern unsigned char GAME_FADE_SCREEN_CONTROL;
 extern short GAME_SELECTED_SPAWN_POINT;
 
+/* Starts a change of place through a door or an object, unless the player is hurt or a fade is running.
+ * Returns 1 if it starts. */
 int func_80029BD8_scus94236(O *o, char x, unsigned char y)
 {
     char *p = &GAME_DISABLE_SELECT_MENU;

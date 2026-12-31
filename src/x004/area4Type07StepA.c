@@ -10,6 +10,7 @@ extern void *BITING_PLANT_ANIMS[];
 extern unsigned short SPAWN_AXIS_SWAP;
 extern void playSFX(int);
 
+/* Checks if the object is near the player or the camera. */
 static __inline__ int nearCam(TObj *o)
 {
     short dv;
@@ -19,6 +20,7 @@ static __inline__ int nearCam(TObj *o)
     return (unsigned short)(o->h->p.whole - *(unsigned short *)0x1F80016A + 16) < 33;
 }
 
+/* A hanging chain part swings after the player lets go of it. The exact case is not certain. */
 void area4Type07StepA(TObj *o)
 {
     V3S *a = (V3S *)&o->wb4;

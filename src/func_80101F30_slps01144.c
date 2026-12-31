@@ -22,6 +22,7 @@ extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern int func_80056C34_slps01144(TObj *, int);
 extern void func_800EFDF8(TObj *, int);
 
+/* Lowers the horizontal speed towards zero. */
 static __inline__ void dampVelX(TObj *o)
 {
     short v = o->velX;
@@ -34,6 +35,7 @@ static __inline__ void dampVelX(TObj *o)
     }
 }
 
+/* Plays the sound of the landing under the water, once. */
 static __inline__ void landSfx(TObj *o)
 {
     if (GCD.bcf06 && o->subtype != 1) {
@@ -42,6 +44,7 @@ static __inline__ void landSfx(TObj *o)
     }
 }
 
+/* Chooses the next step by the kind of object that the player has bitten. */
 static __inline__ void bittenKind(TObj *o)
 {
     switch (GAME_BITTEN_JUMP_KIND) {
@@ -59,6 +62,7 @@ static __inline__ void bittenKind(TObj *o)
     }
 }
 
+/* Player step: flies through the air pushed by the wind, and can bite. */
 void func_80101F30_slps01144(TObj *o)
 {
     switch (o->state) {

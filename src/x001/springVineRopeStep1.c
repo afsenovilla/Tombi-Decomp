@@ -12,6 +12,7 @@ extern void *SPRING_VINE_ANIMS[];
 #define c ((V8011AEFC *)((char *)o + 0xc4))
 #define d ((V8011AEFC *)((char *)o + 0xcc))
 
+/* Shapes the rope of the spring vine while it is grabbed. */
 void springVineRopeStep1(TObj *o)
 {
     TObj *p;

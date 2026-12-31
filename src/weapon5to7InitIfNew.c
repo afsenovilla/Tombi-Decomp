@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Sets up a weapon of types 5 to 7 that has just been created. No caller found. */
 void weapon5to7InitIfNew(u8* self)
 {
     if (self[6] == 0) {

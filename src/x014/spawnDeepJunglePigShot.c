@@ -4,6 +4,7 @@
 
 extern TObj *allocObjectLayer2(void);
 
+/* Creates a shot of the Evil Pig of the jungle. */
 int spawnDeepJunglePigShot(TObj *o, unsigned char sub, unsigned char k)
 {
     TObj *n = allocObjectLayer2();

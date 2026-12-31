@@ -1,6 +1,6 @@
 // FUNC 80021478 588 MAIN0
 // MATCHING 80021478 588
-// Portado de psx_tomba (drawutil.c, drawNowLoadingSprite); licencia MIT del proyecto original.
+// Ported from psx_tomba (drawutil.c, drawNowLoadingSprite); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -25,6 +25,7 @@ void drawNowLoadingSprite(int x, int y, short sprt_id, short tpage, short arg4);
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/render/drawutil", drawUiSprite);
 
+/* Draws one sprite of the loading picture, growing and shrinking with a sine. */
 void drawNowLoadingSprite(int x, int y, short sprt_id, short tpage, short arg4)
 {
     int pad;

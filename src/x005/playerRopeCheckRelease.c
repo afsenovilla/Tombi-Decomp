@@ -11,6 +11,7 @@ extern short probeCollisionAtDepthB(PO *, int, int);
 extern void SfxPlay3(int, int);
 extern short ObjTileCollide(PO *, int, int);
 
+/* Checks the condition to let go. */
 static __inline__ short cond(PO *o)
 {
     int v = 0;
@@ -20,6 +21,7 @@ static __inline__ short cond(PO *o)
     return v;
 }
 
+/* Lets go of the rope with the jump button, or when the player reaches the ground. */
 void playerRopeCheckRelease(PO *o)
 {
     int one, s;

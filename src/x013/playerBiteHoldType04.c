@@ -25,6 +25,7 @@ extern void spawnImpactEffect(int, int, int, int);
         o->state = 2;                                                   \
     } while (0)
 
+/* The player holds a bitten object of kinds 4 or 0x29. */
 void playerBiteHoldType04(TObj *o)
 {
     short hit;

@@ -16,6 +16,7 @@ extern int ObjCullRegister(TObj *);
 extern void func_801237A0_slps01144(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a death fruit: hangs, falls, is caught and counted. */
 void func_8012397C_slps01144(TObj *o)
 {
     int t = o->b04;

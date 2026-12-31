@@ -19,16 +19,17 @@ static unsigned *D_80133B84[5] = {
     (unsigned *)D_80133D68, (unsigned *)D_80133D8C, (unsigned *)D_80133DB0, (unsigned *)D_801341E0,
     (unsigned *)D_80134398,
 };
-extern int FUN_8001f9e0(void);
+extern int FUN_8001f9e0(void); /* Rand */
 extern void applyFrameVelocityY(TObj *);
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern void komaPigAnimAdvanceX04(TObj *);
 extern int komaPigCheckLanded(TObj *);
 extern int komaPigCheckWall(TObj *);
 extern unsigned char enemyPickActionByPlayerDistance(TObj *);
 extern int AnimAdvanceWithBox(TObj *);
 
+/* The Koma pig rests for a while. */
 void komaPigIdle(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

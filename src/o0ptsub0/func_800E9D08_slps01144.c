@@ -15,6 +15,7 @@ extern void func_8001E910(int a, int b); /* playSFXAndSetNote */
 extern void func_8001DAF0(void); /* updateSound */
 extern void optionsMenuDraw(int);
 
+/* Step of the options screen: sound, stereo, vibration, buttons and screen position. Returns 1 on leaving. */
 int func_800E9D08(void)
 {
     unsigned short b;

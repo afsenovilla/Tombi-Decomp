@@ -9,6 +9,7 @@ extern void SetTransMatrix(void *);
 extern void FUN_80120280(int, int);
 extern void drawModelUnlit(int, int);
 
+/* Draws every model of the area with the camera's matrix. */
 void drawAreaModelList(void)
 {
     char pad;

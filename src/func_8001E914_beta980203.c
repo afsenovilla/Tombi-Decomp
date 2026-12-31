@@ -48,6 +48,7 @@ extern int CdControlB(int, int, int);
 extern void exitTask(void);
 extern void ThreadWaitFrames(int);
 
+/* Psy-Q libpress: waits for, or checks, the end of the decoder's input. */
 void func_8001E914_beta980203(void)
 {
     int k;

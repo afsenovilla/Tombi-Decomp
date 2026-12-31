@@ -3,6 +3,7 @@
 #include "gv6.h"
 #include "TOBJ.H"
 
+/* Sets where the weapon aims from the pad: ahead, up or in between. */
 void setWeaponAimFromPad(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;

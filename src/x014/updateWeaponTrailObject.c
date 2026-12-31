@@ -7,13 +7,14 @@ extern int SPR_DATA[];
 extern unsigned short PLAYER_ANIM_FRAME;
 typedef struct G { char p0; unsigned char b1; char p1[0xf - 2]; unsigned char b0f; } G;
 extern G PLAYER;
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void weaponTrailFollowStep(TObj *);
 extern void weaponTrailOrbitStep(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the trail of a weapon. */
 void updateWeaponTrailObject(TObj *o)
 {
     unsigned char s = o->b04;

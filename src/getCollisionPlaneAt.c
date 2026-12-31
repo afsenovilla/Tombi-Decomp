@@ -15,6 +15,7 @@ extern unsigned char *D_8007B55C[];
 extern char *WHM_DATA[];
 #define M960 D_8009C960h
 
+/* Chooses the collision plane for a position, by area, section and height. */
 char *getCollisionPlaneAt(short x, short y)
 {
     XY *t;

@@ -35,6 +35,8 @@ extern void loadArea3ClutRows(L *);
         } \
     }
 
+/* Animates the colours of the lava and other parts of area 3, and copies the palettes of the visible
+ * pieces. */
 void func_8011708C(L *o, unsigned char *tbl)
 {
     unsigned char n = tbl[0];
@@ -117,6 +119,8 @@ extern void loadArea3ClutRows(L *);
         } \
     }
 
+/* Animates the colours of the lava and other parts of area 3, and copies the palettes of the visible
+ * pieces. */
 void animateArea3Palettes(L *o, unsigned char *tbl)
 {
     unsigned char n = tbl[0];

@@ -30,6 +30,7 @@ extern void func_80028620(O *);
 extern int func_80027EA8(O *, int, int);
 extern void func_8002B2D4(O *);
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void func_8011525C(O *o)
 {
     PL *p = &D_800A7B78;

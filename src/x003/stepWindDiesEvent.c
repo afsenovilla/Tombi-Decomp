@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 extern void windDiesEventScene(TObj *);
 
+/* Runs event 0xAA: waits for the player at a place and runs its scene. */
 void stepWindDiesEvent(TObj *o)
 {
     unsigned char c;

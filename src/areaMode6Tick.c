@@ -6,8 +6,9 @@ extern unsigned short TICK_COUNT;
 extern unsigned int NEXT_PRIM;
 extern void FUN_8001ca58(void), updateAreaScreenEffect(void), FUN_8001d36c(void), updateObjectsUnlayered(void), FUN_800ec26c(void);
 extern void updateInventoryOverlay(void), callAreaModelLinkHook(void), updateObjectsLayer8(void), updateObjectsLayer7(void);
-extern void resetDrawLists(void), drawGameplayScene(void), FUN_8001dbdc(void);
+extern void resetDrawLists(void), drawGameplayScene(void), FUN_8001dbdc(void); /* updateSound */
 
+/* One frame of area mode 6: pause menu, objects, area models, drawing and sound. */
 void areaMode6Tick(void)
 {
     NEXT_PRIM = (unsigned int)(LOAD_BUFFER_ALT + FRAME_BUFFER_INDEX * 0xc000) & 0xffffff;

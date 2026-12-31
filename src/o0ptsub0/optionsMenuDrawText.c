@@ -12,6 +12,7 @@ extern void titleDrawSprite(SprDef *d, short tpage, unsigned char pri);
 extern void optionsDrawLabel(short x, short y, int i);
 extern void optionsDrawLabelPal2(short x, short y, int i);
 
+/* Draws the rows of the options and their current values. */
 void optionsMenuDrawText(int sound, int vib)
 {
     SprDef *d;
@@ -48,6 +49,7 @@ extern void titleDrawSprite(SprDef *d, short tpage, unsigned char pri);
 extern void optionsDrawLabel(short x, short y, int i);
 extern void optionsDrawLabelPal2(short x, short y, int i);
 
+/* Draws the rows of the options and their current values. */
 void optionsMenuDrawText(int sound, int vib)
 {
     SprDef *d;

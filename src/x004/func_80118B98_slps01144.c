@@ -68,6 +68,7 @@
     q[-2] |= c2;              \
     q[0] |= d2;
 
+/* Moves the texture of a scenery model step by step. */
 void func_80118B98_slps01144(TObj *o)
 {
     char *p;

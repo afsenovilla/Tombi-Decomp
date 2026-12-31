@@ -18,6 +18,8 @@ extern unsigned char D_8009EE5A;
 extern TObj *GRABBED_OBJECT;
 extern TObj *PLAYER_EXT;
 
+/* If the jump button is pressed while hanging from a chain, the player lets go and the chain is free
+ * again. */
 void func_8011A8C8_slps01144(TObj *o)
 {
     int e;

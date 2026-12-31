@@ -34,6 +34,7 @@ extern unsigned long *CURRENT_OT;
 
 typedef struct { char p[0xd]; unsigned char b13, b14; } Fade;
 
+/* Model group renderer: flat-colour quads with lighting. */
 char *func_80023B08(Fade *c, long *f, unsigned long *ot)
 {
     long otz;

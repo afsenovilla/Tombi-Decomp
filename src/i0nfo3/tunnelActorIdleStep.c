@@ -2,10 +2,11 @@
 // MATCHING 800ecbfc 160
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void **TUNNEL_ACTOR_ANIMS[][3];
 
+/* The character stands still, facing one side. No caller found. */
 void tunnelActorIdleStep(TObj *o)
 {
     short f;

@@ -34,6 +34,7 @@ extern char *func_80058874(char *d, const char *s); /* strcpy */
 extern char *func_800588E8(char *d, const char *s, int n); /* strncat */
 extern char *func_8005895C(char *d, const char *s, int n); /* strncpy */
 
+/* Step of the list of saves: reads the card, moves the cursor, asks before replacing, and saves or loads. */
 int func_800EAC14(Menu *m, Card *c)
 {
     int i, j, n;

@@ -7,6 +7,7 @@ extern char FILE_LINKS[];
 extern int CdControl(int, void *, void *);
 extern int CdControlF(int, void *);
 
+/* Moves the disc head to the start of a movie or audio stream file, so that it starts sooner. */
 void func_8001E8B8_beta980203(short a)
 {
     if (CdControl(2, FILE_LINKS + *D_80077F3C[a] * 8, 0) != 0)

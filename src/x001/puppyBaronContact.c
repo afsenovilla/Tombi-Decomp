@@ -4,6 +4,7 @@
 extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void printInfoMessage(int, int);
 
+/* Contact of the player with the puppy Baron, who is then picked up with a message. */
 void puppyBaronContact(TObj *p, TObj *o)
 {
     short r = objectBoxOverlapSideFacing(p, o);

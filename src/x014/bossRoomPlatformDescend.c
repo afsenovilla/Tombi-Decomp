@@ -5,6 +5,7 @@
 typedef struct { short a, b; } P2;
 extern P2 D_80125C90[];
 
+/* The object that captures the Evil Pig comes down to its height in the room. */
 void bossRoomPlatformDescend(TObj *o)
 {
     char pad;

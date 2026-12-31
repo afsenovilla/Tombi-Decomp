@@ -7,6 +7,8 @@ extern unsigned char SFX_TONE_TABLE[];
 extern unsigned char DAT_800780c5[];
 extern unsigned char *SFX_BANKS[];
 
+/* Finds a voice for a sound effect among 16 to 23: a silent one first, else one whose priority the new
+ * effect beats. Returns -1 when there is none. */
 int SoundFindFreeVoice(unsigned a)
 {
     int i = 0x17;

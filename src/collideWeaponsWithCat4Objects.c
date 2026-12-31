@@ -7,13 +7,13 @@
 #define PTR(o, k) (*(char **)((char *)(o) + (k)))
 extern short LIST_COUNTER;
 extern unsigned short ONSCREEN_OBJECT_COUNT;
-extern short DAT_1f80024c;
+extern short DAT_1f80024c; /* CAT4_OBJECT_COUNT */
 extern unsigned short CAT4_OBJECT_COUNT;
 extern TObj **ONSCREEN_OBJECT_LIST;
 extern TObj **CAT4_OBJECT_LIST;
 extern int weaponOnHitGetResult(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 
 extern void weaponHitCat4Type00(TObj *, TObj *);
 extern void weaponHitCat4Type39(TObj *, TObj *);
@@ -39,6 +39,7 @@ extern void weaponHitCat4Type01(TObj *, TObj *);
 extern void func_80125AE4(TObj *, TObj *);
 extern void func_80125FBC(TObj *, TObj *);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
 {
     short dx;
@@ -55,6 +56,7 @@ static __inline__ short hit(TObj *a, TObj *b)
     return 1;
 }
 
+/* Handles the hit of one weapon on one object. */
 static __inline__ void col(TObj *a, TObj *b)
 {
     int r;
@@ -110,6 +112,8 @@ static __inline__ void col(TObj *a, TObj *b)
     }
 }
 
+/* Tests the player's weapons against the category 4 objects and runs the hit handler of each type and
+ * area. */
 void collideWeaponsWithCat4Objects(void)
 {
     short n = ONSCREEN_OBJECT_COUNT;

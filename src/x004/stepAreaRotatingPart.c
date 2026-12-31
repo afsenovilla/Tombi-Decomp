@@ -2,6 +2,7 @@
 // MATCHING 8011b138 224
 #include "TOBJ.H"
 
+/* Turns a part of a mechanism of the area together with its parent. */
 void stepAreaRotatingPart(TObj *o)
 {
     switch (o->state) {

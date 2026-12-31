@@ -11,6 +11,7 @@ extern void FUN_8001e5f4(int, int);
 extern void FUN_8001e4f0(int);
 extern void FUN_800eae0c(int, short, int, int);
 
+/* Start of a player step with a landing that raises dust. No caller found. */
 void playerStepEntryLandDebris(TObj *o)
 {
     FUN_8001e5f4(0x1c, 0x7f);
@@ -34,6 +35,7 @@ extern void FUN_8001e5f4(int, int);
 extern void FUN_8001e4f0(int);
 extern void spawnGroundDebris(int, short, int, int);
 
+/* Start of a player step with a landing that raises dust. No caller found. */
 void playerStepEntryLandDebris(TObj *o)
 {
     FUN_8001e5f4(0x1c, 0x7f);

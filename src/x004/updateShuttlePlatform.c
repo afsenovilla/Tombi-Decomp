@@ -5,11 +5,12 @@ typedef struct { short x, y; } P;
 extern P D_80130CCC[];
 extern short PLAYER_H_WHOLE[];
 extern int ObjCullRegister(TObj *);
-extern unsigned char FUN_8001e4f0(int);
+extern unsigned char FUN_8001e4f0(int); /* playSFX */
 extern void queueSfxKeyOff(int);
-extern void FUN_8001fce4(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_8001fce4(TObj *); /* ObjApplyVelocity */
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of a platform that carries the player between two points, with its sound. */
 void updateShuttlePlatform(TObj *o)
 {
     unsigned char b = o->b04;

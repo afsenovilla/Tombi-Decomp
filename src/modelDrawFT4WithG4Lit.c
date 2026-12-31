@@ -3,6 +3,7 @@
 extern int modelDrawFT4();
 extern void modelDrawG4Lit();
 
+/* Draws a textured quad group followed by a lit gradient quad group. No caller found. */
 void modelDrawFT4WithG4Lit(int *a, int b, int c)
 {
     int r;

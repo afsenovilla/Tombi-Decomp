@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Raises the player's maximum health (16 at most), refills it and shows the Golden Bowl message. */
 u8 applyGoldenBowl(void)
 {
     u8 health;

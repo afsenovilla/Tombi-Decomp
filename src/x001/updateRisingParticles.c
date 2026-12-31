@@ -10,6 +10,7 @@ extern int ObjCullRegister(TObj *);
 extern int Rand(void);
 extern void initRisingParticle(TObj *);
 
+/* Handler of a source of rising particles, and of each particle. */
 void updateRisingParticles(TObj *o)
 {
     TObj *e;

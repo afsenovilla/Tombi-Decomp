@@ -23,6 +23,7 @@ extern void AnimJump(PO *, short);
 #define BA3(o) (((unsigned char *)&(o)->t.da0)[3])
 #define BAC(o) (*(unsigned char *)&(o)->t.wac)
 
+/* Step 18 of the player: jumps to another path in the depth of the scene. */
 void func_80108AD4(PO *o)
 {
     switch (o->t.state) {
@@ -164,6 +165,7 @@ extern void AnimJump(PO *, short);
 #define BA3(o) (((unsigned char *)&(o)->t.da0)[3])
 #define BAC(o) (*(unsigned char *)&(o)->t.wac)
 
+/* Step 18 of the player: jumps to another path in the depth of the scene. */
 void playerStepLaneJump(PO *o)
 {
     switch (o->t.state) {
@@ -304,6 +306,7 @@ extern void AnimJump(PO *, short);
 #define BA3(o) (((unsigned char *)&(o)->t.da0)[3])
 #define BAC(o) (*(unsigned char *)&(o)->t.wac)
 
+/* Step 18 of the player: jumps to another path in the depth of the scene. */
 void playerStepLaneJump(PO *o)
 {
     switch (o->t.state) {

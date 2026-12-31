@@ -4,6 +4,7 @@
 extern int cullObjectToDrawListMargin(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a tall solid pillar. */
 void updateTallPillar(TObj *o)
 {
     switch (o->b04) {

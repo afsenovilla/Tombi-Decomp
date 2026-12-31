@@ -5,6 +5,7 @@ extern unsigned char D_800A7C24, D_800A7C14, D_800A7C16, D_800A7C22, D_8009E4E8,
 extern int func_80027EA8(void *, int, int);
 #define S16P(a) (*(short *)(0x1F800000 + (a)))
 #define S1FC (*(unsigned short *)0x1F8001FC)
+/* Checks if the player is doing something else and can not start this. */
 static __inline__ short busy(void)
 {
     if (D_800A7C24 >= 2) return 1;
@@ -14,6 +15,7 @@ static __inline__ short busy(void)
 }
 #define FIRE(a,b) if (func_80027EA8(o, a, b)) { D_8009EE58 = 0; D_8009E4E7 = 1; D_8009E4EA = 1; }
 
+/* Starts the scene of the place that the player reaches. */
 void func_80115EB4_slps01144(void *o)
 {
     if (S16P(0x16a) < 0x78 && S16P(0x172) == 0x546) {

@@ -20,8 +20,10 @@ typedef struct {
     char pc0; unsigned char bc1;
 } P;
 #define T D_801147FC[u]
+/* Gets the entry of the speed table. */
 static __inline__ T74 *TB(short u) { return &D_801147FC[u]; }
 
+/* Speeds up the turn to the right. */
 static __inline__ void accr(P *o, short u)
 {
     int s;
@@ -37,6 +39,7 @@ static __inline__ void accr(P *o, short u)
     else o->wb2 = T.f4;
 }
 
+/* Speeds up the turn to the left. */
 static __inline__ void accl(P *o, short u)
 {
     int s;
@@ -52,6 +55,7 @@ static __inline__ void accl(P *o, short u)
     else o->wb2 = -T.f4;
 }
 
+/* Lowers a speed towards zero, by steps from the table. */
 static __inline__ void dec(P *o, short u, int g)
 {
     unsigned short s;
@@ -72,6 +76,7 @@ static __inline__ void dec(P *o, short u, int g)
     else if (n < 0) o->wb2 = s + *(unsigned short *)((char *)&T + g + 6);
 }
 
+/* Speeds up or slows down to the side that the player holds. */
 static __inline__ void mid(P *o, short u)
 {
     switch (o->animFrame) {
@@ -90,6 +95,7 @@ static __inline__ void mid(P *o, short u)
     }
 }
 
+/* Lowers the turning speed of the player, faster when it is high. */
 void func_8010EC44_slps01144(P *o)
 {
     int u;

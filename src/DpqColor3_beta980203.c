@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/DpqColor3_slps01144.c (DpqColor3) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: depth-cues three colours towards the far colour. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl DpqColor3\n.type DpqColor3,@function\nDpqColor3:\n"
 "	lwc2	$20,0($4)\n"

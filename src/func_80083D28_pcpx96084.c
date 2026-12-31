@@ -6,6 +6,7 @@ extern unsigned short D_800DE0DA;
 extern unsigned char *D_1F8001D8[];
 extern void func_800834D0(unsigned char *, int);
 
+/* Creates the objects of the current section from their list. */
 void func_80083D28_pcpx96084(void)
 {
     unsigned char *p;

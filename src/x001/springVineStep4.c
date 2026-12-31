@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern short COS_TABLE[];
 
+/* The spring vine bounces several times. */
 void springVineStep4(TObj *o)
 {
     switch (o->state) {

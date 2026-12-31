@@ -31,6 +31,7 @@ extern RelLog CD_QUEUE[];
 extern int CD_QUEUE_HEAD;
 extern char *LOAD_NEXT_ADDR;
 
+/* Goes through a file list, assigns each file its destination and adds it to the loading task's queue. */
 int queueLoadList(Rel *e, int unused, char *base)
 {
     int pending = 0;

@@ -10,6 +10,7 @@ extern void ThreadCreate(int, void *);
 extern void stopBgm(int);
 extern void func_8001E914_beta980203();
 
+/* Boot step: clears the screen, plays the intro movie on its own thread and waits for it to end. */
 void bootPlayIntroMovie(void)
 {
     Th *t = TASK_C;

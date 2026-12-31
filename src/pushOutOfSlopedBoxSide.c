@@ -4,6 +4,7 @@
 // ASPSX.PCPX_96084 2.34
 #include "TOBJ.H"
 
+/* Pushes an object out of the side of a sloped box. Returns 0 if they do not touch. */
 int pushOutOfSlopedBoxSide(TObj *o, TObj *p)
 {
     short dy;

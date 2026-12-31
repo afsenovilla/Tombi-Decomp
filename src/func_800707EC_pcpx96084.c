@@ -7,6 +7,7 @@ typedef struct AE { char p0[2]; unsigned short i; char p1[2]; unsigned short v; 
 typedef struct { char p0[0x24]; AE *a; char p1[4]; unsigned short t; char p2[0x3e]; unsigned short b0, b1, b2, b3; } TA;
 extern unsigned short D_800AE9A4[];
 
+/* Sets the collision box of the object for an animation, from its table. */
 static __inline__ void box(TA *o, int idx)
 {
     unsigned short *b = D_800AE9A4 + idx * 4;
@@ -16,6 +17,7 @@ static __inline__ void box(TA *o, int idx)
     o->b3 = b[1];
 }
 
+/* Like AnimAdvance, and also loads the collision box that goes with each animation frame. */
 int func_800707EC(TA *o)
 {
     AE *e, *n; unsigned short v; int k;

@@ -12,6 +12,7 @@ extern int func_800180D8_pcpx96084(char *);
 extern void AnimLoadDuration(char *);
 extern void func_8001A87C_pcpx96084(char *);
 
+/* Handler of a small bubble or drop that rises and disappears. */
 void func_80031B4C_pcpx96084(char *o)
 {
     switch ((unsigned char)o[4]) {

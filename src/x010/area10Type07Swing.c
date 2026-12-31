@@ -2,6 +2,7 @@
 // MATCHING 80122878 692
 #include "TOBJ.H"
 
+/* Steps of the swing: sets its speed and turns it from one side to the other. */
 static __inline__ void swing(TObj *o)
 {
     switch (o->state) {
@@ -61,6 +62,7 @@ static __inline__ void swing(TObj *o)
     }
 }
 
+/* Makes the hanging vine swing. */
 void area10Type07Swing(TObj *o)
 {
     swing(o);

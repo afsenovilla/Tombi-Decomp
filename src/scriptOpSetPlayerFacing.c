@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: turns the player. */
 void scriptOpSetPlayerFacing(void)
 {
     ScriptContext* q = SCRIPT_CTX;

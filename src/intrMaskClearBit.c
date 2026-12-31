@@ -7,6 +7,8 @@ extern int *_interruptReg;
 static int D_800982D0[6] = {
     16, 32, 64, 1,
 };
+
+/* Psy-Q libapi: masks one interrupt. */
 int intrMaskClearBit(unsigned short i)
 {
     _interruptReg[1] &= ~D_800982D0[i];

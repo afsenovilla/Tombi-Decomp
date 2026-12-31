@@ -50,6 +50,7 @@ extern char D_80077d84[];
             o->d->p.whole -= m;                            \
     }
 
+/* Checks if the condition to go on is met. */
 static __inline__ int check(TObj *o)
 {
     short r;
@@ -74,6 +75,7 @@ static __inline__ int check(TObj *o)
     return x;
 }
 
+/* Red bird: takes off, flies towards a point and lands. */
 void redBirdStep3(TObj *o)
 {
     P a, b;
@@ -359,6 +361,7 @@ extern char D_80077d84[];
             o->d->p.whole -= m;                            \
     }
 
+/* Checks if the condition to go on is met. */
 static __inline__ int check(TObj *o)
 {
     short r;
@@ -383,6 +386,7 @@ static __inline__ int check(TObj *o)
     return x;
 }
 
+/* Red bird: takes off, flies towards a point and lands. */
 void redBirdStep3(TObj *o)
 {
     P a, b;

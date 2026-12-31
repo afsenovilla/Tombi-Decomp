@@ -1,14 +1,15 @@
 // FUNC 800e8214 308 I0NFO
 // MATCHING 800e8214 308
 #include "TOBJ.H"
-extern void func_800270A0(TObj *o, int a, int b);
-extern void func_80027810(TObj *o);
-extern void func_8002A4D0(TObj *o);
+extern void func_800270A0(TObj *o, int a, int b); /* tryStartItemInteraction */
+extern void func_80027810(TObj *o); /* cameraModeHandler6B */
+extern void func_8002A4D0(TObj *o); /* cameraEventScrollHandler */
 extern void (*D_80079AD0[])(TObj *o);
 extern unsigned char GVARS_PLAYER_LANDED;
 extern short PLAYER_X;
 extern unsigned short PLAYER_Y;
 
+/* Controller of the Dwarf Village seen from above: camera, scenes and its two exits. */
 void overheadSectionStep(TObj *o)
 {
     switch (o->step) {

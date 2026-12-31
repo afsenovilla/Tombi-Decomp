@@ -1,7 +1,7 @@
 // FUNC 8006801c 444 MAIN0
 // MATCHING 8006801c 444
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libcd/c_011.c, dma_execute); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libcd/c_011.c, dma_execute); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -25,7 +25,7 @@ extern s32 D_8009BC78;
 extern s32 D_8009BC7C;
 extern void (*D_8009C860)(void);
 extern s32 D_8009C95C;
-extern s32 D_8009C960;
+extern s32 D_8009C960; /* GAME */
 extern s32 D_8009C9FC;
 extern s32 D_8009CA08;
 extern s32 D_8009EB48;
@@ -36,7 +36,7 @@ extern u32 D_800A302C;
 extern s32 D_800A3060;
 extern u16* D_800A3268;
 extern StHEADER* D_800A326C;
-extern volatile u8* D_8009704C;
+extern volatile u8* D_8009704C; /* c011_cd_reg0 */
 extern volatile s32* D_80097064;
 extern volatile u8* D_80097068;
 extern volatile u8* D_800963B8;
@@ -48,6 +48,7 @@ void StCdInterrupt(void);
 
 void mem2mem(s32* dst, s32* src, u32 num);
 
+/* Psy-Q libcd streaming: starts the DMA transfer of a sector. */
 void dma_execute(s32 id, void* addr, u32 blocks, u32 size, u32 control,
                  u_char arg5, u32 arg6) {
     s32 i;

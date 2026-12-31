@@ -15,6 +15,8 @@ extern int PLAYER_Y_FIX;
 extern int F0a[], F0b[];
 extern short VIEW_CAMERA_Y;
 
+/* Follows the player vertically with a dead zone and a speed that ramps up, stopping at the section's
+ * lower limit. */
 void cameraFollowPlayerY(O *o)
 {
     G *g;
@@ -139,6 +141,8 @@ extern int PLAYER_Y_FIX;
 extern int F0a[], F0b[];
 extern short VIEW_CAMERA_Y;
 
+/* Follows the player vertically with a dead zone and a speed that ramps up, stopping at the section's
+ * lower limit. */
 void cameraFollowPlayerY(O *o)
 {
     G *g;
@@ -263,6 +267,8 @@ extern int PLAYER_Y_FIX;
 extern int F0a[], F0b[];
 extern short VIEW_CAMERA_Y;
 
+/* Follows the player vertically with a dead zone and a speed that ramps up, stopping at the section's
+ * lower limit. */
 void cameraFollowPlayerY(O *o)
 {
     G *g;
@@ -386,6 +392,8 @@ extern int PLAYER_Y_FIX;
 extern int F0a[], F0b[];
 extern short VIEW_CAMERA_Y;
 
+/* Follows the player vertically with a dead zone and a speed that ramps up, stopping at the section's
+ * lower limit. */
 void cameraFollowPlayerY(O *o)
 {
     G *g;

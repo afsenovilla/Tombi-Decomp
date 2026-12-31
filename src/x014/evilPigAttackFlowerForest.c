@@ -18,6 +18,7 @@ extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
 extern void spawnFlowerForestPigShot(TObj *o, unsigned char k);
 
+/* Attack of the Evil Pig of the flower forest: several shots, one after another. */
 void func_8011D2C0(TObj *o)
 {
     Q *q = (Q *)&o->wb4;
@@ -88,6 +89,7 @@ extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
 extern void spawnFlowerForestPigShot(TObj *o, unsigned char k);
 
+/* Attack of the Evil Pig of the flower forest: several shots, one after another. */
 void evilPigAttackFlowerForest(TObj *o)
 {
     Q *q = (Q *)&o->wb4;

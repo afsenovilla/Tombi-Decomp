@@ -8,6 +8,7 @@
 extern short pushObjectOutOfObjectBoxA(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Contact of the player with a rolling barrel, which hurts them while it moves. */
 void rollingBarrelContact(TObj *o, TObj *p)
 {
     p->b6a = 0;

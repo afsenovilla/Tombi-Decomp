@@ -14,6 +14,7 @@ extern int func_8002E42C(int, int, V6 *);
 extern void func_8001C88C(int, int, int);
 extern TObj *func_80017B3C(void);
 
+/* Conversation with the mechanic of the GoGo car, who needs a fuel bar made with wine. */
 void func_80116348_slps01144(TObj *o)
 {
     V6 v;

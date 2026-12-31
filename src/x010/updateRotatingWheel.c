@@ -8,6 +8,7 @@ extern void cullObjectToDrawList(TObj *, int);
 extern void rotatingWheelSpinStep(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a wheel that turns under the player's feet. */
 void updateRotatingWheel(TObj *o)
 {
     unsigned short *p;

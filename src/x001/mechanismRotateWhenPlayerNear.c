@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
+/* Moving part that turns when the player comes near. What it is is not certain. */
 void mechanismRotateWhenPlayerNear(TObj *o)
 {
     switch (o->state) {

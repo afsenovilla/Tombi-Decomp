@@ -10,6 +10,7 @@ extern unsigned short DAT_800a604e[];
 extern int GetGraphType(void);
 extern unsigned short GetClut(int, int);
 
+/* Psy-Q libgpu: returns the identifier of a palette from its position in video memory. */
 void FUN_80031664(TObj *o)
 {
     short *p;

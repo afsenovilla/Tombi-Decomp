@@ -2,6 +2,7 @@
 // MATCHING 800ec3bc 52
 typedef struct { char p[0x16]; short cursor; } Menu;
 
+/* Moves the cursor of the menu's tabs to one that can be chosen. Returns 1 if it moved. */
 int subScreenClampTabCursor(Menu *m)
 {
     short n = m->cursor;

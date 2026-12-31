@@ -5,6 +5,7 @@
 extern unsigned char D_800DE21C[];
 extern void func_800217F0(void);
 
+/* Starts an event and returns its state. */
 int func_800217A8_pcpx96084(int i)
 {
     D_800DE21C[i] = 4;

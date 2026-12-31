@@ -13,6 +13,7 @@ extern int ObjCullRegister(TObj *o);
 extern void AnimAdvance(TObj *o);
 extern void ObjFreeDup(TObj *o);
 
+/* Handler of an animated sprite of area 0. */
 void updateA00L4Type11(TObj *o)
 {
     switch (o->b04) {

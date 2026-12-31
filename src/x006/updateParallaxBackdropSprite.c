@@ -21,6 +21,7 @@ static void *D_80122E2C[9] = {
 void ObjListPush_1F80022C(TObj *o);
 void freeObjectLayer7(TObj *o);
 
+/* Handler of a background sprite that moves slower than the camera, by its depth. */
 void updateParallaxBackdropSprite(TObj *o)
 {
     short x;

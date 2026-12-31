@@ -7,8 +7,9 @@
 extern void spawnBigKeyPaintingPieces(TObj *);
 extern void bigKeyPaintingCheckPiece(TObj *);
 extern void paintingBigKeyReward(TObj *);
-extern void FUN_80018980(TObj *);
+extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
 
+/* Controller of the painting with five pieces that gives the big key. */
 void updateBigKeyPainting(TObj *o)
 {
     short i;

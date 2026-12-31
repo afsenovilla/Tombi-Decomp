@@ -4,6 +4,7 @@
 extern unsigned short FREE_OBJECT_COUNT_LAYER8;
 extern int *FREE_OBJECTS_LAYER8;
 
+/* Clears a layer 8 object and returns it to its pool. */
 void freeObjectLayer8(TObj *o)
 {
     ((int *)o)[0] = 0;

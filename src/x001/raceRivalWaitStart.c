@@ -4,9 +4,10 @@
 #include "TOBJ.H"
 
 extern void *RACE_RIVAL_ANIMS[];
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern void AnimLoadDuration(TObj *);
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
@@ -16,6 +17,7 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* The race rival waits for the start of the race. */
 void raceRivalWaitStart(TObj *o)
 {
     switch (o->state) {

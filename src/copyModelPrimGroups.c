@@ -1,6 +1,8 @@
 // FUNC 80025aa8 240 MAIN0
 // MATCHING 80025aa8 240
 extern void mcpy(void *, void *, int);
+
+/* Copies the eight primitive groups of a model (each group has its own primitive size) into a buffer. */
 void copyModelPrimGroups(int *src, char *dst)
 {
     unsigned short sz[8];

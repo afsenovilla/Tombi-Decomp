@@ -9,9 +9,10 @@ extern void initRotatingPlaneSprite(TObj *);
 extern void followParentRotation(TObj *);
 extern void rotatingPlaneSpriteBStep(TObj *);
 extern void rotatingPlaneSpriteStep(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the sprites that stand on the turning platform. */
 void updateRotatingPlaneSprite(TObj *o)
 {
     switch (o->b04) {

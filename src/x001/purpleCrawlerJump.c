@@ -17,6 +17,7 @@ extern short probeCollisionAtDepthA(TObj *, short, short);
 
 #define SET_ANIM(o, a) do { (o)->anim = (a); AnimLoadDuration(o); } while (0)
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short chk(TObj *o)
 {
     S *q = (S *)&o->wb4;
@@ -37,11 +38,13 @@ static __inline__ short chk(TObj *o)
     return 0;
 }
 
+/* Checks if the object has reached its height. */
 static __inline__ unsigned char below(TObj *o)
 {
     return o->y.p.whole <= o->wb6;
 }
 
+/* The purple crawler jumps. */
 void purpleCrawlerJump(TObj *o)
 {
     S *p = (S *)&o->wb4;

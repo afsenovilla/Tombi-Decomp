@@ -7,6 +7,7 @@ extern short pushObjectOutOfObjectBoxC(TObj *, TObj *);
 extern short swingingRopeOverlapTest(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Collision of the player with the swinging rope, which hurts them. */
 void swingingRopePlayerCollision(TObj *a, TObj *b)
 {
     short r;

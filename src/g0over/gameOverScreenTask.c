@@ -14,6 +14,7 @@ extern void gameOverSetupLighting(void);
 extern void gameOverLetterStep(TObj *o, int hold);
 extern void gameOverDrawLetters(void);
 
+/* Task of the GAME OVER screen: creates the letters, moves them and draws them. */
 void gameOverScreenTask(void)
 {
     short i;

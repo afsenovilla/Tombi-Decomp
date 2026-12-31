@@ -33,6 +33,8 @@ extern void func_8001EAD0(void);
 extern char D_8001D5E0[];
 extern void func_8001C988(int, int);
 
+/* Handler of the objects of event 0x23, "The Master of the Skies": takes the items, runs the scene and
+ * plays the movie. */
 void func_8012AFF0_slps01144(TObj *o, int id)
 {
     G *t;

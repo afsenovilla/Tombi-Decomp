@@ -9,6 +9,8 @@ typedef struct C { short id; short x[3]; } C;
 extern A MESSAGE_SLOTS[];
 extern C MESSAGE_GLYPHS[][128];
 extern B GLYPH_CACHE[];
+
+/* Releases the characters of a message slot, so that their cache entries can be reused. */
 void freeMessageGlyphs(unsigned int p)
 {
     char pad[4];
@@ -32,6 +34,8 @@ typedef struct C { short id; short x[3]; } C;
 extern A MESSAGE_SLOTS[];
 extern C MESSAGE_GLYPHS[][128];
 extern B GLYPH_CACHE[];
+
+/* Releases the characters of a message slot, so that their cache entries can be reused. */
 void freeMessageGlyphs(unsigned int p)
 {
     char pad[4];

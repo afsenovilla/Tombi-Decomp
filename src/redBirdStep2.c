@@ -4,11 +4,12 @@ extern int DAT_8013ad4c;
 extern unsigned short RED_BIRD_RAND_STATE_TABLE[];
 typedef struct G { char p0[0x16]; unsigned short y; char p2[0x40 - 0x18]; char *h; char *d; } G;
 extern G PLAYER;
-extern void FUN_8001fe6c(void *);
-extern void FUN_8001e4f0(int);
-extern unsigned FUN_8001f9e0(void);
-extern void FUN_8001fec0(void *);
+extern void FUN_8001fe6c(void *); /* AnimLoadDuration */
+extern void FUN_8001e4f0(int); /* playSFX */
+extern unsigned FUN_8001f9e0(void); /* Rand */
+extern void FUN_8001fec0(void *); /* AnimAdvance */
 
+/* Red bird: flaps in place with its cry. */
 void redBirdStep2(unsigned char *o)
 {
     unsigned short a;

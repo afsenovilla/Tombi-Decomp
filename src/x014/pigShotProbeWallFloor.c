@@ -12,6 +12,7 @@ extern short NEG_SIN_TABLE[];
 extern short probeSlopeWallSideAt(TObj *, short, short);
 extern short probeFloorPlaneAt(TObj *, short, short);
 
+/* Checks if the shot touches a wall or the ground. */
 static __inline__ short hitWall(TObj *o, short r)
 {
     short v = probeSlopeWallSideAt(o, o->h->p.whole, o->y.p.whole);
@@ -23,6 +24,7 @@ static __inline__ short hitWall(TObj *o, short r)
     return 0;
 }
 
+/* Checks if the shot is outside the room. */
 static __inline__ int offScreen(TObj *o)
 {
     if (o->h->p.whole < CAMERA_SCROLL.minX - 0xa0) return 1;
@@ -30,6 +32,7 @@ static __inline__ int offScreen(TObj *o)
     return CAMERA_SCROLL.maxY + 0x78 < o->y.p.whole;
 }
 
+/* Moves a shot in a straight line until it hits a wall or the ground or leaves the screen. */
 void pigShotProbeWallFloor(TObj *o)
 {
     short r;
@@ -71,6 +74,7 @@ extern short NEG_SIN_TABLE[];
 extern short probeSlopeWallSideAt(TObj *, short, short);
 extern short probeFloorPlaneAt(TObj *, short, short);
 
+/* Checks if the shot touches a wall or the ground. */
 static __inline__ short hitWall(TObj *o, short r)
 {
     short v = probeSlopeWallSideAt(o, o->h->p.whole, o->y.p.whole);
@@ -82,6 +86,7 @@ static __inline__ short hitWall(TObj *o, short r)
     return 0;
 }
 
+/* Checks if the shot is outside the room. */
 static __inline__ int offScreen(TObj *o)
 {
     if (o->h->p.whole < CAMERA_SCROLL.minX - 0xa0) return 1;
@@ -89,6 +94,7 @@ static __inline__ int offScreen(TObj *o)
     return CAMERA_SCROLL.maxY + 0x80 < o->y.p.whole;
 }
 
+/* Moves a shot in a straight line until it hits a wall or the ground or leaves the screen. */
 void pigShotProbeWallFloor(TObj *o)
 {
     short r;

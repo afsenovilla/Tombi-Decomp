@@ -9,6 +9,8 @@ extern void func_8012A124(S *), func_801171A4(S *), func_801294B4(S *), func_801
 extern void func_80125C50(S *), func_801270AC(S *), func_80119940(S *), func_80117F60(S *);
 extern void func_80118AE8(S *), func_801184FC(S *), func_80118014(S *), func_801170F4(S *);
 extern void func_8011A32C(S *);
+
+/* Handler of layer 2 type 0x32: runs the character that belongs to this area, section and object number. */
 void dispatchAreaNpcHandler(S *o)
 {
     switch (GAME.selectedArea) {

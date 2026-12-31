@@ -2,6 +2,7 @@
 // MATCHING 80040d30 376
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Tests a segment made of repeated steps. */
 int testCollisionSegmentStep(int x, int y)
 {
     int h;

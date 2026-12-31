@@ -4,6 +4,7 @@
 extern void a17EntranceEventStep(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scene of the entrance. */
 void updateA17EntranceEvent(TObj *o)
 {
     switch (o->b04) {

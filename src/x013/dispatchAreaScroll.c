@@ -13,6 +13,7 @@ extern Fix16 VIEW_CAMERA_Y_FIX;
 extern int D_1F8000F0_b;
 extern void updateAreaScroll(Cam *);
 
+/* Runs the camera controller of each section of area 9. */
 void dispatchAreaScroll(Cam *c)
 {
     TObj *pl;

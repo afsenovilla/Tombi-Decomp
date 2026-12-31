@@ -8,6 +8,7 @@ extern int *MEMCARD_LOCATION_STRINGS[];
 extern unsigned short GetClut(int x, int y);
 extern void memCardDrawString(int a, int b);
 
+/* Draws the name of the place where a save was made. */
 void memCardDrawFileLocation(int tbl, int idx, int x, int y)
 {
     MEMCARD_DRAW_PARAMS = x;

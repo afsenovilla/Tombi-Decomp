@@ -2,6 +2,8 @@
 // MATCHING 80048c24 200
 #include "TOBJ.H"
 
+/* Removes a thrown object of type 0x22 or 0x2C that lands inside the category 4 object's box and moves
+ * that object to its next state. */
 void captureCat2ByCat4Box(TObj *o, TObj *p)
 {
     if (o->type == 0x22 || o->type == 0x2c) {

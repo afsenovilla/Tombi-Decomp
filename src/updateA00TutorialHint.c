@@ -6,9 +6,10 @@ extern unsigned char DAT_8009c93f;
 extern unsigned char DAT_8009c93e;
 extern short PLAYER_H_WHOLE, SCREEN_ORIGIN_X, PLAYER_Y_WHOLE, DAT_1f80017a;
 extern TObj *showMessageBox(int a, int b, int c, int d);
-extern void FUN_800187e4(TObj *o);
+extern void FUN_800187e4(TObj *o); /* ObjFree */
 extern void a00TutorialHintJumpMessage(TObj *o);
 
+/* Handler of the hints that explain the controls in area 0. */
 void updateA00TutorialHint(TObj *o)
 {
     if (DAT_8009d005 == 1) {

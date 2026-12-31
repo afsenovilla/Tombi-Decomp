@@ -13,6 +13,8 @@ extern int func_80023B64_slpm80165(int, int);
 extern int func_80023D04_slpm80165(int, int);
 extern int func_80023F0C_slpm80165(int, int);
 extern int func_800240CC_slpm80165(int, int);
+
+/* Draws a whole model, one kind of polygon after another, with or without the colour change. */
 void func_80023DEC_slpm80165(int a, int b, int c, unsigned char d)
 {
     int v = func_80022B20_slpm80165(a);

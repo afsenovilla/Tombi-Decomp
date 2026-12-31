@@ -1,12 +1,13 @@
 // FUNC 800e8d60 708 I0NFO
 // MATCHING 800e8d60 708
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 extern void *MAP_PLAYER_IDLE_ANIM_D2, *MAP_PLAYER_IDLE_ANIM_D13, *MAP_PLAYER_IDLE_ANIM_D04, *MAP_PLAYER_IDLE_ANIM_D57, *MAP_PLAYER_IDLE_ANIM_D6, *MAP_PLAYER_WALK_ANIM_D2, *MAP_PLAYER_WALK_ANIM_D13, *MAP_PLAYER_WALK_ANIM_D04;
 extern void *MAP_PLAYER_WALK_ANIM_D57, *MAP_PLAYER_WALK_ANIM_D6, *MAP_PLAYER_WALK_BTN_A_ANIM_D2, *MAP_PLAYER_WALK_BTN_A_ANIM_D13, *MAP_PLAYER_WALK_BTN_A_ANIM_D04, *MAP_PLAYER_WALK_BTN_A_ANIM_D57, *MAP_PLAYER_WALK_BTN_A_ANIM_D6;
 extern TObj *PLAYER_EXT;
 extern volatile unsigned short PAD_PRESSED[];
 
+/* Sets the animation of the player walking, running or standing. */
 void overheadPlayerSetMoveAnim(TObj *o)
 {
     if (PAD_PRESSED[0] & *(unsigned short *)0x1F8003C4) {

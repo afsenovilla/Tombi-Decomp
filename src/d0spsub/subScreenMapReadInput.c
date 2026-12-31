@@ -5,6 +5,7 @@ extern unsigned short D_8009F7F2;
 extern short SUBSCREEN_MAP_VIEW_X, SUBSCREEN_MAP_VIEW_Y;
 extern unsigned short JOYPAD_STATE;
 
+/* Reads the pad on the map: scrolls it with L1 or R1 held, or returns the direction pressed. */
 int subScreenMapReadInput(void)
 {
     int pad = ~D_8009F7F2;

@@ -6,6 +6,7 @@ extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern int CloseEvent(int ev);
 
+/* Closes the eight events of the memory card. */
 void memCardCloseEvents(void)
 {
     EnterCriticalSection();

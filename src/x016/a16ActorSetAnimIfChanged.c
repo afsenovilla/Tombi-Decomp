@@ -3,8 +3,9 @@
 #include "TOBJ.H"
 typedef struct { void **anims; int a; int b; } AT;
 extern AT JUICE_SELLER_DEFS_ANIMS[];
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 
+/* Changes the animation of the juice seller if it is a different one. */
 void a16ActorSetAnimIfChanged(TObj *o, int d, short t)
 {
     short n = o->animFrame + d;

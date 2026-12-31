@@ -1,5 +1,7 @@
 // FUNC 8006ab94 200 MAIN0
 // MATCHING 8006ab94 200
+/* Psy-Q libpad: checks the requested actuator mapping against what the controller has and stores the valid
+ * part. */
 int padResolveActAlign(unsigned char *o)
 {
     int i;

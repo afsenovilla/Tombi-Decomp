@@ -2,6 +2,7 @@
 // MATCHING 8004886c 364
 #include "TOBJ.H"
 
+/* Vertical push-out with the first object's box mirrored by its facing. */
 int pushObjectOutOfObjectFacingB(TObj *o, TObj *p)
 {
     short w;

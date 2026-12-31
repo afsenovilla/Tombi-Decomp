@@ -1,7 +1,7 @@
 // FUNC 800eaea8 1056 I0NFO2
 // MATCHING 800eaea8 1056
 #include "TOBJ.H"
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void topdownPlayerStatusAnim(TObj *o);
 extern void topdownPlayerSetMoveAnim(TObj *o);
 extern void topdownPlayerWalkStep(TObj *o);
@@ -20,6 +20,7 @@ extern TObj PLAYER;
 
 extern void topdownPlayerReadDpadDir(TObj *o);
 
+/* Runs the player in normal play: stand, walk, talk or use an item. */
 void topdownPlayerMainStep(TObj *o)
 {
     short i;

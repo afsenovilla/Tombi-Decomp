@@ -20,6 +20,7 @@ extern unsigned char GAME_BITTEN_JUMP_KIND;
 extern unsigned char D_8009CDCF, D_8009CE4B, D_8009CEED, D_8009CFC6, D_8009CFC7, D_8009CFD7;
 #include "gamestate.h"
 
+/* The player uses an item in the tunnels. */
 void tunnelPlayerItemUseStep(TObj *o)
 {
     switch (o->state) {
@@ -147,6 +148,7 @@ extern unsigned char GAME_BITTEN_JUMP_KIND;
 extern unsigned char D_8009CDCF, D_8009CE4B, D_8009CEED, D_8009CFC6, D_8009CFC7, D_8009CFD7;
 #include "gamestate.h"
 
+/* The player uses an item in the tunnels. */
 void tunnelPlayerItemUseStep(TObj *o)
 {
     switch (o->state) {

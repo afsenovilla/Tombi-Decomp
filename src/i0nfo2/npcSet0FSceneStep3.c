@@ -13,6 +13,7 @@ extern unsigned char D_8009C93F;
 extern unsigned char D_8009CF9F[];
 extern unsigned char D_8009CFA2[];
 
+/* Iron Town scene: the player uses one of the spots of the room. What they do is not certain. */
 void npcSet0FSceneStep3(TObj *o)
 {
     short k = U16(o, 0x24) >= 4;

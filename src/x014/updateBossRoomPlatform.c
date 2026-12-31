@@ -18,6 +18,7 @@ extern void ObjFreeDup(TObj *);
 extern void bossRoomPlatformDescend(TObj *);
 extern void bossRoomPlatformCaptureBoss(TObj *);
 
+/* Handler of the object of each Evil Pig's room that turns or moves and captures the defeated Evil Pig. */
 void updateBossRoomPlatform(TObj *o)
 {
     TObj *p;

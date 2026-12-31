@@ -10,6 +10,7 @@ extern short TileCollideAt(TObj *, short, short);
 extern char D_80077D3C[];
 extern void *D_8013E74C[];
 
+/* Checks if the object has reached the ground. */
 static __inline__ int ground(TObj *o)
 {
     if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 16)) {
@@ -19,6 +20,7 @@ static __inline__ int ground(TObj *o)
     return 0;
 }
 
+/* The race rival runs along the ground until there is a wall. */
 void raceRivalRun(TObj *o)
 {
     short *w = &o->wb4;

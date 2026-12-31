@@ -8,6 +8,9 @@ extern short D_800E2B44;
 extern short D_800E61DC;
 extern short D_800E2B30;
 extern void func_800201EC(void), func_8002043C(void), func_800207CC(void), func_800208C8(void), func_80020A88(void), func_80020EA4(void), func_80021048(void);
+
+/* Runs the current step of play: debug menu, one of the area modes, inventory, change of area or game
+ * over. */
 void func_80020000_pcpx96084(void)
 {
     short a;

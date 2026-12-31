@@ -2,6 +2,7 @@
 // MATCHING 8013a4a4 12
 #include "TOBJ.H"
 
+/* Marks the object for removal. */
 void stubFreeObj8013A4A4(TObj *o)
 {
     o->b04 = 3;

@@ -2,10 +2,10 @@
 // MATCHING 800f3058 564
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern short topdownA16ActorOpenDialogue(TObj *o);
-extern void func_8005A8A8(int e, int a, int b);
+extern void func_8005A8A8(int e, int a, int b); /* setEventStarted */
 extern unsigned char D_8009C942[];
 extern unsigned char SCRIPT_FLAGS[];
 extern unsigned char PLAYER_STATE[];
@@ -15,6 +15,7 @@ extern unsigned short PLAYER_ANIM_FRAME[];
 extern unsigned char D_800A60E4[];
 extern void **TOPDOWN_A16_ACTOR_ANIMS[][3];
 
+/* Sets the side of the character and its animation. */
 static inline void setAnimF(TObj *p, int f)
 {
     p->animFrame = f;
@@ -22,6 +23,7 @@ static inline void setAnimF(TObj *p, int f)
     func_8001FE94(p, 0);
 }
 
+/* The character turns to the player, talks and starts or completes its event. */
 void topdownA16ActorTalkStep(TObj *o)
 {
     TObj *p;

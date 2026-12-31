@@ -7,6 +7,7 @@ extern R *BITTEN_OBJECT;
 extern int G934;
 extern char *PLAYER_EXT;
 
+/* Lets go of the bitten object and clears the marks of the action. */
 void playerReleaseBittenAndClearFlags(TO *o)
 {
     if (o->bac > 1) {

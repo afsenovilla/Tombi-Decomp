@@ -12,9 +12,10 @@ typedef struct { TObj o; char pc0[0x12]; unsigned short wd2; } TX;
 extern E12 WITCH_MIZUNO_DEFS_ANIMS[];
 extern short DRAW_FROZEN;
 extern TObj *showMessageBoxDirect(int, int, V *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern void AnimAdvance(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (X(o)->wd2 != n) {
@@ -24,6 +25,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* The Witch Mizuno lets the player keep the magic mirror, which only she can use. */
 void witchMizunoKeepMirrorTalk(TObj *o)
 {
     TObj *p;

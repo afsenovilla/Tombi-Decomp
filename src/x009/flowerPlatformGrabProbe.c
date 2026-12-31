@@ -9,6 +9,7 @@
 
 extern short func_80121540(TObj *, short, short, int);
 
+/* Checks if the player can grab a flower platform. */
 void func_801212C4(TObj *o, TObj *p)
 {
     int dx;
@@ -55,6 +56,7 @@ void func_801212C4(TObj *o, TObj *p)
 
 extern short columnProbeB(TObj *, short, short, int);
 
+/* Checks if the player can grab a flower platform. */
 void flowerPlatformGrabProbe(TObj *o, TObj *p)
 {
     int dx;

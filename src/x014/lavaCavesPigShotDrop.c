@@ -32,6 +32,7 @@ extern TObj *allocObjectLayer2(void);
 extern short probeSlopeWallSideAt(TObj *, int, int);
 extern short probeFloorPlaneAt(TObj *, int, int);
 
+/* Checks if the object is outside the room. */
 static __inline__ short Out(TObj *o)
 {
     if (o->h->p.whole < D_800A457C - 0x9e) return 1;
@@ -39,6 +40,7 @@ static __inline__ short Out(TObj *o)
     return o->y.p.whole > D_800A4580[1] + 0x78;
 }
 
+/* Checks if the shot touches a wall or the ground. */
 static __inline__ int Chk(TObj *o, short k)
 {
     short r = probeSlopeWallSideAt(o, o->h->p.whole, o->y.p.whole);
@@ -52,6 +54,7 @@ static __inline__ int Chk(TObj *o, short k)
     return n;
 }
 
+/* The shot of the Evil Pig of the Lava Caves goes up out of the screen and falls on the player. */
 void lavaCavesPigShotDrop(TObj *o)
 {
     TObj *n;
@@ -161,6 +164,7 @@ extern TObj *allocObjectLayer2(void);
 extern short probeSlopeWallSideAt(TObj *, int, int);
 extern short probeFloorPlaneAt(TObj *, int, int);
 
+/* Checks if the object is outside the room. */
 static __inline__ short Out(TObj *o)
 {
     if (o->h->p.whole < D_800A457C - 0x9e) return 1;
@@ -168,6 +172,7 @@ static __inline__ short Out(TObj *o)
     return o->y.p.whole > D_800A4580[1] + 0x78;
 }
 
+/* Checks if the shot touches a wall or the ground. */
 static __inline__ int Chk(TObj *o, short k)
 {
     short r = probeSlopeWallSideAt(o, o->h->p.whole, o->y.p.whole);
@@ -181,6 +186,7 @@ static __inline__ int Chk(TObj *o, short k)
     return n;
 }
 
+/* The shot of the Evil Pig of the Lava Caves goes up out of the screen and falls on the player. */
 void lavaCavesPigShotDrop(TObj *o)
 {
     TObj *n;
@@ -289,6 +295,7 @@ extern TObj *allocObjectLayer2(void);
 extern short probeSlopeWallSideAt(TObj *, int, int);
 extern short probeFloorPlaneAt(TObj *, int, int);
 
+/* Checks if the object is outside the room. */
 static __inline__ short Out(TObj *o)
 {
     if (o->h->p.whole < D_800A457C - 0x9e) return 1;
@@ -296,6 +303,7 @@ static __inline__ short Out(TObj *o)
     return o->y.p.whole > D_800A4580[1] + 0x80;
 }
 
+/* Checks if the shot touches a wall or the ground. */
 static __inline__ int Chk(TObj *o, short k)
 {
     short r = probeSlopeWallSideAt(o, o->h->p.whole, o->y.p.whole);
@@ -309,6 +317,7 @@ static __inline__ int Chk(TObj *o, short k)
     return n;
 }
 
+/* The shot of the Evil Pig of the Lava Caves goes up out of the screen and falls on the player. */
 void lavaCavesPigShotDrop(TObj *o)
 {
     TObj *n;

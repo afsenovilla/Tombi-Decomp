@@ -6,6 +6,8 @@
 // Demo version of PAL x000 80123648 (a00SpawnL5Type7Child.c): subtype always 0 (no third argument).
 #include "raw7.h"
 extern char *allocObjectLayer5();
+
+/* Creates a layer 5 type 7 object linked to its parent. */
 void a00SpawnL5Type7Child(char *p, char *q)
 {
     char *o = allocObjectLayer5();
@@ -26,6 +28,8 @@ void a00SpawnL5Type7Child(char *p, char *q)
 #else
 #include "raw7.h"
 extern char *allocObjectLayer5();
+
+/* Creates a layer 5 type 7 object linked to its parent. */
 void a00SpawnL5Type7Child(char *p, char *q, int c)
 {
     char *o = allocObjectLayer5();

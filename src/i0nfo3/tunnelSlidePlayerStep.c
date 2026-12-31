@@ -18,6 +18,7 @@ extern unsigned char D_800A60E4;
 extern short D_800A6126;
 extern short D_800A612A;
 
+/* Moves the player one step in X towards the target. Returns 1 when they arrive. */
 static __inline__ int stepX(void)
 {
     int r = 0;
@@ -37,6 +38,7 @@ static __inline__ int stepX(void)
     return r;
 }
 
+/* Slides the player down a slope to its end and gives control back. */
 void tunnelSlidePlayerStep(TObj *o)
 {
     short r;

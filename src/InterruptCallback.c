@@ -1,6 +1,6 @@
 // FUNC 800683fc 48 MAIN0
 // MATCHING 800683fc 48
-// Portado de psx_tomba (psyq/libetc/intr.c, InterruptCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr.c, InterruptCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -42,6 +42,7 @@ extern volatile u16* D_800974A4;
 
 int ResetCallback(void);
 
+/* Psy-Q libetc: sets the handler of an interrupt. */
 void InterruptCallback(int arg0, void (*cb)(void)) {
     intr_table_ptr->set(arg0, cb);
 }

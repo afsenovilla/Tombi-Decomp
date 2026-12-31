@@ -9,6 +9,8 @@ extern void EnterCriticalSection(void);
 extern void CloseTh(int);
 extern void ExitCriticalSection(void);
 extern void ChangeTh(int);
+
+/* Makes the current task restart at another function. */
 void setTask(int a)
 {
     short *p = TASK_C;

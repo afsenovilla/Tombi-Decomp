@@ -16,6 +16,8 @@ extern void displayLoadingScreen(void);
 extern void ThreadCreate(int, void *);
 extern char LAB_8001d6a4[];
 
+/* Runs the opening of a new game: loads the first area, shows the loading screen and plays the opening
+ * movie. */
 void introSequenceHandler(void)
 {
     unsigned char *p974;

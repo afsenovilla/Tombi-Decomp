@@ -7,6 +7,7 @@
 extern short func_80049850_slpm80165(void);
 extern void func_80020054_slpm80165(int, int, int, int);
 
+/* Contact of the player with a category 2 type 0x15 object: pushes them out, or they bite it from above. */
 void func_8004B8F4(char *o0, char *p)
 {
     register char *o asm("$16") = o0;

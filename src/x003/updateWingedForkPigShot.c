@@ -11,6 +11,7 @@ extern int AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a shot thrown by the winged pig. */
 void updateWingedForkPigShot(TObj *o)
 {
     TObj *p;

@@ -6,6 +6,7 @@
 // Japanese version of PAL x000 800EF4E4 (setFacingAndUpDownFromPad.c): 64 -> 16384, 128 -> 32768, 16 -> 4096, 32 -> 8192.
 extern volatile unsigned short PAD_PRESSED;
 
+/* Sets the side that the player faces from the pad, and notes whether Up or Down is held. */
 void setFacingAndUpDownFromPad(char *o)
 {
     unsigned short v = *(unsigned short *)(o + 0x2e) & 1;
@@ -27,6 +28,7 @@ void setFacingAndUpDownFromPad(char *o)
 // Demo version of PAL x000 800EF4E4 (setFacingAndUpDownFromPad.c): d-pad bits 0x1000-0x8000 (PAL 0x10-0x80).
 extern volatile unsigned short PAD_PRESSED;
 
+/* Sets the side that the player faces from the pad, and notes whether Up or Down is held. */
 void setFacingAndUpDownFromPad(char *o)
 {
     unsigned short v = *(unsigned short *)(o + 0x2e) & 1;
@@ -47,6 +49,7 @@ void setFacingAndUpDownFromPad(char *o)
 #else
 extern volatile unsigned short PAD_PRESSED;
 
+/* Sets the side that the player faces from the pad, and notes whether Up or Down is held. */
 void setFacingAndUpDownFromPad(char *o)
 {
     unsigned short v = *(unsigned short *)(o + 0x2e) & 1;

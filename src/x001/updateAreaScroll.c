@@ -45,6 +45,7 @@ extern void cameraModeHandler6(O *);
 #define XU (*(unsigned short *)&PLAYER_H_WHOLE)
 #define ZU (*(unsigned short *)&PLAYER_Y_WHOLE)
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void updateAreaScroll(O *o)
 {
     switch (o->step) {

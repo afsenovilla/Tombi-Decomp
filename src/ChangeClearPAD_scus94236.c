@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* BIOS call: chooses whether the pad driver acknowledges the vertical blank interrupt. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ChangeClearPAD\n.type ChangeClearPAD,@function\nChangeClearPAD:\n"
 "	addiu	$10,$0,176\n"

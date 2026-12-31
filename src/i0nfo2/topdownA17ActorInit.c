@@ -9,8 +9,9 @@ typedef struct {
 } ObjInit;
 extern ObjInit TOPDOWN_A17_ACTOR_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 
+/* Sets up a character of Iron Town: box, graphics and animation. */
 void topdownA17ActorInit(TObj *o)
 {
     o->box0 = TOPDOWN_A17_ACTOR_DEFS[o->subtype].box[0];

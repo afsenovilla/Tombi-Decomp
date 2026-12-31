@@ -8,6 +8,7 @@ extern void ApplyMatrixSV(MATRIX *, SVECTOR *, SVECTOR *);
 extern SVECTOR WORK_VEC_A, WORK_VEC_B;
 extern CAMERA VIEW_CAMERA;
 
+/* Sets the camera of the GAME OVER screen. */
 void gameOverSetupCamera(void)
 {
     VIEW_CAMERA.x = 0;

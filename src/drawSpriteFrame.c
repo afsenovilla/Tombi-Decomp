@@ -15,6 +15,7 @@ extern void SetSprt(void *);
 extern void SetSemiTrans(void *, int);
 extern void AddPrim(void *, void *);
 
+/* Draws one sprite of a frame table at a screen position. */
 void drawSpriteFrame(int obj, short x, short y, unsigned short idx)
 {
     SPRT *p;

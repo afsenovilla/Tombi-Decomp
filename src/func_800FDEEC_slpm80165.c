@@ -6,6 +6,8 @@
 #include "TOBJ.H"
 extern TObj *BITTEN_OBJECT;
 extern volatile unsigned short PAD_PRESSED;
+
+/* Turns the player with the left and right buttons. */
 static __inline__ void demoSetFacingFromPad(void *o)
 {
     unsigned short v = *(unsigned short *)((char *)o + 0x2e) & 1;
@@ -23,6 +25,7 @@ extern void FUN_8001fec0(TObj *);
 extern void FUN_80040278(TObj *, int, int);
 extern int FUN_8003facc(TObj *);
 
+/* Moves the player and the object they hold through the air. No caller found. */
 void playerBittenCarryAirStep(TObj *o)
 {
     TObj *p = BITTEN_OBJECT;

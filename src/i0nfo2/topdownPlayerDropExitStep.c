@@ -1,9 +1,9 @@
 // FUNC 800eaaa0 448 I0NFO2
 // MATCHING 800eaaa0 448
 #include "TOBJ.H"
-extern void func_8001E4F0(int a);
-extern void func_8001F110(int a);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001E4F0(int a); /* playSFX */
+extern void func_8001F110(int a); /* stopBgm */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void topdownPlayerSetMoveAnim(TObj *o);
 extern TObj *PLAYER_EXT;
 extern int GAME[];
@@ -11,6 +11,7 @@ extern unsigned char GAME_FADE_SCREEN_CONTROL[];
 extern int D_8009CD94[];
 extern unsigned char GAME_PLAYER_MODE[];
 
+/* The player leaves the room: moves out of the screen, fade out and change of place. */
 void topdownPlayerDropExitStep(TObj *o)
 {
     TObj *p;

@@ -20,11 +20,12 @@ static void *D_80131C64[9] = {
     D_80131F7C, D_80131F84, D_80131F8C, D_80131F94,
     D_80131F6C,
 };
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void AnimAdvance(TObj *);
 extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of a background sprite that moves slower than the camera, by its depth. */
 void updateParallaxBackdropSprite(TObj *o)
 {
     unsigned char t;

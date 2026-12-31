@@ -15,6 +15,7 @@ extern void rotatingPlaneSpriteSetQuad(TObj *o);
 extern void rotatingPlaneSpriteSpawnPetals(TObj *o);
 extern void removeItemFromInventory(int, int);
 
+/* Runs the second sprite of the turning platform: takes the player's item, moves and lets out petals. */
 void rotatingPlaneSpriteBStep(TObj *o)
 {
     switch (o->step) {

@@ -21,6 +21,7 @@ extern void ObjTileCollide(TObj *, int, int);
 extern void playerAirSpinToFall(TObj *);
 extern int ObjCheckHeadCollision(TObj *);
 
+/* Step 0x45 of the player: super jump that a magic power gives. */
 void func_8010E0F4(TObj *o)
 {
     int v;
@@ -105,6 +106,7 @@ extern void ObjTileCollide(TObj *, int, int);
 extern void playerAirSpinToFall(TObj *);
 extern int ObjCheckHeadCollision(TObj *);
 
+/* Step 0x45 of the player: super jump that a magic power gives. */
 void playerStepSuperJump(TObj *o)
 {
     int v;

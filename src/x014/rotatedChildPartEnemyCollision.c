@@ -4,6 +4,7 @@
 
 extern void spawnPoolType32At(int, int, int, int);
 
+/* An enemy or shot touches a turning part of the room, and can break on it. */
 void rotatedChildPartEnemyCollision(TObj *o, TObj *p)
 {
     if (o->type == 0x47 && o->subtype >= 3) return;

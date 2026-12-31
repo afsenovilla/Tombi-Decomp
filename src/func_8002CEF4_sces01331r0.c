@@ -3,7 +3,7 @@
 // HEADERS tomba26
 #if defined(VERSION_SCES_01331_R0)
 // PAL Rev 0 copy of src/func_8002FA24_scus94236.c (the message box object; the same code), with the Rev 0 addresses
-// Portado de psx_tomba (main/game/effect2.c, updateMessageBox); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/effect2.c, updateMessageBox); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -19,6 +19,8 @@ extern u8 TALK_POSE;
 extern s16 D_800B0F18;
 void func_800EE550(u8 *p, s32 a, s32 b);
 extern u8 D_800A5B3A; extern u8 D_8009CAFF; extern u16 D_8009C450; extern u8 D_800A5B38[]; extern s16 D_800A5B66x asm("D_800A5B66");
+
+/* Puts the player back in the animation they had before the conversation. */
 static __inline__ void restoreTalkPose(void)
 {
     s32 v = D_800A5B3A;
@@ -76,6 +78,8 @@ typedef struct MessageBox {
     /* 0xD0 */ u16 cursorY;
     /* 0xD2 */ s16 closeTimer;
 } MessageBox;
+
+/* Ends the player's talking pose and restores the animation of the player object in use. */
 void updateMessageBox(MessageBox *o)
 {
     MATRIX *m = &SPAD->objectMatrix;

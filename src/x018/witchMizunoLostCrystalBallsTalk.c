@@ -15,6 +15,7 @@ extern void AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (((TX *)o)->wd2 != n) {
@@ -24,6 +25,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* The Witch Mizuno has forgotten three big crystal balls in the Watch Tower. */
 void witchMizunoLostCrystalBallsTalk(TObj *o)
 {
     V6 v;

@@ -1,6 +1,7 @@
 // near-twin of setAngleFromDir8 (PAL)
 // VERSION SLPS_01144 slps01144 80037D08 92
 #if defined(VERSION_SLPS_01144)
+/* Sets the object's angle from its direction (one of 8). No caller found. */
 void func_80037D08_slps01144(unsigned char *o)
 {
     switch (*(unsigned short *)(o + 0x2e)) {

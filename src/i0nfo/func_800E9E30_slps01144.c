@@ -4,6 +4,8 @@
 #include "TOBJ.H"
 extern void func_8002122C(TObj *o);
 extern void func_80020E38(TObj *o);
+
+/* Animates a simple character while it is on screen. */
 void func_800E9E30(TObj *o)
 {
     switch (o->step) {

@@ -12,6 +12,7 @@ extern void FUN_800202b4(TObj *);
 extern short probeSlopeWallSideAt(TObj *, int, int);
 extern short probeFloorPlaneAt(TObj *, int, int);
 
+/* Checks if the object is outside the room. */
 static __inline__ short Out(TObj *o)
 {
     if (o->h->p.whole < CAMERA_SCROLL.minX - 0x9e) return 1;
@@ -19,6 +20,7 @@ static __inline__ short Out(TObj *o)
     return o->y.p.whole > CAMERA_SCROLL.maxY + 0x78;
 }
 
+/* Checks if the shot touches a wall or the ground. */
 static __inline__ int Chk(TObj *o, short k)
 {
     short r = probeSlopeWallSideAt(o, o->h->p.whole, o->y.p.whole);
@@ -32,6 +34,7 @@ static __inline__ int Chk(TObj *o, short k)
     return n;
 }
 
+/* A piece of the broken shot of the Lava Caves flies in an arc. */
 void func_80123AAC(TObj *o)
 {
     short v, w, s;
@@ -83,6 +86,7 @@ extern void FUN_800202b4(TObj *);
 extern short probeSlopeWallSideAt(TObj *, int, int);
 extern short probeFloorPlaneAt(TObj *, int, int);
 
+/* Checks if the object is outside the room. */
 static __inline__ short Out(TObj *o)
 {
     if (o->h->p.whole < CAMERA_SCROLL.minX - 0x9e) return 1;
@@ -90,6 +94,7 @@ static __inline__ short Out(TObj *o)
     return o->y.p.whole > CAMERA_SCROLL.maxY + 0x80;
 }
 
+/* Checks if the shot touches a wall or the ground. */
 static __inline__ int Chk(TObj *o, short k)
 {
     short r = probeSlopeWallSideAt(o, o->h->p.whole, o->y.p.whole);
@@ -103,6 +108,7 @@ static __inline__ int Chk(TObj *o, short k)
     return n;
 }
 
+/* A piece of the broken shot of the Lava Caves flies in an arc. */
 void lavaCavesPigShotFragmentArc(TObj *o)
 {
     short v, w, s;

@@ -12,10 +12,11 @@ static void *D_8013238C[4] = {
     D_80132858, D_8013286C, D_8013287C, D_80132884,
 };
 extern TObj *showMessageBoxDirect(int, int, Fix16 *);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern unsigned int FUN_8001f9e0(void);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern unsigned int FUN_8001f9e0(void); /* Rand */
 
+/* The pig with shield and spear shouts "Funga!". */
 void shieldSpearPigFungaShout(TObj *o)
 {
     TObj *p;

@@ -1,9 +1,10 @@
 // FUNC 800eda48 140 I0NFO
 // MATCHING 800eda48 140
 #include "TOBJ.H"
-extern void func_800202B4(TObj *o);
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern signed char GAME_PLAYER_MODE[];
 
+/* Keeps a shadow under its owner. */
 void overheadShadowFollowOwner(TObj *o)
 {
     TObj *p;

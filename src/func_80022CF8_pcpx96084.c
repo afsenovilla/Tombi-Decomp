@@ -19,6 +19,7 @@ typedef struct {
     int i34;
 } S80022CF8;
 
+/* Prepares the movie decoder: its buffers and the two places in video memory it alternates between. */
 void func_80022CF8_pcpx96084(o, a, b, c, d)
     S80022CF8 *o;
     unsigned short a;

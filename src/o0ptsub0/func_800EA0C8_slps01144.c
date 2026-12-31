@@ -10,6 +10,7 @@ extern char D_800EA8E8[], D_800EA918[];
 extern short func_80020D84(int a, int b); /* MulNegSin */
 extern void titleDrawSpriteRecs(void *list, int x, short y, int dfe);
 
+/* Draws the title logo, which bounces until it stops. */
 void func_800EA0C8(int *paused)
 {
     short v;

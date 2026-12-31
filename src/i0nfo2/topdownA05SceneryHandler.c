@@ -10,11 +10,12 @@ typedef struct {
 } ObjInit3;
 extern ObjInit3 TOPDOWN_A05_SCENERY_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o);
-extern void func_80018CA4(TObj *o);
-extern void func_800187E4(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_80018CA4(TObj *o); /* ObjListPush_1F800220 */
+extern void func_800187E4(TObj *o); /* ObjFree */
 extern unsigned char D_800A60A3;
 
+/* Handler of a scenery sprite of Baccus Village. */
 void topdownA05SceneryHandler(TObj *o)
 {
     switch (o->b04) {

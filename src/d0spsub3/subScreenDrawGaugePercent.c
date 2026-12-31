@@ -8,6 +8,7 @@ extern Text SUBSCREEN_DRAW_PARAMS;
 extern unsigned char D_8009CD9C[];
 extern void subScreenDrawSprite(int n);
 
+/* Draws how much is left of a magic item, as a percentage. */
 void subScreenDrawGaugePercent(Menu *m, int i)
 {
     Slot *s = &SUBSCREEN_GAUGE_SLOTS[i];

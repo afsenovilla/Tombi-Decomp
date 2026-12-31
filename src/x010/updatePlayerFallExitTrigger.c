@@ -7,6 +7,7 @@
 extern void func_8012D678(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scene in which the player falls and leaves the room. */
 void func_8012D858(TObj *o)
 {
     switch (o->b04) {
@@ -28,6 +29,7 @@ void func_8012D858(TObj *o)
 extern void stepPlayerFallExitScene(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scene in which the player falls and leaves the room. */
 void updatePlayerFallExitTrigger(TObj *o)
 {
     switch (o->b04) {

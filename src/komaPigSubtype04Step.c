@@ -37,6 +37,7 @@ extern int AnimAdvanceWithBox(TObj *);
     o->y.p.whole = p->y.p.whole - 30; \
     o->d8c = -(p->d8c >> 4) & 0xff;
 
+/* Start of Koma pig variant 4: stays on another object until the player comes near. */
 void komaPigSubtype04Step(TObj *o)
 {
     TObj *p;

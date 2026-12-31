@@ -20,6 +20,7 @@ extern void AnimJump(PO *, short);
 #define BA3(o) (((unsigned char *)&(o)->t.da0)[3])
 #define BAC(o) (*(unsigned char *)&(o)->t.wac)
 
+/* Player step: jumps to another plane in depth. */
 void playerStepLaneJump(PO *o)
 {
     switch (o->t.state) {

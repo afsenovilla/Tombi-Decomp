@@ -26,6 +26,7 @@ extern O *BITTEN_OBJECT;
 extern void FUN_800eeb5c();
 extern void playerSetSlopeTilt();
 
+/* Starts holding a bitten object, turned with it. No caller found. */
 void playerBiteEntryAlign(O *o)
 {
     O *p;

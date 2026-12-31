@@ -10,11 +10,12 @@ typedef struct Q {
     int *p40;
     int *p44;
 } Q;
-extern Q *FUN_80018448(void);
+extern Q *FUN_80018448(void); /* ObjAlloc */
 extern unsigned short GAME;
 extern unsigned short GAME_SELECTED_SECTION;
 extern unsigned char DAT_8009d2c3;
 
+/* Creates dust where a weapon hits the ground in some sections of area 1. */
 void spawnWeaponHitDebris(int a, int b, int c)
 {
     Q *q;

@@ -2,12 +2,13 @@
 // MATCHING 8012e0b8 264
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
-extern unsigned short FUN_8001f9e0(void);
-extern void FUN_8001fe6c(TObj *o);
+extern unsigned short FUN_8001f9e0(void); /* Rand */
+extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
 extern unsigned char PLAYER_DRAW_DEPTH[];
 extern int D_1f8002d4;
 extern void *CHICK_ANIM;
 
+/* Creates a chick at a position. */
 void spawnChick(int x, int y, int z)
 {
     TObj *o = allocObjectLayer2();

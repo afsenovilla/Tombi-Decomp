@@ -1,6 +1,6 @@
 // FUNC 80068ab0 44 MAIN0
 // MATCHING 80068ab0 44
-// Portado de psx_tomba (psyq/libetc/intr.c, memclr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr.c, memclr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -72,6 +72,7 @@ u16* stopIntr(void);
 
 u16* restartIntr(void);
 
+/* Psy-Q libetc: clears a block of words. */
 void memclr(s32* mem, int len) {
     int i;
     for (i = len - 1; i != -1; i--) {

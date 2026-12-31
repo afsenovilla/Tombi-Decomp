@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* BIOS call: starts the memory card driver. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl StartCARD2\n.type StartCARD2,@function\nStartCARD2:\n"
 "	addiu	$10,$0,176\n"

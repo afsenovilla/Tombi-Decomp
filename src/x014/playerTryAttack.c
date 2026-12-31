@@ -23,6 +23,7 @@ extern TObj *GRABBED_OBJECT;
 extern void spawnPlayerPowerEffect(int);
 extern short playerTryTalkToNpc(void);
 
+/* Starts an attack with the button: magic, talk to someone near, or throw the weapon. */
 void playerTryAttack(S *s, short mode)
 {
     P *p;
@@ -119,6 +120,7 @@ extern TObj *GRABBED_OBJECT;
 extern void spawnPlayerPowerEffect(int);
 extern short playerTryTalkToNpc(void);
 
+/* Starts an attack with the button: magic, talk to someone near, or throw the weapon. */
 void playerTryAttack(S *s, short mode)
 {
     P *p;

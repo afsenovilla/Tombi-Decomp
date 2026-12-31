@@ -1,6 +1,6 @@
 // FUNC 80066a84 16 MAIN0
 // MATCHING 80066a84 16
-// Portado de psx_tomba (psyq/libcd/bios.c, CD_set_test_parmnum); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/bios.c, CD_set_test_parmnum); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -59,6 +59,7 @@ extern char* D_8009B2C8[];
 void CD_flush(void);
 void callback(void);
 
+/* Copies the eight result bytes of a CD command, if there is a buffer for them. */
 static inline void rescpy(void* _dst, void* _src) {
     char *pDst = (char*)_dst;
     char *pSrc = (char*)_src;
@@ -71,6 +72,7 @@ static inline void rescpy(void* _dst, void* _src) {
     }
 }
 
+/* Checks if the CD has not answered in time, and prints its state in that case. */
 static inline int get_alarm(void) {
     if ((D_8009B2C0 < VSync(-1)) || D_8009B2C4++ > 0x3C0000) {
         puts("CD timeout: ");
@@ -110,6 +112,7 @@ int CD_datasync(int arg0);
 
 int CD_getsector(int arg0, int arg1);
 
+/* Psy-Q libcd: sets the number of parameters of the CD-ROM test command. */
 void CD_set_test_parmnum(int arg0)
 {
     D_80096F30 = arg0;

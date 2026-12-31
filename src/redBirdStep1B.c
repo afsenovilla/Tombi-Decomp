@@ -4,14 +4,14 @@
 #include "raw7.h"
 typedef struct { short x, y; } P;
 extern int angleBetweenPoints(P a, P b);
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001e4f0(int);
-extern unsigned FUN_8001f9e0(void);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001e4f0(int); /* playSFX */
+extern unsigned FUN_8001f9e0(void); /* Rand */
 extern void applyObjectAltSpeedXY(TObj *);
 extern void decreaseObjectTimer(void *, int);
-extern int FUN_8001fddc(int, int);
-extern int FUN_8001fdac(int, int);
+extern int FUN_8001fddc(int, int); /* MulCos */
+extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern Fix16 *PLAYER_H;
 extern unsigned short PLAYER_Y;
@@ -32,6 +32,7 @@ static short DAT_80139280[48] = {
 };
 extern short *RED_BIRD_SUBTYPE_PARAMS[];
 
+/* Checks if the object touches a wall on either side. */
 static __inline__ short hit(TObj *o)
 {
     if (probeCollisionAtDepthB(o, o->h->p.whole + 0x20, o->y.p.whole + 0x18)) return 1;
@@ -39,6 +40,7 @@ static __inline__ short hit(TObj *o)
     return 0;
 }
 
+/* Red bird: takes off and dives at the player. */
 void redBirdStep1B(TObj *o)
 {
     P a, b;

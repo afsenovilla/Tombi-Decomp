@@ -20,6 +20,7 @@ extern void syncObjectTargetY(TObj *);
 extern void updateCameraScroll(TObj *);
 extern int stepPlayerXToward(int);
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void func_80115FB4(TObj *o)
 {
     switch (o->step) {
@@ -98,6 +99,7 @@ extern void syncObjectTargetY(TObj *);
 extern void updateCameraScroll(TObj *);
 extern int stepPlayerXToward(int);
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void updateAreaScroll(TObj *o)
 {
     switch (o->step) {

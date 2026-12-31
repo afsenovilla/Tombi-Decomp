@@ -17,6 +17,7 @@ extern TObj *spawnLayer2ObjectUnlessFlagged(void *);
     o->b6b = 1; \
     if (((unsigned short*)&GAME.selectedSection)[0] == 0) playSFX(0x44); else playSFX(0x49);
 
+/* The spring vine with the player on it: stretches, springs back and swings. */
 void springVineGrabbed(TObj *o)
 {
 

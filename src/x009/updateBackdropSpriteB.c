@@ -11,6 +11,7 @@ extern void ObjFree(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern unsigned short GetClut(int, int);
 
+/* Handler of a background sprite that moves with the camera at its own speed. */
 void updateBackdropSpriteB(TObj *o)
 {
     E12 *e;

@@ -64,6 +64,8 @@ s32 getSfxVabOffset(u16 id);
 
 extern BgmDef AREA_BGM_DEFS[];
 
+/* Runs once per frame: frees the finished voices, executes the queued sound commands and advances the
+ * music fades. */
 void func_8001DAF0(void)
 {
     int i;
@@ -197,6 +199,8 @@ s32 getSfxVabOffset(u16 id);
 
 extern BgmDef AREA_BGM_DEFS[];
 
+/* Runs once per frame: frees the finished voices, executes the queued sound commands and advances the
+ * music fades. */
 void updateSound(void)
 {
     int i;

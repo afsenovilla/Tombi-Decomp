@@ -1,13 +1,14 @@
 // FUNC 800ee7e0 172 X003
 // MATCHING 800ee7e0 172
 #include "TOBJ.H"
-extern void func_8001fec0(TObj *o);
+extern void func_8001fec0(TObj *o); /* AnimAdvance */
 extern void setVelXFromPadLR(TObj *o);
 extern void adjustVelYFromPadDown(TObj *o);
-extern void func_8001fd94(TObj *o);
+extern void func_8001fd94(TObj *o); /* ObjAddVelY7E */
 extern short GVARS_PLAYER_DRIFT_H;
 extern short GVARS_PLAYER_DRIFT_Y;
 
+/* Moves the player through the air with the pad for a time. No caller found. */
 void playerAirControlTimed(TObj *o)
 {
     func_8001fec0(o);

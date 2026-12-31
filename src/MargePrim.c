@@ -1,6 +1,6 @@
 // FUNC 8005e9d8 56 MAIN0
 // MATCHING 8005e9d8 56
-// Portado de psx_tomba (psyq/libgpu/prim.c, MargePrim); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/prim.c, MargePrim); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

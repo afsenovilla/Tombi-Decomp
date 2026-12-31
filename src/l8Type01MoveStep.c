@@ -10,6 +10,7 @@ extern unsigned char D_800B0BBC[], D_800B0BBD[], D_800B0BBE[], D_800B0BBF[];
 extern unsigned short FUN_8001f9e0(void);
 extern short FUN_8001fdac(int, int);
 
+/* Movement step of layer 8 type 1: flies to its target point on a timer and wobbles on the way. */
 void func_8002C300(TObj *o)
 {
     int off, x, y, x2, y2, c0, c1, c2, c3;
@@ -146,6 +147,7 @@ extern unsigned char D_800B0BBC[], D_800B0BBD[], D_800B0BBE[], D_800B0BBF[];
 extern unsigned short FUN_8001f9e0(void);
 extern short FUN_8001fdac(int, int);
 
+/* Movement step of layer 8 type 1: flies to its target point on a timer and wobbles on the way. */
 void l8Type01MoveStep(TObj *o)
 {
     int off, x, y, x2, y2, c0, c1, c2, c3;

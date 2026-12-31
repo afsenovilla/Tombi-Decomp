@@ -34,14 +34,14 @@ extern G960 GAME;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char D_80010A04[];
 extern char D_800116B8[];
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001fce4(TObj *);
+extern void FUN_8001fce4(TObj *); /* ObjApplyVelocity */
 extern int AnimAdvance(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern void playerHandleHazardContact(TObj *, int);
 
 typedef struct { int a[90]; } AnimTable;
@@ -53,6 +53,8 @@ static __inline__ void SetAnimFromTable(TObj *o)
     o->anim = (void *)t.a[PLAYER_EXT->w2c];
 }
 
+/* Player step: after a pit or a hazard, the player is put back at the last safe place, or loses if there
+ * is no vitality left. */
 void playerStepHazardRespawn(TObj *o)
 {
     TObj *q;

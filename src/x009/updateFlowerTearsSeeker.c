@@ -2,10 +2,11 @@
 // MATCHING 801294b4 168
 #include "TOBJ.H"
 extern void initFlowerTearsSeeker(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void stepFlowerTearsSeekerTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the character who looks for the flower tears. */
 void updateFlowerTearsSeeker(TObj *o)
 {
     switch (o->b04) {

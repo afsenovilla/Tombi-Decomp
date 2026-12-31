@@ -3,6 +3,7 @@
 extern int WFM3_DATA;
 extern void drawMessageGlyph(int, int);
 
+/* Lays out the text of an information message (item or event obtained), glyph by glyph. */
 void drawInfoMessageText(int a, int idx)
 {
     short *base = (short *)(WFM3_DATA + *(short *)(WFM3_DATA + 8));

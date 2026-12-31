@@ -12,6 +12,7 @@ extern void AnimLoadDuration(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
+/* The boss of the factory talks about the old door of the Iron Castle and about making a bomb. */
 void factoryBossIronCastleDoorTalk(TObj *o)
 {
     V6 v;

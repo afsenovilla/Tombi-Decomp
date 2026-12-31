@@ -1,6 +1,6 @@
 // FUNC 8005dba8 24 MAIN0
 // MATCHING 8005dba8 24
-// Portado de psx_tomba (psyq/libpress/libpress.c, MDEC_status); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, MDEC_status); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -68,6 +68,7 @@ int MDEC_in_sync(void);
 
 int MDEC_out_sync(void);
 
+/* Psy-Q libpress: returns the status of the movie decoder. */
 u_long MDEC_status(void) { return *mdec1; }
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libpress/libpress", timeout);

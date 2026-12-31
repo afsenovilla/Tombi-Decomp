@@ -5,11 +5,12 @@
 #include "TOBJ.H"
 
 extern void *D_80134DC8[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001ffa4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_8001ffa4(TObj *); /* tickAnimationFixedRate */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a large translucent effect that plays at a fixed speed. */
 void updateL3Type3CObject(TObj *o)
 {
     switch (o->b04) {

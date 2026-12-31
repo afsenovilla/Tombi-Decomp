@@ -4,6 +4,7 @@
 #include "scriptctx.h"
 #include "player.h"
 
+/* Script opcode: restores vitality up to the maximum. */
 void scriptOpHealPlayer(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

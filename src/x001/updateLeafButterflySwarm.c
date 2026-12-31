@@ -6,6 +6,7 @@ extern void spawnLeafButterflySwarm(TObj *);
 extern void stepLeafButterflySwarm(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the leaf butterflies event. */
 void updateLeafButterflySwarm(TObj *o)
 {
     switch (o->b04) {

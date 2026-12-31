@@ -6,10 +6,11 @@ extern void selectTenThousandYearElderTalkStep(TObj *);
 extern void tenThousandYearElderTalk(TObj *);
 extern void tenThousandYearElderBeadsTalk(TObj *);
 extern void powerFishCollectorTalk(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the 10000 Year Old Man. */
 void updateTenThousandYearElder(TObj *o)
 {
     unsigned char b = o->b04;

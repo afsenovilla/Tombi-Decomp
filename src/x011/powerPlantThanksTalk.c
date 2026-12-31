@@ -12,6 +12,8 @@ extern void AnimLoadDuration(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
+/* The worker thanks the player because the power plant works again, and tells about the elevator near the
+ * Watch Tower. */
 void powerPlantThanksTalk(TObj *o)
 {
     V6 v;

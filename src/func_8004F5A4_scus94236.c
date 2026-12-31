@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/render/sprite.c, func_8004F5A4); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/render/sprite.c, func_8004F5A4); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -52,6 +52,8 @@ extern MenuLine D_8007ED70[];
 extern u8 D_8007EC94[][2];
 extern MenuPos D_8007ED98[];
 extern u8 D_8009C10B_Arr[] asm("D_8009C10B");
+
+/* Draws the sprites of an object from its list of parts, at fixed places of the screen. */
 void func_8004F5A4_scus94236(void)
 {
     MenuLine *l;

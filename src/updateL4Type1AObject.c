@@ -76,6 +76,8 @@ extern void ObjFreeDup(O *);
 extern void setEventStarted(int, int, int);
 extern M *showMessageBox(short, short, int, int);
 
+/* Handler of layer 4 type 0x1A: signs and small scenery that can show a message or start an event when
+ * touched. */
 void func_80031688(O *o)
 {
     int st;
@@ -293,6 +295,8 @@ extern void ObjFreeDup(O *);
 extern void setEventStarted(int, int, int);
 extern M *showMessageBox(short, short, int, int);
 
+/* Handler of layer 4 type 0x1A: signs and small scenery that can show a message or start an event when
+ * touched. */
 void updateL4Type1AObject(O *o)
 {
     unsigned short text;

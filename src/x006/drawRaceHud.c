@@ -14,6 +14,7 @@ extern void func_8011C4AC(P *, int, int);
 extern void func_8011CC18(P *, int, int, int);
 extern void func_8011CD78(P *, int, int);
 
+/* Draws the race display: best time, time, gauge and lives. */
 void func_8011BCAC(P *p)
 {
     L l;
@@ -39,6 +40,7 @@ extern void func_8011C4AC(P *, int, int);
 extern void func_8011CC18(P *, int, int, int);
 extern void func_8011CD78(P *, int, int);
 
+/* Draws the race display: best time, time, gauge and lives. */
 void func_8011BCAC(P *p)
 {
     L l;
@@ -62,6 +64,7 @@ extern void drawRaceHudLapTime(P *, int, int);
 extern void drawRaceHudGauge(P *, int, int, int);
 extern void drawRaceHudLives(P *, int, int);
 
+/* Draws the race display: best time, time, gauge and lives. */
 void drawRaceHud(P *p)
 {
     L l;

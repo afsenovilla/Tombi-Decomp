@@ -5,6 +5,7 @@ extern TObj *PLAYER_EXT;
 extern TObj *GRABBED_OBJECT;
 extern unsigned char GAME_EQUIPPED_WEAPON;
 
+/* Makes the player let go of the object they cling to, and moves them away from it. */
 void playerReleaseClingObject(TObj *o)
 {
     TObj *q;

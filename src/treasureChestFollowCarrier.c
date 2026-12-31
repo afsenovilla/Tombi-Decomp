@@ -12,6 +12,7 @@ extern short DAT_1f80016ab[];
 extern short DAT_8007a1f0[];
 extern short COS_TABLE[];
 
+/* Treasure chest: follows the object that carries it, and is thrown when that object is hit. */
 void treasureChestFollowCarrier(TObj *o)
 {
     TObj *p = (TObj *)o->d90;
@@ -74,6 +75,7 @@ extern short DAT_1f80016ab[];
 extern short DAT_8007a1f0[];
 extern short COS_TABLE[];
 
+/* Treasure chest: follows the object that carries it, and is thrown when that object is hit. */
 void treasureChestFollowCarrier(TObj *o)
 {
     TObj *p = (TObj *)o->d90;
@@ -135,6 +137,7 @@ extern short DAT_1f80016ab[];
 extern short DAT_8007a1f0[];
 extern short COS_TABLE[];
 
+/* Treasure chest: follows the object that carries it, and is thrown when that object is hit. */
 void treasureChestFollowCarrier(TObj *o)
 {
     TObj *p = (TObj *)o->d90;

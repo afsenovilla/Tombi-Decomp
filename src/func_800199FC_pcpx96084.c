@@ -5,6 +5,7 @@
 extern char D_800DE0CC[];
 extern void *memset(void *, int, int);
 
+/* Clears a block of 12 bytes of the game state and the pause flag. */
 void func_800199FC_pcpx96084(void)
 {
     memset(D_800DE0CC, 0, 12);

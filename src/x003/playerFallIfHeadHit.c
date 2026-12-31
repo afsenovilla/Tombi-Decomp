@@ -4,6 +4,8 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 extern int ObjCheckHeadCollision(TObj *);
+
+/* The player starts to fall. */
 static __inline__ void fall(TObj *o)
 {
     int a = 16;
@@ -19,6 +21,8 @@ static __inline__ void fall(TObj *o)
     o->step = 2;
     o->state = 3;
 }
+
+/* Makes the player fall when their head hits something or the jump reaches its top. */
 void func_8011D1B8(TObj *o)
 {
     if (ObjCheckHeadCollision(o)) {
@@ -33,6 +37,7 @@ void func_8011D1B8(TObj *o)
 extern int ObjCheckHeadCollision(TObj *);
 extern void playerSetFallLean(TObj *);
 
+/* The player starts to fall. */
 static __inline__ void fall(TObj *o)
 {
     o->b9c = 2;
@@ -42,6 +47,7 @@ static __inline__ void fall(TObj *o)
     o->state = 3;
 }
 
+/* Makes the player fall when their head hits something or the jump reaches its top. */
 void playerFallIfHeadHit(TObj *o)
 {
     if (ObjCheckHeadCollision(o)) {

@@ -8,6 +8,7 @@ extern unsigned char D_8009BCA0;
 extern signed char D_8009C618;
 extern short D_1F80019E;
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
 {
     if ((unsigned short)(a->d->p.whole - b->d->p.whole + 0x2d) >= 0x5b) return 0;
@@ -16,6 +17,7 @@ static __inline__ short hit(TObj *a, TObj *b)
     return 1;
 }
 
+/* Collision of an object with those of category 5, which are removed when they touch it. */
 void func_80055A44(TObj *o)
 {
     TObj **pp;

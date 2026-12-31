@@ -10,6 +10,7 @@ extern void *D_8013DA28[];
 void func_80018D40(TObj *o);
 void func_800188D0(TObj *o);
 
+/* Handler of a background sprite that moves slower than the camera, by its depth. */
 void func_8012042C_scus94236(TObj *o)
 {
     switch (o->b04) {

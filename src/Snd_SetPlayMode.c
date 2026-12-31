@@ -1,10 +1,11 @@
 // FUNC 8006eb20 256 MAIN0
 // MATCHING 8006eb20 256
-// Portado de psx_tomba (psyq/libsnd/playmode.c, Snd_SetPlayMode); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/playmode.c, Snd_SetPlayMode); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: sets the play mode and the number of repeats of a sequence. */
 void Snd_SetPlayMode(s16 arg0, s16 arg1, u8 arg2, s16 arg3) {
     struct SeqStruct* score = &_ss_score[arg0][arg1];
 

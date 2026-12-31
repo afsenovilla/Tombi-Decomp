@@ -4,6 +4,7 @@
 extern void spawnNpcSet1E(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates the characters of the factory. */
 void updateNpcSet1E(TObj *o)
 {
     switch (o->b04) {

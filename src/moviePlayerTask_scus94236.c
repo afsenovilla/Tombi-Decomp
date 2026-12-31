@@ -2,13 +2,15 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/video/movie.c, moviePlayerTask); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/video/movie.c, moviePlayerTask); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 #include "psyq/libcd.h"
 
 // INCLUDE_ASM("nonmatchings/main/video/movie", moviePlayerTask);
+/* Task that plays one movie: opens the stream, decodes and shows its frames, and closes it at the end or
+ * when skipped. */
 void moviePlayerTask(void)
 {
     u_short state;

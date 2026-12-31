@@ -1,13 +1,14 @@
 // FUNC 8006e388 472 MAIN0
 // MATCHING 8006e388 472
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/midimeta.c, _SsGetMetaEvent); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/midimeta.c, _SsGetMetaEvent); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
 s32 _SsReadDeltaValue(s16, s16);
 
+/* Psy-Q libsnd: handles the meta events of a sequence, such as tempo and end of track. */
 void _SsGetMetaEvent(s16 access_num, s16 seq_num, u8 type) {
     struct SeqStruct* score = &_ss_score[access_num][seq_num];
     u8 b0;

@@ -1,5 +1,6 @@
 // FUNC 8010cfb0 152 X017
 // MATCHING 8010cfb0 152
+/* Turns a direction (0 to 7) into an angle, and sets the speed (second copy). */
 void setAngleSpeedFromDir8B(unsigned char *o)
 {
     switch (*(unsigned short *)(o + 0x76) & 7) {

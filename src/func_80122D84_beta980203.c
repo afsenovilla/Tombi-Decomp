@@ -13,6 +13,7 @@ extern int ObjCullRegister(TObj *o);
 extern void AnimAdvance(TObj *o);
 extern void ObjFreeDup(TObj *o);
 
+/* Handler of an animated sprite of area 0. */
 void func_80122D84_beta980203(TObj *o)
 {
     if (o->subtype == 0) {

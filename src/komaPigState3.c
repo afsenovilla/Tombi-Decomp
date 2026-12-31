@@ -26,6 +26,7 @@ extern int AnimAdvanceWithBox(TObj *);
         o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff; \
     }
 
+/* Checks if the object has gone past the player. */
 static __inline__ short past(TObj *o)
 {
     if (o->animFrame) {
@@ -36,6 +37,7 @@ static __inline__ short past(TObj *o)
     return 0;
 }
 
+/* State 3 of the Koma pig: gets ready and leaps towards the player. */
 void komaPigState3(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

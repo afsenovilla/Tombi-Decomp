@@ -17,6 +17,7 @@ typedef struct {
 } H;
 extern unsigned char A00_AP_BOX_SPARKLE_TABLE[][8][12];
 
+/* Animates the sparkle particles of the 50,000 AP box. */
 void a00ApBox50kSparkleParticles(TObj *o)
 {
     short n;

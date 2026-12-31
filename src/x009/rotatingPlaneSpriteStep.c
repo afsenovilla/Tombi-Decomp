@@ -4,7 +4,7 @@
 extern void *D_8012E9C0[];
 extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void rotatingPlaneSpriteSetQuad(TObj *);
 
 #define SET(n)                          \
@@ -15,6 +15,7 @@ extern void rotatingPlaneSpriteSetQuad(TObj *);
         rotatingPlaneSpriteSetQuad(o);               \
     }
 
+/* Runs the sprite of the turning platform, which moves when the platform goes up or down. */
 void rotatingPlaneSpriteStep(TObj *o)
 {
     unsigned char v;

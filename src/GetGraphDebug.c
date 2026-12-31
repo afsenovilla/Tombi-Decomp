@@ -1,6 +1,6 @@
 // FUNC 8005eff4 16 MAIN0
 // MATCHING 8005eff4 16
-// Portado de psx_tomba (psyq/libgpu/sys.c, GetGraphDebug); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, GetGraphDebug); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

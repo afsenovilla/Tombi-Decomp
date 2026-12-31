@@ -7,6 +7,7 @@
 #define APPROACH(p, t, l) { unsigned short u = (p)->animFrame; if (u != (t)) { if (u < (l)) (p)->animFrame = u + 1; else (p)->animFrame = u - 1; } }
 #define GROW(p) { (p)->animFrame += 2; if ((p)->animFrame >= 0x88) (p)->animFrame = 0x87; }
 
+/* Bends a chained object (second kind) under the player's weight, by the part they touch. */
 void chainedPartsBendSub1(TObj *o)
 {
     TObj *a, *b, *c;

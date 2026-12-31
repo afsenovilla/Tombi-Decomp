@@ -8,6 +8,7 @@ extern void treasureChestGuardTalk(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the guard of the millennium treasure chest. */
 void updateTreasureChestGuard(TObj *o)
 {
     switch (o->b04) {

@@ -7,6 +7,7 @@
 /* func_8006A44C (US psx_tomba libpad/padif.c). */
 #include "padlocal_scus94236.h"
 
+/* Psy-Q libpad: sends the command byte, preparing the first command of the frame when needed. */
 void padDirSendCommand(padPort *obj) {
     if (_padSioChan == _padChanStart && _padGunExec != 0) {
         _padFuncGetGunPos();

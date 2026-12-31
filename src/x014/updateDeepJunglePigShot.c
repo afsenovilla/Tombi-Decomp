@@ -5,13 +5,14 @@
 #include "TOBJ.H"
 extern void *D_8012A004[];
 extern TObj *allocObjectLayer2(void);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void freeObjectLayer2(TObj *);
 extern void deepJunglePigShotHop(TObj *);
 extern void deepJunglePigShotSubtype2Step(TObj *);
 
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -33,6 +34,7 @@ static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
         e->animFrame = o->animFrame & 1; \
     } }
 
+/* Creates another object and ends this one. */
 static __inline__ void fin(TObj *o, unsigned char st, unsigned char n)
 {
     SPAWN(o, st, 1);
@@ -40,12 +42,14 @@ static __inline__ void fin(TObj *o, unsigned char st, unsigned char n)
     o->y.p.whole -= 8;
 }
 
+/* Creates a second shot and ends this one. */
 static __inline__ void sp2(TObj *o, unsigned char st)
 {
     SPAWN(o, st, 0);
     fin(o, st, 3);
 }
 
+/* Handler of the shots of the Evil Pig of the jungle. */
 void updateDeepJunglePigShot(TObj *o)
 {
     switch (o->b04) {

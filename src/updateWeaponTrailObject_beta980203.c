@@ -12,6 +12,7 @@ extern void weaponTrailFollowStep(TObj *);
 extern void weaponTrailOrbitStep(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of the trail of a weapon. */
 void updateWeaponTrailObject(TObj *o)
 {
     switch (o->b04) {

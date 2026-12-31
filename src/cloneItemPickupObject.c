@@ -2,6 +2,7 @@
 // MATCHING 8002b920 144
 extern char *ObjAlloc(void);
 
+/* Creates a type 0xD companion object at an item's position, one depth step away, linked to it. */
 void cloneItemPickupObject(char *o)
 {
     char *n = ObjAlloc();

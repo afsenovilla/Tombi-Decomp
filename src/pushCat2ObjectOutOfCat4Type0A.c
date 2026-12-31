@@ -7,6 +7,7 @@
 #endif
 extern short pushObjectOutOfObjectBoxB();
 
+/* Pushes an enemy out of a category 4 type 0xA object. */
 void pushCat2ObjectOutOfCat4Type0A(void)
 {
     if (pushObjectOutOfObjectBoxB() != 0)

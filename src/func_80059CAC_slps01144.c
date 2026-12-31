@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Jumps to PATCH_OBJ_14. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_80059CAC\n.type func_80059CAC,@function\nfunc_80059CAC:\n"
 "	lui	$2,%hi(PATCH_OBJ_14)\n"

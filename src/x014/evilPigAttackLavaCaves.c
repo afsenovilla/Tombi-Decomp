@@ -15,6 +15,7 @@ extern void spawnLavaCavesPigShot(TObj *);
 extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
+/* Attack of the Evil Pig of the Lava Caves. */
 void func_8011D660(TObj *o)
 {
     switch (o->substep) {
@@ -70,6 +71,7 @@ extern void spawnLavaCavesPigShot(TObj *);
 extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
+/* Attack of the Evil Pig of the Lava Caves. */
 void evilPigAttackLavaCaves(TObj *o)
 {
     switch (o->substep) {

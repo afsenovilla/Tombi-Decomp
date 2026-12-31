@@ -10,6 +10,9 @@ extern void FUN_8004cb00(E *, int);
 extern int testAreaFlagBit(int);
 
 extern E *APD_DATA[];
+
+/* Creates the objects of the current section: its own list and the area's shared list, leaving out what
+ * was already taken. */
 void FUN_8004c570(void)
 {
     E ***tab;

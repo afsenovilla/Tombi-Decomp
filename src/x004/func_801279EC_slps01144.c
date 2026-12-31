@@ -12,6 +12,7 @@ extern void func_80126AA0(TObj *);
 extern void mermaidDivingLesson(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Runs the conversations of the mermaid. */
 void func_801279EC_slps01144(TObj *o)
 {
     switch (o->step) {

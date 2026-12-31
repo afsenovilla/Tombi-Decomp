@@ -12,6 +12,8 @@ extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern int AnimAdvanceWithBox(TObj *);
 extern int func_8011E8DC_slps01144(TObj *);
+
+/* Sets an animation of the object together with its collision box. */
 static __inline__ void setanimbox(TObj *o, A *a)
 {
     unsigned char *p;
@@ -23,6 +25,8 @@ static __inline__ void setanimbox(TObj *o, A *a)
     o->box3 = p[1];
     o->animTimer = ((A *)o->anim)->w6 & 0x3fff;
 }
+
+/* Checks if there is a wall in front of the object. */
 static __inline__ void wall(TObj *o)
 {
     unsigned char *q = (unsigned char *)&o->wb4;
@@ -35,6 +39,8 @@ static __inline__ void wall(TObj *o)
     if (probeWallAt(o, o->h->p.whole + *(short *)(q + 4), o->y.p.whole, 1 - o->animFrame))
         o->movetab = 0;
 }
+
+/* The Koma pig makes a high leap backwards. */
 void func_80122250(TObj *o)
 {
     unsigned char *q = (unsigned char *)&o->wb4;

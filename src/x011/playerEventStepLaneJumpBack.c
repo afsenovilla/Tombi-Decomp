@@ -14,19 +14,20 @@ extern unsigned char DAT_8009ce61;
 extern unsigned char DAT_8009d119;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_LANE_JUMP_ANIM[];
-extern int FUN_8001fddc(int, int);
-extern void FUN_800eeb5c(TObj *, int);
+extern int FUN_8001fddc(int, int); /* MulCos */
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
 extern void playSFXWithPitchSlide(int, int, int, int);
 extern void startAreaBgm(void);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8010f0f4(TObj *); /* ObjGravityStep */
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern void setEventStarted(int, int, int);
 
+/* Event step: the player jumps back to the plane where they have to play, and the area's music starts. */
 void playerEventStepLaneJumpBack(TObj *o)
 {
     switch (o->state) {

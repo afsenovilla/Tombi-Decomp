@@ -13,10 +13,11 @@ extern unsigned char *PLAYER_EXT;
 extern void AnimAdvance(TObj *);
 extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_8003e300(int, int, Fix16 *);
+extern void FUN_8003e300(int, int, Fix16 *); /* ObjSpawnType0 */
 extern void playerSetAnim(TObj *, int, int);
 extern void setEventStarted(int, int, int);
 
+/* The mermaid teaches the player to dive. */
 void mermaidDivingLesson(TObj *o)
 {
     V6 v;

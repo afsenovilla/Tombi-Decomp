@@ -4,6 +4,7 @@
 
 extern void pushObjectOutOfObjectBoxA(TObj *, TObj *);
 
+/* Collision of the player with a healing spot. */
 void healingSpotPlayerCollision(TObj *o, TObj *p)
 {
     p->b69 = 0;

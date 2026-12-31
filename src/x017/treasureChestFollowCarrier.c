@@ -1,13 +1,14 @@
 // FUNC 80111f58 684 X017
 // MATCHING 80111f58 684
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void treasureChestTossMove(TObj *);
 extern short PLAYER_H_WHOLE;
 extern short DAT_1f80016ab[];
 extern short DAT_8007a1f0[];
 extern short COS_TABLE[];
 
+/* The treasure chest moves with the object that carries it until it is thrown off. */
 void treasureChestFollowCarrier(TObj *o)
 {
     TObj *p = (TObj *)o->d90;

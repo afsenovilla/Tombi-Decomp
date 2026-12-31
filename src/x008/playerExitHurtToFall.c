@@ -9,6 +9,8 @@ typedef struct {
 } O;
 typedef struct { char p[8]; unsigned char b; } G;
 extern G *PLAYER_EXT;
+
+/* Leaves the hurt state falling, with some time without damage. No caller found. */
 void playerExitHurtToFall(O *o)
 {
     int x;

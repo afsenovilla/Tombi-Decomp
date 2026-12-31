@@ -12,6 +12,7 @@ extern void *D_80014050;
 extern volatile unsigned char D_800F4FE7;
 extern int D_1F80015C;
 
+/* Creates a chick at a position. */
 void func_80079D50_pcpx96084(short x, short y, short z)
 {
     TObj *n = func_8001A36C_pcpx96084();

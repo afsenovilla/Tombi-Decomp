@@ -19,6 +19,7 @@ extern struct DemoAnimExt { char pad[0x2c]; unsigned short timer, frame; } *demo
 extern void demoAnimReset(void *) asm("func_800EDA04");
 extern void demoAnimRestart(void *) asm("func_80020554");
 
+/* Turns the player to the slope of the ground. */
 static __inline__ void demoSetAngleFromSlope(void *o)
 {
     short v = *(short *)((char *)o + 0xb0);
@@ -27,6 +28,7 @@ static __inline__ void demoSetAngleFromSlope(void *o)
     else *(short *)((char *)o + 0xb6) = 0;
 }
 
+/* Changes the player's animation if it is a different one. */
 static __inline__ void demoSetAnim(void *o, unsigned short anim)
 {
     struct DemoAnimExt *p = demoAnimExt;
@@ -38,12 +40,14 @@ static __inline__ void demoSetAnim(void *o, unsigned short anim)
     }
 }
 
+/* Adds one to a value, up to its maximum. */
 static __inline__ short inc(unsigned char x)
 {
     if (x < 0xff) return x + 1;
     return x;
 }
 
+/* Player step: moves along with the slope they are touching. The exact case is not certain. */
 void playerStepRideSlopeContact(TObj *o)
 {
     switch (o->state) {

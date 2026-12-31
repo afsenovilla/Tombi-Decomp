@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/game/event.c, spawnEventTitle); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/event.c, spawnEventTitle); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -18,6 +18,7 @@ extern u_char EVENT_COMPLETE_AP_TABLE[0xC8];
 extern u8* D_800776D0[20];
 extern unk_80077720 D_80077720[2];
 // INCLUDE_ASM("nonmatchings/main/game/event", spawnEventTitle);
+/* Spawns the letters of an event's title when it starts or is cleared, laid out by its length. */
 int spawnEventTitle(int event_id, int completed, int duration, int state)
 {
     s16 x;

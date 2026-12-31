@@ -55,6 +55,7 @@ extern void subtractScaledVertices(int, int, int);
     q = Q; \
     goto tail;
 
+/* Changes the shape of the platform's model step by step, from one set of vertices to another. */
 int l4Type1BDeformModel(S *o)
 {
     int *p;

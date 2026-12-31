@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern unsigned short D_800DE0DA;
 
+/* Sets up a turning object without a collision box, whose angle depends on the section. */
 void func_8003CE64_pcpx96084(unsigned char *o)
 {
     *(short *)(o + 0x6c) = 0;

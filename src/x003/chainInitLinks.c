@@ -10,6 +10,7 @@ typedef struct {
 extern char D_80135974[], D_801358AC[];
 extern char D_8013592C[], D_80135934[], D_8013593C[];
 
+/* Sets up the links of a chain and joins each one to the previous one. */
 void chainInitLinks(TObj *o)
 {
     TObj *p, *q;

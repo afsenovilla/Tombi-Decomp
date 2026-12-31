@@ -18,6 +18,7 @@ extern TObj *allocObjectLayer4(void);
         e->d90 = (int)o; \
     } }
 
+/* Creates the two parts attached to the shot of the Evil Pig of the flower forest. */
 void spawnFlowerForestPigShotPair(TObj *o, short n)
 {
     TObj *e;

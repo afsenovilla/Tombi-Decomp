@@ -7,8 +7,11 @@ extern char D_800A603B;
 typedef struct { char p[3]; char b3; char p4[4]; unsigned short w8; } Obj;
 extern Obj PLAYER;
 extern unsigned short D_800A60FC;
+
+/* Gets the entry of a table. */
 static inline Pair *gp(int i) { return &D_8007A024[i]; }
 
+/* Puts back the outfit that the player wore before a temporary change. */
 void subScreenApplyPendingEquip(void)
 {
     if (D_8009D006 == 1) {

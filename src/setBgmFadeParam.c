@@ -2,6 +2,7 @@
 // MATCHING 8001e2cc 156
 
 #include "globals.h"
+/* Sets one parameter of a music fade: speed, step or final volume. */
 int setBgmFadeParam(unsigned short a)
 {
     switch (a & 0xf00) {

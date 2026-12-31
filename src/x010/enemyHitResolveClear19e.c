@@ -6,6 +6,7 @@
 extern short boxesOverlapSigned(TObj *, TObj *);
 extern void resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of a weapon or thrown object with an object. */
 void enemyHitResolveClear19e(TObj *o, TObj *e)
 {
     if (boxesOverlapSigned(o, e) >= 0) {

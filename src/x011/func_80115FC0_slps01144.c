@@ -9,6 +9,7 @@ extern void AnimAdvance(TObj *);
 extern void addItemToInventory(int, int, int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of the raft as an item that the player can pick up. */
 void func_80115FC0_slps01144(TObj *o)
 {
     switch (o->b04) {

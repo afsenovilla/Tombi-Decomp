@@ -18,12 +18,13 @@ typedef struct { void **tbl; int x; int y; } E;
 extern E WITCH_MIZUNO_DEFS_ANIMS[];
 extern unsigned char D_8009D132;
 extern short DRAW_FROZEN;
-extern void FUN_8001fe94(P *, int);
+extern void FUN_8001fe94(P *, int); /* AnimJump */
 extern TObj *showMessageBoxDirect(int, int, V *);
 extern int AnimAdvance(P *);
-extern void FUN_80026e0c(int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 extern void setEventComplete(int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void SetAnim(P *o, short n)
 {
     if (o->wd2 != n) {
@@ -33,6 +34,7 @@ static __inline__ void SetAnim(P *o, short n)
     }
 }
 
+/* The Witch Mizuno gets her crystal balls back and asks the player to come back later. */
 void witchMizunoCrystalBallsFoundTalk(P *o)
 {
     V v;

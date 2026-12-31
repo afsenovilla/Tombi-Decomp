@@ -1,6 +1,6 @@
 // FUNC 800606f8 68 MAIN0
 // MATCHING 800606f8 68
-// Portado de psx_tomba (psyq/libgpu/sys.c, get_ofs); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, get_ofs); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -436,6 +436,7 @@ u_long get_cs(short x, short y);
 
 u_long get_ce(short x, short y);
 
+/* Psy-Q libgpu: builds the drawing offset command. */
 u_long get_ofs(short x, short y)
 {
     if (GPU_INFO.version == 1 || GPU_INFO.version == 2) {

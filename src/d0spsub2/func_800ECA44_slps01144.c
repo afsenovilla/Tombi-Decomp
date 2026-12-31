@@ -31,6 +31,7 @@ extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
 extern void func_8004C7BC(int a, int b); /* AddDrawMode */
 extern void func_800ED0E0(int a); /* memCardDrawString */
 
+/* Draws the icon of a save, or the frame of an empty slot. */
 void func_800ECA44(int big, int pri, int pal, int lit)
 {
     SPRT *S = (SPRT *)0x1F800000;

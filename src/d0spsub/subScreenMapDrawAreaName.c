@@ -10,6 +10,7 @@ extern int SUBSCREEN_MAP_LINK;
 extern Text SUBSCREEN_DRAW_PARAMS;
 extern void subScreenDrawString(int a, int b);
 
+/* Draws the name of the chosen area on the map. */
 void subScreenMapDrawAreaName(Menu *m, int i)
 {
     SUBSCREEN_DRAW_PARAMS.x = 0x10;

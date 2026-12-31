@@ -12,13 +12,14 @@ extern O *BITTEN_OBJECT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
 extern void playerAirAccelerateX(O *);
-extern void FUN_8001fd94(O *);
+extern void FUN_8001fd94(O *); /* ObjAddVelY7E */
 extern void playerBiteHoldAttach(O *);
 extern void playerSetSlopeTilt(O *, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short FUN_8003fd78(O *, int, int); /* probeSidesAndApplyTileResponse */
 
 #define PADCHK() { volatile unsigned short *pad = &PAD_PRESSED; if (*pad & 0x80) o->w2e = 1; if (*pad & 0x20) o->w2e = 0; }
 
+/* The player holds a bitten object, for most kinds of objects. */
 void playerBiteHoldGeneric(O *o)
 {
     short flag;

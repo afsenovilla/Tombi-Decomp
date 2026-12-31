@@ -19,6 +19,7 @@ extern void spawnTrickVillagePigShot(TObj *);
 extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
+/* Attack of the Evil Pig of Trick Village: throws one or several shots at the player. */
 void func_8011CF08(TObj *o)
 {
     unsigned short *q = (unsigned short *)&o->wb4;
@@ -105,6 +106,7 @@ extern void spawnTrickVillagePigShot(TObj *);
 extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
+/* Attack of the Evil Pig of Trick Village: throws one or several shots at the player. */
 void evilPigAttackTrickVillage(TObj *o)
 {
     unsigned short *q = (unsigned short *)&o->wb4;

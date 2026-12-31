@@ -3,6 +3,8 @@
 extern short FREE_OBJECT_COUNT;
 extern int *FREE_OBJECTS;
 extern unsigned short SPAWN_AXIS_SWAP;
+
+/* Takes an object from the common pool as a layer 2 object. Returns 0 when it is empty. */
 int allocObjectLayer2(void)
 {
     int o;

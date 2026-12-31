@@ -8,6 +8,7 @@ extern short DRAW_FROZEN; extern volatile short D_800A7C2A;
 extern void func_8001C88C(int, int, int);
 extern int func_8002E42C(int, int, V6 *);
 
+/* Conversation with the researcher of the Mushroom Forest about the flower tears and the yellow Bonsugee. */
 void func_80116D24_slps01144(TObj *o)
 {
     V6 v;

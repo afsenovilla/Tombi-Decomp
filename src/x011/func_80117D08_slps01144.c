@@ -7,6 +7,7 @@ extern short DRAW_FROZEN; extern volatile short D_800A7C2A;
 #include "player.h"
 extern int func_8002E42C(int, int, V6 *);
 
+/* The worker of the power plant reminds the player of the elevator. */
 void func_80117D08_slps01144(TObj *o)
 {
     V6 v;

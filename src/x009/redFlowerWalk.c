@@ -15,6 +15,7 @@ extern void *D_8012E9F8[];
 extern void *D_8012EA10[];
 extern char D_80077CE8[];
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short blocked(TObj *o)
 {
     int d;
@@ -25,6 +26,7 @@ static __inline__ short blocked(TObj *o)
     return probeWallAt(o, o->h->p.whole + d, o->y.p.whole, o->animFrame) != 0;
 }
 
+/* Checks if the object has reached the ground. */
 static __inline__ short ground(TObj *o)
 {
     if (o->b69 == 1) {
@@ -38,6 +40,7 @@ static __inline__ short ground(TObj *o)
     return 0;
 }
 
+/* The red flower jumps forward. */
 void redFlowerWalk(TObj *o)
 {
     switch (o->state) {

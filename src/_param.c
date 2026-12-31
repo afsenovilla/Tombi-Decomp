@@ -1,6 +1,6 @@
 // FUNC 80061164 48 MAIN0
 // MATCHING 80061164 48
-// Portado de psx_tomba (psyq/libgpu/sys.c, _param); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _param); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -460,6 +460,7 @@ s32 _cwb(s32* arg0, s32 arg1);
 
 void _cwc(s32 arg0);
 
+/* Psy-Q libgpu: reads an internal value of the GPU. */
 s32 _param(s32 arg0)
 {
     *GPU_STATUS = arg0 | 0x10000000;

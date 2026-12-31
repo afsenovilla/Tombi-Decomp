@@ -2,10 +2,11 @@
 // MATCHING 800f8660 136
 #include "TOBJ.H"
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void func_8001e5f4(int a, int b);
-extern void func_8001fe94(TObj *o, int n);
+extern void func_8001e5f4(int a, int b); /* SfxPlay3 */
+extern void func_8001fe94(TObj *o, int n); /* AnimJump */
 extern char PLAYER_VERTICAL_JUMP_ANIM[];
 
+/* Start of a player step with a fixed animation, drawn in front. No caller found. */
 void playerStepEntryAnim80010CA0(TObj *o)
 {
     unsigned char b;

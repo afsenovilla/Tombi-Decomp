@@ -17,6 +17,7 @@ extern void freeObjectLayer1(TObj *);
 typedef struct { int x, y, z; } XYZ;
 extern TObj *allocObjectLayer2(void);
 
+/* Handler of a thrown object that breaks on the ground. */
 void func_8003A148(TObj *o)
 {
     TObj *q;

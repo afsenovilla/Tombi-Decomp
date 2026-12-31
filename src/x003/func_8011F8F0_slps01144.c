@@ -17,6 +17,7 @@ extern unsigned short *PTR_DAT_8013a1dc[];
 extern unsigned short *PTR_DAT_8013a1d4_b[]; /* same table as PTR_DAT_8013a1d4: second name keeps the case tails apart */
 extern unsigned short *PTR_DAT_8013a1d8_b[];
 
+/* State 7 of the Koma pig: falls to the ground. */
 void komaPigState7(TObj *o)
 {
     EX *x = (EX *)((char *)o + 0xb4);

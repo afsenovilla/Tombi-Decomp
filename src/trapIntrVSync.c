@@ -1,6 +1,6 @@
 // FUNC 80068c04 120 MAIN0
 // MATCHING 80068c04 120
-// Portado de psx_tomba (psyq/libetc/intr_vb.c, trapIntrVSync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr_vb.c, trapIntrVSync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -16,6 +16,7 @@ extern void (*vb_callbacks[8])(void);
 
 void* startIntrVSync(void);
 
+/* Psy-Q libetc: counts the vertical blank and calls its handlers. */
 void trapIntrVSync(void) {
     void (**cb)();
     s32 i;

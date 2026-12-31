@@ -25,6 +25,7 @@ extern struct { unsigned short selectedArea; } D_8009E508;
     } \
     r; })
 
+/* The player uses an item in a room seen from above. */
 void func_800EBE18(TObj *o)
 {
     switch (o->state) {

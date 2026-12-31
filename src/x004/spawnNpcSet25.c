@@ -9,6 +9,7 @@ extern E28 *D_801313C0;
 extern TObj *allocObjectLayer2(void);
 extern TObj *allocObjectLayer4(void);
 
+/* Creates another group of characters of the mansion. */
 void spawnNpcSet25(TObj *o)
 {
     E28 *base;

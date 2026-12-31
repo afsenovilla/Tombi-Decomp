@@ -9,6 +9,7 @@ extern int AnimAdvance(TObj *);
 extern void ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of type 0x67: a small animated effect at the player's feet, chosen by the subtype. */
 void updatePoolType67Object(TObj *o)
 {
     unsigned char t = o->b04;

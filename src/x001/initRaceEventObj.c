@@ -5,6 +5,7 @@
 
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the player's partner of the race event, by the state of the event. */
 void initRaceEventObj(TObj *o)
 {
     TObj *e;

@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: the biting plant's flower, which starts its event. */
 void rewardBitingPlantFlower(GameObject* arg0)
 {
     u_short temp_v0;

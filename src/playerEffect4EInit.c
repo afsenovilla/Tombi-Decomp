@@ -3,8 +3,9 @@
 typedef struct T { unsigned short w; short p0; short i; short p1; int *a; } T;
 extern T DAT_80079d50[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(void *);
+extern void FUN_8001fe6c(void *); /* AnimLoadDuration */
 
+/* Sets up the type 0x4E effect: sprite and animation by subtype and slot. */
 void playerEffect4EInit(unsigned char *o)
 {
     if (o[3] != 9) {

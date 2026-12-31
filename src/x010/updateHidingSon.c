@@ -8,6 +8,7 @@ extern void hidingSonTalk(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the son who plays hide-and-seek. */
 void updateHidingSon(TObj *o)
 {
     switch (o->b04) {

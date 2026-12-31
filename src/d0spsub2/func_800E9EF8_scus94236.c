@@ -30,6 +30,7 @@ extern void memCardDrawNumber2(int n, int x, int y, int force);
 extern void memCardDrawFileLocation(int tbl, int idx, int x, int y);
 extern void memCardDrawScrollArrow(int n, int x, int y);
 
+/* Draws the save or load screen. */
 void memCardScreenDraw(void)
 {
     Menu *m;

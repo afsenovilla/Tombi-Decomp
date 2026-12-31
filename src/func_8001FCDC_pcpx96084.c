@@ -11,6 +11,7 @@ extern void ClearImage(RECT *r, int a, int b, int c);
 extern void func_80019910(void);
 extern void func_80025944_pcpx96084(void);
 
+/* First step of the game task: clears video memory and the game's state, then chooses new game or load. */
 void func_8001FCDC_pcpx96084(void)
 {
     char *s = TASK_C;

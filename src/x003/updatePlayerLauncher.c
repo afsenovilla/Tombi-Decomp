@@ -9,16 +9,18 @@ extern void *D_8013987C[];
 extern TObj *ObjAlloc(void);
 extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 extern void stepPlayerLauncher(TObj *);
 extern void stepPlayerLauncherScripted(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* Handler of the object that catches the player and throws them to another place. */
 void updatePlayerLauncher(TObj *o)
 {
     TObj *p;

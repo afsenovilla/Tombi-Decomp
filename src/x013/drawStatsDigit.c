@@ -15,6 +15,7 @@ typedef struct { u16 u, v; } UV;
 extern SPRT *NEXT_PRIM;
 extern UV GAME_STATS_DIGIT_UVS[];
 
+/* Draws a digit of the ending statistics. */
 void drawStatsDigit(int i, short x, short y)
 {
     SPRT *p;

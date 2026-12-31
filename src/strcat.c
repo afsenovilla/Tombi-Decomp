@@ -4,6 +4,7 @@
 #define SKIP_ASM
 #include "common.h"
 
+/* C library: appends a string to another. */
 char *strcat(char *dst, char *src) {
     char *ret;
 

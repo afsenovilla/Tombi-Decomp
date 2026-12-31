@@ -14,6 +14,7 @@ extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
 extern void func_800ED0E0(int a); /* memCardDrawString */
 extern void func_800498AC(L *l, int c, int tp); /* drawBalloonFrame */
 
+/* Draws a message in its balloon, with the yes/no cursor when it is a question. */
 void func_800ECFB4(int n)
 {
     L l;

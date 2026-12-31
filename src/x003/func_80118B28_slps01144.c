@@ -8,6 +8,8 @@ extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
+
+/* Handler of an animated decoration sprite. */
 void func_80118B28_slps01144(TObj *o)
 {
     switch (o->b04) {

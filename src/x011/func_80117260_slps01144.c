@@ -13,6 +13,7 @@ extern short D_1F8001C6_[];
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
+/* The boss of the factory talks about the old door of the Iron Castle and about making a bomb. */
 void func_80117260_slps01144(TObj *o)
 {
     V6 v;

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Projects the origin of the current matrix to the screen and returns its depth. */
 s32 projectOriginToScreen(s32 arg0, s16* arg1)
 {
     SVECTOR v;

@@ -2,6 +2,8 @@
 // MATCHING 8005d384 68
 // FLAGS -O2 -G0
 // AS gnu
+/* Library fragment of the SIO patch: waits for the interrupt bit to clear, then jumps to the saved kernel
+ * address. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl PATCH_OBJ_14\n.type PATCH_OBJ_14,@function\nPATCH_OBJ_14:\n"
 "	lw	$2,4212($3)\n"

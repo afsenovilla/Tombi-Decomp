@@ -13,6 +13,8 @@ extern void AnimLoadDuration(TObjX *o);
 extern void SfxPlay2(int a, int b);
 extern void SfxPlay3(int a, int b);
 
+/* Starts the step that fits what the player grabbed: spin around it, swing from it or stand on it, and
+ * lets go of a bitten object. */
 void playerEnterGrabStep(TObjX *x, short f)
 {
     TObj *g;

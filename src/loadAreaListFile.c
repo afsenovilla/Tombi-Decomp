@@ -8,6 +8,7 @@ extern void ThreadCreate(int, void *);
 extern void ThreadWaitFrames(int);
 extern char LAB_8004eb08[];
 
+/* Loads an area's main file list, unless it is already loaded, and waits for it. */
 void loadAreaListFile(int a)
 {
     if (LOADED_LIST_FILE_SYM != a + 1) {

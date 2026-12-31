@@ -14,6 +14,7 @@ extern unsigned char D_8009E538[];
 #define G30 D_8009E538
 extern void subScreenDrawItemIcon(int n, int sel, int flag, int nocheck);
 
+/* Draws the ten item icons of the page. */
 void func_800EBF08(Menu *m)
 {
     Slot *s;

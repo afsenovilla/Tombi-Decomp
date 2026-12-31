@@ -11,6 +11,7 @@ extern short SPAWN_AXIS_SWAP;
 extern unsigned int DAT_8009c978[];
 extern void (*VILLAGER_NPC_STEP_TABLE[])(TObj *);
 
+/* Handler of a door or wall that turns by the orientation of the room. */
 void FUN_800ed024(TObj *o)
 {
     switch (o->b04) {
@@ -82,6 +83,7 @@ extern short SPAWN_AXIS_SWAP;
 extern unsigned int DAT_8009c978[];
 extern void (*VILLAGER_NPC_STEP_TABLE[])(TObj *);
 
+/* Handler of a door or wall that turns by the orientation of the room. */
 void func_800ED254(TObj *o)
 {
     switch (o->b04) {
@@ -155,6 +157,7 @@ extern short SPAWN_AXIS_SWAP;
 extern unsigned int DAT_8009c978[];
 extern void (*VILLAGER_NPC_STEP_TABLE[])(TObj *);
 
+/* Handler of a door or wall that turns by the orientation of the room. */
 void updateL4Type00Object(TObj *o)
 {
     switch (o->b04) {

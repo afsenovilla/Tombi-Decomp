@@ -4,6 +4,8 @@ typedef struct A { char pad[2]; unsigned char b; char pad2[0x1c-3]; unsigned cha
 typedef struct B { char pad[0x94]; int f; } B;
 extern void pushObjectOutOfObjectFacingB(void);
 extern void pushObjectOutOfObjectBoxB(void);
+
+/* Pushes an enemy out of a category 4 type 4 object. */
 void pushCat2ObjectOutOfCat4Type04(A *a, B *b)
 {
 if (b->f == 0) {

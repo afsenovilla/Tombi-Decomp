@@ -59,6 +59,7 @@ extern short FUN_8003fd78(TObj *, int, int);
 extern int playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 
+/* Step 2 of the player: jump, higher while the button is held, and fall. */
 void playerStepJump(TObj *o)
 {
     T800F2B98 tab;

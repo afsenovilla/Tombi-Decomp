@@ -9,6 +9,7 @@
 extern void cullObjectToDrawListMargin(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the object that shows the flower tower grown once its event says so. */
 void func_8011FFBC(TObj *o)
 {
     switch (o->b04) {
@@ -61,6 +62,7 @@ void func_8011FFBC(TObj *o)
 extern void cullObjectToDrawListMargin(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the object that shows the flower tower grown once its event says so. */
 void updateFlowerTowerGrowthFlag(TObj *o)
 {
     switch (o->b04) {

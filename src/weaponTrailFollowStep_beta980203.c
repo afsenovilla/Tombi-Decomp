@@ -14,6 +14,7 @@ extern unsigned short PLAYER_Y[];
 extern void FUN_8001fe6c(TObj *);
 extern void FUN_8001fec0(TObj *);
 
+/* Keeps a trail object at the weapon. */
 void weaponTrailFollowStep(TObj *o)
 {
     int dx;

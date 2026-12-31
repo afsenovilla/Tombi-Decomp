@@ -20,6 +20,8 @@ extern void initWideDisplayEnv(int, int, int, int);
 extern void ThreadCreate(int, void *);
 extern void stopBgm(int);
 extern void cdSeekStream(int);
+
+/* Boot step: loads the first files, plays the publisher's logo and movie, then goes on to the next state. */
 void func_80018BE0(void)
 {
     switch (TASK_C->w4a) {
@@ -104,6 +106,8 @@ extern void initWideDisplayEnv(int, int, int, int);
 extern void ThreadCreate(int, void *);
 extern void stopBgm(int);
 extern void cdSeekStream(int);
+
+/* Boot step: loads the first files, plays the publisher's logo and movie, then goes on to the next state. */
 void bootLogoState(void)
 {
     switch (TASK_C->w4a) {

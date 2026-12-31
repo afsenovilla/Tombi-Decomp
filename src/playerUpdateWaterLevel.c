@@ -9,6 +9,7 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
+/* Finds the water surface of the current room and the current that pushes the player. */
 void func_800FF0E8(TObj *o)
 {
     unsigned char s = o->step;
@@ -125,6 +126,7 @@ void func_800FF0E8(TObj *o)
 #include "TOBJ.H"
 #include "gamestate.h"
 
+/* Finds the water surface of the current room and the current that pushes the player. */
 void func_800FF0E8(TObj *o)
 {
     unsigned char s = o->step;
@@ -239,6 +241,7 @@ void func_800FF0E8(TObj *o)
 #include "TOBJ.H"
 #include "gamestate.h"
 
+/* Finds the water surface of the current room and the current that pushes the player. */
 void playerUpdateWaterLevel(TObj *o)
 {
     unsigned char s = o->step;

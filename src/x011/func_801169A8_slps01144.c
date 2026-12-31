@@ -13,6 +13,7 @@ extern void func_80027A5C(int, int, int);
 extern void func_8001C988(int, int);
 extern TObj *func_80017B3C(void);
 
+/* The mechanic gets the wine of Baccus Village, makes the fuel bar and drives away. */
 void func_801169A8_slps01144(TObj *o)
 {
     V6 v;

@@ -15,6 +15,7 @@ extern short func_8001B9AC(TObj *, short, short);
 extern void func_80022FC8_pcpx96084(int, int, int);
 extern unsigned short D_1F8002AC;
 
+/* Step of a chick: stands, walks or hops at random. */
 void func_80079698_pcpx96084(TObj *o)
 {
     short t;

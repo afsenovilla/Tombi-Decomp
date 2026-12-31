@@ -16,6 +16,7 @@ extern unsigned short PLAYER_Y[];
 extern int GetGraphType(void);
 extern unsigned short GetClut(int, int);
 
+/* Sets up weapon type 0 (chain with a head): palettes, bend and position at the player. */
 void FUN_80031664(TObj *o)
 {
     short *p;
@@ -54,6 +55,7 @@ extern unsigned short PLAYER_Y[];
 extern int GetGraphType(void);
 extern unsigned short GetClut(int, int);
 
+/* Sets up weapon type 0 (chain with a head): palettes, bend and position at the player. */
 void weapon0Init(TObj *o)
 {
     short *p;
@@ -95,6 +97,7 @@ extern unsigned short PLAYER_Y[];
 extern int GetGraphType(void);
 extern unsigned short GetClut(int, int);
 
+/* Sets up weapon type 0 (chain with a head): palettes, bend and position at the player. */
 void FUN_80031664(TObj *o)
 {
     short *p;
@@ -133,6 +136,7 @@ extern unsigned short PLAYER_Y[];
 extern int GetGraphType(void);
 extern unsigned short GetClut(int, int);
 
+/* Sets up weapon type 0 (chain with a head): palettes, bend and position at the player. */
 void weapon0Init(TObj *o)
 {
     short *p;

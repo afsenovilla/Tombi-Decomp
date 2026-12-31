@@ -1,6 +1,6 @@
 // FUNC 80061194 36 MAIN0
 // MATCHING 80061194 36
-// Portado de psx_tomba (psyq/libgpu/sys.c, _addque); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _addque); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -462,6 +462,7 @@ void _cwc(s32 arg0);
 
 s32 _param(s32 arg0);
 
+/* Psy-Q libgpu: adds a drawing operation to the queue. */
 void _addque(int arg0, int arg1, int arg2) {
     _addque2(arg0, arg1, 0, arg2);
 }

@@ -18,7 +18,7 @@ static char DAT_80114c7c[148] = {
 };
 extern char MODEL_PRIM_BUFFERS[];
 extern void copyModelPrimGroups(int, char *);
-extern void FUN_80024ea0(char *, int, int);
+extern void FUN_80024ea0(char *, int, int); /* subtractScaledVertices */
 extern void applyItemEffect(void *d, void *arg, short x, short y, int flag);
 
 #define INIT(o, b)                       \
@@ -36,6 +36,8 @@ extern void applyItemEffect(void *d, void *arg, short x, short y, int flag);
     b->cnt[0] = 1;                       \
     b->cnt[1] = 1;
 
+/* Changes the shape of the object step by step, like a spring, and applies an item's effect. The object it
+ * belongs to is not certain. */
 void villagerNpcSpringMotion(TObj *o)
 {
     E *e = (E *)&o->wb4;

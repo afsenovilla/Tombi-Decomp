@@ -23,6 +23,7 @@ extern void subScreenDrawSprite(int n);
 #define EVC_X2 0x28
 #endif
 
+/* Draws how many events are cleared and how many have started. */
 void subScreenDrawEventCounters(Menu *m)
 {
     unsigned char d[3];

@@ -4,6 +4,8 @@
    (lui at; jr ra; sw) in the jr delay slot, which gcc 2.7.2/2.8.1 + ASPSX never produce from C (score 3-9 with
    any flags). Written as a top-level asm body (debt) to be byte-exact. */
 extern int D_80098214;
+
+/* Psy-Q libpad: returns and clears the "vertical blank seen" flag. */
 __asm__(".text\n.align 2\n.globl _padChkVsync\n.ent _padChkVsync\n_padChkVsync:\n"
         ".set noreorder\n.set noat\n"
         "lui $2,%hi(D_80098214)\nlw $2,%lo(D_80098214)($2)\n"

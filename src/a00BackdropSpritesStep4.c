@@ -1,12 +1,14 @@
 // FUNC 8011ac58 320 X000
 // MATCHING 8011ac58 320
 #include "TOBJ.H"
-extern unsigned char DAT_800a603c[];
+extern unsigned char DAT_800a603c[]; /* PLAYER_STATE */
 extern unsigned char PLAYER_SUBSTATE, PLAYER_STEP, DAT_8009c93f, DAT_800a60a1;
 extern unsigned char DAT_8009cdae;
 extern unsigned char PLAYER_STATE;
 extern short PLAYER_ANIM_FRAME, PLAYER_Y;
 
+/* Step 4 of the backdrop sprites of area 0: waits, moves with a story event and gives control back to the
+ * player. */
 void a00BackdropSpritesStep4(TObj *o)
 {
     switch (o->step) {

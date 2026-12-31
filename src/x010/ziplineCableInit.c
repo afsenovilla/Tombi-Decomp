@@ -9,6 +9,7 @@ typedef struct {
     P p[4];
 } S;
 
+/* Sets the four corners of the cable of each zip line. */
 void ziplineCableInit(S *o)
 {
     P *a = &o->p[0];

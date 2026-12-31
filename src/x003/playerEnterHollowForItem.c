@@ -104,6 +104,7 @@ extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
 extern void FUN_8001e4f0(int);
 
+/* Event step: the player walks into a hollow and comes out with an item. */
 void playerEnterHollowForItem(TP *o)
 {
     unsigned char *p;
@@ -350,6 +351,7 @@ extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
 extern void FUN_8001e4f0(int);
 
+/* Event step: the player walks into a hollow and comes out with an item. */
 void playerEnterHollowForItem(TP *o)
 {
     unsigned char *p;

@@ -21,6 +21,7 @@ extern short D_8009A7F4, D_8009A7F6;
 #define S16(o, k) (*(short *)((char *)(o) + (k)))
 #define U8(o, k) (*(unsigned char *)((char *)(o) + (k)))
 
+/* Turns the player to the slope of the ground. */
 static __inline__ void demoSetAngleFromSlope(void *o)
 {
     short v = *(short *)((char *)o + 0xb0);
@@ -29,6 +30,7 @@ static __inline__ void demoSetAngleFromSlope(void *o)
     else *(short *)((char *)o + 0xb6) = 0;
 }
 
+/* Event step of the player: walks along the ground with footstep sounds. */
 void func_800EF8F8(O *o)
 {
     o->wac = 0;

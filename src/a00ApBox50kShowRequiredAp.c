@@ -3,6 +3,7 @@
 extern int spawnDigitSprite(int, int, int, int);
 extern void a00ApBox50kHideDigits(void *);
 
+/* Step of the 50,000 AP box: shows the number of points needed while the player touches the box. */
 void a00ApBox50kShowRequiredAp(unsigned char *o)
 {
     switch (o[6]) {

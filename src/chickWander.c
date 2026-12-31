@@ -12,6 +12,7 @@ extern void applyFrameVelocityXY(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 extern void SfxPlay2(int, int);
 
+/* Step of a chick: stands, walks or hops at random. */
 void chickWander(TObj *o)
 {
     short t;

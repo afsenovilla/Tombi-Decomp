@@ -4,12 +4,13 @@
 extern unsigned char SCRIPT_FLAGS[];
 extern unsigned char DAT_8009cda5;
 extern int GAME;
-extern void FUN_80026a10(int);
-extern void FUN_8005aa74(int, int, int, int);
+extern void FUN_80026a10(int); /* addPlayerAP */
+extern void FUN_8005aa74(int, int, int, int); /* spawnEventTitle */
 extern void printEventMessage(int, int);
 extern void SfxPlay(int);
 extern void spawnItemPickupObject(int);
 
+/* Marks an event as started the first time, with its points, title, message and sound. Returns its flag. */
 unsigned char setEventStarted(int p, int b, int c)
 {
     if (SCRIPT_FLAGS[p] == 0) {

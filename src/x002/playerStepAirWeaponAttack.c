@@ -29,22 +29,22 @@ extern unsigned char GAME_EQUIPPED_WEAPON;
 extern short D_8007A038[];
 extern char D_80010E80[], D_80010EA0[], D_80010EC0[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern TObj *allocObjectLayer1(void);
 extern void playerSetJumpRiseVelocity(TObj *);
 extern void playerAttackDecelerate(TObj *);
 extern void playerAirAccelerateX(TObj *);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern void FUN_80040278(TObj *, short, short);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8010f0f4(TObj *); /* ObjGravityStep */
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
+extern void FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void setVelXFromPadLR(TObj *);
 extern void adjustVelYFromPadDown(TObj *);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void spawnGroundDebris(int, short, int, int);
 
 #define SETANIM_IF(n) \
@@ -56,6 +56,7 @@ extern void spawnGroundDebris(int, short, int, int);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Player step: attacks with the weapon in the air. */
 void playerStepAirWeaponAttack(TObj *o)
 {
     int d;

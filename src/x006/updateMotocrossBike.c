@@ -47,6 +47,7 @@ extern void spawnRaceMessage(int, int, int);
     o->b.p.whole = o->d64; \
 }
 
+/* Handler of the bike and its parts in the motocross race. */
 void func_80119A54(TObj *o_)
 {
     register TObj *o asm("$17");
@@ -275,6 +276,7 @@ extern void spawnRaceMessage(int, int, int);
     o->b.p.whole = o->d64; \
 }
 
+/* Handler of the bike and its parts in the motocross race. */
 void updateMotocrossBike(TObj *o_)
 {
     register TObj *o asm("$17");

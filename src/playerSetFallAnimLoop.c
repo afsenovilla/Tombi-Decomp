@@ -4,8 +4,9 @@
 typedef struct { char pad[8]; unsigned char b8; char pad2[0x2c - 9]; short cur; unsigned short prev; } Cam;
 extern Cam *PLAYER_EXT;
 extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 
+/* Makes the player fall with the falling animation. No caller found. */
 void playerSetFallAnimLoop(TObj *o)
 {
     Cam *p = PLAYER_EXT;

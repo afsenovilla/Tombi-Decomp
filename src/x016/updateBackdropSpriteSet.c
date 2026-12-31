@@ -13,12 +13,13 @@ static void *D_8011B3F4[4] = {
     D_8011B468, D_8011B470, D_8011B478, D_8011B480,
 };
 extern int DAT_1f8002d4;
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_80018ca4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern short FUN_8005e420(int, int); /* GetClut */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a background sprite fixed to the camera. */
 void updateBackdropSpriteSet(TObj *o)
 {
     switch (o->b04) {

@@ -7,6 +7,7 @@ extern SprDef D_800EAAA8[];
 extern unsigned short func_8005AC9C(int tp, int abr, int x, int y); /* GetTPage */
 extern void titleDrawSprite(SprDef *d, short tpage, unsigned char pri);
 
+/* Draws the names of the actions on the buttons, for the chosen setting. */
 void func_800EA718(int cfg)
 {
     SprDef *d;

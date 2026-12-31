@@ -15,6 +15,7 @@ extern E *D_801360A8;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates another group of characters of area 3. */
 void spawnNpcSet2B(TObj *o)
 {
     E *tbl = D_801360A8;

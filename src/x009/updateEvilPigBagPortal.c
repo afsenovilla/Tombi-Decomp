@@ -24,6 +24,7 @@ extern void evilPigBagPortalEnter(TObj *);
 #define W32(o) (((short *)&(o)->d30)[1])
 #define W36(o) (((short *)&(o)->d34)[1])
 
+/* Checks if the player is near. */
 static __inline__ int Near(TObj *o)
 {
     if (GVARS.playerLanded == 0) return 0;
@@ -31,6 +32,7 @@ static __inline__ int Near(TObj *o)
     return (unsigned short)(SPAD.s186 - (o->y.p.whole + 0x10)) < 0xc9;
 }
 
+/* Handler of an Evil Pig bag: it only exists once it was found, and the player can go in through it. */
 void updateEvilPigBagPortal(TObj *o)
 {
     unsigned char s = o->b04;

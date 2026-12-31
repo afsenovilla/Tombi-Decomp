@@ -10,6 +10,7 @@ extern TObj *SCRIPT_OBJECTS[];
 extern TObj *allocObjectLayer2(void);
 extern TObj *allocObjectLayer4(void);
 
+/* Creates the characters of the scene about the elder above the waterfall. */
 void spawnWaterfallElderHintSceneNpcs(TObj *o)
 {
     E28 *base;

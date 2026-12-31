@@ -20,6 +20,9 @@ extern void l8Type01MoveStep(S *);
 extern void ObjListPush_1F800230(S *);
 extern void setEventStarted(int, int, int);
 extern void freeObjectLayer8(S *);
+
+/* Handler of layer 8 type 1: a letter of an event's title, with its sprite, its flight and the start of
+ * the event. */
 void updateL8Type01Object(S *o)
 {
     int x, y, x2, y2, c0, c1, c2, c3;

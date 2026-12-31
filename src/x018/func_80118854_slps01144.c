@@ -19,6 +19,7 @@ extern void addItemToInventory(int, int, int);
 extern void removeItemFromInventory(int, int);
 extern void func_8001C988(int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (((TX *)o)->wd2 != n) {
@@ -28,6 +29,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* The Witch Mizuno makes the magic candy, or tells which ingredients are missing. */
 void func_80118854_slps01144(TObj *o)
 {
     V6 v;

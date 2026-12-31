@@ -17,6 +17,7 @@ extern TObj *playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 extern void playerTryAttack(TObj *, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim, int j)
 {
     TObj *p = PLAYER_EXT;
@@ -29,6 +30,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim, int j)
     }
 }
 
+/* Changes the player's state between the ground and the air. */
 static __inline__ void land(TObj *o)
 {
     int v, w;
@@ -50,6 +52,7 @@ static __inline__ void land(TObj *o)
     o->state = 3;
 }
 
+/* Player step: leaves a spin flying in the direction chosen, and can grab or attack on the way. */
 void playerStepSpinRelease(TObj *o)
 {
     int t;

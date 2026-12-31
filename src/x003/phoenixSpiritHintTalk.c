@@ -13,6 +13,7 @@ extern void FUN_8001fe94(TObj *, int);
 extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V12 *);
 
+/* Conversation about the evil spirit of Phoenix Mountain. */
 void func_80128474(TObj *o)
 {
     V12 b;
@@ -68,6 +69,7 @@ extern void FUN_8001fe94(TObj *, int);
 extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V12 *);
 
+/* Conversation about the evil spirit of Phoenix Mountain. */
 void phoenixSpiritHintTalk(TObj *o)
 {
     V12 b;

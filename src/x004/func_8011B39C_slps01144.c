@@ -11,6 +11,7 @@ extern void ObjFreeDup(TObj *);
 #define S172 (*(short *)0x1F800172)
 #define S176 (*(short *)0x1F800176)
 
+/* Handler of a scenery model that is only drawn from some places. */
 void func_8011B39C_slps01144(TObj *o)
 {
     switch (o->b04) {

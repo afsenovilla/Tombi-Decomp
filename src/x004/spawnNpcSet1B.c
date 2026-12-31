@@ -16,6 +16,7 @@ extern E *D_801313FC;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the characters of a scene of the mansion while its event is open. */
 void spawnNpcSet1B(TObj *o)
 {
     E *tbl;

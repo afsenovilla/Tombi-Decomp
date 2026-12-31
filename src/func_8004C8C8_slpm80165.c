@@ -9,6 +9,7 @@
 extern unsigned char D_8009BCA0;
 extern short D_1F80019E;
 
+/* Collision of an object with those of category 5, which are removed when they touch it. */
 void func_8004C8C8(TObj *o)
 {
     TObj **pp;

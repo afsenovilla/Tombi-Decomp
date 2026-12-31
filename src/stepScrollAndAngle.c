@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Slows the scroll speed and straightens the camera's tilt. Returns 1 once both are 0. */
 s32 stepScrollAndAngle(u8* self)
 {
     s32 w = *(s32*)(self + 0x20);

@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libcard: patch of the BIOS exception handler, which saves the registers. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_800614F8\n.type func_800614F8,@function\nfunc_800614F8:\n"
 "	addiu	$26,$0,256\n"

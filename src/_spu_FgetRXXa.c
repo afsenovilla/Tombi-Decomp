@@ -1,6 +1,6 @@
 // FUNC 80075758 60 MAIN0
 // MATCHING 80075758 60
-// Portado de psx_tomba (psyq/libspu/spu.c, _spu_FgetRXXa); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/spu.c, _spu_FgetRXXa); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/stdarg.h"
@@ -60,6 +60,7 @@ void _spu_FsetRXX(s32 arg0, u32 arg1, s32 arg2);
 
 u32 _spu_FsetRXXa(s32 arg0, u32 arg1);
 
+/* Psy-Q libspu: reads an address register of the sound chip. */
 u32 _spu_FgetRXXa(s32 arg0, s32 arg1) {
     u16 temp = _spu_RXX->raw[arg0];
     if (arg1 == -1) {

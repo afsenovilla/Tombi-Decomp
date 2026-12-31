@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 
 /* register choices found with decomp-permuter */
+/* Moves the texture of a scenery model between its pictures, with a pause. */
 void func_80118990_slps01144(TObj *o)
 {
   short n;

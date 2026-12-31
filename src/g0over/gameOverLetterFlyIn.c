@@ -4,6 +4,7 @@
 extern short GAMEOVER_LETTER_TARGET_X[];
 extern short GAMEOVER_LETTER_TARGET_Y[];
 
+/* Makes a letter fly to its place. */
 void gameOverLetterFlyIn(TObj *o)
 {
     switch (o->state) {

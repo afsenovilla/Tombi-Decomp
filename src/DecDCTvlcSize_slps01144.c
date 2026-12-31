@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libpress: sets how many words DecDCTvlc expands per call; returns the previous value. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl DecDCTvlcSize\n.type DecDCTvlcSize,@function\nDecDCTvlcSize:\n"
 "	lui	$8,%hi(func_8005A63C)\n"

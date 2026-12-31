@@ -7,6 +7,7 @@ typedef struct { char p[0xb4]; SV v[4]; } TX;
 
 extern void *SPRING_VINE_ANIMS;
 
+/* The spring vine at rest. */
 void springVineIdle(TObj *o)
 {
     TObj *p;

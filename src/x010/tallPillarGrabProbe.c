@@ -19,6 +19,7 @@ typedef struct {
 } P;
 extern unsigned short TALL_PILLAR_HEIGHT_PROFILE[];
 
+/* Checks if the player can grab a tall pillar at their height. */
 void tallPillarGrabProbe(P *o, TObj *e)
 {
     int d;
@@ -78,6 +79,7 @@ typedef struct {
 } P;
 extern unsigned short TALL_PILLAR_HEIGHT_PROFILE[];
 
+/* Checks if the player can grab a tall pillar at their height. */
 void tallPillarGrabProbe(P *o, TObj *e)
 {
     int d;

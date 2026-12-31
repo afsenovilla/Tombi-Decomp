@@ -13,6 +13,7 @@ extern void FUN_800eeb5c(TObj *, int);
 extern short FUN_8003fd78(TObj *, int, int);
 extern void playerSetSlopeTilt(TObj *, int);
 
+/* The player holds on to a bitten object of types 3, 0x12 or 0x2B. */
 void func_80102A60(TObj *o)
 {
     short flag;
@@ -94,6 +95,7 @@ extern void FUN_800eeb5c(TObj *, int);
 extern short FUN_8003fd78(TObj *, int, int);
 extern void playerSetSlopeTilt(TObj *, int);
 
+/* The player holds on to a bitten object of types 3, 0x12 or 0x2B. */
 void playerBiteHoldType03(TObj *o)
 {
     short flag;

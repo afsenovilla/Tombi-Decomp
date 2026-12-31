@@ -1,6 +1,6 @@
 // FUNC 80068f7c 24 MAIN0
 // MATCHING 80068f7c 24
-// Portado de psx_tomba (psyq/libetc/vmode.c, SetVideoMode); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/vmode.c, SetVideoMode); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -88,6 +88,7 @@ void func_8006A3EC(padPort*);
 extern void (*D_80097514)(padPort*);
 extern padPort D_8009B3A0[];
 
+/* Psy-Q libetc: chooses NTSC or PAL. */
 long SetVideoMode(long mode) {
     long prev = VIDEO_MODE;
     VIDEO_MODE = mode;

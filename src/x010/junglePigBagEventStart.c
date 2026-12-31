@@ -7,6 +7,7 @@
 
 extern void setEventStarted(int, int, int);
 
+/* Scene that starts the event of the jungle's Evil Pig bag. */
 void junglePigBagEventStart(TObj *o)
 {
     switch (o->step) {

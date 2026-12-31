@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern int probeTiltedBarContact(TObj *, TObj *, int, int);
 
+/* Checks if the player can grab a tilted bar, by its kind. */
 int probeTiltedBarObject(TObj *a, TObj *b)
 {
     if (!(GV2.bc3 & 0x40)) return 0;

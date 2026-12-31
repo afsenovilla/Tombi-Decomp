@@ -6,6 +6,7 @@
 // counts at 0x1F800398.. / 0x1F8002D4...
 extern char D_800F77C8, D_800F55AC, D_800F55B8, D_800F7948, D_800F7750, D_800FDEE0, D_800F7790, D_800FCB10, D_800F546C;
 
+/* Points every list of visible objects back to the start of its buffer. */
 void func_800197A0_pcpx96084(void)
 {
     *(void **)0x1f800304 = &D_800F77C8;

@@ -2,6 +2,8 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* GTE library fragment: rotates two rows of a matrix by a sine and a cosine (tail of a RotMatrix
+ * function). */
 __asm__(".set noreorder\n.set noat\n"
 ".globl FGO_04_OBJ_64\n.type FGO_04_OBJ_64,@function\nFGO_04_OBJ_64:\n"
 "	lh	$10,6($5)\n"

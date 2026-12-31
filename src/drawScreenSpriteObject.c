@@ -22,6 +22,7 @@ extern void AddPrim(void *, void *);
 extern void SetSprt(void *);
 extern void SetSemiTrans(void *, int);
 
+/* Draws the object's sprite frame at its screen position. */
 void FUN_80058168(TObj *o)
 {
     short pri;
@@ -90,6 +91,7 @@ extern void AddPrim(void *, void *);
 extern void SetSprt(void *);
 extern void SetSemiTrans(void *, int);
 
+/* Draws the object's sprite frame at its screen position. */
 void FUN_80058168(TObj *o)
 {
     short pri;
@@ -158,6 +160,7 @@ extern void AddPrim(void *, void *);
 extern void SetSprt(void *);
 extern void SetSemiTrans(void *, int);
 
+/* Draws the object's sprite frame at its screen position. */
 void FUN_80058168(TObj *o)
 {
     short pri;
@@ -224,6 +227,7 @@ extern void AddPrim(void *, void *);
 extern void SetSprt(void *);
 extern void SetSemiTrans(void *, int);
 
+/* Draws the object's sprite frame at its screen position. */
 void drawScreenSpriteObject(TObj *o)
 {
     short pri;

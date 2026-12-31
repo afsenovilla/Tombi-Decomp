@@ -6,6 +6,7 @@ extern short PLAYER_X;
 extern unsigned short PLAYER_Y[];
 extern short PLAYER_ANIM_FRAME;
 
+/* Iron Town scene: the player is moved downwards out of sight between two places of the map. */
 void npcSet0FSceneStep9(TObj *o)
 {
     switch (o->state) {

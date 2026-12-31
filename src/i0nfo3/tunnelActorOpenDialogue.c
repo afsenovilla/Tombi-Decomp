@@ -2,7 +2,7 @@
 // MATCHING 800ed4ec 700
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern unsigned int GAME_PLAYER_AP;
 extern unsigned char D_8009CE21;
 extern unsigned char D_8009CE35;
@@ -13,6 +13,8 @@ extern unsigned char D_8009D074[];
 #define CALL(x, y) { a = x; b = y; goto call; }
 #define CALLS(x, y, s, w) { o->d90 = func_8002DCC8(x, y, &p); o->state = s; o->wac = w; goto inc; }
 
+/* Opens the conversation of a character by who it is and the state of its events. Returns 1 if there was
+ * one. */
 short tunnelActorOpenDialogue(TObj *arg)
 {
     register TObj *o asm("$16") = arg;

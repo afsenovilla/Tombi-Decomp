@@ -1,7 +1,7 @@
 // FUNC 8005c148 1672 MAIN0
 // MATCHING 8005c148 1672
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libc2/prnt.c, prnt); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libc2/prnt.c, prnt); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 

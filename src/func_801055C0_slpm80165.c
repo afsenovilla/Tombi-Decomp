@@ -23,6 +23,8 @@ extern void demoAnimReset(TObj *) asm("func_800EDA04");
 extern void demoAnimRestart(TObj *) asm("func_80020554");
 extern void SfxPlay(int) asm("func_8001E3D8");
 extern unsigned short D_1F8001FC;
+
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -34,6 +36,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Step 0x40 of the player: held by an enemy, breaks free by pressing buttons more than 10 times. */
 void func_801055C0(TObj *o)
 {
     switch (o->state) {

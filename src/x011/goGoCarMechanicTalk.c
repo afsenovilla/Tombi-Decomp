@@ -8,13 +8,14 @@
 typedef struct { unsigned char c[12]; } B12;
 typedef struct { void **p; int x, y; } AT;
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern TObj *allocObjectLayer5(void);
 extern void setEventStarted(int, int, int);
 extern signed char GAME_PLAYER_MODE;
 extern short DRAW_FROZEN;
 extern AT FACTORY_NPC_DEFS_ANIMS[];
 
+/* Conversation with the mechanic of the GoGo car, who needs a fuel bar made with wine. */
 void goGoCarMechanicTalk(TObj *o)
 {
     B12 v;

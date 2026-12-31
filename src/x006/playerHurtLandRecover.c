@@ -22,16 +22,16 @@ extern unsigned char D_8009C960b[];
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char MOVE_TABLE_1[];
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_8001fd94(TObj *);
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
 extern void ObjGravityStep(TObj *);
 extern short playerHurtCheckFastFall(TObj *);
-extern short FUN_80040278(TObj *, int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern void playerHandleHazardContact(TObj *, int);
 
 #define SETANIM_IF(n) \
@@ -83,6 +83,7 @@ extern void playerHandleHazardContact(TObj *, int);
     } \
     o->d8c = *(unsigned char *)&o->d8c; }
 
+/* The player starts to fall. */
 static __inline__ int fall(TObj *o)
 {
     (*(unsigned char*)((char*)&o->wac + 1)) = 0;
@@ -109,6 +110,7 @@ static __inline__ int fall(TObj *o)
     return 0;
 }
 
+/* The hurt player tumbles, lands and gets up. */
 void playerHurtLandRecover(TObj *o)
 {
     int t, v;

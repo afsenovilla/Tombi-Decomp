@@ -8,6 +8,7 @@ extern void ObjListPush_1F800218(unsigned char *), ObjListPush_1F80021C(unsigned
 
 #define DZ(o) (((short *)*(int *)((o) + 0x44))[1])
 
+/* Adds the object to its drawing list if it can be seen, with a larger area that depends on its depth. */
 int cullObjectPerspectiveWide(unsigned char *o)
 {
     int k, h;

@@ -3,6 +3,7 @@
 // AS gnu
 #if defined(VERSION_SLPM_80165)
 // Demo version: the JP _patch_gte (src/_patch_gte_slps01144.c) with the two 3-word patch buffers in place.
+/* Psy-Q libgte: patches the BIOS exception handler for GTE instructions. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl _patch_gte\n.type _patch_gte,@function\n_patch_gte:\n"
 "	lui	$1,%hi(D_80088F20)\n"

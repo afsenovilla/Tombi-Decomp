@@ -18,6 +18,7 @@ extern void getBaseMatrix(MAT *);
 extern void ApplyRotMatrix(SVEC *, int *);
 extern int area4ScriptOpPointInside(int *);
 
+/* Chooses the pieces of scenery of the mansion (areas 4 and 12) to draw, by the section and the camera. */
 void area4ScriptOp(L *o, unsigned char *a)
 {
     GS *gs = &GAME_SELECTED_SECTION;

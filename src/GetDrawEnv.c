@@ -1,6 +1,6 @@
 // FUNC 8005f990 56 MAIN0
 // MATCHING 8005f990 56
-// Portado de psx_tomba (psyq/libgpu/sys.c, GetDrawEnv); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, GetDrawEnv); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -330,6 +330,7 @@ DRAWENV* PutDrawEnv(DRAWENV* env);
  */
 void DrawOTagEnv(u_long* p, DRAWENV* env);
 
+/* Psy-Q libgpu: copies the current drawing environment. */
 DRAWENV* GetDrawEnv(DRAWENV* env) {
     memcpy(env, &GPU_INFO.draw, sizeof(DRAWENV));
     return env;

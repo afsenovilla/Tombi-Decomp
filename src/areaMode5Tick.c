@@ -5,9 +5,9 @@ extern short FRAME_BUFFER_INDEX;
 extern short DRAW_FROZEN;
 extern unsigned short TICK_COUNT;
 extern unsigned int NEXT_PRIM;
-extern void FUN_8001ca58(void);
+extern void FUN_8001ca58(void); /* updatePauseMenu */
 extern void updateAreaScreenEffect(void);
-extern void FUN_8001d36c(void);
+extern void FUN_8001d36c(void); /* updateMainObjects */
 extern void updateObjectsUnlayered(void);
 extern void FUN_800edeec(void);
 extern void updateInventoryOverlay(void);
@@ -18,6 +18,7 @@ extern void resetDrawLists(void);
 extern void drawGameplayScene(void);
 extern void SoundUpdate(void);
 
+/* One frame of area mode 5: pause menu, objects, drawing and sound. */
 void areaMode5Tick(void)
 {
     NEXT_PRIM = (unsigned int)(LOAD_BUFFER_ALT + FRAME_BUFFER_INDEX * 0xc000) & 0xffffff;

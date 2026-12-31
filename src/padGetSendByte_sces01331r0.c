@@ -6,6 +6,7 @@
 /* func_8006ACB8 of US psx_tomba libpad/padportd.c: byte of the payload for the current command (PAL padPort: payload_2c_len/command one byte later). */
 #include "padlocal_scus94236.h"
 
+/* Psy-Q libpad: returns the next byte to send for the current command. */
 int padGetSendByte(padPort *arg0, int needsAck) {
     int index;
     int mode;

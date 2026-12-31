@@ -5,6 +5,7 @@
 
 extern unsigned char D_8009D101, D_8009D102, D_8009D103, D_8009D117;
 
+/* Chooses the conversation of the 10000 Year Old Man by the state of the events and the math beads. */
 void selectTenThousandYearElderTalkStep(TObj *o)
 {
     short i;

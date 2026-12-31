@@ -401,6 +401,7 @@ asm(".globl D_8007E86E\nD_8007E86E = D_8007E868 + 6");
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: adventure points, shown with an effect and a sound. */
 void rewardEffectOnly(GameObject* arg0)
 {
     func_800E92D4(D_8007E000s[(arg0->unkC & 0x7F) * 3], arg0->x, arg0->y, arg0->z);
@@ -448,6 +449,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: adventure points, shown with an effect and a sound. */
 void rewardEffectOnly(GameObject* arg0)
 {
     func_800E92D4(*(&D_8007E868 + ((arg0->unkC & 0x7F) * 2)), arg0->x, arg0->y, arg0->z);

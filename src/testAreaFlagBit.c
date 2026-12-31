@@ -3,6 +3,7 @@
 #include "gamestate.h"
 extern int D_8009C994[][8];
 
+/* Tells whether something of the current area was already done (item taken, box broken). */
 int testAreaFlagBit(int n)
 {
     int q = n / 32;

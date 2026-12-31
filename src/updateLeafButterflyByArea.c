@@ -5,6 +5,7 @@
 extern void fa(void);
 extern void fb(void);
 
+/* Runs the handler of the leaf butterfly of the current area. */
 void updateLeafButterflyByArea(void)
 {
     if (GAME.selectedArea == 1) fa();

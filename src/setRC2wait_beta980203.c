@@ -6,6 +6,8 @@
 extern int PAD_RC2_WAIT_LIMIT;
 extern int PAD_RC2_WAIT_START;
 extern volatile unsigned short D_1F801120; /* root counter 2 count */
+
+/* Psy-Q libpad: starts a time limit counted with root counter 2. */
 void setRC2wait(int a)
 {
     int t = D_1F801120;

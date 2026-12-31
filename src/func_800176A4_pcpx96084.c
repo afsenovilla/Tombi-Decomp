@@ -9,6 +9,8 @@ extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern int OpenTh(int, int, int);
 extern void ChangeTh(int);
+
+/* Runs every ready task of the thread table in turn, opening the threads that are still to be started. */
 void func_800176A4_pcpx96084(void)
 {
     unsigned short *p;

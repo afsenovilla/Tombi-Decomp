@@ -1,6 +1,6 @@
 // FUNC 80072f20 208 MAIN0
 // MATCHING 80072f20 208
-// Portado de psx_tomba (psyq/libsnd/vm_nowof.c, _SsVmKeyOffNow); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_nowof.c, _SsVmKeyOffNow); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -70,6 +70,7 @@ extern unsigned short _svm_okof1;
 extern unsigned short _svm_okof2;
 extern struct SpuVoice _svm_voice[24];
 
+/* Psy-Q libsnd voice manager: marks the current voice to be released. */
 void _SsVmKeyOffNow(int mode) {
     int bitsUpper;
     int bitsLower;

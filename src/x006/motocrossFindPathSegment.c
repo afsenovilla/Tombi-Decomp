@@ -18,6 +18,7 @@ typedef struct {
 extern int SquareRoot0(int);
 extern short ratan2(int, int);
 
+/* Finds the part of the course where the bike is, and its direction. */
 void motocrossFindPathSegment(O *o)
 {
     X *x = &o->x;

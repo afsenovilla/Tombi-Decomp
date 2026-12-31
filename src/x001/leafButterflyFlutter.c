@@ -7,14 +7,16 @@
 extern short NEG_SIN_TABLE[];
 extern int AnimAdvance(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* Checks if the object is on the screen. */
 static __inline__ int inView(TObj *o)
 {
     if ((unsigned short)(o->y.p.whole - (*(unsigned short*)((char*)&SPAD.i16c + 2)) + 0xb0) >= 0x161) return 0;
     return (unsigned short)(o->h->p.whole - (*(unsigned short*)((char*)&SPAD.i168 + 2)) + 0x12c) < 0x259;
 }
 
+/* The leaf butterfly flies away. */
 void leafButterflyFlutter(TObj *o)
 {
     switch (o->state) {

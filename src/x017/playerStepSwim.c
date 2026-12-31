@@ -17,11 +17,12 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_A, BUTTON_MASK_B;
 extern void playerSwimDirFromPadB(TObj *);
 extern void playerReleaseBittenAndClearFlags(TObj *);
-extern void FUN_800eeb5c(TObj *, int);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerSwimMove(TObj *);
 extern void playerSetAnim(TObj *, int, int);
 
+/* Player step: swims at the surface of the water. */
 void playerStepSwim(TObj *o)
 {
     unsigned int d;

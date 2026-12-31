@@ -24,6 +24,7 @@ extern void playerSpinPlaceAndAccelerate(TObj *, int, short);
 extern void func_80109C5C(TObj *);
 extern void func_8010A00C(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = D_8009DEE0;
@@ -36,6 +37,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL *p = (PL *)D_8009DEE0;
@@ -100,6 +102,7 @@ static __inline__ void rot(TObj *o)
         } \
     }
 
+/* Places the player who spins and changes their animation as they turn. */
 static __inline__ void swing(TObj *o, short i, short a)
 {
     playerSpinPlaceAndAccelerate(o, i, a);
@@ -113,6 +116,7 @@ static __inline__ void swing(TObj *o, short i, short a)
     }
 }
 
+/* Step 5 of the player: spins around the object they hold, faster with each push. */
 void func_800F4CDC_slps01144(TObj *o)
 {
     PL *p;

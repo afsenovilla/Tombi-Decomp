@@ -1,6 +1,6 @@
 // FUNC 80076e1c 120 MAIN0
 // MATCHING 80076e1c 120
-// Portado de psx_tomba (psyq/libspu/s_rrwa.c, SpuSetReverbDepth); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_rrwa.c, SpuSetReverbDepth); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -90,6 +90,7 @@ extern SpuReverbAttr _spu_rev_attr;
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libspu/s_rrwa", SpuReserveReverbWorkArea);
 
+/* Psy-Q libspu: sets the depth of the reverb. */
 long SpuSetReverbDepth(SpuReverbAttr* attr) {
     u32 mask = attr->mask;
     s32 bSetAll = attr->mask == 0;

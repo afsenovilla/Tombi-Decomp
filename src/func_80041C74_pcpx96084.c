@@ -8,6 +8,7 @@ extern unsigned char D_800F4FDA;
 extern void func_80055658(unsigned char *);
 extern void updateObjectsLayer1(void);
 
+/* Updates the player and then the objects of layer 1. */
 void func_80041C74_pcpx96084(void)
 {
     unsigned char *p = D_800F4FD8;

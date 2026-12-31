@@ -27,6 +27,8 @@ extern void updateInventoryOverlay(void);
 extern void func_80043A90(void);
 extern void resetDrawLists(void);
 extern void func_8001DAF0(void);
+
+/* One frame of the main play mode: movies, pause, script, objects, collisions, drawing and sound. */
 void func_8001A8CC(void)
 {
     NEXT_PRIM = (int)&LOAD_BUFFER_ALT[FRAME_BUFFER_INDEX * 0xc000] & 0xffffff;
@@ -103,6 +105,7 @@ extern void resetDrawLists(void);
 extern void drawGameplayScene(void);
 extern void FUN_8001dbdc(void);
 
+/* One frame of the main play mode: movies, pause, script, objects, collisions, drawing and sound. */
 void gameplayTick(void)
 {
     unsigned char c;

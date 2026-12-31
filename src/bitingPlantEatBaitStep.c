@@ -7,6 +7,7 @@ extern E *BAIT_OBJECT[];
 extern void *BITING_PLANT_ANIMS;
 extern void spawnA00L5Type0CObject(Fix16 *);
 
+/* One part of the biting plant eating the bait: swallows it with three swings. */
 void bitingPlantEatBaitStep(TObj *o)
 {
     Fix16 v[3];

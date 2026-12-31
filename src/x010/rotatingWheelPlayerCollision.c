@@ -20,6 +20,7 @@ extern int rcos(int);
         o->velY = 0;     \
     }
 
+/* Collision of the player with a turning wheel, on which they can run. */
 void rotatingWheelPlayerCollision(TObj *o, TObj *e)
 {
     short dx, dy;

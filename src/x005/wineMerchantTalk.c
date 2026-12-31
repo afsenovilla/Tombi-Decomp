@@ -14,6 +14,7 @@ extern void AnimAdvance(TObj *);
 extern void setEventComplete(int, int);
 extern AT BACO_TOWN_NPC_DEFS_ANIMS[];
 
+/* Conversation with the wine merchant, by the state of his event. */
 void wineMerchantTalk(TObj *o)
 {
     B12 v;

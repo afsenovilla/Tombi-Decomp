@@ -11,11 +11,14 @@ extern int testCollisionSegmentStep(int, int);
 extern int testCollisionSegmentSlopeA(int, int);
 extern int testCollisionSegmentSlopeB(int, int);
 
+/* Checks if a value is inside a range. */
 static __inline__ int inr(short m, short lo, short hi)
 {
     if (m < lo || lo + hi < m) return 0;
     return 1;
 }
+
+/* Tests a point against every segment of the current collision plane, by kind, and stores what it hits. */
 int testCollisionSegmentList(void *o, int x, int y)
 {
     short n, m;

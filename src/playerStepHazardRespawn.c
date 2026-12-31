@@ -55,6 +55,8 @@ static __inline__ void SetAnimFromTable(TObj *o)
     o->anim = (void *)t.a[PLAYER_EXT->w2c];
 }
 
+/* Hurt step of the player after a harmful floor or a pit: flies up and reappears in a safe place, or the
+ * game ends. */
 void func_800FD9B0(TObj *o)
 {
     TObj *q;
@@ -244,6 +246,8 @@ static __inline__ void SetAnimFromTable(TObj *o)
     o->anim = (void *)t.a[PLAYER_EXT->w2c];
 }
 
+/* Hurt step of the player after a harmful floor or a pit: flies up and reappears in a safe place, or the
+ * game ends. */
 void playerStepHazardRespawn(TObj *o)
 {
     TObj *q;

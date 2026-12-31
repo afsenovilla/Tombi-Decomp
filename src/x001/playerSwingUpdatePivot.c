@@ -4,6 +4,7 @@ extern char *GRABBED_OBJECT;
 extern int seesawPlankSwingPivot(void);
 extern int FUN_8011ca00(void);
 
+/* Follows the object from which the player swings, and says when to let go. */
 short playerSwingUpdatePivot(char *o)
 {
     char *e = GRABBED_OBJECT;

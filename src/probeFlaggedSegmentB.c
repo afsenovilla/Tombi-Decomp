@@ -3,6 +3,7 @@
 extern short *getCollisionPlaneAt(int a, int b);
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Identical copy of probeFlaggedSegmentA, with other callers. */
 int probeFlaggedSegmentB(short a, int y, short b)
 {
     short n;

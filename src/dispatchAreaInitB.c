@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Handler of layer 4 type 7: runs the switches, doors and other mechanisms of the current area. */
 void dispatchAreaInitB(void)
 {
     switch (GAME.selectedArea) {

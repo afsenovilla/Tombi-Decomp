@@ -2,6 +2,8 @@
 // MATCHING 8006c044 168
 // FLAGS -O2 -G0
 // AS gnu
+/* Entry point of the executable: clears the uninitialised data, sets up the stack and the heap, and calls
+ * main. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl start\n.type start,@function\nstart:\n"
 "	lui	$2,%hi(D_8009BC48)\n"

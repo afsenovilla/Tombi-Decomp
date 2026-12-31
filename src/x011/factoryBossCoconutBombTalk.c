@@ -11,6 +11,7 @@ extern short DRAW_FROZEN;
 extern void AnimLoadDuration(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* The boss of the factory tells about the bomb like a coconut, hidden in the tallest tree of the jungle. */
 void factoryBossCoconutBombTalk(TObj *o)
 {
     V6 v;

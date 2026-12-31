@@ -6,6 +6,7 @@
 
 void InitCARD(long val);
 
+/* Psy-Q libcard: starts the memory card driver's interrupts. */
 void func_80064D04_slps01144(void) {
     EnterCriticalSection();
     ChangeClearPAD(0);

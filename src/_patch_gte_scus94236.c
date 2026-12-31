@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* Psy-Q libgte: patches the BIOS exception handler for GTE instructions. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl _patch_gte\n.type _patch_gte,@function\n_patch_gte:\n"
 "	lui	$1,%hi(D_8009AFD0)\n"

@@ -20,11 +20,12 @@ static void *D_8013DE4C[4] = {
 extern void *D_8013DDF8[];
 extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
-extern int FUN_8001f9e0(void);
-extern short FUN_8001fddc(int, int);
-extern short FUN_8001fdac(int, int);
+extern int FUN_8001f9e0(void); /* Rand */
+extern short FUN_8001fddc(int, int); /* MulCos */
+extern short FUN_8001fdac(int, int); /* MulNegSinScaled */
 extern int showMessageBox(int, int, int, int);
 
+/* Keeps the balloon beside the character that speaks, on one side. */
 static __inline__ void follow1(TObj *o, E4 *e)
 {
     register int ang asm("$16");
@@ -55,6 +56,7 @@ static __inline__ void follow1(TObj *o, E4 *e)
     o->b0f = PLAYER.b0f + e->b;
 }
 
+/* Keeps the balloon beside the character that speaks, on the other side. */
 static __inline__ void follow0(TObj *o, E4 *e)
 {
     register int ang asm("$16");
@@ -84,6 +86,7 @@ static __inline__ void follow0(TObj *o, E4 *e)
     o->b0f = PLAYER.b0f + e->b;
 }
 
+/* A carried dwarf tells the player that they are going the wrong way. */
 void wrongWayHintTalk(TObj *o)
 {
     E4 *e;

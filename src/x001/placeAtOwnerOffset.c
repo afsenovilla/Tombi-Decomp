@@ -2,6 +2,7 @@
 // MATCHING 80117d70 76
 #include "TOBJ.H"
 
+/* Places the object at a fixed distance from its owner. */
 void placeAtOwnerOffset(TObj *o)
 {
     TObj *p = (TObj *)o->d90;

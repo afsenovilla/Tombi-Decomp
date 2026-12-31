@@ -1,6 +1,6 @@
 // FUNC 80077064 508 MAIN0
 // MATCHING 80077064 508
-// Portado de psx_tomba (psyq/libspu/s_sk.c, SpuSetKey); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_sk.c, SpuSetKey); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
@@ -11,6 +11,7 @@ extern volatile s32 _spu_RQvoice;
 extern volatile u16 _spu_RQ[10];
 extern s32 _spu_env;
 
+/* Psy-Q libspu: starts or releases the given voices. */
 void SpuSetKey(long on_off, u_long voice_bit) {
     u_short lo_bits;
     u_short hi_bits;

@@ -14,6 +14,7 @@ extern void AnimJump(TObj *, int);
 extern void AnimAdvance(TObj *);
 extern void setEventStarted(int, int, int);
 
+/* Conversation with the juice seller, about the bananas, the river and the Clock Tower. */
 void juiceSellerTalk(TObj *o)
 {
     B12 v;

@@ -3,6 +3,7 @@
 typedef struct S { short pad; unsigned short v; } S;
 extern S *PLAYER_H;
 
+/* Moves the player up to 3 units towards x. Returns 1 on arrival. */
 int stepPlayerXToward(int t)
 {
     S *s = PLAYER_H;

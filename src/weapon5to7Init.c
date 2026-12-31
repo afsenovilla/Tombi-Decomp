@@ -5,6 +5,8 @@
 extern volatile int DAT_1f800340[];
 extern unsigned char PLAYER_DRAW_DEPTH;
 extern unsigned short PLAYER_X, PLAYER_Y, PLAYER_Z;
+
+/* Sets the sprite of weapon n of types 5 to 7 and places it at the player. */
 void weapon5to7Init(TObj *o, int n)
 {
     volatile int *p;

@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* BIOS call: installs the handler the kernel jumps to on an unhandled interrupt. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl HookEntryInt\n.type HookEntryInt,@function\nHookEntryInt:\n"
 "	addiu	$10,$0,176\n"

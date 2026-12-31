@@ -8,6 +8,7 @@ extern A12 PLAYER_EFFECT_4E_ANIM_TABLE[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 
+/* Another type 0x4E effect step, which plays one animation with the player's visibility. No caller found. */
 void playerEffect4EStepE(TObj *o)
 {
     switch (o->state) {

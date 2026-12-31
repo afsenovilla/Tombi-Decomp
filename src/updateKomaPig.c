@@ -43,6 +43,7 @@ extern void spawnPoolType32At(char, int, int, int);
 extern TObj *allocObjectLayer2(void);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the Koma pig in area 0: start by variant, normal states, hit, held and thrown. */
 void updateKomaPig(TObj *o)
 {
     B8012CCF8 *p = (B8012CCF8 *)&o->wb4;

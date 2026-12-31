@@ -11,6 +11,7 @@ extern B D_800AE9A4[];
 extern A *D_80013460[];
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
+/* Koma pig after being thrown: flies off the screen. */
 void func_80075514_pcpx96084(TObj *o)
 {
     switch (o->state) {

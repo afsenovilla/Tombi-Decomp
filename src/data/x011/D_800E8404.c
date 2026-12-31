@@ -3,13 +3,13 @@
 // with the macros of include/tomba/anim.h, pointers as symbols, strings as strings, the rest as words.
 #include "anim.h"
 
-extern char D_80010748[];
+extern char D_80010748[]; /* PLAYER_IDLE_ANIM */
 extern char D_8001079C[];
 extern char D_800107A4[];
 extern char D_800107D4[];
-extern char D_80010814[];
-extern char D_80010888[];
-extern char D_8001090C[];
+extern char D_80010814[]; /* PLAYER_WALK_ANIM */
+extern char D_80010888[]; /* PLAYER_JOG_ANIM */
+extern char D_8001090C[]; /* PLAYER_RUN_ANIM */
 extern char D_80010990[];
 extern char D_800109A0[];
 extern char D_80010A04[];
@@ -17,27 +17,27 @@ extern char D_80010A2C[];
 extern char D_80010A54[];
 extern char D_80010A9C[];
 extern char D_80010AD0[];
-extern char D_80010AE8[];
+extern char D_80010AE8[]; /* PLAYER_FALL_ANIM */
 extern char D_80010B10[];
 extern char D_80010B20[];
 extern char D_80010B78[];
 extern char D_80010B80[];
 extern char D_80010BE0[];
 extern char D_80010BE8[];
-extern char D_80010C0C[];
-extern char D_80010C50[];
-extern char D_80010CA0[];
+extern char D_80010C0C[]; /* PLAYER_CLIMB_BACK_ANIM */
+extern char D_80010C50[]; /* PLAYER_HURT_ANIM */
+extern char D_80010CA0[]; /* PLAYER_VERTICAL_JUMP_ANIM */
 extern char D_80010CE0[];
 extern char D_80010CE8[];
 extern char D_80010D1C[];
 extern char D_80010D50[];
-extern char D_80010D68[];
+extern char D_80010D68[]; /* PLAYER_CROUCH_ANIM */
 extern char D_80010DE0[];
 extern char D_80010DE8[];
 extern char D_80010DF0[];
 extern char D_80010DF8[];
 extern char D_80010E2C[];
-extern char D_80010E34[];
+extern char D_80010E34[]; /* PLAYER_LANE_JUMP_ANIM */
 extern char D_80010E5C[];
 extern char D_80010FA0[];
 extern char D_80011020[];
@@ -49,11 +49,11 @@ extern char D_80011098[];
 extern char D_800110E4[];
 extern char D_800110F0[];
 extern char D_80011130[];
-extern char D_80011148[];
+extern char D_80011148[]; /* PLAYER_CLIMB_OBJECT_ANIM */
 extern char D_8001117C[];
 extern char D_800111A0[];
 extern char D_800111C0[];
-extern char D_800111E0[];
+extern char D_800111E0[]; /* PLAYER_CROUCH_WALK_ANIM */
 extern char D_80011224[];
 extern char D_80011258[];
 extern char D_8001129C[];

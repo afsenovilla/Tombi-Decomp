@@ -1,5 +1,6 @@
 // FUNC 80036ebc 116 MAIN0
 // MATCHING 80036ebc 116
+/* Sets the object's angle from its direction (one of 8). No caller found. */
 void setAngleFromDir8(unsigned char *o)
 {
     if ((unsigned char)(o[6] - 6) < 2) return;

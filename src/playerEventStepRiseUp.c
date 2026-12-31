@@ -12,6 +12,7 @@ extern void FUN_800eec40(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void setEventComplete(int, int);
 
+/* Event step of the player: rises to a height and completes an event. */
 void FUN_8010ae94(TObj *o)
 {
     short s1;
@@ -66,6 +67,7 @@ extern void playerAirSpinToFall(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void setEventComplete(int, int);
 
+/* Event step of the player: rises to a height and completes an event. */
 void playerEventStepRiseUp(TObj *o)
 {
     short s1;
@@ -119,6 +121,7 @@ extern void playerAirSpinToFall(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void setEventComplete(int, int);
 
+/* Event step of the player: rises to a height and completes an event. */
 void playerEventStepRiseUp(TObj *o)
 {
     short s1;

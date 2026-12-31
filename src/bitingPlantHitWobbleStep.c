@@ -2,6 +2,7 @@
 // MATCHING 8012fbb0 724
 #include "TOBJ.H"
 
+/* Head of the biting plant shaking after a hit, with smaller and smaller swings. */
 void bitingPlantHitWobbleStep(TObj *o)
 {
     short a, b;

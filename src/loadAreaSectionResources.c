@@ -17,6 +17,7 @@ extern void loadSoundSet(int);
 extern void SoundStopAll(void);
 extern void keyOffActiveSfxVoices(void);
 
+/* Loads the sound sets of the current section when they change. Returns the set loaded, or -1. */
 int loadAreaSectionResources(int force)
 {
     int idx;

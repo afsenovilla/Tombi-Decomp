@@ -4,6 +4,7 @@
 #include "player.h"
 extern TObj *ObjAlloc();
 
+/* Like spawnPlayerEffect4E, starting at its second step. No caller found. */
 void spawnPlayerEffect4EStep1(int a, int b)
 {
     TObj *o = ObjAlloc();

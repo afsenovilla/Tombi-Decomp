@@ -5,6 +5,7 @@ extern TObj *GRABBED_OBJECT;
 extern int rsin(int);
 extern int rcos(int);
 
+/* Places the player on the turning object they cling to, by its angle. */
 void playerClingPlaceOnRotation(TObj *o)
 {
     int a = (GRABBED_OBJECT->d8c + 0x400) & 0xfff;

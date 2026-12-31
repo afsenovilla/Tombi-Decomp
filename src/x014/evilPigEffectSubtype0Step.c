@@ -7,6 +7,7 @@ extern int ObjCullRegister(TObj *);
 
 #define I32(p, off) (*(int *)((char *)(p) + (off)))
 
+/* A long piece of the effect around the object that captures the Evil Pig. */
 void evilPigEffectSubtype0Step(TObj *o)
 {
     TObj *p = (TObj *)o->d90;

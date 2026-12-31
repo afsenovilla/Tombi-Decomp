@@ -11,17 +11,20 @@ extern void AnimLoadDuration(TObj *);
 extern void flowerTearsSeekerPace(TObj *);
 extern void flowerTearsSeekerTalk(TObj *);
 
+/* Pushes the player to the left of the character. */
 static __inline__ void pushL(short x, short w)
 {
     if (x - w < (*(Fix16 **)&PLAYER.obj.h)->p.whole) (*(Fix16 **)&PLAYER.obj.h)->p.whole = x - w;
 }
 
+/* Pushes the player to the right of the character. */
 static __inline__ void pushR(short w1, short w0, short x)
 {
     register Fix16 *p asm("$6") = (*(Fix16 **)&PLAYER.obj.h);
     if (p->p.whole < x + (w1 - w0)) p->p.whole = x + (w1 - w0);
 }
 
+/* Runs the character who looks for the flower tears: walks, talks and pushes the player back. */
 void stepFlowerTearsSeekerTalk(TObj *o)
 {
     if (o->b0c == 0) {

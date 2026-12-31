@@ -2,6 +2,7 @@
 // MATCHING 800ee450 260
 extern short GAME;
 
+/* Item condition: compares the current area with a value. */
 int subScreenCondArea(int op, short val)
 {
     short v;

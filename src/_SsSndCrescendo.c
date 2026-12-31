@@ -1,10 +1,11 @@
 // FUNC 8006f38c 736 MAIN0
 // MATCHING 8006f38c 736
-// Portado de psx_tomba (psyq/libsnd/cres.c, _SsSndCrescendo); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/cres.c, _SsSndCrescendo); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: raises the volume of a sequence step by step. */
 void _SsSndCrescendo(s16 arg0, s16 arg1) {
     struct SeqStruct* score = &_ss_score[arg0][arg1];
     u16 voll, volr;

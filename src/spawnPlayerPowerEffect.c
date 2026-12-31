@@ -10,6 +10,7 @@ extern unsigned char PLAYER;
 extern TObj *ObjAlloc(void);
 extern void spawnPlayerPowerAura(int a, int b, int c);
 
+/* Creates the object of the effect. */
 static __inline__ void spawn(short sub, int idx)
 {
     TObj *o = ObjAlloc();
@@ -25,6 +26,8 @@ static __inline__ void spawn(short sub, int idx)
     }
 }
 
+/* Starts the player's power effect: the aura and the pieces that turn around the player. The exact power
+ * of each number is not certain. */
 void func_800311B0(short n)
 {
     PLAYER = 7;
@@ -59,6 +62,7 @@ extern unsigned char PLAYER;
 extern TObj *ObjAlloc(void);
 extern void spawnPlayerPowerAura(int a, int b, int c);
 
+/* Creates the object of the effect. */
 static __inline__ void spawn(short sub, int idx)
 {
     TObj *o = ObjAlloc();
@@ -74,6 +78,8 @@ static __inline__ void spawn(short sub, int idx)
     }
 }
 
+/* Starts the player's power effect: the aura and the pieces that turn around the player. The exact power
+ * of each number is not certain. */
 void spawnPlayerPowerEffect(short n)
 {
     if (n != 2) PLAYER = 7;

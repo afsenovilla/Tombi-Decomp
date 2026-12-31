@@ -8,6 +8,7 @@ extern unsigned char DAT_8009d080;
 extern unsigned short PLAYER_HEALTH;
 extern unsigned short DAT_800a60d2;
 
+/* Raises the player's maximum vitality by one (up to 8, or 16 after the Golden Bowl) and refills it. */
 void increaseMaxHealth(void)
 {
     unsigned short c;

@@ -10,6 +10,7 @@
 #include "game.h"
 
 
+/* Script opcode: sets the player's brightness mode (0, 1 or 2). */
 void scriptOpSetPlayerField6B(void)
 {
     ScriptContext* p = SCRIPT_CTX;
@@ -35,6 +36,7 @@ void scriptOpSetPlayerField6B(void)
 #include "game.h"
 
 
+/* Script opcode: sets the player's brightness mode (0, 1 or 2). */
 void scriptOpSetPlayerField6B(void)
 {
     ScriptContext* p = SCRIPT_CTX;

@@ -3,6 +3,8 @@
 // VERSION PCPX_96084 tomba 8006AC1C 104
 // ASPSX.PCPX_96084 2.34
 extern short pushObjectOutOfObjectBoxC(void);
+
+/* Contact of the player with a category 4 type 2 object: pushes them out and stores the side of the push. */
 void playerContactCat4Type02(int a, char *o)
 {
     short s;

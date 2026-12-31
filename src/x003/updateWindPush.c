@@ -6,12 +6,13 @@
 #include "gamestate.h"
 extern TObj PLAYER;
 extern unsigned short D_80135EC0[], D_80135EC8[];
-extern int FUN_8001f9e0(void);
-extern void FUN_80018980(TObj *);
+extern int FUN_8001f9e0(void); /* Rand */
+extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
 
 #define W1C(o) (*(short *)((char *)(o) + 0x1c))
 #define U8(o, n) (*(unsigned char *)((char *)(o) + (n)))
 
+/* Controller of the wind that pushes the player on the stormy mountain until it is purified. */
 void updateWindPush(TObj *o)
 {
     TObj *pl = &PLAYER;

@@ -52,6 +52,7 @@ extern void func_80022A24(TObj *, int);
         func_80022A24(o, 1); \
     }
 
+/* Handler of the player: reads the pad and runs the current mode (start, normal, hurt, event or forced). */
 void func_80101574(TObj *o)
 {
     unsigned char pad[8];

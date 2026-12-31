@@ -28,6 +28,7 @@ extern void drawSpriteFrameParts(SPR *s, int x, int y, int v);
 extern void AddDrawMode(int a, int b);
 
 #define n (*(short *)((char *)s + 0x52))
+/* Draws the vitality bar, one mark per point. */
 void func_8004BEFC(SPR *s, short x, short y)
 {
     int i = 0;
@@ -93,6 +94,7 @@ extern void AddPrim(void *ot, void *p);
 extern void drawSpriteFrameParts(SPR *s, int x, int y, int v);
 extern void AddDrawMode(int a, int b);
 
+/* Draws the vitality bar, one mark per point. */
 void drawHudVitality(SPR *s, short x, short y, unsigned short n)
 {
     int i = 0;

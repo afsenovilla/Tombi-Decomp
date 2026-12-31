@@ -17,6 +17,7 @@ extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void func_8001E458(int, int);
 extern unsigned int Rand(void);
 
+/* Scene of the entrance: the player comes in from the background and stops to look. */
 void func_801170F4_slps01144(TObj *o)
 {
     short *p;

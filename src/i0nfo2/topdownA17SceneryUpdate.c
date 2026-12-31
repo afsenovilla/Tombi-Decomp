@@ -14,6 +14,7 @@ extern unsigned char D_800A60A3;
 extern Lim TOPDOWN_A17_SCENERY_LIMITS[];
 extern AnimSet TOPDOWN_A17_SCENERY_ANIMS[];
 
+/* Shows a scenery sprite of Iron Town, dark if it is in a room other than the one the player is in. */
 void topdownA17SceneryUpdate(TObj *o)
 {
     short k;

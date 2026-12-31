@@ -8,6 +8,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *o, short x, short y);
 
+/* A character of the second group walks into the scene. */
 void phoenixSpiritHintEnterB(TObj *o)
 {
     unsigned char *c;

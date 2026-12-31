@@ -12,6 +12,7 @@ extern int DAT_8009c934;
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Makes the player let go of the bitten object in the air. */
 void FUN_800fc02c(unsigned char *o)
 {
     unsigned char *p;
@@ -51,6 +52,7 @@ extern int DAT_8009c934;
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Makes the player let go of the bitten object in the air. */
 void playerReleaseBittenAirborne(unsigned char *o)
 {
     unsigned char *p;
@@ -91,6 +93,7 @@ extern int DAT_8009c934;
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Makes the player let go of the bitten object in the air. */
 void playerReleaseBittenAirborne(unsigned char *o)
 {
     unsigned char *p;
@@ -130,6 +133,7 @@ extern int DAT_8009c934;
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Makes the player let go of the bitten object in the air. */
 void playerReleaseBittenAirborne(unsigned char *o)
 {
     unsigned char *p;

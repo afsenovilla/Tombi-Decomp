@@ -1,6 +1,6 @@
 // FUNC 80064d24 16 MAIN0
 // MATCHING 80064d24 16
-// Portado de psx_tomba (psyq/libcd/sys.c, CdStatus); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdStatus); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -16,6 +16,7 @@ extern const char* CD_INTSTR[];
 extern u8 CD_COM;
 extern u8 CD_MODE;
 
+/* Psy-Q libcd: returns the status of the CD-ROM. */
 int CdStatus(void)
 {
     return CD_STATUS;
@@ -45,6 +46,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;

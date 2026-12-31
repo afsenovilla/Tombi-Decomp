@@ -6,6 +6,8 @@
 #include "TOBJ.H"
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
+
+/* The shot of the Evil Pig of Baccus Village hurts the player. */
 void func_80119E84(TObj *o, TObj *e)
 {
     if (!(o->active & 2) && boxesOverlap(o, e)) {

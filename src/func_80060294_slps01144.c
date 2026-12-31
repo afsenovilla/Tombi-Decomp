@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Returns 0. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_80060294\n.type func_80060294,@function\nfunc_80060294:\n"
 "	jr	$31\n"

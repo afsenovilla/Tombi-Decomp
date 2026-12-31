@@ -46,6 +46,7 @@ extern void cullObjectToDrawListMargin(E *, int);
 extern MATRIX *RotMatrix(SVECTOR *, MATRIX *);
 extern VECTOR *ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
 
+/* Draws the links of a chain with their rotation. */
 void chainDrawLinks(E *o)
 {
     E *e;

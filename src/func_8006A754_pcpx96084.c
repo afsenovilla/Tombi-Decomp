@@ -8,6 +8,7 @@
 typedef struct { short x, y; } Off;
 extern Off D_800AE8A4[];
 
+/* Player contact with category 4 type 3, whose box is moved by an offset table. */
 void playerContactCat4Kind3(TObj *o, TObj *e)
 {
     short dx, dy, sx, px, cx, ax;

@@ -9,6 +9,7 @@ extern void AnimLoadDuration(TObj *);
 extern void freeObjectLayer2(TObj *);
 extern void carriedGuideFollowPlayer(TObj *);
 
+/* Handler of the character carried by the player, who gives hints. */
 void updateCarriedGuide(TObj *o)
 {
     switch (o->b04) {

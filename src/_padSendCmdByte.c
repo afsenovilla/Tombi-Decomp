@@ -10,6 +10,7 @@ typedef struct {
 extern int (*_padFuncGetTxd)(S *, int);
 extern int _padSioExchangeByte(S *, int);
 
+/* Psy-Q libpad: sends one command byte and checks the reply. */
 int _padSendCmdByte(S *s)
 {
     int r;

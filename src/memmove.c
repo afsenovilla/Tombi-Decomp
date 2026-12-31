@@ -5,6 +5,7 @@
 
 #include "types.h"
 
+/* Copies memory between areas that may overlap. */
 void* memmove(u_char* dest, u_char* src, int count) {
     if (dest >= src) {
         while (count-- > 0) {

@@ -28,6 +28,7 @@ extern int func_800707EC(TObj *);
     o->y.p.whole = p->y.p.whole - 30; \
     o->d8c = -(p->d8c >> 4) & 0xff;
 
+/* Start of Koma pig variant 4: stays on another object until the player comes near. */
 void func_80078198_pcpx96084(TObj *o)
 {
     TObj *p;

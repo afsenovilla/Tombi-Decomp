@@ -18,6 +18,8 @@ extern short FUN_80040278(TObj *, int, int);
 extern void FUN_80026c50(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Conversation with the son who plays hide-and-seek, to whom the player takes a food basket from his
+ * father. */
 void hidingSonTalk(TObj *o)
 {
     B12 v;
@@ -159,6 +161,8 @@ extern short FUN_80040278(TObj *, int, int);
 extern void FUN_80026c50(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Conversation with the son who plays hide-and-seek, to whom the player takes a food basket from his
+ * father. */
 void hidingSonTalk(TObj *o)
 {
     B12 v;

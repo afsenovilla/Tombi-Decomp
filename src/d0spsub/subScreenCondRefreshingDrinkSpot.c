@@ -5,6 +5,7 @@ extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern unsigned char D_8009CDE4;
 extern Obj *PLAYER_H;
 
+/* Item condition: the player is at the place where event 0x40 needs an item. */
 int subScreenCondRefreshingDrinkSpot(void)
 {
     int r = 0;

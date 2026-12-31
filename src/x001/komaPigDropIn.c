@@ -14,9 +14,10 @@ extern int isObjectInView(TObj *o);
 extern int ObjCullRegister(TObj *o);
 extern void applyFrameVelocityY(TObj *o);
 extern void applyFrameVelocityXY(TObj *o);
-extern void func_8012BB18(TObj *o);
+extern void func_8012BB18(TObj *o); /* AnimAdvanceWithBox */
 extern short TileCollideAt(TObj *o, short x, short y);
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o, short *q)
 {
     short t;
@@ -44,6 +45,7 @@ static __inline__ int land(TObj *o, short *q)
     return 0;
 }
 
+/* Checks if the object that falls has reached the ground. */
 static __inline__ int land2(TObj *o)
 {
     short t;
@@ -73,6 +75,7 @@ static __inline__ int land2(TObj *o)
     return 0;
 }
 
+/* The Koma pig arrives by falling from above. */
 void komaPigDropIn(TObj *o)
 {
     short *q = &o->wb4;

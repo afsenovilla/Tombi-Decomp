@@ -1,6 +1,6 @@
 // FUNC 800708c0 320 MAIN0
 // MATCHING 800708c0 320
-// Portado de psx_tomba (psyq/libsnd/ut_cp.c, SsUtChangePitch); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ut_cp.c, SsUtChangePitch); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -9,6 +9,7 @@ extern s16 _svm_sreg_buf[NUM_SPU_CHANNELS * 8];
 extern char _svm_sreg_dirty[NUM_SPU_CHANNELS];
 extern struct SpuVoice _svm_voice[NUM_SPU_CHANNELS];
 
+/* Psy-Q libsnd: changes the pitch of a voice that is playing. */
 short SsUtChangePitch(short voice, short vabId, short prog, short old_note,
                       short old_fine, u_short new_note, u_short new_fine) {
     if (voice >= 0 && voice < NUM_SPU_CHANNELS) {

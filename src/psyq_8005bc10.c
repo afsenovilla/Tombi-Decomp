@@ -22,6 +22,8 @@ extern char D_8009BDA8[];
 #define DEV_TABLE (*(DevEntry**)0x150)
 #define DEV_SIZE (*(u32*)0x154)
 
+/* Psy-Q libapi: temporary replacement installed by psyq_8005ba74: fixes the handle, restores the device's
+ * function and calls it. */
 s32 psyq_8005bc10(s32* fd, void* a1, void* a2)
 {
     DevEntry* dev;

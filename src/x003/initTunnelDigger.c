@@ -18,6 +18,7 @@ extern int SPR_DATA[];
 extern void AnimJump(TObj *, int);
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character who digs a tunnel. */
 void func_8012B860(TObj *o)
 {
     o->box0 = TUNNEL_DIGGER_DEFS[o->subtype].b0;
@@ -60,6 +61,7 @@ extern int SPR_DATA[];
 extern void AnimJump(TObj *, int);
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character who digs a tunnel. */
 void initTunnelDigger(TObj *o)
 {
     o->box0 = TUNNEL_DIGGER_DEFS[o->subtype].b0;

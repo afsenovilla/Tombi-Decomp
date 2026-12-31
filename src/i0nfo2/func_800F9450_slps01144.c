@@ -28,6 +28,8 @@ extern void func_80020E38(TObj *o);
 #define VX(v) (*(short *)&(v).c[2])
 #define VY(v) (*(short *)&(v).c[6])
 
+/* Baccus Village scene: conversation that starts an event, and takes an item and gives another when it is
+ * completed. */
 void func_800F9450(TObj *o)
 {
     B12 v;

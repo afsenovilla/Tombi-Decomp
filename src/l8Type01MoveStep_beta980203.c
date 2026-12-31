@@ -10,6 +10,7 @@ extern unsigned char D_800A2413;
 extern unsigned short Rand(void);
 extern short MulNegSinScaled(int, int);
 
+/* Movement step of layer 8 type 1: flies to its target point on a timer and wobbles on the way. */
 void l8Type01MoveStep(TObj *o)
 {
     int off, x, y, x2, y2, c0, c1, c2, c3;

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Scene script opcode that does nothing. */
 void opNop(void)
 {
     SCRIPT_CTX->pc++;

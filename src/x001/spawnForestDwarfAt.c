@@ -9,6 +9,7 @@ extern void *D_8013DE08, *D_8013DD50;
 extern TObj *allocObjectLayer2(void);
 extern void AnimLoadDuration(TObj *);
 
+/* Creates a forest dwarf at a position, unless that dwarf was already caught. */
 TObj *spawnForestDwarfAt(short k, short d, short n, short x, short y, short z)
 {
     TObj *o;

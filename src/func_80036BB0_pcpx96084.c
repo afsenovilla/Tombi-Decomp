@@ -20,6 +20,7 @@ typedef struct N {
 extern short D_800A7350[];
 extern N *func_8001A464_pcpx96084(void);
 
+/* Creates the pieces of an object that breaks. */
 void func_80036BB0_pcpx96084(N *o, short x, short y, short z)
 {
     short *p;

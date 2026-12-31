@@ -5,6 +5,7 @@ extern int lseek(int fd, int ofs, int whence);
 extern int read(int fd, void *buf, int n);
 extern int close(int fd);
 
+/* Reads part of a file of the memory card, with three attempts. */
 int memCardReadFile(char *name, void *buf, int ofs, int len)
 {
     int retry;

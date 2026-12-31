@@ -9,6 +9,7 @@ extern int CAMERA_TARGET_Y_FIX;
 extern void stepScrollApproachX(unsigned char *);
 #define W(o) (*(int *)((o) + 0x18))
 
+/* Speeds the look-around scroll up and moves the view one step, within the section's limits. */
 void FUN_80028250(unsigned char *o)
 {
     int *p, t;
@@ -56,6 +57,7 @@ extern int CAMERA_TARGET_Y_FIX;
 extern void stepScrollApproachX(unsigned char *);
 #define W(o) (*(int *)((o) + 0x18))
 
+/* Speeds the look-around scroll up and moves the view one step, within the section's limits. */
 void lookScrollStepX(unsigned char *o)
 {
     int *p, t;

@@ -1,6 +1,6 @@
 // FUNC 8006ec70 616 MAIN0
 // MATCHING 8006ec70 616
-// Portado de psx_tomba (psyq/libsnd/ssstart.c, _SsStart); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ssstart.c, _SsStart); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -9,6 +9,7 @@ extern struct SndSeqTickEnv _snd_seq_tick_env;
 void _SsTrapIntrVSync(void);
 void _SsSeqCalledTbyT_1per2(void);
 
+/* Psy-Q libsnd: installs the interrupt that ticks the sound system. */
 void _SsStart(s32 arg0) {
     u16 rcnt_target;
     u32 rcnt_spec;

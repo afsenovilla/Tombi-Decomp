@@ -13,8 +13,9 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 
+/* Conversation with the character who has a cable that does not bend, and gives it. */
 void unbendingCableTalk(TObj *o)
 {
     V6 v;

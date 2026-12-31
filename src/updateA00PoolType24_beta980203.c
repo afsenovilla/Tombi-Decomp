@@ -17,6 +17,7 @@ extern short FUN_8005e420(int, int);
 extern void cullObjectToDrawList(TObj *, int);
 extern void FUN_800187e4(TObj *);
 
+/* Handler of a wide sprite of area 0 with its own palette. */
 void updateA00PoolType24(TObj *o)
 {
     unsigned char t = o->b04;

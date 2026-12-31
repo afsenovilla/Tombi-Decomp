@@ -1,6 +1,6 @@
 // FUNC 80067594 196 MAIN0
 // MATCHING 80067594 196
-// Portado de psx_tomba (psyq/libcd/c_009.c, StGetNext); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_009.c, StGetNext); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -10,6 +10,7 @@ extern s32 ST_END_FRAME;
 extern StHEADER* ST_RING_ADDR;
 extern volatile s32 ST_RING_SIZE;
 
+/* Psy-Q libcd streaming: returns the next complete frame. */
 u_long StGetNext(u_long** addr, u_long** header) {
     volatile StHEADER* ptr = &ST_RING_ADDR[StRingIdx3];
     if (ptr->id == 1) {

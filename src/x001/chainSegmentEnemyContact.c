@@ -10,6 +10,7 @@ extern short pushObjectOutOfObjectBoxA(TObj *, TObj *);
 extern short pushOutOfBoxX(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Contact of the player with a part of a chain: pushes the player out and may hurt them. */
 void func_80125228(TObj *o, TObj *p)
 {
     short r;
@@ -72,6 +73,7 @@ extern short pushObjectOutOfObjectBoxA(TObj *, TObj *);
 extern short pushOutOfBoxX(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Contact of the player with a part of a chain: pushes the player out and may hurt them. */
 void chainSegmentEnemyContact(TObj *o, TObj *p)
 {
     short r;

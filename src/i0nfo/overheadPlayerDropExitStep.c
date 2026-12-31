@@ -12,6 +12,7 @@ extern TObj *PLAYER_EXT;
 extern signed char GAME_FADE_SCREEN_CONTROL[];
 extern signed char GAME_PLAYER_MODE;
 
+/* The player leaves the room: moves out of the screen, fade out and change of place. */
 void func_800EAC60(TObj *o)
 {
     TObj *p;
@@ -69,6 +70,7 @@ extern TObj *PLAYER_EXT;
 extern signed char GAME_FADE_SCREEN_CONTROL[];
 extern signed char GAME_PLAYER_MODE;
 
+/* The player leaves the room: moves out of the screen, fade out and change of place. */
 void overheadPlayerDropExitStep(TObj *o)
 {
     TObj *p;

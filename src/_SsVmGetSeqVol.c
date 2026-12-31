@@ -120,6 +120,7 @@ void KeyOnCheck(void);
 
 s32 SpuVmSetSeqVol(s16 seq_sep_no, u16 voll, u16 volr, s16 arg3);
 
+/* Psy-Q libsnd voice manager: returns the volume of a sequence. */
 s32 _SsVmGetSeqVol(s16 arg0, s16* arg1, s16* arg2) {
     struct SeqStruct* score = &_ss_score[arg0 & 0xFF][(arg0 & 0xFF00) >> 8];
     _svm_cur.field_16_vag_idx = arg0;
@@ -128,12 +129,14 @@ s32 _SsVmGetSeqVol(s16 arg0, s16* arg1, s16* arg2) {
     return _svm_cur.field_16_vag_idx;
 }
 
+/* Psy-Q libsnd: gets the left volume of a sequence. */
 s16 _SsVmGetSeqLVol(s16 arg0) {
     struct SeqStruct* score = &_ss_score[arg0 & 0xFF][(arg0 & 0xFF00) >> 8];
     _svm_cur.field_16_vag_idx = arg0;
     return score->unk74;
 }
 
+/* Psy-Q libsnd: gets the right volume of a sequence. */
 s16 _SsVmGetSeqRVol(s16 arg0) {
     struct SeqStruct* score = &_ss_score[arg0 & 0xFF][(arg0 & 0xFF00) >> 8];
     _svm_cur.field_16_vag_idx = arg0;

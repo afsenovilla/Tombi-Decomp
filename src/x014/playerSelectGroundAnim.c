@@ -8,6 +8,7 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_A;
 extern void playerGroundAnimTransition(TObj *o, int v);
 
+/* Chooses the ground animation by the player's speed: stand, walk, jog, run or crouch. */
 void playerSelectGroundAnim(TObj *o)
 {
     short v;

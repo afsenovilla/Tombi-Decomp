@@ -13,6 +13,7 @@ extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void FUN_8001fe6c(TObj *);
 extern int FUN_8001fec0(TObj *);
 
+/* The monkey tells again about the wind and the trousers. */
 void func_8012BDF0(TObj *o)
 {
     B12 v;
@@ -73,6 +74,7 @@ extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void FUN_8001fe6c(TObj *);
 extern int FUN_8001fec0(TObj *);
 
+/* The monkey tells again about the wind and the trousers. */
 void windblownMonkeyRepeatTalk(TObj *o)
 {
     B12 v;

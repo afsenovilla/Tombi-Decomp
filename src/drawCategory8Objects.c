@@ -17,6 +17,7 @@ extern unsigned short DAT_1f800242;
 extern short CAT8_OBJECT_COUNT_s[];
 extern void drawObject(int);
 
+/* Draws the visible category 8 objects. While the picture is frozen it repeats the last list. */
 void drawCategory8Objects(void)
 {
     int n;

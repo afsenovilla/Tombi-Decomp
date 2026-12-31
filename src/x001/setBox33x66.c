@@ -2,6 +2,7 @@
 // MATCHING 80117dbc 36
 #include "TOBJ.H"
 
+/* Sets a fixed collision box of 0x66 by 0x34. */
 void setBox33x66(TObj *o)
 {
     o->box0 = 0x33;

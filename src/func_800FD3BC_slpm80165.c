@@ -7,6 +7,7 @@
 
 extern TObj *BITTEN_OBJECT;
 
+/* Turns the player to the slope of the ground. */
 static __inline__ void demoSetAngleFromSlope(TObj *o)
 {
     short v = o->wb0;
@@ -15,6 +16,7 @@ static __inline__ void demoSetAngleFromSlope(TObj *o)
     else o->wb6 = 0;
 }
 
+/* Puts the player on top of the bitten object on the ground, turned to the slope. */
 void playerBiteAttachSlope(TObj *o)
 {
     o->b69 = 0;

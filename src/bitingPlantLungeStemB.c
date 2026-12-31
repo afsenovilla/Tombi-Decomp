@@ -3,6 +3,7 @@
 #include "tobj.h"
 extern void f(int);
 #define P ((TObj *)o->d90)
+/* Second stem part of the biting plant following the head in a lunge. */
 void bitingPlantLungeStemB(TObj *o)
 {
     unsigned int u;

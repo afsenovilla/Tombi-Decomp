@@ -9,6 +9,7 @@ extern unsigned short JOYPAD_RELEASED;
 extern unsigned short readPadPort(int);
 extern void updatePadVibration(void);
 
+/* Reads the first controller and works out which buttons were just pressed and just released. */
 void updatePadInput(void)
 {
     PAD_PRESSED_PREV = PAD_PRESSED[0];

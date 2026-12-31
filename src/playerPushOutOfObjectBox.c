@@ -2,6 +2,7 @@
 // MATCHING 8004306c 500
 #include "TOBJ.H"
 
+/* Pushes the player out of an object's box: lands on top, or notes which side is blocked. */
 int playerPushOutOfObjectBox(TObj *o, TObj *e)
 {
     short dx, dy, sx, sy, px, cx, cy;

@@ -17,6 +17,7 @@ short ObjTileCollide(TObj *o, int a, int b);
 void TileCollideAt(TObj *o, int x, int y);
 int ObjCheckHeadCollision(TObj *o);
 
+/* Event step of the player: enters some rooms with a jump. */
 void func_80108014(TObj *o)
 {
     switch (o->state) {
@@ -121,6 +122,7 @@ short ObjTileCollide(TObj *o, int a, int b);
 void TileCollideAt(TObj *o, int x, int y);
 int ObjCheckHeadCollision(TObj *o);
 
+/* Event step of the player: enters some rooms with a jump. */
 void playerEventStepJumpIn(TObj *o)
 {
     switch (o->state) {

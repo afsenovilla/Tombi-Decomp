@@ -19,6 +19,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Sets the camera behind the object, with its angles. */
 void setupCameraMatrixFromObj(O *o)
 {
     o->w08 = *o->d34 - 0xa00000;
@@ -56,6 +57,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Sets the camera behind the object, with its angles. */
 void setupCameraMatrixFromObj(O *o)
 {
     o->w08 = *o->d34 - 0xa00000;
@@ -92,6 +94,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Sets the camera behind the object, with its angles. */
 void setupCameraMatrixFromObj(O *o)
 {
     o->w08 = *o->d34 - 0xa00000;

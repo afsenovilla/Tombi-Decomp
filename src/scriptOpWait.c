@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: stops the script for a number of frames. */
 void scriptOpWait(void)
 {
     ScriptContext* p = SCRIPT_CTX;

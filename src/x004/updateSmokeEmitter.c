@@ -9,6 +9,7 @@ extern void ObjFree(TObj *);
 extern void cullObjectPerspective(TObj *);
 extern void smokePuffRise(TObj *);
 
+/* Handler of a source of smoke, and of each puff. */
 void updateSmokeEmitter(TObj *o)
 {
     TObj *p;

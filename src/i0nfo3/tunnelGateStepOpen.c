@@ -2,6 +2,7 @@
 // MATCHING 800e8b58 264
 #include "TOBJ.H"
 
+/* Gate that opens when the player comes near. */
 void tunnelGateStepOpen(TObj *o)
 {
     switch (o->step) {

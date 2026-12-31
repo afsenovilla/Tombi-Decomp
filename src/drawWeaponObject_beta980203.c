@@ -67,6 +67,7 @@ extern int angleBetweenPoints(P, P);
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stszotz(r0) __asm__ volatile ("mfc2 $12, $19;nop;sra $12, $12, 2;sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
 
+/* Projects a point of the scene to the screen. */
 static __inline__ int proj(void)
 {
     gte_ldv0(((short*)&SPAD.s60));
@@ -76,6 +77,7 @@ static __inline__ int proj(void)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otadd(unsigned long *a, char *b, int c, short d, unsigned long e)
 {
     int k = c * 4;
@@ -124,6 +126,7 @@ static __inline__ int otadd(unsigned long *a, char *b, int c, short d, unsigned 
         NEXT_PRIM = NEXT_PRIM + 1; \
 }
 
+/* Works out the corners of the weapon's sprite on one side. */
 static __inline__ void quadA(FT4 *p, short x, short y, short a0, short a1)
 {
 int m, n2, m2, n;
@@ -142,6 +145,7 @@ int m, n2, m2, n;
     p->y2 = y + ((m2 * SIN(a0)) >> 12) + ((n2 * SIN((a0 + 0xc0) & 0xff)) >> 12);
 }
 
+/* Works out the corners of the weapon's sprite on the other side. */
 static __inline__ void quadB(FT4 *p, short x, short y, short a0, short a1)
 {
 int m, n2, m2, n;
@@ -159,6 +163,7 @@ int m, n2, m2, n;
     p->y3 = y + ((m2 * SIN(a0)) >> 12) + ((n2 * SIN((a0 + 0xc0) & 0xff)) >> 12);
 }
 
+/* Draws the player's flying weapon and the quads of its chain. */
 void drawWeaponObject(TObj *o)
 {
     P s;

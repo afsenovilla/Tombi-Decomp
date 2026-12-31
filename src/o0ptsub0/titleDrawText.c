@@ -6,6 +6,7 @@ extern int TITLE_STRINGS[];
 extern void *TITLE_STRING_PALETTES[];
 extern void titleDrawString(MenuItem *m, int a, int b, int c);
 
+/* Draws one of the texts of the title screen. */
 void titleDrawText(short x, short y, int i)
 {
     MenuItem m;

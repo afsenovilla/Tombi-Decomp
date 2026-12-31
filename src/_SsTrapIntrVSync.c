@@ -1,6 +1,6 @@
 // FUNC 8006ef18 64 MAIN0
 // MATCHING 8006ef18 64
-// Portado de psx_tomba (psyq/libsnd/ut_roff.c, _SsTrapIntrVSync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ut_roff.c, _SsTrapIntrVSync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -20,6 +20,7 @@ extern long _interruptMasks[4];
 
 void SsStart2(void);
 
+/* Psy-Q libsnd: vertical blank handler that calls the previous one and ticks the sound system. */
 void _SsTrapIntrVSync(void) {
     struct SndSeqTickEnv* env = &_snd_seq_tick_env;
 

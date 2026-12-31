@@ -7,6 +7,7 @@ extern unsigned char DAT_8009cdb5;
 extern unsigned char DAT_8009d0ce;
 extern Cam *PLAYER_H;
 
+/* Returns 1 if the player may play a fidget animation in the current room. */
 short playerIdleFidgetAllowed(void)
 {
     short r = 0;

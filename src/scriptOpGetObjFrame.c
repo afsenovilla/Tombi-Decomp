@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: returns the facing / frame of an object. */
 void scriptOpGetObjFrame(void)
 {
     ScriptContext* p = SCRIPT_CTX;

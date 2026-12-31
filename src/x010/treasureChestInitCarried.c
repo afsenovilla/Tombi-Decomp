@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern char MOVE_TABLE_0[];
 
+/* Sets up a treasure chest that another object carries. */
 void treasureChestInitCarried(TObj *o)
 {
     TObj *p = *(TObj **)&o->d90;

@@ -28,6 +28,8 @@ extern void demoAnimReset(void *) asm("func_800EDA04");
 extern void demoAnimRestart(void *) asm("func_80020554");
 
 extern volatile unsigned short demoPadPressed asm("PAD_PRESSED");
+
+/* Turns the player with the left and right buttons. */
 static __inline__ void demoSetFacingFromPad(void *o)
 {
     unsigned short v = *(unsigned short *)((char *)o + 0x2e) & 1;
@@ -40,6 +42,7 @@ static __inline__ void demoSetFacingFromPad(void *o)
     }
 }
 
+/* Changes the player's animation if it is a different one. */
 static __inline__ void demoSetAnim(void *o, unsigned short anim)
 {
     struct DemoAnimExt *p = demoAnimExt;
@@ -51,6 +54,7 @@ static __inline__ void demoSetAnim(void *o, unsigned short anim)
     }
 }
 
+/* Jump of the player with a bitten object of type 4. */
 void func_800FE7A8(TObj *o)
 {
     TObj *p;

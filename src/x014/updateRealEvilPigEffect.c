@@ -9,6 +9,7 @@ extern int AnimAdvance(TObj *o);
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
 
+/* Handler of the effect of the attack of the Real Evil Pig, which lasts for a fixed time. */
 void updateRealEvilPigEffect(TObj *o)
 {
     switch (o->b04) {

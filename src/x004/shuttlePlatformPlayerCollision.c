@@ -4,6 +4,7 @@
 extern short LIST_COUNTER;
 extern short pushObjectOutOfObjectBoxA(TObj *, TObj *);
 
+/* Collision of the player with a platform that goes to and fro, which carries them. */
 void shuttlePlatformPlayerCollision(TObj *o, TObj *e)
 {
     if (o->b9e == 0) {

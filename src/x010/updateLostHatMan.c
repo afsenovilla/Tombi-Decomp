@@ -5,15 +5,17 @@
 extern unsigned char GVARS_USE_ITEM_ID;
 extern void initLostHatMan(TObj *);
 extern void lostHatManTalk(TObj *);
-extern int FUN_800202b4(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void freeObjectLayer2(TObj *);
 
+/* Checks if the player is using the item that this place needs. */
 static __inline__ int chk(void)
 {
     return GVARS.useItemPending == 1 && GVARS_USE_ITEM_ID == 0x9f;
 }
 
+/* Handler of the man who lost his hat. */
 void updateLostHatMan(TObj *o)
 {
     switch (o->b04) {

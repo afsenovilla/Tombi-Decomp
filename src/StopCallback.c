@@ -1,6 +1,6 @@
 // FUNC 800684c0 48 MAIN0
 // MATCHING 800684c0 48
-// Portado de psx_tomba (psyq/libetc/intr.c, StopCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr.c, StopCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -50,6 +50,7 @@ int VSyncCallback(void (*func)());
 
 int VSyncCallbacks(int n, void (*func)());
 
+/* Psy-Q libetc: stops the interrupt callbacks. */
 int StopCallback(void) { return intr_table_ptr->stop(); }
 
 int RestartCallback(void);

@@ -8,6 +8,7 @@ extern int DAT_1f8002d8;
 extern void *PTR_80012208[];
 extern void func_8001fe6c(TObj *o);
 
+/* Sets an object up as type 0x32, with the animation chosen by its field +0xAC. */
 void FUN_8002eddc(TObj *o)
 {
     volatile TObj *v = o;
@@ -31,6 +32,7 @@ extern int DAT_1f8002d8;
 extern void *PTR_80012208[];
 extern void func_8001fe6c(TObj *o);
 
+/* Sets an object up as type 0x32, with the animation chosen by its field +0xAC. */
 void initPoolType32Object(TObj *o)
 {
     volatile TObj *v = o;

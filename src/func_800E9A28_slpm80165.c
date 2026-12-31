@@ -15,6 +15,7 @@ extern int FUN_8001fec0(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern int FUN_800202b4(TObj *);
 
+/* Handler of the dust that the Koma pig raises. */
 void func_800E9A28(TObj *o)
 {
     int v;

@@ -2,6 +2,7 @@
 // AS.SLPM_80165 gnu
 #if defined(VERSION_SLPM_80165)
 // Demo version: JP C of src/OuterProduct12_slps01144.c (OuterProduct12) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: cross product of two vectors, shifted right by 12 bits. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl OuterProduct12\n.type OuterProduct12,@function\nOuterProduct12:\n"
 "	cfc2	$13,$0\n"

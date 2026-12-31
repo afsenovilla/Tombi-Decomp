@@ -21,6 +21,7 @@ extern void func_8001A87C_pcpx96084(TObj *);
 
 #define g ((G2 *)e)
 
+/* Handler of the number that shows the points just won. */
 void func_8002FEF0_pcpx96084(TObj *o)
 {
     E *e;

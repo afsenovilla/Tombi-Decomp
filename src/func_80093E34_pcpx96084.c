@@ -7,6 +7,7 @@ extern void ResetCallback(void);
 extern void func_80093EFC_pcpx96084(int, int *);
 extern void ChangeClearPAD(int);
 
+/* Starts the controllers through the BIOS. */
 void func_80093E34_pcpx96084(int a)
 {
     D_800E07AC = a;

@@ -11,6 +11,7 @@ typedef struct O {
 extern void bitingPlantHitWobbleStep();
 extern void bitingPlantHitCopyParent();
 
+/* Runs the step where the biting plant shakes after a hit, on its three parts. */
 void bitingPlantHitWobble(O *o)
 {
     O *p;

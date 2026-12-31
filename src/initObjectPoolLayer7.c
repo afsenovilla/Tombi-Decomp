@@ -23,6 +23,7 @@ extern unsigned char D_800EB844[];
 extern unsigned char D_800F546C[];
 extern void memset(void *, int, int);
 
+/* Clears the 10 layer 7 objects (screen overlays) and puts them on their free list. */
 void initObjectPoolLayer7(void)
 {
     int i;
@@ -56,6 +57,8 @@ extern int *FREE_OBJECTS_LAYER7;
 extern short FREE_OBJECT_COUNT_LAYER7, CAT7_OBJECT_COUNT_SAVED, CAT7_OBJECT_COUNT;
 extern char *CAT7_OBJECT_LIST, *CAT7_OBJECT_LIST_SAVED;
 extern void memset_(void *, int, int);
+
+/* Clears the 10 layer 7 objects (screen overlays) and puts them on their free list. */
 void initObjectPoolLayer7(void)
 {
     int i;

@@ -10,6 +10,7 @@ extern void scriptReset(char *);
 extern void openScriptFile(int, char *);
 extern void scriptStart(char *, int);
 
+/* Opens the scene script of the current area and section, if it has one. */
 void initAreaScripts(void)
 {
     int a;

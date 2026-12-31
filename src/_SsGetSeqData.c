@@ -1,7 +1,7 @@
 // FUNC 8006fcb0 740 MAIN0
 // MATCHING 8006fcb0 740
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/midiread.c, _SsGetSeqData); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/midiread.c, _SsGetSeqData); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -25,6 +25,7 @@ void _SsSeqPlay(s16 arg0, s16 arg1);
 
 void _SsSeqGetEof();
 
+/* Psy-Q libsnd: reads and executes the next event of a sequence. */
 void _SsGetSeqData(s16 access_num, s16 seq_num) {
     struct SeqStruct* score = &_ss_score[access_num][seq_num];
     u8 data;

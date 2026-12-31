@@ -44,6 +44,7 @@ extern void l4Type16BendSegments(O *);
 
 #define DV ((short)o->w82 >> 8)
 
+/* Makes a plank or branch bend under an object that stands on it. */
 void func_8011D410(O *o, short n)
 {
     int *q = o->da0;
@@ -262,6 +263,7 @@ extern void l4Type16BendSegments(O *);
 
 #define DV ((short)o->w82 >> 8)
 
+/* Makes a plank or branch bend under an object that stands on it. */
 void l4Type16ObjectStep(O *o, short n)
 {
     int *q = o->da0;

@@ -3,6 +3,7 @@
 #include "scriptctx.h"
 extern int SCRIPT_CODE;
 
+/* Script opcodes 8 to 16: jump depending on the result of the last comparison. */
 void scriptOpBranch(unsigned char op)
 {
     short tmp;

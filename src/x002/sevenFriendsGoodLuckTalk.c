@@ -18,6 +18,7 @@ extern int AnimAdvance(TObj *);
 extern int Rand(void);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* One of the friends wishes the player luck in finding the seven friends. */
 void sevenFriendsGoodLuckTalk(TO2 *o)
 {
     V6 v;

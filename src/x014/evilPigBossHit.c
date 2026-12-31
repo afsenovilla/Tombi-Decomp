@@ -12,6 +12,7 @@ extern int evilPigBossCheckLanded(TObj *);
 extern void spawnEvilPigHitStars(TObj *);
 
 #define TBL(o) (*(void ***)&(o)->wa8)
+/* Sets an animation of the object. */
 static __inline__ void SetAnim(TObj *o, int k)
 {
     unsigned char *p;
@@ -29,6 +30,7 @@ static __inline__ void SetAnim(TObj *o, int k)
     AnimLoadDuration(o);
 }
 
+/* The Evil Pig is hit: jumps back and falls, with stars. */
 void func_8011BAB0(TObj *o)
 {
     switch (o->state) {
@@ -127,6 +129,7 @@ extern int evilPigBossCheckLanded(TObj *);
 extern void spawnEvilPigHitStars(TObj *);
 
 #define TBL(o) (*(void ***)&(o)->wa8)
+/* Sets an animation of the object. */
 static __inline__ void SetAnim(TObj *o, int k)
 {
     unsigned char *p;
@@ -144,6 +147,7 @@ static __inline__ void SetAnim(TObj *o, int k)
     AnimLoadDuration(o);
 }
 
+/* The Evil Pig is hit: jumps back and falls, with stars. */
 void evilPigBossHit(TObj *o)
 {
     switch (o->state) {

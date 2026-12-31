@@ -1,6 +1,6 @@
 // FUNC 80060888 232 MAIN0
 // MATCHING 80060888 232
-// Portado de psx_tomba (psyq/libgpu/sys.c, _otc); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _otc); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -444,6 +444,7 @@ u_long get_dx(DISPENV* env);
 
 int _status(void);
 
+/* Psy-Q libgpu: clears an ordering table by DMA. */
 int _otc(OT_TYPE ot, s32 n)
 {
     *DPCR |= 0x08000000;

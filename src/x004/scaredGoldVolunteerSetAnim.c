@@ -6,6 +6,7 @@ typedef struct { TObj o; char pc0[0xd2 - 0xc0]; unsigned short wd2; } TX;
 extern AT SCARED_GOLD_VOLUNTEER_DEFS_ANIMS[];
 extern void AnimJump(TObj *, short);
 
+/* Sets an animation of the scared character, only if it changes. */
 void scaredGoldVolunteerSetAnim(TObj *o, short n, short k)
 {
     if (n != ((TX *)o)->wd2) {

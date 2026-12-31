@@ -5,6 +5,7 @@
 #include "TOBJ.H"
 extern void scaredGoldVolunteerTalk(TObj *);
 
+/* Runs the conversation of the character who is scared of the Evil Pigs. */
 void stepScaredGoldVolunteerTalk(TObj *o)
 {
     switch (o->step) {

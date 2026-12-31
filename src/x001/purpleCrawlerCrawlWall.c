@@ -24,6 +24,7 @@ extern short probeWallAt(TObj *, short, short, short);
 extern short probeCollisionAtDepthA(TObj *, short, short);
 extern void purpleCrawlerChooseStep(TObj *);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short wall(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);
@@ -44,6 +45,7 @@ static __inline__ short wall(TObj *o)
     return 0;
 }
 
+/* Moves the object by an angle and a speed. */
 static __inline__ void mv(TObj *o, int a, short sp)
 {
     a &= 0xff;
@@ -51,6 +53,7 @@ static __inline__ void mv(TObj *o, int a, short sp)
     o->y.raw += (D_8007A1F0[a] * sp) >> 4;
 }
 
+/* The purple crawler crawls along the ground and up the walls. */
 void purpleCrawlerCrawlWall(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

@@ -7,6 +7,7 @@ extern short func_8006B8A0(char *, char *);
 extern void func_80017C14_pcpx96084(int, int, int, int);
 extern short func_80022F5C_pcpx96084(int, int);
 
+/* Handles a weapon hitting a category 4 type 1 object, which reacts by the part that was hit. */
 void func_8006C0E8_pcpx96084(char *a, char *b)
 {
     char *t;

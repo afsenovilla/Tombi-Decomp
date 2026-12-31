@@ -40,6 +40,7 @@ extern int FUN_8005bdec(void);
 extern short spawnPlayerFootstepEffect(void);
 extern TObj *FUN_80018448(void);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -52,6 +53,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Creates the dust or splash under the player's feet. */
 static __inline__ void dust(TObj *o)
 {
     short x, y, z;
@@ -73,12 +75,14 @@ static __inline__ void dust(TObj *o)
     }
 }
 
+/* Tells whether this frame is one in which nothing is created. */
 static __inline__ short odd(void)
 {
     if (TICK_COUNT & 0xf) return 1;
     return 0;
 }
 
+/* Step 1 of the player: walks and runs. */
 void func_800F1BB4(TObj *o)
 {
     unsigned char mode;
@@ -240,6 +244,7 @@ extern int FUN_8005bdec(void);
 extern short spawnPlayerFootstepEffect(void);
 extern TObj *FUN_80018448(void);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -252,6 +257,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Creates the dust or splash under the player's feet. */
 static __inline__ void dust(TObj *o)
 {
     short x, y, z;
@@ -273,12 +279,14 @@ static __inline__ void dust(TObj *o)
     }
 }
 
+/* Tells whether this frame is one in which nothing is created. */
 static __inline__ short odd(void)
 {
     if (TICK_COUNT & 0xf) return 1;
     return 0;
 }
 
+/* Step 1 of the player: walks and runs. */
 void playerStepWalk(TObj *o)
 {
     unsigned char mode;

@@ -9,6 +9,7 @@ extern void *D_8013100C;
 void ObjListPush_1F80022C(TObj *o);
 void freeObjectLayer7(TObj *o);
 
+/* Handler of a background sprite that moves slower than the camera. */
 void func_8011A538_scus94236(TObj *o)
 {
     Fix16 *h;

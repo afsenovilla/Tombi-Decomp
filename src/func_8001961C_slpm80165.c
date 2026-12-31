@@ -16,6 +16,7 @@ extern void func_8001D1D8(void);
 extern void setTask(void (*)(void));
 extern void func_80018BBC(void);
 
+/* Main task of the opening: boot logo, intro movie, title screen and options, one state per frame. */
 void func_8001961C(void)
 {
     Task *t = D_1F8001D4;

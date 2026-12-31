@@ -38,6 +38,7 @@ void setupActorPolyFT4(void *o, void *p, void *q);
 int insertPrim(void *a, int b, int c, int d, unsigned e);
 int insertPrimWithBias(void *a, int b, int c, int d, unsigned e);
 
+/* Draws an object as a textured quad whose four corners are set one by one. */
 void func_80123518_slps01144(Ext *o)
 {
     PFT4 *p = (PFT4 *)NEXT_PRIM;
@@ -89,6 +90,7 @@ void func_80123518_slps01144(Ext *o)
     NEXT_PRIM += 0x18;
 }
 
+/* Draws an object as a textured quad whose four corners are set one by one. */
 void func_801249E0(TObj *o, TObj *p)
 {
     if (p->subtype == 1
@@ -134,6 +136,7 @@ void setupActorPolyFT4(void *o, void *p, void *q);
 int insertPrim(void *a, int b, int c, int d, unsigned e);
 int insertPrimWithBias(void *a, int b, int c, int d, unsigned e);
 
+/* Draws an object as a textured quad whose four corners are set one by one. */
 void drawObjectPolyFT4Strip(Ext *o)
 {
     PFT4 *p = (PFT4 *)NEXT_PRIM;
@@ -186,6 +189,7 @@ void drawObjectPolyFT4Strip(Ext *o)
     NEXT_PRIM += 0x18;
 }
 
+/* Draws an object as a textured quad whose four corners are set one by one. */
 void func_801249E0(TObj *o, TObj *p)
 {
     if (p->subtype == 1

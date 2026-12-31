@@ -10,6 +10,7 @@ extern void spawnImpactEffect(int, int, int, int);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern short ObjTileCollide(TObj *, int, int);
 
+/* The player holds a bitten pig (kinds 2 and 0x21). */
 void playerBiteHoldType02(TObj *o)
 {
     short f;

@@ -40,6 +40,7 @@ extern void freeObjectLayer2(TObj *);
 
 #define X(o) ((S *)(o))
 
+/* Handler of the black crow: perched, flying, attacking, hit, held and defeated. */
 void func_801255F4(TObj *o)
 {
     int d;
@@ -253,6 +254,7 @@ extern void freeObjectLayer2(TObj *);
 
 #define X(o) ((S *)(o))
 
+/* Handler of the black crow: perched, flying, attacking, hit, held and defeated. */
 void updateBlackCrow(TObj *o)
 {
     int d;

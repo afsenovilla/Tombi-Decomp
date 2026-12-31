@@ -13,11 +13,13 @@ extern MATRIX BASE_MATRIX;
 extern void SetFarColor(int r, int g, int b);
 extern void SetBackColor(int r, int g, int b);
 extern void SetColorMatrix(MATRIX *m);
-extern void FUN_800644dc(int a, OB *o);
-extern void FUN_8006467c(int a, OB *o);
-extern void FUN_80063bfc(OB *o, SVECTOR *v, VECTOR *r);
-extern void FUN_800635e8(int a, int b);
+extern void FUN_800644dc(int a, OB *o); /* RotMatrixX */
+extern void FUN_8006467c(int a, OB *o); /* RotMatrixY */
+extern void FUN_80063bfc(OB *o, SVECTOR *v, VECTOR *r); /* ApplyMatrix */
+extern void FUN_800635e8(int a, int b); /* SetFogNear */
 
+/* Loads the GTE's colours, the light colour matrix and a light direction rotated by the object's two
+ * angles. */
 void applyLighting(OB *o)
 {
     SVECTOR v;

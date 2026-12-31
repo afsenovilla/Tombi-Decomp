@@ -5,6 +5,7 @@
 // Japanese version of PAL x001 801251B0 (x001/func_801251B0.c): 4 -> 3.
 #include "TOBJ.H"
 
+/* Collision between the two objects. */
 static __inline__ void coll(TObj *a, TObj *b)
 {
     short s, dx, ax, w, off, d0, sy;
@@ -52,6 +53,7 @@ static __inline__ void coll(TObj *a, TObj *b)
     if (a->velY < 0) a->velY = 0;
 }
 
+/* Collision of the player with the solid part of a bending branch. */
 void func_801251B0(TObj *o, TObj *e)
 {
     if (o->active != 3 && e->subtype == 6) coll(o, e);
@@ -59,6 +61,7 @@ void func_801251B0(TObj *o, TObj *e)
 #else
 #include "TOBJ.H"
 
+/* Collision between the two objects. */
 static __inline__ void coll(TObj *a, TObj *b)
 {
     short s, dx, ax, w, off, d0, sy;
@@ -106,6 +109,7 @@ static __inline__ void coll(TObj *a, TObj *b)
     if (a->velY < 0) a->velY = 0;
 }
 
+/* Collision of the player with the solid part of a bending branch. */
 void bendingBranchPlayerCollision(TObj *o, TObj *e)
 {
     if (o->active != 4 && e->subtype == 6) coll(o, e);

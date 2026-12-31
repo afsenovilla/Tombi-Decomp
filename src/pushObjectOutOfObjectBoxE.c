@@ -12,6 +12,7 @@ typedef struct {
     char p6[0xb0 - 0xa7]; unsigned short sb0;
 } TO;
 
+/* Box push-out that lands the first object on the second one when it is at most 12 units into its top. */
 int pushObjectOutOfObjectBoxE(TO *a, TO *b)
 {
     char pad;

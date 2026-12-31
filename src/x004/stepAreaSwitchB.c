@@ -9,6 +9,8 @@
 
 extern signed char GAME_PLAYER_MODE;
 
+/* A second kind of switch of the area, which reacts to the player's position. Returns 1 or 2 so that the
+ * caller starts or completes the event. */
 int stepAreaSwitchB(TObj *o)
 {
     switch (o->state) {
@@ -61,6 +63,8 @@ int stepAreaSwitchB(TObj *o)
 
 extern signed char GAME_PLAYER_MODE;
 
+/* A second kind of switch of the area, which reacts to the player's position. Returns 1 or 2 so that the
+ * caller starts or completes the event. */
 int stepAreaSwitchB(TObj *o)
 {
     switch (o->state) {

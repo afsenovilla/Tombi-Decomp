@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Runs the current area's player contact handler for one kind of category 4 object. */
 void dispatchAreaActorSpawn(void)
 {
     switch (GAME.selectedArea) {

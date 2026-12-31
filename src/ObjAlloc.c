@@ -5,6 +5,8 @@ extern short FREE_OBJECT_COUNT;
 extern int **FREE_OBJECTS;
 extern unsigned short SPAWN_AXIS_SWAP;
 
+/* Takes an object from the free pool and points its horizontal / depth pointers at X and Z, or at Z and X
+ * when the room swaps its axes. Returns 0 when the pool is empty. */
 int *ObjAlloc(void)
 {
     char pad;

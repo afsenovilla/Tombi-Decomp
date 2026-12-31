@@ -4,6 +4,7 @@
 extern int pushOutOfSlopedBoxSide(TObj *, unsigned char *);
 extern int landOnSlopedBoxTop(TObj *, unsigned char *);
 
+/* Contact of the player with a sloped box: they are pushed out, slide on it or stand on top. */
 void playerContactCat4Type09(TObj *o, unsigned char *b)
 {
     unsigned char c;

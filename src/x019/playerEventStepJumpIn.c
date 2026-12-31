@@ -15,6 +15,7 @@ short ObjTileCollide(TObj *o, int a, int b);
 void TileCollideAt(TObj *o, int x, int y);
 int ObjCheckHeadCollision(TObj *o);
 
+/* Event step: the player jumps into the room, in some areas to one side. */
 void playerEventStepJumpIn(TObj *o)
 {
     switch (o->state) {

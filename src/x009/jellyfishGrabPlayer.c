@@ -14,6 +14,7 @@ extern void applyAnimVelocityX(TObj *, int);
 extern int probeWallAt(TObj *, int, int, int);
 extern short TileCollideAt(TObj *, int, int);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int Blocked(TObj *o)
 {
     short d;
@@ -24,6 +25,7 @@ static __inline__ int Blocked(TObj *o)
     return (short)probeWallAt(o, (short)(o->h->p.whole + d), (short)(o->y.p.whole + 0x30), af);
 }
 
+/* The jellyfish swims with the player on it. */
 void jellyfishGrabPlayer(TObj *o)
 {
     short s;

@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned char D_8009CFA7, D_8009CFA8, D_8009CFAA;
 
+/* Chooses the next scene of Stonetown by the state of the events. No caller found. */
 void npcSet0EPickStep(TObj *o)
 {
     if (D_8009CFA8 == 1) {

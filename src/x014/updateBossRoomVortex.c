@@ -7,12 +7,13 @@
 
 extern void *D_80129F94;
 extern short NEG_SIN_TABLE[], COS_TABLE[];
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
-extern int FUN_800638cc(int);
+extern int FUN_800638cc(int); /* SquareRoot0 */
 extern int angleFromDelta(int, int);
 
+/* Sets the start values of the object. */
 static __inline__ void setup(TObj *p)
 {
     (*(TObj **)&GVARS.p54) = p;
@@ -21,6 +22,7 @@ static __inline__ void setup(TObj *p)
     FUN_8001fe6c(p);
 }
 
+/* Handler of the whirlwind of an Evil Pig's room, which pulls the player. */
 void updateBossRoomVortex(TObj *o)
 {
     int t = o->b04;

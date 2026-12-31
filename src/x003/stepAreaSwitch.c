@@ -6,6 +6,8 @@
 #include "TOBJ.H"
 
 
+/* A switch of the area sinks when the player stands on it. Returns 1 or 2 so that the caller starts or
+ * completes the event. */
 int stepAreaSwitch(TObj *o)
 {
     switch (o->state) {

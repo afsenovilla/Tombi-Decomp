@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/open_slps01144.c (open, lseek, read: BIOS B0 calls 0x32..0x34, one function in the symbol table, as in JP).
+/* BIOS call: opens a file. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_80059E84_beta980203\n.type func_80059E84_beta980203,@function\nfunc_80059E84_beta980203:\n"
 "	addiu	$10,$0,176\n"

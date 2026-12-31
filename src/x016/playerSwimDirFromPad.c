@@ -5,6 +5,7 @@ typedef struct {
 } O;
 extern unsigned short PAD_PRESSED;
 
+/* Reads the swimming direction under water from the pad, in eight directions. */
 void playerSwimDirFromPad(O *o)
 {
     char pad;

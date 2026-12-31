@@ -24,11 +24,11 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B;
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[];
 extern char D_80011108[];
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern int AnimAdvance(TObj *);
-extern void FUN_800efc04(TObj *);
-extern int FUN_8001fe0c(unsigned char, int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern int FUN_8001fe0c(unsigned char, int); /* MulNegSin */
 extern void playerFlipOntoObjectPlace(TObj *, int, int);
 
 #define BUTTONS(o) \
@@ -47,6 +47,7 @@ extern void playerFlipOntoObjectPlace(TObj *, int, int);
         GRABBED_OBJECT->b69 = 0; \
     }
 
+/* Takes the next speed and animation of the spin. */
 static __inline__ void nextspd(TObj *o, P *pl)
 {
     unsigned char *t = &PLAYER_SWING_ANIM_PAIRS[--o->wb2 * 2];
@@ -54,6 +55,7 @@ static __inline__ void nextspd(TObj *o, P *pl)
     pl->w02 = t[1];
 }
 
+/* Player step: spins up onto the grabbed object and ends standing on it. */
 void playerStepFlipOntoObject(TObj *o)
 {
     unsigned char *t;

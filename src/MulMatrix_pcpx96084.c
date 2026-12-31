@@ -3,6 +3,7 @@
 // AS gnu
 #if defined(VERSION_PCPX_96084)
 // Psy-Q MulMatrix (m0 = m0 x m1, result in the first argument): PAL MulMatrix0 with the stores to $4; padded with a nop.
+/* Psy-Q libgte: multiplies two matrices into a third one. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl MulMatrix\n.type MulMatrix,@function\nMulMatrix:\n"
 "	lw	$8,0($4)\n"

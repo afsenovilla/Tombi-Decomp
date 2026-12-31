@@ -6,6 +6,7 @@
 extern char *getCollisionColumnPtr(short, unsigned char);
 extern short FUN_800416b8(TObj *, short, short, int);
 
+/* Checks the ground or ceiling at a point using the collision column of another plane. */
 short columnProbeB(TObj *o, short x, short y, int k)
 {
     (*(char **)&SPAD.p278) = getCollisionColumnPtr(x, k);

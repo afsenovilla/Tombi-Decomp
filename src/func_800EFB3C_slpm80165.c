@@ -7,6 +7,7 @@ extern unsigned char *PLAYER_EXT;
 extern volatile unsigned short PAD_PRESSED[];
 extern void playerSetJumpRiseVelocity(void);
 
+/* Makes the jump higher while the jump button is held. */
 void playerJumpRiseUpdate(unsigned char *o)
 {
     if (*(short *)(o + 0x7e) >= 0)

@@ -10,6 +10,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, void *);
 
+/* The parrot reminds the player of the accordion rocks. */
 void nobleTreeAccordionRocksHint(TObj *o)
 {
     TObj *q;

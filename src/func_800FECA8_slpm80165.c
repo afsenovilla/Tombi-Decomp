@@ -10,6 +10,7 @@ extern unsigned char GAME_BITTEN_JUMP_KIND;
 extern unsigned int GAME_AREA00_EVENT_CONTROL;
 extern volatile unsigned short PAD_PRESSED;
 
+/* Releases the bitten object and makes the player fall. No caller found. */
 void playerBittenJumpReleaseFall(TObj *o)
 {
     char *p, *q;

@@ -1,11 +1,12 @@
 // FUNC 800ef388 216 X004
 // MATCHING 800ef388 216
 #include "TOBJ.H"
-extern void func_8001e5f4(int a, int b);
-extern short func_8003fd78(TObj *o, int a, int b);
+extern void func_8001e5f4(int a, int b); /* SfxPlay3 */
+extern short func_8003fd78(TObj *o, int a, int b); /* probeSidesAndApplyTileResponse */
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Returns the player to standing after landing. No caller found. */
 void playerResetOnLanding(TObj *o)
 {
     if (o->b69 != 0) {

@@ -11,9 +11,10 @@ extern short PLAYER_ANIM_FRAME, D_800A60EA;
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 extern void npcSetAnim(TObj *, int, int);
 
+/* Conversation with the character who cannot go on because of the flames, and gives an item. */
 void flameBlockedNpcTalk(TObj *o)
 {
     TObj *p = SCRIPT_OBJECTS;

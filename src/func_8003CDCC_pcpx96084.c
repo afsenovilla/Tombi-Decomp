@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
+/* Sets up an object with no collision box, turned by 360 degrees. */
 void func_8003CDCC_pcpx96084(unsigned char *o)
 {
     *(int *)(o + 0x88) = 0x1000;

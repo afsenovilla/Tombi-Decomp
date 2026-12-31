@@ -9,6 +9,7 @@ extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short PAD_PRESSED;
 
+/* Jump of the player with a bitten object of types 0xE or 0x29. */
 void func_801061CC(unsigned char *o)
 {
     unsigned char *q;
@@ -75,6 +76,7 @@ extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short PAD_PRESSED;
 
+/* Jump of the player with a bitten object of types 0xE or 0x29. */
 void playerBittenJumpType0E(unsigned char *o)
 {
     unsigned char *q;

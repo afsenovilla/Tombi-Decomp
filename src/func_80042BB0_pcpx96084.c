@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern unsigned short D_800DE760;
 
+/* Sets the angle and the speed of the player by one of eight directions. */
 void func_80042BB0_pcpx96084(char *o)
 {
     unsigned short f = *(unsigned short *)(o + 46);

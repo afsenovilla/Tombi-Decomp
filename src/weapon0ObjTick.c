@@ -9,6 +9,8 @@ extern void weapon0Init(TObj *);
 extern void ObjCullRegister(TObj *);
 extern void weapon0Swing(TObj *);
 extern void freeObjectLayer1(TObj *);
+
+/* Handler of weapon type 0: sets it up, swings it and removes it when it ends. */
 void weapon0ObjTick(TObj *o)
 {
     if (PLX.b60ff != 0)

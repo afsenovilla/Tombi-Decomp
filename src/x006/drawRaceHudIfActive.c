@@ -15,6 +15,7 @@ typedef struct {
 extern S HUD_STATE;
 extern void func_8011BCAC(S *);
 
+/* Draws the race display while the race is on. */
 void func_8011BC34(void)
 {
     S *p = &HUD_STATE;
@@ -31,6 +32,8 @@ typedef struct {
 extern S D_800B2EE0;
 extern unsigned char D_8009E4E2, D_8009E4E7;
 extern void func_8011AE2C_slps01144(S *);
+
+/* Draws the race display while the race is on. */
 void func_8011ADB8(void)
 {
     S *p = &D_800B2EE0;
@@ -51,6 +54,7 @@ typedef struct {
 extern S HUD_STATE;
 extern void drawRaceHud(S *);
 
+/* Draws the race display while the race is on. */
 void drawRaceHudIfActive(void)
 {
     S *p = &HUD_STATE;

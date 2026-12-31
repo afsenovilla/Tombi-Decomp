@@ -6,10 +6,11 @@ extern unsigned char D_8012F448[];
 extern unsigned char D_8012F420[];
 extern void *D_80132384[];
 extern void *D_8013235C[];
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001fe6c(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* The spear pig falls to the ground and looks at the player. */
 void spearPigInitB(TObj *o)
 {
     int b0, b1, b2, b3;

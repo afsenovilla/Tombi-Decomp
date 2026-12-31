@@ -29,6 +29,7 @@ extern int playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 extern void spawnPlayerFootstepEffect(void);
 
+/* Step 0x43 of the player: leaps out of the water. */
 void func_8010D638(TObj *o)
 {
     switch (o->state) {
@@ -110,6 +111,7 @@ extern int playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 extern void spawnPlayerFootstepEffect(void);
 
+/* Step 0x43 of the player: leaps out of the water. */
 void playerStepWaterJumpOut(TObj *o)
 {
     switch (o->state) {

@@ -10,6 +10,7 @@ extern volatile unsigned short D_8009FE80[];
 extern volatile unsigned short D_8009FE82;
 extern unsigned short D_1F8001FC, D_1F8001FE, D_8009B480, D_8009FE7A;
 
+/* Reads the first controller and works out which buttons were just pressed and just released. */
 void func_8001FF34(void)
 {
     D_8009B5C4 = D_8009B5C0[0];

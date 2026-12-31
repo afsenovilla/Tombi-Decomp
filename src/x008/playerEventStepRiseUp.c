@@ -2,12 +2,13 @@
 // MATCHING 8010ae94 304
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerReleaseBittenAndClearFlags(TObj *);
 extern void playerAirSpinToFall(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void setEventComplete(int, int);
 
+/* Event step: the player rises out of the screen and event 0xA4 is completed. */
 void playerEventStepRiseUp(TObj *o)
 {
     short s1;

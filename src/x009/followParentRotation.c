@@ -4,11 +4,12 @@
 typedef struct { short vx, vy, vz, pad; } SV;
 typedef struct { int vx, vy, vz; } LV;
 extern void getBaseMatrix(void *);
-extern void FUN_80063ddc(void *);
-extern void FUN_80063bcc(SV *, LV *);
+extern void FUN_80063ddc(void *); /* SetRotMatrix */
+extern void FUN_80063bcc(SV *, LV *); /* ApplyRotMatrix */
 
 #define V(o) ((LV *)&(o)->w5c)
 
+/* Places the object at its distance from the parent, turned with the parent's rotation. */
 void followParentRotation(TObj *o)
 {
     char m[32];

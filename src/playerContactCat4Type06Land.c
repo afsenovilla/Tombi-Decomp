@@ -24,6 +24,7 @@
     e->b69 = 1;                                         \
     return 1;
 
+/* Puts the player on top of a category 4 type 6 object. Returns 1 if they landed on it. */
 int playerContactCat4Type06Land(TObj *o, TObj *e)
 {
     unsigned short dy0;

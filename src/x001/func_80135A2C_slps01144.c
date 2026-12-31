@@ -6,6 +6,8 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 extern TObj *allocObjectLayer2(void);
+
+/* Creates the child who looks for flower seeds, while the event is not over. */
 void func_80135A2C_slps01144(TObj *o)
 {
     TObj *n;

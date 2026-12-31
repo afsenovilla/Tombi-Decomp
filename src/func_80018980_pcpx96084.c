@@ -6,6 +6,7 @@
 // scratchpad 0x1F800128, not bit 0 of 0x1F8001C8.
 typedef unsigned char u8;
 
+/* Points the object's horizontal and depth axes at X and Z, or Z and X, by the room's orientation. */
 void func_80018980_pcpx96084(u8 *self)
 {
     if (*(short *)0x1F800128 == 0) {

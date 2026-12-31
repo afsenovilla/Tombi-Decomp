@@ -2,6 +2,7 @@
 // MATCHING 8006410c 32
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: average depth of 3 projected points, as an ordering table index. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl AverageZ3\n.type AverageZ3,@function\nAverageZ3:\n"
 "	mtc2	$4,$17\n"

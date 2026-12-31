@@ -17,6 +17,7 @@ extern void *CURRENT_OT;
 extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
 extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
 
+/* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
@@ -67,6 +68,7 @@ extern void *CURRENT_OT;
 extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
 extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
 
+/* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
@@ -117,6 +119,7 @@ extern void *CURRENT_OT;
 extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
 extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
 
+/* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
@@ -167,6 +170,7 @@ extern void *CURRENT_OT;
 extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
 extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
 
+/* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
@@ -215,6 +219,7 @@ extern void *CURRENT_OT;
 extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
 extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
 
+/* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;

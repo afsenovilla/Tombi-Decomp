@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Runs the current area's player contact handler for category 2 type 7. */
 void dispatchAreaActorUpdate(void)
 {
     switch (GAME.selectedArea) {

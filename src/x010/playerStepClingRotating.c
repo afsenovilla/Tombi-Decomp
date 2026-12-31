@@ -47,6 +47,7 @@ extern void playerClingJumpRelease(TObj *);
     o->y.p.whole = GRABBED_OBJECT->y.p.whole + (y >> 12); \
 }
 
+/* Player step: clings to an object that turns, and turns with it. */
 void playerStepClingRotating(TObj *o)
 {
     short tbl[12] = { 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1 };

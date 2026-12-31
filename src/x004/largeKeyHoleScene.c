@@ -7,6 +7,7 @@
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Scene of the large keyhole, which starts or completes event 0x37. */
 void largeKeyHoleScene(TObj *o)
 {
     switch (o->state) {

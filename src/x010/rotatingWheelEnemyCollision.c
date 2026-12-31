@@ -6,6 +6,7 @@ extern int ratan2(int, int);
 extern int rsin(int);
 extern int rcos(int);
 
+/* Collision of an enemy with a turning wheel. */
 void rotatingWheelEnemyCollision(TObj *o, TObj *e)
 {
     unsigned short dx, dy;

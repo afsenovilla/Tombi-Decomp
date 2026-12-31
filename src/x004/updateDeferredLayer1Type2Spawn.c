@@ -5,11 +5,12 @@ typedef struct { int x, y, z; } V3;
 
 extern int DAT_1f8002d4[];
 extern void *D_8013B104[];
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fe6c(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern TObj *allocObjectLayer1(void);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of an object that turns into a thrown object when the player takes it. */
 void updateDeferredLayer1Type2Spawn(TObj *o)
 {
     TObj *n;

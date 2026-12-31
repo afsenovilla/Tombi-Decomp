@@ -4,6 +4,7 @@
 #include "gcd.h"
 #include "TOBJ.H"
 
+/* Starts the conversation when the player touches the character, if there is room for more objects. */
 void contactStepIfSpadLow(TObj *o)
 {
     if (GCD.bcf2d == 0 && o->b68) {

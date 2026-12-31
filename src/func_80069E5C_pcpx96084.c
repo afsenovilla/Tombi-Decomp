@@ -5,6 +5,7 @@
 // PrePre 8 version of PAL pushObjectOutOfObjectBoxC (src/pushObjectOutOfObjectBoxC.c): fields +0x98/+0xA2/+0xA8/+0xB6 (PAL +0x9C/+0xA6/+0xB0/+0xBE).
 #include "TOBJ.H"
 
+/* Another box push-out, used by two area handlers. */
 int pushObjectOutOfObjectBoxC(TObj *a, TObj *b)
 {
     short s, dx, ax, w, off, d0, sy;

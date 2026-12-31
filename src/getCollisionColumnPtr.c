@@ -1,6 +1,8 @@
 // FUNC 8003f1bc 68 MAIN0
 // MATCHING 8003f1bc 68
 extern char *COLLISION_COLUMN_TABLE[];
+
+/* Returns the list of collision segments of an 8-unit column in collision plane n. */
 char *getCollisionColumnPtr(short idx, unsigned char n)
 {
     char *p;

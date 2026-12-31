@@ -13,7 +13,7 @@ extern unsigned char GAME_PLAYER_MODE[];  /* [0]: keeps the store before the ani
 extern unsigned char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern void playerStepIdle(TObj *);
-extern void FUN_800f1d44(TObj *);
+extern void FUN_800f1d44(TObj *); /* playerStepWalk */
 extern void playerTryAttack(TObj *, int);
 extern void playerStepJump(TObj *);
 extern void playerStepWeaponAttack(TObj *);
@@ -83,6 +83,7 @@ extern void objCollideSideWalls(TObj *);
 extern void playerHandleHazardContact(TObj *, int);
 extern void probeTileShapeThreePoints(TObj *, int);
 
+/* Turns the player with the left and right buttons. */
 static __inline__ void dirA(TObj *o)
 {
     unsigned short f = o->animFrame & 1;
@@ -97,6 +98,7 @@ static __inline__ void dirA(TObj *o)
     }
 }
 
+/* Notes the up and down buttons in the direction. */
 static __inline__ void dirF(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -104,6 +106,7 @@ static __inline__ void dirF(TObj *o)
     if (*k & 0x40) o->animFrame |= 4;
 }
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 static __inline__ void dirC(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -122,6 +125,7 @@ static __inline__ void dirC(TObj *o)
     }
 }
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 static __inline__ void dirD(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -140,6 +144,7 @@ static __inline__ void dirD(TObj *o)
     }
 }
 
+/* Turns the player little by little to the slope of the ground. */
 static __inline__ void turn(TObj *o)
 {
     int a = o->d8c;
@@ -164,6 +169,8 @@ static __inline__ void turn(TObj *o)
         if (o->b9e == 0) playerTryAttack(o, 1); \
     }
 
+/* Runs the player's current step in normal play (stand, walk, jump, attack, bite, climb, swim and others),
+ * then dangers and ground. */
 void playerNormalModeDispatch(TObj *o, int p2)
 {
     short c;

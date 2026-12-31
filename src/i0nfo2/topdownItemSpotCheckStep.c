@@ -1,9 +1,9 @@
 // FUNC 800ee4bc 408 I0NFO2
 // MATCHING 800ee4bc 408
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o);
-extern void func_80026C50(int item, int a, int b);
-extern void func_8004D620(int a, int b);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_80026C50(int item, int a, int b); /* addItemToInventory */
+extern void func_8004D620(int a, int b); /* printInfoMessage */
 extern unsigned char D_8009D064[];
 extern unsigned char D_8009D0AA;
 extern unsigned char D_8009D0C8;
@@ -13,6 +13,7 @@ extern short TOPDOWN_ITEM_SPOT_DEFS[][4];
 extern short TOPDOWN_ITEM_SPOT_KINDS[];
 extern void *TOPDOWN_ITEM_SPOT_ANIMS[];
 
+/* When the player touches the spot, checks if they have the item it needs and gives the prize. */
 void topdownItemSpotCheckStep(TObj *o)
 {
     int ok;

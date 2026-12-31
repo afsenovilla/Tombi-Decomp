@@ -4,6 +4,7 @@
 extern void spawnNpcSet25(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates another group of characters of the mansion. */
 void updateNpcSet25(TObj *o)
 {
     switch (o->b04) {

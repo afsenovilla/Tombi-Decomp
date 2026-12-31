@@ -11,6 +11,7 @@ extern int SPR_DATA[];
 typedef struct { unsigned short w1e; unsigned short w08; short spad; short pad; void **anims; } Ent89C;
 extern Ent89C D_800EFD5C[], D_800EFD5E[], D_800EFD60[], D_800EFD64[];
 
+/* Handler of a simple character in the rooms seen from above. */
 void func_800E9EA4(TObj *o)
 {
     unsigned char s = o->b04;

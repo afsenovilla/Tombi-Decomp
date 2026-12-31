@@ -8,6 +8,7 @@ extern unsigned char DAT_800a60fe;
 extern int DAT_800a60c4;
 extern unsigned char *PLAYER_EXT;
 
+/* Puts the player in the step that goes with throwing a weapon of types 5 to 7. */
 void weapon5to7UpdatePlayerStep(unsigned char *o)
 {
     short flag;

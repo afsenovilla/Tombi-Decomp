@@ -1,12 +1,13 @@
 // FUNC 80134190 376 X000
 // MATCHING 80134190 376
 #include "TOBJ.H"
-extern int FUN_8001f9e0(void);
-extern void FUN_8001fe6c(TObj *o);
-extern void FUN_8001fec0(TObj *o);
+extern int FUN_8001f9e0(void); /* Rand */
+extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *o); /* AnimAdvance */
 extern void *A00_DARK_CLOAKED_FIGURE_ANIMS;
 extern void *PTR_DAT_8013b274;
 
+/* Idle step of the dark cloaked figure: moves at random moments. */
 void a00DarkCloakedFigureIdle(TObj *o)
 {
     switch (o->step) {

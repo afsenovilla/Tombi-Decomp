@@ -25,6 +25,7 @@ extern void FUN_80026e0c(int, int);
 extern void printInfoMessage(int, int);
 extern void FUN_8001e4f0(int);
 
+/* Checks if the player is using the item that this place needs. */
 static __inline__ short chk(void)
 {
     short r = 0;
@@ -32,6 +33,8 @@ static __inline__ short chk(void)
         r = GVARS_USE_ITEM_ID == 3;
     return r;
 }
+
+/* Checks if the player is using the item that this place needs. */
 static __inline__ int chk2(void)
 {
     int r = 0;
@@ -43,6 +46,7 @@ static __inline__ int chk2(void)
     return r;
 }
 
+/* Conversation with Charles: messages, start and end of the event and the prize. */
 void func_8012B8C8(TObj *o)
 {
     TObj *p = *(TObj **)&o->category;

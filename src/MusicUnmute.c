@@ -3,6 +3,7 @@
 #include "globals.h"
 extern void SsSeqSetVol(int, int, int);
 
+/* Restores the background music to its stored volume. */
 void MusicUnmute(void)
 {
     BGM_MUTED = 0;

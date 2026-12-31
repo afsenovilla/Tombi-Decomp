@@ -8,6 +8,7 @@ extern int ratan2(int, int);
 extern int rsin(int);
 extern int rcos(int);
 
+/* Collision of the player with a turning wheel, on which they can run. */
 void func_8011F240_slps01144(TObj *o, TObj *e)
 {
     unsigned short dx, dy;

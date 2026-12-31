@@ -9,6 +9,7 @@ extern unsigned short GAME;
 extern int DAT_8013b104, DAT_80134d0c;
 extern char DAT_80077d54[];
 
+/* Object step: hops up, spins and falls until it touches the ground. No caller found. */
 void hopSpinFallStep(unsigned char *o)
 {
     unsigned x;
@@ -61,6 +62,7 @@ static char DAT_80077d54[24] = {
     -0x80, -5, 0, 7,
 };
 
+/* Object step: hops up, spins and falls until it touches the ground. No caller found. */
 void hopSpinFallStep(unsigned char *o)
 {
     unsigned x;

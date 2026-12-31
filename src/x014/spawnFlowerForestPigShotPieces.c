@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the six pieces of the broken shot of the Evil Pig of the flower forest. */
 void spawnFlowerForestPigShotPieces(TObj *o, int sub)
 {
     int i;

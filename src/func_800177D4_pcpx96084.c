@@ -6,6 +6,7 @@ extern char *D_800DE0B0;
 extern void setTaskEntry(void *, int);
 extern void func_80017988_pcpx96084(int);
 
+/* Sets the entry point of the current task and calls func_80017988 for it. */
 void func_800177D4_pcpx96084(int fn)
 {
     setTaskEntry(D_800DE0B0 + 12, fn);

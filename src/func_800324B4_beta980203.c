@@ -8,6 +8,7 @@ extern void func_80030620_beta980203(TObj *);
 extern void playerEffect4EStepD(TObj *);
 extern void SfxPlay2(int, int);
 
+/* Runs the step of the player's magic effect (type 0x4E) by its subtype and plays its sound. */
 void func_800324B4_beta980203(TObj *o)
 {
     switch (o->subtype) {

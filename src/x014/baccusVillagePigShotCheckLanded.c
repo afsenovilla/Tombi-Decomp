@@ -16,6 +16,8 @@ extern void spawnPoolType32At(int, short, short, short);
 typedef struct { short a, b; } AB;
 extern AB D_801265B0[];
 extern short D_801265B2[];
+
+/* Creates the pieces of the broken shot. */
 static __inline__ void debris(TObj *o, int k)
 {
     TObj *n;
@@ -65,6 +67,7 @@ static __inline__ void debris(TObj *o, int k)
     }
 }
 
+/* Creates the pieces of the broken shot, for a given side. */
 static __inline__ void debris2(TObj *o, int k, short f)
 {
     TObj *n;
@@ -107,6 +110,7 @@ static __inline__ void debris2(TObj *o, int k, short f)
     }
 }
 
+/* Checks if the shot of the Evil Pig of Baccus Village hits a wall or the ground, and breaks it. */
 int baccusVillagePigShotCheckLanded(TObj *o)
 {
     short dx, af, r;

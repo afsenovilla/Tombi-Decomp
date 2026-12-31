@@ -1,6 +1,6 @@
 // FUNC 80075c78 776 MAIN0
 // MATCHING 80075c78 776
-// Portado de psx_tomba (psyq/libspu/s_m_m.c, _spu_gcSPU); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_m_m.c, _spu_gcSPU); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
@@ -9,6 +9,7 @@ extern int _spu_AllocLastNum;
 
 long SpuMalloc(long size);
 
+/* Psy-Q libspu: joins the free blocks of sound memory. */
 void _spu_gcSPU(void) {
     int i, j;
 

@@ -9,7 +9,7 @@ extern void *D_8013E548;
 extern char LAB_8001d6a4[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern int spawnFlowerTowerSproutSparkle(TObj *);
 extern void MusicStopOrFadeIn(int);
 extern void ThreadCreate(int, void *);
@@ -17,6 +17,7 @@ extern void startAreaBgm(void);
 extern void setEventStarted(int, int, int);
 extern void ObjFree(TObj *);
 
+/* Handler of the sprout of the flower tower, which grows with sparkles and music when the tear reaches it. */
 void updateFlowerTowerSprout(TObj *o)
 {
     switch (o->b04) {

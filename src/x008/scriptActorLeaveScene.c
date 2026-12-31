@@ -14,6 +14,7 @@ void TileCollideAt(TObj *o, short x, short y);
 void AnimAdvance(TObj *o);
 void printInfoMessage(int a, int b);
 
+/* The character of a scene says goodbye and leaves, by the area. */
 void scriptActorLeaveScene(TObj *o)
 {
     P6 pos;

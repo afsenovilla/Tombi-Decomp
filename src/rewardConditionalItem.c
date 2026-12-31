@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward that only gives its item in the Deep Jungle or when its object number is 1. */
 void rewardConditionalItem(GameObject* arg0)
 {
     if ((GAME.selectedArea == AREA10_DEEPJUNGLE) || (arg0->unkC == 1)) {

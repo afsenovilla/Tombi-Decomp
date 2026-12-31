@@ -8,6 +8,7 @@ extern unsigned char D_80130EFC[], D_80130F04[];
 extern CL D_80130D1C[];
 extern int LoadImage(RECT *, void *);
 
+/* Changes the colours of the storm background from time to time. */
 void stormBackdropCycleClut(TObj *o)
 {
     RECT r;

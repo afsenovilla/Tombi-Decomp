@@ -10,6 +10,7 @@ extern short NEG_SIN_TABLE[];
 extern int motocrossBikeBobInit(TObj *);
 extern int motocrossBikeModelStepA(TObj *);
 
+/* Moves the bike's body up and down while riding and after a jump. */
 void motocrossBikeBob(TObj *o)
 {
     TObj *p = (TObj *)o->d90;

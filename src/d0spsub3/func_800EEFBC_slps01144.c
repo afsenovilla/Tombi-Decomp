@@ -24,6 +24,7 @@ extern int D_800FF494, D_800FF498;
 extern void LoadImage(RECT *r, void *p);
 extern int func_800EDC50(Menu *m);
 
+/* Sets the start values and the pictures of the menu. */
 static inline void menuInit(Menu *m)
 {
     RECT r;
@@ -46,6 +47,7 @@ static inline void menuInit(Menu *m)
     m->sel = -1;
 }
 
+/* Runs the inventory menu each frame: start, pad repeat and current page (main, items, events or map). */
 int func_800EEFBC(int arg)
 {
     Menu *m = &D_800A6120;

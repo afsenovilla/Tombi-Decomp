@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Sends a rectangle of pixels to video memory. */
 void loadImageRect(u_long* p, short x, short y, short w, short h)
 {
     RECT rect;

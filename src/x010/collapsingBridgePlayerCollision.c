@@ -3,6 +3,7 @@
 #include "gvars.h"
 extern short playerPushOutOfObjectBox();
 
+/* Collision of the player with the collapsing bridge, which starts its fall. */
 void collapsingBridgePlayerCollision(void *o)
 {
     if (playerPushOutOfObjectBox(o)) GVARS.b3f = 1;

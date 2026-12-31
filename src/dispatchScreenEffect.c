@@ -5,6 +5,7 @@ extern void FUN_800e9f60(void);
 extern void FUN_800eb550(void);
 extern void FUN_800eab84(void);
 
+/* Updates the player object by its kind: the side-view one or one of the overlays' own. */
 void dispatchScreenEffect(char *o)
 {
     switch ((unsigned char)o[2]) {

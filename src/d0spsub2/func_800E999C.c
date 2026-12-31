@@ -35,6 +35,7 @@ extern const short D_1F8003D8c asm("D_1F8003D8");
 extern void *memset(void *p, int c, int n);
 extern void memCardStoreChecksum(void *p, int n);
 
+/* Fills the save data of a memory card slot: header, icon, title, game state and checksum. */
 void func_800E999C(int slot_)
 {
     int slot;

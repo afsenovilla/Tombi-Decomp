@@ -17,6 +17,7 @@ extern int D_800A2464;
 extern int FUN_8001f9e0(void);
 extern void spawnItemFromEntry(unsigned char *, V3 *, int, int, O *);
 
+/* Throws out the items that an object holds, by its drop table. */
 void spawnItemDropsFromTable(O *o)
 {
     V3 v;

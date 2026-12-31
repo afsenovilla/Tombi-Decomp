@@ -28,6 +28,8 @@ extern void addItemToInventory(int, int, int);
 extern void func_8001C988(int, int);
 extern void bucketThrowWater(TObj *);
 
+/* The player holds the bucket under the drip until it is full: counts the drops, shows the messages and
+ * swaps the bucket for the full one. */
 void func_8011A288_slps01144(TObj *o)
 {
     E4 *e;

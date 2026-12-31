@@ -21,6 +21,7 @@ extern void applyItemEffect(char *, FV *, int, int, int);
 extern void applyAnimVelocityX(TObj *, int);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a part of a chain that hangs from another one. What it is is not certain. */
 void func_8012DD24(TObj *o)
 {
     TObj *p;
@@ -162,6 +163,7 @@ extern void applyItemEffect(char *, FV *, int, int, int);
 extern void applyAnimVelocityX(TObj *, int);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a part of a chain that hangs from another one. What it is is not certain. */
 void updateChainSegmentEnemy(TObj *o)
 {
     TObj *p;

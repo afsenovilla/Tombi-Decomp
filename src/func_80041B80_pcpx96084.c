@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern unsigned short D_800DE760;
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 void func_80041B80_pcpx96084(char *o)
 {
     unsigned short f = *(unsigned short *)(o + 46) & 1;

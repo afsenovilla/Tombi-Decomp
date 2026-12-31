@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
+/* Applies the movement of the current animation frame to the object and loads its length. */
 void func_80018290_pcpx96084(char *o)
 {
     unsigned short v = *(unsigned short *)(*(char **)(o + 0x24) + 4);

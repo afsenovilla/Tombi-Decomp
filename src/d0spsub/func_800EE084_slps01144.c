@@ -15,6 +15,7 @@ extern int func_800ED918(Menu *m, int n);
 extern void playSFXWithNote(int a, int b);
 extern void func_8001E910_slps01144(int a, int b);
 
+/* Step of the menu's main page: chooses the page to open or leaves. */
 int func_800EE084(Menu *m)
 {
     switch (m->state) {

@@ -5,6 +5,7 @@
 #include "TOBJ.H"
 
 
+/* Starts the scene of the small or the large keyhole when the player stands in front. */
 void checkKeyHolesTrigger(TObj *o)
 {
     if ((*(unsigned char*)((char*)&PLAYER.obj.da0 + 2)) != 1) return;

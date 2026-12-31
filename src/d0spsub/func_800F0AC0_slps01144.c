@@ -20,6 +20,7 @@ extern int func_800EF048(Menu *m);
 extern int func_800EF9B0(Menu *m);
 extern int func_800F0324(Menu *m);
 
+/* Runs the inventory menu each frame: start, pad repeat and current page (main, items, events or map). */
 int func_800F0AC0(void)
 {
     Menu *m = &D_800A6120;

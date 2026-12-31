@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: an extra life, up to 99. */
 void rewardOneUp(GameObject* arg0)
 {
     u_char lives = GAME.playerLives;

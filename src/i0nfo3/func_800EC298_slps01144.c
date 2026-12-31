@@ -11,6 +11,7 @@ extern unsigned short D_80076B94, D_80076B96;
 extern signed char D_8009EE58[];
 extern unsigned short D_800A7B80, D_800A7C3C;
 
+/* Handler of the player in the rooms seen from above. */
 void func_800EC298(TObj *o)
 {
     signed char *m;

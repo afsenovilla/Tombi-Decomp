@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern void underwaterPigBagEventStart(TObj *);
 
+/* Runs the scene of the Evil Pig bag under the water. */
 void stepUnderwaterPigBagStart(TObj *o)
 {
     switch (o->step) {

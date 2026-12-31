@@ -7,6 +7,7 @@ extern char D_800A18B0[];
 extern void func_800180A0_pcpx96084(unsigned char *o);
 extern void func_80018550(unsigned char *o);
 
+/* Plays the animation of an object that is attached to a point. */
 void func_80080058_pcpx96084(unsigned char *o)
 {
     switch (o[6]) {

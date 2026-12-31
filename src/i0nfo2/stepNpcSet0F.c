@@ -11,6 +11,7 @@ extern void npcSet0FSceneStep11(TObj *o);
 extern void npcSet0FSceneStep4(TObj *o);
 extern void npcSet0FPickStep(TObj *o);
 
+/* Runs the current scene of Iron Town. No caller found. */
 void stepNpcSet0F(TObj *o)
 {
     switch (o->step) {

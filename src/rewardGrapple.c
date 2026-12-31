@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: the grapple, which completes the treasure chest event. */
 void rewardGrapple(GameObject* arg0)
 {
     addItemToInventory(ITEM_GRAPPLE, 1, true);

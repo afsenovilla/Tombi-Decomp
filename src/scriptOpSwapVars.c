@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: exchanges two variables. */
 void scriptOpSwapVars(void)
 {
     ScriptContext* p = SCRIPT_CTX;

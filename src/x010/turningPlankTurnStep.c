@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 
+/* Moves the object one step of its swing or turn. */
 static __inline__ void mv(TObj *o)
 {
     int x, l, v;
@@ -33,6 +34,7 @@ static __inline__ void mv(TObj *o)
     }
 }
 
+/* Turns the plank by its speed. */
 void turningPlankTurnStep(TObj *o)
 {
     switch (o->subtype) {

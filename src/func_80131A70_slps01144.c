@@ -28,6 +28,7 @@ typedef struct Obj {
     unsigned short hce;
 } Obj;
 
+/* A part of a chain bends little by little to the side that the player pushes, and goes back. */
 void func_80131A70_slps01144(Obj *o)
 {
     Par *p;

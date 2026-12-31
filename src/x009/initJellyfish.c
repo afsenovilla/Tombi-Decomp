@@ -12,6 +12,7 @@ extern void *D_8012EE80;
 extern void AnimLoadDuration(TObj *o);
 extern void spawnItemDropAtPos(int, int, V3F *, int, int);
 
+/* Sets up a jellyfish, or leaves its item if it was already defeated. */
 void initJellyfish(TObj *o)
 {
     V3F v;

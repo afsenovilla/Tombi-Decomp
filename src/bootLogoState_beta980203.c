@@ -18,6 +18,8 @@ extern void initDisplayHiRes(int, int, int);
 extern void ThreadCreate(int, void *);
 extern void stopBgm(int);
 extern void func_8001E8B8_beta980203(int);
+
+/* Boot step: loads the first files, plays the publisher's logo and movie, then goes on to the next state. */
 void bootLogoState(void)
 {
     switch (TASK_C->w4a) {

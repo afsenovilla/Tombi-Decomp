@@ -9,6 +9,7 @@ typedef struct {
 extern short objectBoxOverlapSideFacing(PL *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* The player catches a leaf butterfly. */
 void leafButterflyContact(PL *p, TObj *o)
 {
     short r = objectBoxOverlapSideFacing(p, o);

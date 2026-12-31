@@ -1,5 +1,6 @@
 // FUNC 8006ae3c 20 MAIN0
 // MATCHING 8006ae3c 20
+/* Psy-Q libpad: queues controller command 0x4B, whose purpose is not known. */
 void padSetCmd4B(char *p)
 {
     p[0x37] = 0x4b;

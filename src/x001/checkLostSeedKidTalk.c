@@ -10,6 +10,7 @@ extern unsigned char D_800A60F8;
 extern signed char GAME_PLAYER_MODE;
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_A;
 
+/* Checks if the conversation with the child who looks for flower seeds should start. */
 int checkLostSeedKidTalk(TObj *o)
 {
     TObj *p = *(TObj **)&o->category;

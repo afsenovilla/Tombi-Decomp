@@ -8,6 +8,7 @@ typedef struct {
     unsigned short uv2; char p3[2]; unsigned short uv3; char p4[8]; short flag; char p5[24];
 } FT4;
 
+/* Moves the texture of a scenery model from time to time. */
 void func_80118720(TObj *o_)
 {
     register TObj *o asm("$9") = o_;

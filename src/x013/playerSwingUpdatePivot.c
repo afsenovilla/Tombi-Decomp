@@ -4,6 +4,7 @@ extern char *GRABBED_OBJECT;
 extern int FUN_80122cbc(void);
 extern int FUN_8011ca00(void);
 
+/* Follows the object the player hangs from. Returns 1 if they must let go. */
 short playerSwingUpdatePivot(char *o)
 {
     char *e = GRABBED_OBJECT;

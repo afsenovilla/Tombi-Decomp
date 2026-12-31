@@ -14,6 +14,7 @@ extern T80116F7C JUICE_MAN_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the juice man who offers to fight with the player. */
 void initJuiceManJoinFight(TObj *o)
 {
     o->box0 = JUICE_MAN_DEFS[o->subtype].b0;

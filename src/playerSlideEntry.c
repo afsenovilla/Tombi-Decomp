@@ -9,6 +9,8 @@
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
+
+/* Starts a slide, limiting the initial speed. Its use is not certain. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;
@@ -37,6 +39,8 @@ void playerSlideEntry(TObj *o)
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
+
+/* Starts a slide, limiting the initial speed. Its use is not certain. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;
@@ -65,6 +69,8 @@ void playerSlideEntry(TObj *o)
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
+
+/* Starts a slide, limiting the initial speed. Its use is not certain. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;
@@ -92,6 +98,8 @@ void playerSlideEntry(TObj *o)
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
+
+/* Starts a slide, limiting the initial speed. Its use is not certain. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;

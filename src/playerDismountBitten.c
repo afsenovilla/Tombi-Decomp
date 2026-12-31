@@ -32,6 +32,7 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern U *PLAYER_EXT;
 extern T *BITTEN_OBJECT;
 
+/* Makes the player let go of the bitten object and stand, or take the next step for objects of type 0x1C. */
 void playerDismountBitten(S *o)
 {
     o->d8c = 0;
@@ -90,6 +91,7 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern U *PLAYER_EXT;
 extern T *BITTEN_OBJECT;
 
+/* Makes the player let go of the bitten object and stand, or take the next step for objects of type 0x1C. */
 void playerDismountBitten(S *o)
 {
     o->d8c = SLOPE_TILT_TABLE[o->wb0];

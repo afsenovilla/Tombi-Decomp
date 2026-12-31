@@ -1,6 +1,6 @@
 // FUNC 8005f168 296 MAIN0
 // MATCHING 8005f168 296
-// Portado de psx_tomba (psyq/libgpu/sys.c, checkRECT); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, checkRECT); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -199,6 +199,7 @@ void SetDispMask(int mask);
  */
 int DrawSync(int mode);
 
+/* Psy-Q libgpu: checks that a rectangle fits in video memory, printing a debug message if not. */
 void checkRECT(const char* log, RECT* r) {
     switch (GPU_INFO.level) {
     case 1:

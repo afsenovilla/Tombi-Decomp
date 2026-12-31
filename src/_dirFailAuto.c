@@ -9,6 +9,8 @@
 // USA version of PAL main0 8006BE6C (_dirFailAuto.c): PAL C of src/_dirFailAuto.c (0.937 masked), edited (tools/jp_autofix.py edits) [-O2 -G8] (tools/demo_sweep.py)
 extern void (*_padFuncClrInfo)(unsigned char *);
 
+/* Psy-Q libpad: handles a failed controller exchange: counts retries, then resets the port and marks its
+ * buffer as disconnected. */
 void _dirFailAuto(unsigned char *o)
 {
     int s = o[0x46];
@@ -45,6 +47,8 @@ tail:
 // USA version of PAL main0 8006BE6C (_dirFailAuto.c): PAL C of src/_dirFailAuto.c (0.937 masked), edited (tools/jp_autofix.py edits) [-O2 -G8] (tools/demo_sweep.py)
 extern void (*_padFuncClrInfo)(unsigned char *);
 
+/* Psy-Q libpad: handles a failed controller exchange: counts retries, then resets the port and marks its
+ * buffer as disconnected. */
 void _dirFailAuto(unsigned char *o)
 {
     int s = o[0x46];
@@ -81,6 +85,8 @@ tail:
 // USA version of PAL main0 8006BE6C (_dirFailAuto.c): PAL C of src/_dirFailAuto.c (0.937 masked), edited (tools/jp_autofix.py edits) [-O2 -G8] (tools/demo_sweep.py)
 extern void (*_padFuncClrInfo)(unsigned char *);
 
+/* Psy-Q libpad: handles a failed controller exchange: counts retries, then resets the port and marks its
+ * buffer as disconnected. */
 void _dirFailAuto(unsigned char *o)
 {
     int s = o[0x46];
@@ -115,6 +121,8 @@ tail:
 #else
 extern void (*_padFuncClrInfo)(unsigned char *);
 
+/* Psy-Q libpad: handles a failed controller exchange: counts retries, then resets the port and marks its
+ * buffer as disconnected. */
 void _dirFailAuto(unsigned char *o)
 {
     int s = o[0x46];

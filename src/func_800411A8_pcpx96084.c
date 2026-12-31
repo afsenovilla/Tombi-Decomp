@@ -5,6 +5,7 @@
 extern void func_8001AC5C_pcpx96084(unsigned char *o);
 extern void func_8001A9F8_pcpx96084(unsigned char *o);
 
+/* Handler of a decoration sprite that is always drawn. */
 void func_800411A8_pcpx96084(unsigned char *o)
 {
     unsigned char s = o[4];

@@ -15,6 +15,7 @@ extern void removeItemFromInventory(int, int);
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
 
+/* The mermaid gets her necklace back and offers to teach the player to dive. */
 void func_80126AA0(TObj *o)
 {
     V6 v;
@@ -121,6 +122,7 @@ extern void removeItemFromInventory(int, int);
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
 
+/* The mermaid gets her necklace back and offers to teach the player to dive. */
 void mermaidDivingOfferTalk(TObj *o)
 {
     V6 v;

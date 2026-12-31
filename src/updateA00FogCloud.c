@@ -15,6 +15,7 @@ void FUN_80118638(TObj *o);
 void FUN_8011899c(TObj *o);
 void FUN_800187e4(TObj *o);
 
+/* Handler of the fog clouds of area 0. */
 void FUN_80118438(TObj *o)
 {
     SV *v;
@@ -72,6 +73,7 @@ void a00FogCloudDrift(TObj *o);
 void a00FogCloudClearStep(TObj *o);
 void FUN_800187e4(TObj *o);
 
+/* Handler of the fog clouds of area 0. */
 void updateA00FogCloud(TObj *o)
 {
     SV *v;

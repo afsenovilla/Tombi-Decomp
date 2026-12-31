@@ -8,6 +8,7 @@ typedef struct {
 } GameFlags;
 extern GameFlags GAME;
 
+/* Sets a bit of the current area's flags. */
 void func_80021A40(int n)
 {
     int q = n / 32;

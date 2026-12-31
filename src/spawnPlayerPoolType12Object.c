@@ -9,6 +9,7 @@ extern int PLAYER_POS[];
 extern unsigned char PLAYER_DRAW_DEPTH[];
 extern int DAT_1f8002cc;
 
+/* Spawns the type 0x12 effect that follows the player, when its item is in use. */
 void spawnPlayerPoolType12Object(void)
 {
     TObj *o;

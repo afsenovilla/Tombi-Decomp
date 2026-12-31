@@ -4,6 +4,8 @@ extern int SoundFindFreeVoice(int);
 extern int queueSoundCommand(int, int);
 extern unsigned short VOICE_SFX_ID[];
 
+/* Plays sound effect a after sending parameter b (command 0x8000) to the same voice. Returns the voice, or
+ * -1. */
 int SfxPlay2(int a, int b)
 {
     int v;

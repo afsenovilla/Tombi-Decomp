@@ -8,6 +8,7 @@ extern unsigned char DAT_8009d006;
 extern TObj *PLAYER_EXT;
 extern unsigned short PLAYER_MOVE_PARAMS_JUMP_RISE_VEL[][10];
 
+/* Sets the speed of the jump by how long the button has been held, the outfit and the floor. */
 void playerSetJumpRiseVelocity(TObj *o)
 {
     int b = ((unsigned char *)o)[0xc1];

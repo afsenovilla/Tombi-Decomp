@@ -9,6 +9,7 @@ typedef struct { TObj o; } TObjX;
 #define E_B8(o) (*(TObj **)((char *)(o) + 0xb8))
 extern short func_80069540(TObjX *o, TObj *p);
 
+/* Pushes the player out of an object; when they land on it biting, the object becomes the one they hold. */
 void tryAttachObjectOnOverlap(TObjX *o, TObj *p)
 {
     short r = func_80069540(o, p);

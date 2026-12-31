@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 
 
+/* Turns the centre of the cross of platforms, which changes direction from time to time. */
 void rotatingPlatformCrossHubStep(TObj *o)
 {
     switch (o->state) {

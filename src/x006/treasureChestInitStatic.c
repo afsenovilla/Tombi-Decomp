@@ -2,6 +2,7 @@
 // MATCHING 80112864 24
 #include "TOBJ.H"
 
+/* Sets up a treasure chest that does not move. */
 void treasureChestInitStatic(TObj *o)
 {
     o->b0a = 0;

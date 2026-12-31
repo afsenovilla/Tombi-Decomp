@@ -10,8 +10,9 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern unsigned char DAT_8009d2af;
 extern unsigned char GVARS_PLAYER_LANDED;
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_8001fe94(O *, int);
+extern void FUN_8001fe94(O *, int); /* AnimJump */
 
+/* Puts the player standing still after landing in an event. */
 void playerEventLandReset(O *o)
 {
     P *p;

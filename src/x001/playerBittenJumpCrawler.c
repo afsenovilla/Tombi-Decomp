@@ -35,6 +35,7 @@ extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void FUN_80104cd8(TObj *);
 extern void func_80104A04(TObj *);
 
+/* The player jumps with a bitten segmented crawler. */
 void func_801213D0(TObj *o)
 {
     TObj *n;
@@ -148,6 +149,7 @@ extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerPlaceBittenObject(TObj *);
 extern void playerBittenJumpAirMove(TObj *);
 
+/* The player jumps with a bitten segmented crawler. */
 void playerBittenJumpCrawler(TObj *o)
 {
     TObj *n;

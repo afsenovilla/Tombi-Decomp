@@ -32,6 +32,7 @@ extern short D_8007A208[];
 extern short D_8007A1F4[];
 extern short D_8007A5F4[];
 
+/* Places the next part of a chained object at the end of this one, by its angle. */
 void chainedPartPlaceChild(O *o)
 {
     int s, c;
@@ -49,6 +50,7 @@ void chainedPartPlaceChild(O *o)
     o->box3 = o->velX + (s < 0 ? -s >> 16 : s >> 16);
 }
 
+/* Places the next part of a chained object at the end of this one, by its angle. */
 void func_8011DF5C(O *o)
 {
     int s, c;
@@ -66,6 +68,7 @@ void func_8011DF5C(O *o)
     o->box3 = o->velX + (s < 0 ? -s >> 16 : s >> 16);
 }
 
+/* Places the next part of a chained object at the end of this one, by its angle. */
 void func_8011E028(O *o)
 {
     int s, c;
@@ -80,6 +83,7 @@ void func_8011E028(O *o)
     o->box3 = o->velX + (s < 0 ? -s >> 16 : s >> 16);
 }
 
+/* Places the next part of a chained object at the end of this one, by its angle. */
 void func_8011E0EC(O *o)
 {
     int s, c;

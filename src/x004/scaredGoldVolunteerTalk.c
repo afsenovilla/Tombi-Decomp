@@ -16,6 +16,7 @@ extern void printInfoMessage(int, int);
 
 #define WD2(o) (*(unsigned short *)((char *)(o) + 0xd2))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (WD2(o) != n) {
@@ -25,6 +26,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* Conversation with the character who is scared of the Evil Pigs but wants their gold. */
 void scaredGoldVolunteerTalk(TObj *o)
 {
     V6 v;

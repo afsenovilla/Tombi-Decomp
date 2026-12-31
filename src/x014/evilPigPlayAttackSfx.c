@@ -17,6 +17,7 @@ static int D_80125E30[8] = {
 #endif
 extern void FUN_8001e4f0(int);
 
+/* Plays the first sound of the attack of the room's Evil Pig. */
 void evilPigPlayAttackSfx(void)
 {
     FUN_8001e4f0(D_80125E30[GAME.selectedSection]);

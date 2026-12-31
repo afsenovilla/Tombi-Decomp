@@ -9,6 +9,7 @@ extern TObj *func_8001A464_pcpx96084(void);
 extern int func_8008A79C_pcpx96084(void);
 extern int D_1F800154;
 
+/* Gets a value of the drawing page, by the kind of graphics chip. */
 static __inline__ short getm(void)
 {
     if (func_8008A79C_pcpx96084() == 1) return 0x80;

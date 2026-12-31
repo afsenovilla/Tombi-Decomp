@@ -3,6 +3,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 
+/* Sets the model of the object by its number. */
 void setModelPtrFromWac(TObj *o)
 {
     int *pp = &SPAD.i334;

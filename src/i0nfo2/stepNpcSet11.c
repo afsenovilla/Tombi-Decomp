@@ -2,9 +2,9 @@
 // MATCHING 800fe848 724
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern void func_80026C50(int a, int b, int c);
-extern TObj *func_8002DCC8(int a, int b, Pos6 *p);
-extern void func_8005A9A4(int a, int b);
+extern void func_80026C50(int a, int b, int c); /* addItemToInventory */
+extern TObj *func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern void func_8005A9A4(int a, int b); /* setEventComplete */
 extern void topdownA19ActorSetDirAnim(TObj *o, int a, int b, int c);
 extern void npcSet11SceneStep4(TObj *o);
 extern unsigned char D_8009C93F;
@@ -23,6 +23,8 @@ extern TObj PLAYER;
 extern TObj *PLAYER_MESSAGE_BOX;
 extern unsigned char D_800A60E4;
 
+/* Runs the current scene of the Hidden Village, and starts one when the right item is used near its
+ * character. */
 void stepNpcSet11(TObj *o)
 {
     Pos6 p;

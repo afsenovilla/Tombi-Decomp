@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: stores a random number in a variable. */
 void scriptOpRandom(void)
 {
     ScriptContext* p = SCRIPT_CTX;

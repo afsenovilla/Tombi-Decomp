@@ -61,6 +61,7 @@ extern void playSFX(int id);
 extern void playSFXAndSetNote(int a, int b);
 extern void SfxPlay2(int a, int b);
 
+/* Step of the item list: moves the cursor, changes page and uses or explains an item. */
 int subScreenItemListStep(Menu *m)
 {
     int pages;

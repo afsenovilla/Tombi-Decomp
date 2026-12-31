@@ -15,6 +15,8 @@ extern void AnimLoadDuration(TObj *);
 extern void ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 extern short MulCos(int, int);
+
+/* Handler of type 0x68: a small animated effect that moves away from the player, chosen by the subtype. */
 void updatePoolType68Object(TObj *o)
 {
     switch (o->b04) {

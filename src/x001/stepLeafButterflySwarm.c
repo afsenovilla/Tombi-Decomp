@@ -12,13 +12,14 @@ extern Fix16 *PLAYER_H[];
 extern short PLAYER_Y[];
 extern TObj *D_8009F2EC[];
 extern TObj *TASK_C;
-extern int FUN_8001f9e0(void);
+extern int FUN_8001f9e0(void); /* Rand */
 extern void spawnDebrisObjectB(TObj *, char, int, int, short);
-extern void FUN_8001fe6c(void *);
-extern int FUN_8001fdac(int, int);
+extern void FUN_8001fe6c(void *); /* AnimLoadDuration */
+extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
 
 #define S16(o, off) (*(short *)((char *)(o) + (off)))
 
+/* Runs the group of leaf butterflies: adds the caught ones around the player and lets them go. */
 void stepLeafButterflySwarm(TObj *o)
 {
     TObj *e = *(TObj **)&o->category;

@@ -12,6 +12,7 @@ extern S2 *D_800A7BBC;
 extern char D_800A7B78[];
 extern void PlayerSetAnimIfChanged(TObj *, int);
 
+/* Scene in which the player comes out of the background and gets back the control. */
 void func_80116128_slps01144(TObj *o)
 {
     switch (o->state) {

@@ -16,6 +16,7 @@ void despawnObjectOffscreen(TObj *o);
 short probeCollisionAtDepthB(TObj *o, int x, int y);
 void ObjFree(TObj *o);
 
+/* Handler of a piece of eggshell, which falls to the ground. */
 void func_800EA284(TObj *o)
 {
     short *v = &o->wb4;
@@ -86,6 +87,7 @@ void despawnObjectOffscreen(TObj *o);
 short probeCollisionAtDepthB(TObj *o, int x, int y);
 void ObjFree(TObj *o);
 
+/* Handler of a piece of eggshell, which falls to the ground. */
 void updateEggShellPiece(TObj *o)
 {
     short *v = &o->wb4;

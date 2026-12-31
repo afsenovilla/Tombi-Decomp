@@ -20,6 +20,7 @@ extern unsigned char D_801145D4[];
 extern void func_8001E458(int, int);
 extern void func_8001C988(int, int);
 
+/* The player lands from a jump: sound, and the horizontal speed gets a little lower. */
 void func_800F26AC_slps01144(O *o)
 {
     o->ba7 = 0;

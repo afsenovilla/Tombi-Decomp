@@ -7,6 +7,7 @@ extern void ExitCriticalSection(void);
 extern void ChangeClearRCnt();
 extern void SysDeqIntRP(int, void *);
 
+/* Psy-Q libpad: removes the vertical blank handler and stops polling. */
 int func_800940F4_pcpx96084(void)
 {
     EnterCriticalSection();

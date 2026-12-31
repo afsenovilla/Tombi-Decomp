@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned char D_8009CE24;
 
+/* Gate that opens when the player comes near, once event 0x80 is complete. */
 void tunnelGateStepEvent80(TObj *o)
 {
     switch (o->step) {

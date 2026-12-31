@@ -35,6 +35,7 @@ extern void AnimJump(TObj *, int);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Chooses the animation of the player while standing: still or a gesture after a while. */
 short playerIdleAnimUpdate(TObj *o)
 {
     short r = 0;

@@ -8,8 +8,10 @@ extern short VOICE_SFX_ID[];
 extern short VAB_IDS[];
 extern short SFX_NOTE_OVERRIDE;
 extern short SFX_VOLUME_OVERRIDE;
-extern short FUN_80070d44(int, int, int, int, int, int, int, int);
+extern short FUN_80070d44(int, int, int, int, int, int, int, int); /* SsUtKeyOnV */
 
+/* Plays the sound effect at the head of the queue if its priority allows it, with the note or volume
+ * override its command asks for. */
 int keyOnQueuedSfx(int p)
 {
     unsigned char *e;

@@ -21,6 +21,8 @@ extern short tileCollideColumnAtX(TObj *, short, short, int);
 extern short columnProbeB(TObj *, short, short, int);
 
 typedef struct TQ { char p0[0x20]; short f20; char p1[0x2e - 0x22]; unsigned short f2e; char p2[0x84 - 0x30]; int f84; int f88; int f8c; } TQ;
+
+/* Player step of area 9: climbs the side of a moving flower platform. */
 void func_8011D7EC(TObj *o)
 {
     TObj *p;
@@ -229,6 +231,7 @@ extern int columnProbeA(TObj *, short, short, int);
 extern short tileCollideColumnAtX(TObj *, short, short, int);
 extern short columnProbeB(TObj *, short, short, int);
 
+/* Player step of area 9: climbs the side of a moving flower platform. */
 void playerStep25Area9(TObj *o)
 {
     TObj *p;

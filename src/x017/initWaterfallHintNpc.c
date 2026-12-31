@@ -14,6 +14,7 @@ extern T80117E9C WATERFALL_HINT_NPC_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character who tells about the elder above the waterfall. */
 void initWaterfallHintNpc(TObj *o)
 {
     o->box0 = WATERFALL_HINT_NPC_DEFS[o->subtype].b0;

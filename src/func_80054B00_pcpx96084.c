@@ -7,6 +7,7 @@ extern void func_800531A4(unsigned char *o);
 extern void func_80053674(unsigned char *o);
 extern void func_80053BE4(unsigned char *o);
 
+/* Moves the player who is on the ground, on a slope or in the air. */
 void func_80054B00_pcpx96084(unsigned char *o)
 {
     switch (o[5]) {

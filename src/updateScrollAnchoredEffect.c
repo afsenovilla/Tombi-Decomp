@@ -2899,6 +2899,7 @@ const u32 D_80012DE0[] = {
     (u32)D_80012DE0,
 };
 
+/* Handler of a screen overlay that stays fixed to the scenery while the camera moves. */
 void updateScrollAnchoredEffect(u8* self)
 {
     u8 state;
@@ -2939,6 +2940,7 @@ extern u8 D_8009BCA6;
 
 void func_800346A8(u8* self);
 
+/* Handler of a screen overlay that stays fixed to the scenery while the camera moves. */
 void updateScrollAnchoredEffect(u8* self)
 {
     u8 state;

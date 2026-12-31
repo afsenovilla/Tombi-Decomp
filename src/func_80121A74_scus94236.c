@@ -9,6 +9,7 @@ extern unsigned short SCREEN_ORIGIN_Y;
 extern void func_80018D40(TObj *, int);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of the far backdrop of the east part of area 0, which scrolls slower than the camera. */
 void func_80121A74_scus94236(TObj *o)
 {
     unsigned short v, t;

@@ -16,6 +16,7 @@ void drawStatsPlayTime(int a, int b, int c, int d);
 int GetGraphType(void);
 void AddDrawMode(int a, int b);
 
+/* Draws the statistics after the ending: adventure points, play time and events. */
 void drawGameStats(int a, int b, int c, int d)
 {
     R6 *p;
@@ -56,6 +57,7 @@ void drawStatsPlayTime(int a, int b, int c, int d);
 int GetGraphType(void);
 void AddDrawMode(int a, int b);
 
+/* Draws the statistics after the ending: adventure points, play time and events. */
 void drawGameStats(int a, int b, int c, int d)
 {
     R6 *p;

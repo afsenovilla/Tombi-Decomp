@@ -1,11 +1,12 @@
 // FUNC 801178cc 476 X014
 // MATCHING 801178cc 476
 #include "TOBJ.H"
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern int Rand(void);
 
 #define S16(o, off) (*(short *)((char *)(o) + (off)))
 
+/* Creates the ring of light around the object that captures the Evil Pig. */
 void spawnBossCaptureEffectRing(TObj *o, short dx, short dy, short dz)
 {
     short t[6] = { -0xc8, -0xb4, -0xbe, -0xc8, -0xb4, -0xbe };

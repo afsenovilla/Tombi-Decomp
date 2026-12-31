@@ -8,6 +8,7 @@ extern char D_800E5D40[];
 extern int CdControl(int, void *, void *);
 extern int CdControlF(int, void *);
 
+/* Moves the CD to the place of a stream and pauses it there. */
 void func_80022830_pcpx96084(short a)
 {
     short *p;

@@ -7,6 +7,7 @@
 
 extern unsigned char *PLAYER_EXT;
 
+/* While hurt, goes back to falling or swimming once the player falls fast. */
 int playerHurtCheckFastFall(TObj *o)
 {
     short r;

@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libgte: loads the light colour matrix into the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SetColorMatrix\n.type SetColorMatrix,@function\nSetColorMatrix:\n"
 "	lw	$8,0($4)\n"

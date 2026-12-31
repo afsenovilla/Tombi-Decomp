@@ -24,6 +24,7 @@ static short DAT_80114c08[12] = {
 #endif
 extern N *FUN_80018448(void);
 
+/* Creates the pieces of an object that breaks. */
 void spawnBreakPieces(N *o, short x, short y, short z)
 {
     short *p;

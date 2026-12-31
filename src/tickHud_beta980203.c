@@ -4,6 +4,8 @@
 extern struct { unsigned char on; char p[7]; short cnt; } DAT_800b1410;
 extern unsigned short GAME[];
 extern void updateHud(void *);
+
+/* Updates the on-screen display every frame. */
 void tickHud(void)
 {
     void *p = &DAT_800b1410;

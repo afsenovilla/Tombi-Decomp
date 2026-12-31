@@ -21,19 +21,20 @@ static void *D_80122C1C[7] = {
 extern char MOVE_TABLE_0[];
 extern short *D_8012037C[];
 extern int compareScfe2Range(void);
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
+extern short FUN_8005e420(int, int); /* GetClut */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern int showMessageBox(int, int, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 extern void increaseMaxHealth(void);
 extern void printInfoMessage(int, int);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a character that follows a script: messages, movements and start or end of events. */
 void updateSceneSequence(TObj *o)
 {
     short *e;

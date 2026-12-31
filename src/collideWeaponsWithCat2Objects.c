@@ -6,13 +6,13 @@
 #define PTR(o, k) (*(char **)((char *)(o) + (k)))
 extern short LIST_COUNTER;
 extern unsigned short ONSCREEN_OBJECT_COUNT;
-extern short DAT_1f800246;
+extern short DAT_1f800246; /* CAT2_OBJECT_COUNT */
 extern unsigned short CAT2_OBJECT_COUNT;
 extern TObj **ONSCREEN_OBJECT_LIST;
 extern TObj **CAT2_OBJECT_LIST;
 extern int weaponOnHitGetResult(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void FUN_80125f04(TObj *, TObj *);
 extern void weaponHitCat2Type01(TObj *, TObj *);
 extern void weaponHitCat2Type02(TObj *, TObj *);
@@ -35,6 +35,7 @@ extern void FUN_8011d2dc(TObj *, TObj *);
 extern void FUN_8011cba0(TObj *, TObj *);
 extern void FUN_8011cff0(TObj *, TObj *);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
 {
     short dx;
@@ -51,6 +52,7 @@ static __inline__ short hit(TObj *a, TObj *b)
     return 1;
 }
 
+/* Handles the hit of one weapon on one object. */
 static __inline__ void col(TObj *a, TObj *b)
 {
     int r;
@@ -106,6 +108,8 @@ static __inline__ void col(TObj *a, TObj *b)
     }
 }
 
+/* Tests the player's weapons against the category 2 objects and runs the hit handler of each type and
+ * area. */
 void collideWeaponsWithCat2Objects(void)
 {
     short n = ONSCREEN_OBJECT_COUNT;

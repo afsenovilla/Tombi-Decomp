@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* BIOS call: saves the point that longjmp returns to. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl setjmp\n.type setjmp,@function\nsetjmp:\n"
 "	sw	$31,0($4)\n"

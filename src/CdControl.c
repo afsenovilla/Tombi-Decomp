@@ -1,6 +1,6 @@
 // FUNC 80064ee0 312 MAIN0
 // MATCHING 80064ee0 312
-// Portado de psx_tomba (psyq/libcd/sys.c, CdControl); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdControl); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -42,6 +42,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;
@@ -65,6 +66,7 @@ static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     return -1;
 }
 
+/* Psy-Q libcd: sends a command to the CD-ROM, retrying if it fails. */
 int CdControl(u_char com, u_char* param, u_char* result) {
     return loop(com, param, result, 0) == 0;
 }

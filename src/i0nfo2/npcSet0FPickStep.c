@@ -4,6 +4,7 @@
 extern void npcSet0FCheckTriggerSpots(TObj *o);
 extern unsigned char GVARS_USE_ITEM_PENDING, GVARS_USE_ITEM_ID, D_8009CDAB, D_8009CE0D[], D_8009CF9E, D_8009CFA6[], D_8009CFAB, D_800A60A3;
 
+/* Chooses the next scene of Iron Town by the room, the item used and the state of the events. */
 void npcSet0FPickStep(TObj *o)
 {
     o->state = 0;

@@ -7,15 +7,17 @@ extern unsigned char GVARS_USE_ITEM_ID;
 extern unsigned char D_8009D003;
 extern void initFungaDwarf(TObj *);
 extern void fungaDwarfTalk(TObj *);
-extern int FUN_800202b4(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void freeObjectLayer2(TObj *);
 
+/* Checks if the player is using the item that this character asks for. */
 static __inline__ int check(void)
 {
     return GVARS.useItemPending == 1 && GVARS_USE_ITEM_ID == 0x7d;
 }
 
+/* Handler of the "Funga" dwarf, who talks to the player. */
 void updateFungaDwarf(TObj *o)
 {
     switch (o->b04) {

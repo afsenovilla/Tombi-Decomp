@@ -16,6 +16,7 @@ extern int AnimAdvanceWithBox(TObj *);
     o->box3 = p[1]; } \
     o->animTimer = ((A *)o->anim)->w6 & 0x3fff;
 
+/* The Koma pig rests for a while. */
 void komaPigIdle(TObj *o)
 {
     switch (o->substep) {

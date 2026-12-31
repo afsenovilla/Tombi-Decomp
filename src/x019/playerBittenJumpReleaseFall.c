@@ -9,6 +9,7 @@ extern volatile unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_A;
 extern void playerSetFallLean(TObj *o);
 
+/* Lets go of the bitten object and changes to falling. No caller found. */
 void playerBittenJumpReleaseFall(TObj *o)
 {
     char *p, *q;

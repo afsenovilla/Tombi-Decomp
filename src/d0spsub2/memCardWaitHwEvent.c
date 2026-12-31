@@ -3,6 +3,7 @@
 extern int MEMCARD_SW_END_IO, MEMCARD_SW_END_ERROR, MEMCARD_SW_TIMEOUT, MEMCARD_SW_NEW_DEVICE;
 extern int TestEvent(int ev);
 
+/* Waits for the answer to a low-level memory card operation: done, error, time-out or new card. */
 int memCardWaitHwEvent(void)
 {
     while (1) {

@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libcard: replaces a part of the BIOS exception handler. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_80061488\n.type func_80061488,@function\nfunc_80061488:\n"
 "	lui	$1,%hi(D_8009DAE8)\n"

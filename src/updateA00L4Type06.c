@@ -15,6 +15,7 @@ extern FN T7484[], T7478[], T7468[];
 extern int FUN_800202b4(O *);
 extern void FUN_80018838(O *);
 
+/* Handler of a simple model of area 0 that is only drawn. */
 void updateA00L4Type06(O *o)
 {
     unsigned short *p;
@@ -77,6 +78,7 @@ extern FN T7484[], T7478[], T7468[];
 extern int FUN_800202b4(O *);
 extern void FUN_80018838(O *);
 
+/* Handler of a simple model of area 0 that is only drawn. */
 void updateA00L4Type06(O *o)
 {
     unsigned short *p;

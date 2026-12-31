@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* Psy-Q libgte: integer square root. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SquareRoot0\n.type SquareRoot0,@function\nSquareRoot0:\n"
 "	mtc2	$4,$30\n"

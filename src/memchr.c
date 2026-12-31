@@ -11,6 +11,7 @@ extern void (*D_8005B850[2])(void);
 
 extern void (*D_8006F59C[])();
 
+/* C library: finds a byte in a block of memory. */
 void *memchr(unsigned char *s, int c, int n) {
     if (s == NULL || n <= 0) {
         return NULL;

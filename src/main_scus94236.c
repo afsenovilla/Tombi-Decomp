@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/main.c, main); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/main.c, main); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -12,6 +12,7 @@
 extern u_long _ramsize;
 extern u_long _stacksize;
 // INCLUDE_ASM("nonmatchings/main/main", main);
+/* Starts the hardware and the game's systems, and runs the main loop: one pass of the tasks per frame. */
 void main(void)
 {
     u8 cdMode;

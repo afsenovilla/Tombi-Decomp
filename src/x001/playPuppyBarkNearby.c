@@ -4,6 +4,7 @@
 extern int Rand(void);
 extern void SfxPlay3(int, int);
 
+/* Plays a puppy's bark now and then while the player is near, louder the higher they are. */
 void playPuppyBarkNearby(void)
 {
     int a;

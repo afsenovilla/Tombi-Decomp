@@ -8,9 +8,9 @@ extern void *SPEAR_PIG_ANIMS[];
 extern unsigned char SPEAR_PIG_RAND_TIMERS[], D_8012F484[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
 extern int Rand(void);
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 extern short probeWallAt(TObj *, short, short, short);
 
 #define SETA(K)                                  \
@@ -26,6 +26,7 @@ extern short probeWallAt(TObj *, short, short, short);
         AnimLoadDuration(o);                     \
     }
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     unsigned short t;
@@ -38,6 +39,7 @@ static __inline__ int near(TObj *o)
     return t <= lim + 0x70;
 }
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int blocked(TObj *o, short f)
 {
     short d;
@@ -46,6 +48,7 @@ static __inline__ int blocked(TObj *o, short f)
     return probeWallAt(o, o->h->p.whole + d, o->y.p.whole, f) != 0;
 }
 
+/* The spear pig walks around while looking at the player. */
 void spearPigWanderB(TObj *o)
 {
     short yy;

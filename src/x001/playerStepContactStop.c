@@ -19,6 +19,7 @@ extern void playerContactStopCheckJump(TObj *);
 extern void setFacingAndUpDownFromPad(TObj *);
 extern void AnimLoadDuration(TObj *);
 
+/* Player step: slides to a stop on the ground, with dust and vibration. */
 void func_80120A8C(TObj *o)
 {
     *(char *)&o->wac = 0;
@@ -93,6 +94,7 @@ extern void playerContactStopCheckJump(TObj *);
 extern void setFacingAndUpDownFromPad(TObj *);
 extern void AnimLoadDuration(TObj *);
 
+/* Player step: slides to a stop on the ground, with dust and vibration. */
 void playerStepContactStop(TObj *o)
 {
     *(char *)&o->wac = 0;

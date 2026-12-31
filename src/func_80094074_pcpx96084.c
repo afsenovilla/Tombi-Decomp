@@ -13,6 +13,7 @@ extern int SysEnqIntRP(int, void *);
 extern void func_8009412C_pcpx96084(void);
 extern void func_80094194_pcpx96084(void);
 
+/* Psy-Q libpad: sets a register of the serial port and waits a moment. */
 int func_80094074_pcpx96084(void)
 {
     void **p;

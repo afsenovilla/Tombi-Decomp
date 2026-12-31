@@ -11,6 +11,7 @@ extern TObj *showMessageBoxDirect(int, int, Fix16 *);
 extern void FUN_8001fe6c(TObj *);
 extern int FUN_8001fec0(TObj *);
 
+/* The same conversation about the Phoenix and the lava caves (second copy). */
 void phoenixGossipLavaHintB(TObj *o)
 {
     TObj *p;

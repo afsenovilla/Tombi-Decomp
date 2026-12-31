@@ -11,6 +11,7 @@ typedef struct { short s0, s2; } S2;
 extern S2 *D_800A7BBC;
 extern int func_8002E42C(int, int, V6 *);
 
+/* The mechanic of the GoGo car reminds the player of the fuel bar, or takes the wine. */
 void func_801167A8_slps01144(TObj *o)
 {
     V6 v;

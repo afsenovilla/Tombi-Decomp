@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/SetLightMatrix_slps01144.c (SetLightMatrix) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: loads the local light matrix into the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SetLightMatrix\n.type SetLightMatrix,@function\nSetLightMatrix:\n"
 "	lw	$8,0($4)\n"

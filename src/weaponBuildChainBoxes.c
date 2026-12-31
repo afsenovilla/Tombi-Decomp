@@ -8,6 +8,7 @@ extern char *WEAPON_STATE;
 extern int MulCos(int, short);
 extern int MulNegSinScaled(int, short);
 
+/* Sets the collision box of the object for an animation, from its table. */
 static __inline__ void box(short *p, int a, int len)
 {
     short b;
@@ -27,6 +28,7 @@ static __inline__ void box(short *p, int a, int len)
     p[7] = p[3] + cy;
 }
 
+/* Places the links of the weapon's chain between the hand and the head. */
 void weaponBuildChainBoxes(char *o, short dx, short dy)
 {
     char *p = WEAPON_STATE;

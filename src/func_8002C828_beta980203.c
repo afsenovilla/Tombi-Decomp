@@ -17,6 +17,8 @@ extern void func_8002AAC4_beta980203(void);
 extern int func_80027FAC_beta980203(TObj *);
 extern void stopBgm(int);
 
+/* Camera controller for events: stops the music and scrolls the view back to the player; if the player is
+ * hurt it follows as usual. */
 void func_8002C828_beta980203(TObj *o)
 {
     TObj *s = &PLAYER;

@@ -36,6 +36,7 @@ extern int FUN_8001fec0(TObj *);
 extern void FUN_8001e560(int, int);
 extern void playerClimbJumpOff(TObj *);
 
+/* Steps 0x23 and 0x2F of the player: climbs an object such as a pole, changes side or jumps off. */
 void func_8010C494(TObj *o)
 {
     volatile unsigned short *pad;
@@ -166,6 +167,7 @@ extern int FUN_8001fec0(TObj *);
 extern void FUN_8001e560(int, int);
 extern void playerClimbJumpOff(TObj *);
 
+/* Steps 0x23 and 0x2F of the player: climbs an object such as a pole, changes side or jumps off. */
 void playerStepClimbObject(TObj *o)
 {
     volatile unsigned short *pad;
@@ -295,6 +297,7 @@ extern int FUN_8001fec0(TObj *);
 extern void FUN_8001e560(int, int);
 extern void playerClimbJumpOff(TObj *);
 
+/* Steps 0x23 and 0x2F of the player: climbs an object such as a pole, changes side or jumps off. */
 void playerStepClimbObject(TObj *o)
 {
     volatile unsigned short *pad;

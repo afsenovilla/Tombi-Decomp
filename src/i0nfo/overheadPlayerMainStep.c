@@ -1,7 +1,7 @@
 // FUNC 800e9870 1128 I0NFO
 // MATCHING 800e9870 1128
 #include "TOBJ.H"
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void overheadPlayerStatusAnim(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern void overheadPlayerWalkStep(TObj *o);
@@ -14,6 +14,7 @@ extern unsigned char TALK_POSE;
 extern unsigned char GAME_PLAYER_MODE[];
 extern volatile unsigned short PAD_PRESSED[];
 
+/* Sets the direction by the direction buttons. */
 static __inline__ void setDir(TObj *o)
 {
     GAME_PLAYER_MODE[0] = 1;
@@ -35,6 +36,7 @@ static __inline__ void setDir(TObj *o)
     }
 }
 
+/* Runs the player in normal play: stand, walk, talk or use an item. */
 void overheadPlayerMainStep(TObj *o)
 {
     *((unsigned char *)o + 0xE2) = 0;

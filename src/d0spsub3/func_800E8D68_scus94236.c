@@ -11,6 +11,7 @@ extern int D_800FF004, D_800FF018, D_800FF01C;
 extern Text SUBSCREEN_DRAW_PARAMS;
 extern void subScreenDrawString(int a, int b);
 
+/* Draws the notes on the player's state at the bottom of the menu. */
 void subScreenDrawStatusNotes(Menu *m)
 {
     int n;

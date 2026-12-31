@@ -9,9 +9,10 @@ extern TObj PLAYER;
 extern short D_8007A1F0[], COS_TABLE[];
 extern void *D_80139870[];
 extern int angleFromDelta(int, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001fe6c(TObj *);
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* The launcher pulls the player during a scene. */
 void playerLauncherScriptedPull(TObj *o)
 {
     TObj *p = &PLAYER;

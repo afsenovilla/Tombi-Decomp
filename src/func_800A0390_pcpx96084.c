@@ -4,6 +4,7 @@
 extern int D_800C78A0;
 extern int D_800C7D20;
 
+/* Sets the transfer mode of the sound memory. */
 void func_800A0390_pcpx96084(int a)
 {
     int v;

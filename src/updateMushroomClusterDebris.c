@@ -12,9 +12,10 @@ extern char MOVE_TABLE_1[], MOVE_TABLE_0[];
 extern E MUSHROOM_CLUSTER_DEBRIS_PARAMS[];
 extern int MUSHROOM_CLUSTER_DEBRIS_ANIMS[];
 extern void FUN_8001fe6c(O *), applyFrameVelocityX(O *), FUN_8001fec0(O *), FUN_800187e4(O *);
-extern int FUN_800202b4(O *);
-extern short FUN_80040278(O *, int, int);
+extern int FUN_800202b4(O *); /* ObjCullRegister */
+extern short FUN_80040278(O *, int, int); /* TileCollideAt */
 
+/* Handler of a piece of a broken cluster of mushrooms. */
 void updateMushroomClusterDebris(O *o)
 {
     E *t;

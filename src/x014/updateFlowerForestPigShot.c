@@ -20,6 +20,7 @@ extern void pigShotProbeWallFloor(TObj *);
 extern void flowerForestPigShotScatter(TObj *);
 extern void flowerForestPigShotSlide(TObj *);
 
+/* Handler of the shots of the Evil Pig of the flower forest. */
 void updateFlowerForestPigShot(TObj *o)
 {
     unsigned char s = o->b04;

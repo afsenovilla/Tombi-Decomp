@@ -15,6 +15,7 @@ extern E *D_80118D10;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the characters of a scene of the area from their table. */
 void spawnNpcSet1C(TObj *o)
 {
     E *tbl = D_80118D10;

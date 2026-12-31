@@ -27,6 +27,8 @@ extern void FUN_8001e560(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern unsigned short TICK_COUNT;
 
+/* Step 0x15 of the player: rises until it finds a ceiling that can be crossed. When it is used is not
+ * certain. */
 void FUN_80109e50(TObj *o)
 {
     short v;
@@ -100,6 +102,8 @@ extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
 
+/* Step 0x15 of the player: rises until it finds a ceiling that can be crossed. When it is used is not
+ * certain. */
 void func_80109948(TObj *o)
 {
     short v;
@@ -172,6 +176,8 @@ extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
 
+/* Step 0x15 of the player: rises until it finds a ceiling that can be crossed. When it is used is not
+ * certain. */
 void playerStepRiseToCeiling(TObj *o)
 {
     short v;

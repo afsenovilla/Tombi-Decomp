@@ -24,6 +24,7 @@ extern unsigned char DAT_80011dad[];
 extern unsigned char DAT_800a6101[];
 extern void FUN_8001fe6c(TObj *);
 
+/* Type 0x12 effect, subtype 1: follows the player with an animation that depends on their jump. */
 void poolType12FollowPlayerStep(TObj *o)
 {
     int d;
@@ -76,6 +77,7 @@ extern unsigned char DAT_80011dad[];
 extern unsigned char DAT_800a6101[];
 extern void FUN_8001fe6c(TObj *);
 
+/* Type 0x12 effect, subtype 1: follows the player with an animation that depends on their jump. */
 void poolType12FollowPlayerStep(TObj *o)
 {
     int d;
@@ -126,6 +128,7 @@ extern unsigned char DAT_80011dad[];
 extern unsigned char DAT_800a6101[];
 extern void FUN_8001fe6c(TObj *);
 
+/* Type 0x12 effect, subtype 1: follows the player with an animation that depends on their jump. */
 void poolType12FollowPlayerStep(TObj *o)
 {
     int d;

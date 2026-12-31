@@ -5,6 +5,7 @@ extern unsigned char DAT_8009c990;
 extern unsigned char PLAYER_DECEL_PARAMS[];
 #define TS(i, o) (*(short *)(PLAYER_DECEL_PARAMS + (i) + (o)))
 
+/* Slows the player down during an attack, by the weapon and the kind of ground. */
 void playerAttackDecelerate(unsigned char *p)
 {
     unsigned u;

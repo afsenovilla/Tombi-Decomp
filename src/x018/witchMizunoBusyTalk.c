@@ -17,6 +17,7 @@ extern void AnimJump(TObj *, int);
 extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TO2 *o, unsigned short n)
 {
     if (o->wd2 != n) {
@@ -26,6 +27,7 @@ static __inline__ void setAnim(TO2 *o, unsigned short n)
     }
 }
 
+/* The Witch Mizuno says that she is busy with a spell. */
 void witchMizunoBusyTalk(TO2 *o)
 {
     V6 v;

@@ -10,6 +10,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void applyFrameVelocityX(TObj *);
 
+/* The forest dwarf wanders or stands still, by the area. */
 void stepForestDwarfWander(TObj *o)
 {
     switch (o->step) {

@@ -11,6 +11,7 @@ extern TObj *showMessageBoxDirect(int, int, void *);
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Conversation with a character who asks if the player wants to see the Phoenix (second copy). */
 void phoenixGossipAskTalkB(TObj *o)
 {
     switch (o->state) {

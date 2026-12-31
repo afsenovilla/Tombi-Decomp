@@ -5,6 +5,7 @@
 extern void *D_80139870[];
 extern void AnimLoadDuration(TObj *);
 
+/* The launcher turns with the player held. */
 void playerLauncherSwing(TObj *o)
 {
     unsigned char c;

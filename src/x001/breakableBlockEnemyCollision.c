@@ -4,6 +4,7 @@
 extern short pushObjectOutOfObjectBoxB(TObj *, TObj *);
 extern void playSFX(int);
 
+/* Collision of an enemy with a breakable block: a thrown enemy breaks it. */
 void breakableBlockEnemyCollision(TObj *o, TObj *e)
 {
     if (o->type == 0 && o->b0c == 1 && pushObjectOutOfObjectBoxB(o, e)) {

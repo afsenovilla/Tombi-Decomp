@@ -13,6 +13,7 @@ extern int getScrollOffsetY(void);
 
 #define PX (*(short*)((char*)&SPAD.i174 + 2))
 
+/* Fills the list of scenery models that are visible around the camera in area 1. */
 void func_8011677C_slps01144(Q *q, unsigned char *base)
 {
     short lo, hi, a, b, i, t;

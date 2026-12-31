@@ -13,6 +13,7 @@ extern u8 D_8009BCA6;
 
 void func_800346A8(u8* self);
 
+/* Handler of layer 4 type 0x1B: runs the handler of areas 0, 6 or 11. */
 void updateL4Type1BObject(void)
 {
     if (GAME.selectedArea == AREA00_VILLAGEOFALLBEGINNINGS) {

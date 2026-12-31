@@ -2,6 +2,7 @@
 // MATCHING 8005ba64 8
 // FLAGS -O2 -G0
 // AS gnu
+/* Returns the CPU's global pointer register ($gp). */
 __asm__(".set noreorder\n.set noat\n"
 ".globl GetGp\n.type GetGp,@function\nGetGp:\n"
 "	jr	$31\n"

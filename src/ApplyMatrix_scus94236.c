@@ -2,6 +2,7 @@
 // AS.SCUS_94236 gnu
 #if defined(VERSION_SCUS_94236)
 // USA version: JP C of src/ApplyMatrix_slps01144.c (ApplyMatrix) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: multiplies a short vector by a matrix with the GTE; the result is a long vector. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ApplyMatrix\n.type ApplyMatrix,@function\nApplyMatrix:\n"
 "	lw	$8,0($4)\n"

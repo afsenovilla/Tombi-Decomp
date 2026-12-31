@@ -1,10 +1,11 @@
 // FUNC 80071228 164 MAIN0
 // MATCHING 80071228 164
-// Portado de psx_tomba (psyq/libsnd/ut_rev.c, SsUtSetReverbType); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ut_rev.c, SsUtSetReverbType); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: sets the type of reverb. */
 s16 SsUtSetReverbType(s16 arg0) {
     s16 var_v1;
     s32 var_a1;

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: returns the field +0x68 of an object of type 0x18 or 0x19 (0 if there is no object). */
 void scriptOpGetObjSubtype(void)
 {
     ScriptContext* p = SCRIPT_CTX;

@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/game/inventory2.c, func_8002DBD8); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/inventory2.c, func_8002DBD8); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -61,6 +61,8 @@ typedef struct {
     /* 0xD2 */ u16 eventId;
 }
  PopupIcon;
+
+/* Handler of a letter of the event title, which starts the event when it ends. */
 void func_8002DBD8_scus94236(PopupIcon *o)
 {
     s32 state = o->state;

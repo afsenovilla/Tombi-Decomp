@@ -39,6 +39,7 @@ extern unsigned long *CURRENT_OT;
 #define gte_avsz4() __asm__ volatile ("nop;nop;.word 0x4b68002e")
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the textured quads of a model of area 9. */
 long *func_80023290(long *f, unsigned long *ot)
 {
     long otz;

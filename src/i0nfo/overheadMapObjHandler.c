@@ -12,6 +12,7 @@ extern void overheadRefreshMap(TObj *o);
 extern void func_80018DA4(TObj *o);
 extern void func_80018934(TObj *o);
 
+/* Handler of the map of the rooms seen from above: loads it, scrolls it and draws it. */
 void overheadMapObjHandler(TObj *o)
 {
     switch (o->b04) {
@@ -51,6 +52,7 @@ extern void overheadRefreshMap(TObj *o);
 extern void func_80018DA4(TObj *o);
 extern void func_80018934(TObj *o);
 
+/* Handler of the map of the rooms seen from above: loads it, scrolls it and draws it. */
 void overheadMapObjHandler(TObj *o)
 {
     switch (o->b04) {

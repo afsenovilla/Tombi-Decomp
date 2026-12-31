@@ -23,6 +23,7 @@ typedef struct {
     unsigned char fea;
 } S8006B5C4;
 
+/* Psy-Q libpad: clears the state of a port when its controller is gone. */
 void padResetPortState(S8006B5C4 *a)
 {
     int i;

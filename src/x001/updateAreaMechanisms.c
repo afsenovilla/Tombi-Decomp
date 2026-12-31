@@ -8,6 +8,7 @@ extern int ObjCullRegister(TObj *);
 extern void mechanismRotateWhenPlayerNear(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the switches, doors and moving parts of the area. */
 void updateAreaMechanisms(TObj *o)
 {
     switch (o->b04) {

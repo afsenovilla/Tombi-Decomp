@@ -7,6 +7,7 @@ extern unsigned char PLAYER, PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern short boxesOverlapSigned(TObj *, TObj *);
 extern int resolveHitResultC(TObj *, TObj *);
 
+/* Handles a weapon hitting a jellyfish, which lets go of the player. */
 void jellyfishWeaponHit(TObj *o, TObj *e)
 {
     if (boxesOverlapSigned(o, e) == -1) return;

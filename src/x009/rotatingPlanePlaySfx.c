@@ -6,6 +6,7 @@ extern void rotatingPlaneLevelStep(TObj *);
 extern void rotatingPlaneRaisedStep(TObj *);
 extern void rotatingPlaneLoweredStep(TObj *);
 
+/* Runs the movement of the turning platform (level, up or down), with its sounds. */
 void rotatingPlanePlaySfx(TObj *o)
 {
     switch (o->step) {

@@ -9,7 +9,7 @@ extern char MOVE_TABLE_1[];
 extern B KOMA_PIG_ANIM_BOXES[];
 extern unsigned char D_80135B00[];
 extern A *KOMA_PIG_ANIMS[];
-extern void FUN_8001f8e4(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
 extern void applyFrameVelocityXY(TObj *);
 extern void applyAnimVelocityXY(TObj *, unsigned short);
 extern int Rand(void);
@@ -27,12 +27,14 @@ extern int komaPigCheckWall(TObj *);
     o->box3 = p[1]; } \
     o->animTimer = ((A *)o->anim)->w6 & 0x3fff;
 
+/* Moves the object that falls and checks the ground. */
 static __inline__ void fall(TObj *q)
 {
     q->y.p.whole += 2;
     komaPigCheckLanded(q);
 }
 
+/* Checks if the player is near enough. */
 static __inline__ unsigned char inrange(TObj *o)
 {
     if ((unsigned short)(o->d->p.whole - (*(unsigned short*)((char*)&SPAD.i170 + 2)) + 0x2d) < 0x5b
@@ -41,6 +43,7 @@ static __inline__ unsigned char inrange(TObj *o)
     return 0;
 }
 
+/* The Koma pig walks towards the player. */
 void komaPigWalk(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

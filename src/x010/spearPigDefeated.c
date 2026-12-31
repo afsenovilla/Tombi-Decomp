@@ -7,6 +7,7 @@ extern void *D_80132320[];
 extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
+/* The defeated spear pig flies off the screen. */
 void spearPigDefeated(TObj *o)
 {
     switch (o->state) {

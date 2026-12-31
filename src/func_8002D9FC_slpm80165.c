@@ -22,6 +22,8 @@ extern M2 D_800A5DE2_st[];
 extern void ObjListPush_1F800220(S *);
 extern void ObjFree(S *);
 extern unsigned char D_8009A7F3;
+
+/* Handler of an information message: keeps it on screen for its time and frees its characters. */
 void func_8002D9FC(S *o)
 {
     int i;

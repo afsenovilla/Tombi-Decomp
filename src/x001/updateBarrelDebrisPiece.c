@@ -18,9 +18,10 @@ static void *D_8013E6E4[7] = {
 extern char MOVE_TABLE_1[];
 extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern int FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a piece of a broken barrel. */
 void updateBarrelDebrisPiece(TObj *o)
 {
     unsigned char k;

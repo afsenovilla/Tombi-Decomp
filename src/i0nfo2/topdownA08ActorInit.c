@@ -2,12 +2,13 @@
 // MATCHING 800f16bc 516
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 extern unsigned char D_8009CF01[];
 extern int SPR_DATA[];
 typedef struct { unsigned char b0, b1, b2, b3; unsigned short w1e; short spad; void **anims; } EntE58;
 extern EntE58 TOPDOWN_A08_ACTOR_DEFS[];
 
+/* Sets up a character of Baccus Lake: box, graphics and animation. */
 void topdownA08ActorInit(TObj *o)
 {
     o->box0 = TOPDOWN_A08_ACTOR_DEFS[o->subtype].b0;

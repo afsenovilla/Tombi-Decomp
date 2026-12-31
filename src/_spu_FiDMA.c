@@ -1,6 +1,6 @@
 // FUNC 80075160 208 MAIN0
 // MATCHING 80075160 208
-// Portado de psx_tomba (psyq/libspu/spu.c, _spu_FiDMA); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/spu.c, _spu_FiDMA); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/stdarg.h"
@@ -46,6 +46,7 @@ int _spu_init(int bHot);
 
 void _spu_writeByIO(unsigned char* addr, u_long size);
 
+/* Psy-Q libspu: interrupt handler of the end of a sound transfer. */
 void _spu_FiDMA(void) {
     u32 i;
 

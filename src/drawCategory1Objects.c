@@ -9,6 +9,8 @@ extern unsigned short ONSCREEN_OBJECT_COUNT;
 extern O **ONSCREEN_OBJECT_LIST_SAVED, **ONSCREEN_OBJECT_LIST;
 extern void FUN_80051088(O *), FUN_800532fc(O *), FUN_80054868(O *), FUN_80057470(O *);
 
+/* Draws the visible category 1 objects (the player's weapons). While the picture is frozen it repeats the
+ * last list. */
 void FUN_80050ea4(void)
 {
     int n;
@@ -51,6 +53,8 @@ extern unsigned short ONSCREEN_OBJECT_COUNT;
 extern O **ONSCREEN_OBJECT_LIST_SAVED, **ONSCREEN_OBJECT_LIST;
 extern void drawWeaponObject(O *), drawObjectSpriteRotated(O *), drawObjectSprtTinted(O *), drawObjectModelRotated(O *);
 
+/* Draws the visible category 1 objects (the player's weapons). While the picture is frozen it repeats the
+ * last list. */
 void drawCategory1Objects(void)
 {
     int n;

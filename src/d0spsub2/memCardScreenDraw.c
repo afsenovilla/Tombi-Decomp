@@ -32,6 +32,7 @@ extern void memCardDrawNumber2(int n, short x, short y, int force);
 extern void memCardDrawFileLocation(int tbl, int idx, short x, short y);
 extern void memCardDrawScrollArrow(int n, short x, short y);
 
+/* Draws the save or load screen. */
 void memCardScreenDraw(void)
 {
     Menu *m;
@@ -185,6 +186,7 @@ extern void memCardDrawNumber2(int n, short x, short y, int force);
 extern void memCardDrawFileLocation(int tbl, int idx, short x, short y);
 extern void memCardDrawScrollArrow(int n, short x, short y);
 
+/* Draws the save or load screen. */
 void memCardScreenDraw(void)
 {
     Menu *m;

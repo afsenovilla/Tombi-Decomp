@@ -10,13 +10,14 @@ extern unsigned char D_800A4553[];
 extern short D_800A45AC[];
 extern int CAMERA_TARGET_H_FIX, CAMERA_TARGET_Y_FIX;
 extern int ObjCullRegister(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern short probeWallAt(TObj *, short, short, short);
 extern void setAreaFlagBit(int);
 extern void playSFXWithPitchSlide(int, int, int, int);
-extern void FUN_8001e560(int, int);
-extern void FUN_800189b8(TObj *);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void FUN_800189b8(TObj *); /* freeObjectByLayer */
 
+/* Handler of a rolling boulder: is pushed, rolls and stays where it falls. */
 void updateRollingBoulder(TObj *o)
 {
     unsigned char t = o->b04;

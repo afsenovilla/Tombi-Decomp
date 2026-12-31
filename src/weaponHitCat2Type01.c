@@ -1,10 +1,11 @@
 // FUNC 80125aac 368 X000
 // MATCHING 80125aac 368
 #include "TOBJ.H"
-extern short FUN_8004461c(TObj *a, TObj *b);
+extern short FUN_8004461c(TObj *a, TObj *b); /* boxesOverlapSigned */
 extern void spawnImpactEffect(int a, int b, int c, int d);
 extern short LIST_COUNTER;
 
+/* Handles a weapon hitting a category 2 type 1 object: the weapon bounces with an impact effect. */
 void weaponHitCat2Type01(TObj *o, TObj *p)
 {
     if (FUN_8004461c(o, p) == -1)

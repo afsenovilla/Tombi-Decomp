@@ -2,7 +2,7 @@
 // MATCHING 800edf28 536
 #include "TOBJ.H"
 #include "raw7.h"
-extern int func_8002DC50(int a, int b, int x, int y);
+extern int func_8002DC50(int a, int b, int x, int y); /* showMessageBox */
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
 extern unsigned char GAME_PLAYER_MODE;
@@ -15,6 +15,7 @@ extern unsigned char D_800A60A3;
 extern unsigned char D_800A60F8;
 extern short TUNNEL_TALK_SPOT_DEFS[][4];
 
+/* Shows the spot's message when the player talks to it facing up. */
 void tunnelTalkSpotStep(TObj *o)
 {
     TObj *p;

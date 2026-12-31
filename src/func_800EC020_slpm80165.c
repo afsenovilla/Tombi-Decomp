@@ -8,6 +8,7 @@ extern TObj *PLAYER_EXT;
 extern void func_800EDA04(TObj *);
 extern void func_80020554(TObj *);
 
+/* Changes the player's animation only if it is not the one already playing. */
 void func_800EC020(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;

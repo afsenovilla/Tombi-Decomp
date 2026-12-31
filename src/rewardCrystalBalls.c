@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: a crystal ball. The third one completes the "Lost and Found" set. */
 void rewardCrystalBalls(GameObject* arg0)
 {
     switch (GAME.event[EVENT_LOSTANDFOUND]) {

@@ -25,6 +25,8 @@ extern void func_800510EC_slps01144(void), func_80050F84_slps01144(void), func_8
 
 extern void func_80052BA8(TO *);
 
+/* Per-frame collision pass: sets the player's box and tests objects, player and weapons against each
+ * other. */
 void func_80052CF0(void)
 {
     unsigned short *t;
@@ -98,6 +100,7 @@ extern void func_8011E514(void), collideCat2Type7WithCat5Type0B(void), collideCa
 extern void collidePlayerWithCat4Objects(TO *), collidePlayerWithCat5Object(TO *, unsigned char *), collidePlayerWithCat2Objects(TO *), collideArea0Section2Slope(TO *);
 extern void collideWeaponsWithCat2Objects(void), collideWeaponsWithCat5Objects(void), collideWeaponsWithCat4Objects(void), collideCat5WithCat4Objects(void);
 
+/* Runs the collisions of the player with the objects of one category. */
 static __inline__ void collide(TO *p)
 {
     unsigned char **q;
@@ -113,6 +116,8 @@ static __inline__ void collide(TO *p)
     }
 }
 
+/* Per-frame collision pass: sets the player's box and tests objects, player and weapons against each
+ * other. */
 void processObjectCollisions(void)
 {
     unsigned short *t;

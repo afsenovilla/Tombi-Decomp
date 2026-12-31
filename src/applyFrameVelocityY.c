@@ -10,6 +10,7 @@ typedef struct O {
     unsigned short fr;
 } O;
 
+/* Moves the object vertically by the movement table entry of its current frame. */
 void applyFrameVelocityY(O *o)
 {
     E *e = o->tab + o->fr;

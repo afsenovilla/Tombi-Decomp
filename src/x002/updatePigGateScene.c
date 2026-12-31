@@ -5,6 +5,7 @@ extern void spawnPigGateSceneNpcs(TObj *);
 extern void stepPigGateScene(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scene of the Evil Pig gate. */
 void updatePigGateScene(TObj *o)
 {
     switch (o->b04) {

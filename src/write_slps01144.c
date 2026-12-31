@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* BIOS call: writes to an open file. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl write\n.type write,@function\nwrite:\n"
 "	addiu	$10,$0,176\n"

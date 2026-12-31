@@ -16,6 +16,7 @@ extern void *D_8012EA40[];
 extern unsigned char RED_FLOWER_RAND_TABLE[];
 extern char MOVE_TABLE_1[];
 
+/* Checks if the object has reached the ground. */
 static __inline__ short ground(TObj *o)
 {
     if (o->b69 == 1) {
@@ -29,6 +30,7 @@ static __inline__ short ground(TObj *o)
     return 0;
 }
 
+/* The red flower turns to the player with a sound. */
 void redFlowerTurnToPlayer(TObj *o)
 {
     short *p = &o->wb4;

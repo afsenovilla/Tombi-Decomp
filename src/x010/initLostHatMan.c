@@ -15,6 +15,7 @@ extern int SPR_DATA[];
 extern void AnimJump(TObj *, int);
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the man who lost his hat. */
 void initLostHatMan(TObj *o)
 {
     o->box0 = LOST_HAT_MAN_DEFS[o->subtype].b0;

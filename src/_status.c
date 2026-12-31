@@ -1,6 +1,6 @@
 // FUNC 80060870 24 MAIN0
 // MATCHING 80060870 24
-// Portado de psx_tomba (psyq/libgpu/sys.c, _status); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _status); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -442,6 +442,7 @@ u_long get_tw(RECT* rect);
 
 u_long get_dx(DISPENV* env);
 
+/* Psy-Q libgpu: reads the status of the GPU. */
 int _status(void)
 {
     return *GPU_STATUS;

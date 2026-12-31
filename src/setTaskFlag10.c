@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Sets bit 4 of a task's status. */
 void setTaskFlag10(s32 id)
 {
     u16* p;

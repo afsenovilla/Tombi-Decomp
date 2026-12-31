@@ -8,10 +8,11 @@ extern char D_8012B27C[];
 extern int ObjCullRegister(TObj *);
 extern void apBoxOpenStep(TObj *);
 extern void stepApBoxEvent(TObj *);
-extern void func_8011C494(TObj *);
+extern void func_8011C494(TObj *); /* a00ApBox100kOpenAnim */
 extern void spawnItemFromEntry(char *d, Fix16 *pos, int a, int b, TObj *o);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the box of area 9 that opens with enough adventure points. */
 void updateApBox(TObj *o)
 {
     Fix16 v[3];

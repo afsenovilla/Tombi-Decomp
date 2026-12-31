@@ -6,6 +6,7 @@ extern int cullObjectToDrawListMargin(TObj *o, int x);
 extern short getRopeChainLinkAngle(unsigned char n);
 extern void freeObjectLayer8(TObj *o);
 
+/* Handler of the model of a link, which turns with the rope. */
 void updateRopeChainLinkModel(TObj *o)
 {
     short a;

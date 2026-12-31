@@ -47,6 +47,7 @@ extern void SetSemiTrans(PolyFT4 *, int);
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Checks if any part of it is on the screen. */
 static __inline__ int onscreen(PolyFT4 *p)
 {
     if (p->y0 < 0xf1 || p->y1 < 0xf1 || p->y2 < 0xf1 || p->y3 < 0xf1) {
@@ -56,6 +57,7 @@ static __inline__ int onscreen(PolyFT4 *p)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned long e)
 {
     d = ((signed char)d + c) << 2;
@@ -70,6 +72,7 @@ static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned lo
     return 0;
 }
 
+/* Draws the object as one textured quad whose four corners are given in 3D. */
 void drawObjectSpriteQuad(TObj *o)
 {
     PolyFT4 *p;
@@ -165,6 +168,7 @@ extern void SetSemiTrans(PolyFT4 *, int);
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Checks if any part of it is on the screen. */
 static __inline__ int onscreen(PolyFT4 *p)
 {
     if (p->y0 < 0xf1 || p->y1 < 0xf1 || p->y2 < 0xf1 || p->y3 < 0xf1) {
@@ -174,6 +178,7 @@ static __inline__ int onscreen(PolyFT4 *p)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned long e)
 {
     d = ((signed char)d + c) << 2;
@@ -188,6 +193,7 @@ static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned lo
     return 0;
 }
 
+/* Draws the object as one textured quad whose four corners are given in 3D. */
 void drawObjectSpriteQuad(TObj *o)
 {
     PolyFT4 *p;
@@ -282,6 +288,7 @@ extern void SetSemiTrans(PolyFT4 *, int);
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Checks if any part of it is on the screen. */
 static __inline__ int onscreen(PolyFT4 *p)
 {
     if (p->y0 < 0xe0 || p->y1 < 0xe0 || p->y2 < 0xe0 || p->y3 < 0xe0) {
@@ -291,6 +298,7 @@ static __inline__ int onscreen(PolyFT4 *p)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned long e)
 {
     d = ((signed char)d + c) << 2;
@@ -305,6 +313,7 @@ static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned lo
     return 0;
 }
 
+/* Draws the object as one textured quad whose four corners are given in 3D. */
 void drawObjectSpriteQuad(TObj *o)
 {
     PolyFT4 *p;
@@ -398,6 +407,7 @@ extern void SetSemiTrans(PolyFT4 *, int);
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Checks if any part of it is on the screen. */
 static __inline__ int onscreen(PolyFT4 *p)
 {
     if (p->y0 < 0x100 || p->y1 < 0x100 || p->y2 < 0x100 || p->y3 < 0x100) {
@@ -407,6 +417,7 @@ static __inline__ int onscreen(PolyFT4 *p)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned long e)
 {
     d = ((signed char)d + c) << 2;
@@ -421,6 +432,7 @@ static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned lo
     return 0;
 }
 
+/* Draws the object as one textured quad whose four corners are given in 3D. */
 void drawObjectSpriteQuad(TObj *o)
 {
     PolyFT4 *p;

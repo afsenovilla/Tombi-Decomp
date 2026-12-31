@@ -4,6 +4,7 @@
 #include "gvars.h"
 #include "player.h"
 
+/* Checks if the player can start the scene: on the ground, not hurt and not busy. */
 static __inline__ short chk(void)
 {
     if (GVARS.playerLanded == 0) return 0;
@@ -14,6 +15,7 @@ static __inline__ short chk(void)
     return 1;
 }
 
+/* Checks if the player stands at the place that starts something. */
 int checkPlayerWalkInTrigger(void)
 {
     return chk();

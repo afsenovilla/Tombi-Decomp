@@ -12,6 +12,7 @@ extern signed char D_800A7BE1;
 extern unsigned short D_800A7BE4[], D_800A7BE6[], D_800A7BE8[], D_800A7BEA[];
 extern unsigned short D_800FFD20[][4];
 
+/* Checks the player against the characters and objects of the room. */
 void func_800EF274(void)
 {
     unsigned short *p;

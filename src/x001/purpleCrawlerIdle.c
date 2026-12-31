@@ -7,12 +7,13 @@ extern unsigned char PURPLE_CRAWLER_IDLE_RAND_TABLE[], PURPLE_CRAWLER_RAND_TABLE
 extern char D_80077CE8[];
 extern void *D_8013FCB0[], *D_8013FCB8[];
 extern short COLLISION_HIT_HEIGHT, COLLISION_HIT_SURFACE;
-extern unsigned int FUN_8001f9e0(void);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern unsigned int FUN_8001f9e0(void); /* Rand */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void applyFrameVelocityY(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* The purple crawler rests for a while. */
 void purpleCrawlerIdle(TObj *o)
 {
     short t;

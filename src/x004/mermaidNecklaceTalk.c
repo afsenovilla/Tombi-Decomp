@@ -12,6 +12,7 @@ extern AT MERMAID_DEFS_ANIMS[];
 extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* The mermaid asks for the necklace that is in the waterfall and gives an item. */
 void func_801268A4(TObj *o)
 {
     V6 v;
@@ -73,6 +74,7 @@ extern AT MERMAID_DEFS_ANIMS[];
 extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* The mermaid asks for the necklace that is in the waterfall and gives an item. */
 void mermaidNecklaceTalk(TObj *o)
 {
     V6 v;

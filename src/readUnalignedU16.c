@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Reads a 16-bit value from any address, aligned or not. */
 u16 readUnalignedU16(u8* src)
 {
     u8  buf[2];

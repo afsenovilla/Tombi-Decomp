@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
 
+/* Creates a shot of the Evil Pig of Baccus Village above the screen. */
 int spawnBaccusVillagePigShot(TObj *o)
 {
     TObj *n = allocObjectLayer2();

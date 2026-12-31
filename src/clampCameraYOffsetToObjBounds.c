@@ -6,6 +6,7 @@
 typedef struct O { char p0[0x30]; short h30; short h32; } O;
 extern short VIEW_CAMERA_Y[];
 
+/* Keeps the camera's vertical offset inside the object's scroll limits. No caller found. */
 void clampCameraYOffsetToObjBounds(O *o)
 {
     if (VIEW_CAMERA_Y[0] + VIEW_CAMERA_Y[-6] < o->h30)
@@ -17,6 +18,7 @@ void clampCameraYOffsetToObjBounds(O *o)
 typedef struct O { char p0[0x30]; short h30; short h32; } O;
 extern short VIEW_CAMERA_Y[];
 
+/* Keeps the camera's vertical offset inside the object's scroll limits. No caller found. */
 void clampCameraYOffsetToObjBounds(O *o)
 {
     if (VIEW_CAMERA_Y[0] + VIEW_CAMERA_Y[-6] < o->h30)

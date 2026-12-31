@@ -14,6 +14,8 @@ extern void ObjSetFacingToPlayer(TObj *);
 extern int showMessageBoxDirect(int, int, Fix16 *);
 extern void setEventStarted(int, int, int);
 
+/* The parrot complains about being bitten and tells that the noble tree is weak because of the accordion
+ * rocks. */
 void nobleTreeBiteTalk(TObj *o)
 {
 

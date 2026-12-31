@@ -7,6 +7,7 @@
 #include "game.h"
 
 
+/* Stops a task and releases its thread. */
 void closeTask(s32 id)
 {
     s32  off;

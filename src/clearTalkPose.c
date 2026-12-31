@@ -7,6 +7,8 @@ void playerSetAnim(unsigned char *p, int a, int b);
 void func_800E8A98(unsigned char *p, int a, int b);
 void func_800E96E8(unsigned char *p, int a, int b);
 void func_800E940C(unsigned char *p, int a, int b);
+
+/* Ends the player's talking pose and restores the animation of the player object in use. */
 void clearTalkPose(void)
 {
     unsigned char *p = &PLAYER.obj.type;

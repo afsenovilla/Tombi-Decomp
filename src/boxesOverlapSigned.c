@@ -9,6 +9,7 @@ typedef struct {
     char p2[0x6c - 0x48]; unsigned short s6c; short s6e; unsigned short s70; short s72;
 } TO;
 
+/* Tests whether two objects' boxes overlap. Returns 1, or -1 for no contact. */
 int boxesOverlapSigned(TO *a, TO *b)
 {
     if ((unsigned short)(a->h44->s2 - b->h44->s2 + 0x2d) >= 0x5b)

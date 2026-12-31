@@ -7,6 +7,7 @@ typedef struct { TObj o; char pad[0x24]; TObj *e4; } TObjX;
 extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Contact of the player with a Koma pig in area 0: the player jumps on it and bites it, or is hurt. */
 void komaPigContact(TObj *o, TObj *e)
 {
     short r;

@@ -22,6 +22,7 @@ extern char D_8009BDA8[];
 #define DEV_TABLE (*(DevEntry**)0x150)
 #define DEV_SIZE (*(u32*)0x154)
 
+/* Looks for the entry of a device in the BIOS table. */
 static inline s32 hook_find(void)
 {
     DevEntry* dev;
@@ -45,6 +46,8 @@ static inline s32 hook_find(void)
 
 s32 psyq_8005bc10();
 
+/* Psy-Q libapi: firstfile with a workaround: replaces the device's own function for one call, so that a
+ * file handle of 0 is not lost. */
 s32 psyq_8005ba74(signed char* name, void* entry)
 {
     DevEntry* dev;

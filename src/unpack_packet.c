@@ -1,6 +1,6 @@
 // FUNC 800622fc 4480 MAIN0
 // MATCHING 800622fc 4480
-// Portado de psx_tomba (psyq/libgpu/tmd.c, unpack_packet); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/tmd.c, unpack_packet); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -47,6 +47,7 @@ s32 get_tim_addr(u32* timaddr, TIM_IMAGE* img);
 
 u_long get_tmd_addr( TMD* tmd, int objid, u_long** t_prim, u_long** v_ofs, u_long** n_ofs);
 
+/* Psy-Q libgpu: converts a primitive of a TMD model to a common format. */
 s32 unpack_packet(PACKET* arg0, TMD_PRIM* arg1) {
     s32 temp_v0;
     u32 temp_v1;

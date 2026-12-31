@@ -19,13 +19,14 @@ extern unsigned short D_8013C8E8[];
 extern char MOVE_TABLE_1[];
 extern void spawnItemNotification(int, int);
 extern short probeWallAt(TObj *, short, short, short);
-extern TObj *FUN_80018448(void);
-extern short FUN_8001fddc(short, int);
-extern short FUN_8001fdac(short, int);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern short FUN_8001fddc(short, int); /* MulCos */
+extern short FUN_8001fdac(short, int); /* MulNegSinScaled */
 extern short TileCollideAt(TObj *o, short x, short y);
 extern void spawnGroundDebris(short, int, int, int);
 extern void applyFrameVelocityY(TObj *);
 
+/* Checks if the object that falls has reached the ground. */
 static __inline__ int land2(TObj *o)
 {
     short t;
@@ -55,6 +56,7 @@ static __inline__ int land2(TObj *o)
     return 0;
 }
 
+/* Second way in which the thrown Koma pig flies, rolls and gives its prize. */
 void komaPigGrabbedB(TObj *o)
 {
     Sub *s = (Sub *)&o->wb4;

@@ -2,10 +2,11 @@
 // MATCHING 80117d94 692
 #include "TOBJ.H"
 typedef struct { short x, y, z, pad; } E8;
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 
 #define E(i) (((E8 *)&o->wb4)[i])
 
+/* A piece of the ring of light that opens when the Evil Pig appears. */
 void evilPigEffectSubtype1Step(TObj *o)
 {
     E8 *p0 = &E(0);

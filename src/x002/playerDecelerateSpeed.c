@@ -5,6 +5,7 @@ extern T74 PLAYER_DECEL_PARAMS[];
 extern unsigned char GAME_EQUIPPED_PANTS, DAT_8009c990, DAT_8009cf06, DAT_8009d006;
 typedef struct { char pad[0xb2]; unsigned short wb2; char pad2[0xc1 - 0xb4]; unsigned char bc1; } P;
 
+/* Body of the function, kept as an inline function so that the compiled code matches. */
 static __inline__ void body(P *o)
 {
     short i;
@@ -41,6 +42,7 @@ static __inline__ void body(P *o)
         o->wb2 = w + PLAYER_DECEL_PARAMS[i].b[3];
 }
 
+/* Slows the player down by the friction of the current outfit and floor. */
 void playerDecelerateSpeed(P *o)
 {
     body(o);

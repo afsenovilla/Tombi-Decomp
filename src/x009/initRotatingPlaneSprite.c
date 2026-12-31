@@ -11,6 +11,7 @@ extern void AnimLoadDuration(TObj *);
 extern void rotatingPlaneSpriteSetQuad(TObj *);
 extern TObj *ObjAlloc(void);
 
+/* Sets up the sprite that stands on the turning platform. */
 void initRotatingPlaneSprite(TObj *o)
 {
     TObj *e;

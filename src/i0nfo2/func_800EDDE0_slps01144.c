@@ -23,6 +23,7 @@ extern U16S D_800A61B0, D_800A61B2, D_800A61B4, D_800A61B6;
 typedef struct { u16 x, y, u, v, w, h; } Ent8D0;
 extern Ent8D0 D_800FFDFC[];
 
+/* Draws the map in five sprites, by scroll and brightness. */
 void func_800EDDE0(TObj *o)
 {
     short x, y, i;

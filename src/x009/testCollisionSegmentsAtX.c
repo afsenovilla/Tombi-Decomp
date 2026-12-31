@@ -6,6 +6,7 @@
 extern char *getCollisionColumnPtr(short, unsigned char);
 extern short testCollisionSegmentList(TObj *, short, short);
 
+/* Gets the collision column at an X position and tests its segments against the object. */
 short testCollisionSegmentsAtX(TObj *o, short x, short y, unsigned char k)
 {
     (*(char **)&SPAD.p278) = getCollisionColumnPtr(x, k);

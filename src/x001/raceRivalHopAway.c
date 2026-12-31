@@ -6,6 +6,7 @@ extern void *D_8013E74C[];
 extern void AnimLoadDuration(TObj *o);
 extern short TileCollideAt(TObj *o, short x, short y);
 
+/* The race rival leaves hopping. */
 void raceRivalHopAway(TObj *o)
 {
     switch (o->state) {

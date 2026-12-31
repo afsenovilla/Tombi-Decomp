@@ -19,6 +19,7 @@ extern int komaPigCheckLanded(TObj *);
 extern int komaPigCheckWall(TObj *);
 extern int AnimAdvanceWithBox(TObj *);
 
+/* Sets the collision box for an animation, from its table. */
 static __inline__ void SETBOX(TObj *o, int idx)
 {
     unsigned char *b = KOMA_PIG_ANIM_BOXES + idx * 4;
@@ -28,6 +29,7 @@ static __inline__ void SETBOX(TObj *o, int idx)
     o->box3 = b[1];
 }
 
+/* The Koma pig jumps. */
 void komaPigJump(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

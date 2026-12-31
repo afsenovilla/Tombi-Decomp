@@ -1,10 +1,11 @@
 // FUNC 800e8ebc 180 I0NFO3
 // MATCHING 800e8ebc 180
 #include "TOBJ.H"
-extern void func_80018838(TObj *o);
-extern void func_800202B4(TObj *o);
+extern void func_80018838(TObj *o); /* ObjFreeDup */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern unsigned char D_8009CE34, D_800A60A3;
 
+/* Handler of an object that is there only until event 0x90 starts. */
 void tunnelEvent90BlockHandler(TObj *o)
 {
     switch (o->b04) {

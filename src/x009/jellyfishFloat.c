@@ -13,6 +13,7 @@ extern void AnimLoadDuration(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int blocked(TObj *o)
 {
     int d;
@@ -27,6 +28,7 @@ static __inline__ int blocked(TObj *o)
     }
 }
 
+/* The jellyfish floats towards the player's side. */
 void jellyfishFloat(TObj *o)
 {
     P a, b;

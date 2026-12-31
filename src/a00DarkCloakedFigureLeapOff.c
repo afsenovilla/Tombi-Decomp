@@ -10,6 +10,7 @@ extern void FUN_8001fe6c();
 extern void FUN_8001fec0();
 extern short FUN_8005e420();
 
+/* Step of the dark cloaked figure: leaps away until it is off the screen. */
 void a00DarkCloakedFigureLeapOff(TObj *o)
 {
     switch (o->state) {
@@ -47,6 +48,7 @@ extern void FUN_8001fe6c();
 extern void FUN_8001fec0();
 extern short FUN_8005e420();
 
+/* Step of the dark cloaked figure: leaps away until it is off the screen. */
 void a00DarkCloakedFigureLeapOff(TObj *o)
 {
     switch (o->state) {

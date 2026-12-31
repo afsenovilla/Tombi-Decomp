@@ -3,10 +3,11 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern void *D_8012E9F0[];
-extern short FUN_8005e420(int, int);
-extern int FUN_800202b4(TObj *);
+extern short FUN_8005e420(int, int); /* GetClut */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a small piece that floats down in the air, probably a petal. */
 void updateDriftingPetal(TObj *o)
 {
     switch (o->b04) {

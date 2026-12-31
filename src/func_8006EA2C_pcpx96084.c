@@ -10,6 +10,7 @@ extern Q8006EA2C D_800A7FF8[];
 extern unsigned short D_800F5044, D_800F5046, D_800F5048, D_800F504A;
 extern void func_8006E768(void);
 
+/* Sets the collision box of the player by their animation. */
 static __inline__ void loadQuad(void)
 {
     unsigned short *p = &D_800A7FF8[D_800F4FFC[1]].a;
@@ -19,6 +20,7 @@ static __inline__ void loadQuad(void)
     D_800F504A = *(volatile unsigned short *)(p + 1);
 }
 
+/* Sets the collision box of the player by their animation. */
 void func_8006EA2C_pcpx96084(void)
 {
     switch (D_800F4FDA) {

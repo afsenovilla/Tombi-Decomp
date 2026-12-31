@@ -8,6 +8,7 @@ extern G *SCRIPT_CTX;
 extern Q *SCRIPT_OBJECTS[];
 extern signed char GAME_PLAYER_MODE;
 
+/* Script opcode: sets the brightness (+0x6B) of an object. */
 void scriptOpSetObjField6B(void)
 {
     register G *g asm("$6") = SCRIPT_CTX;

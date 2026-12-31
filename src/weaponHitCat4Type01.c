@@ -8,6 +8,8 @@ extern int FUN_800428c0(int, int);
 
 extern void func_80020054(int, int, int, int);
 extern void func_8001E3D8(int);
+
+/* Handles a weapon hitting a category 4 type 1 object, which reacts by the part that was hit. */
 void weaponHitCat4Type01(char *a, char *b)
 {
     char *t;
@@ -29,6 +31,7 @@ void weaponHitCat4Type01(char *a, char *b)
 extern short boxesOverlapSideB();
 extern int FUN_800428c0(int, int);
 
+/* Handles a weapon hitting a category 4 type 1 object, which reacts by the part that was hit. */
 void weaponHitCat4Type01(char *a, char *b)
 {
     char *t;

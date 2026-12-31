@@ -18,6 +18,8 @@ extern int ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 
 extern unsigned short D_8009E50A;
+
+/* Handler of a streak of wind that crosses the screen. */
 void updateWindStreak(TObj *o)
 {
     switch (o->b04) {
@@ -90,6 +92,7 @@ extern void windStreakRespawn(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of a streak of wind that crosses the screen. */
 void updateWindStreak(TObj *o)
 {
     switch (o->b04) {

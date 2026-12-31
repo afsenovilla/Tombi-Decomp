@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned char D_8009CFA8;
 
+/* Changes a scenery sprite of Stonetown by the state of its event. No caller found. */
 void topdownA16SceneryApplyState(TObj *o)
 {
     switch (D_8009CFA8) {

@@ -13,6 +13,7 @@ extern long *FUN_80022c80(long *, unsigned long *);
 extern long *FUN_80022ea8(long *, unsigned long *);
 extern long *func_80023084(long *, unsigned long *);
 
+/* Draws a whole model of area 9, one kind of polygon after another. */
 void func_80120280(long *f, unsigned long *ot)
 {
     f = func_8011F96C(f, ot);
@@ -35,6 +36,7 @@ extern long *modelDrawF4Lit(long *, unsigned long *);
 extern long *modelDrawG3Lit(long *, unsigned long *);
 extern long *modelDrawG4Lit(long *, unsigned long *);
 
+/* Draws a whole model of area 9, one kind of polygon after another. */
 void func_8002493C(long *f, unsigned long *ot)
 {
     f = drawArea9ModelFT3(f, ot);
@@ -57,6 +59,7 @@ extern long *modelDrawF4Lit(long *, long *, unsigned long *);
 extern long *modelDrawG3Lit(long *, long *, unsigned long *);
 extern long *modelDrawG4Lit(long *, long *, unsigned long *);
 
+/* Draws a whole model of area 9, one kind of polygon after another. */
 void drawArea9SectionModel(long *f, unsigned long *ot)
 {
     f = drawArea9ModelFT3(f, ot);

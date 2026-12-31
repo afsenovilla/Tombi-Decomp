@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Stores the result of a comparison: 0 equal, 1 less, 2 greater. */
 void scriptSetCompareFlag(s32 arg0)
 {
     ScriptContext* p = SCRIPT_CTX;

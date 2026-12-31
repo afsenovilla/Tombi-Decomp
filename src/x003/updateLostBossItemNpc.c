@@ -10,6 +10,7 @@ extern int ObjCullRegister(TObj *);
 extern void lostBossItemNpcTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the character who has lost something of his boss. */
 void updateLostBossItemNpc(TObj *o)
 {
     switch (o->b04) {

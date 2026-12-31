@@ -41,6 +41,7 @@ void SpuVmKeyOnNow(u8 vagCount, u16 arg2);
 
 void SpuVmDoAllocate(void);
 
+/* Psy-Q libsnd voice manager: starts the noise on a voice. */
 void vmNoiseOn(u8 arg0) {
     struct SeqStruct* score =
         &_ss_score[_svm_cur.field_16_vag_idx & 0xFF]

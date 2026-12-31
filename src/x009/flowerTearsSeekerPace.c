@@ -8,6 +8,7 @@ extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 
+/* The character who looks for the flower tears walks to and fro. */
 void flowerTearsSeekerPace(TObj *o)
 {
     switch (o->state) {

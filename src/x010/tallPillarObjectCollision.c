@@ -5,6 +5,7 @@
 extern unsigned short TALL_PILLAR_HEIGHT_PROFILE[];
 extern int resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of a weapon or thrown object with a tall pillar. */
 void tallPillarObjectCollision(TObj *a, TObj *b)
 {
     short dz, k, n;

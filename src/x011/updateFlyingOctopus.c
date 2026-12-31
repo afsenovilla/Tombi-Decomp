@@ -8,6 +8,8 @@ extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void flyingOctopusMove(TObj *);
 extern void freeObjectLayer2(TObj *);
+
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *p)
 {
     p->d3c = ((int*)&SPAD.i2f0)[0];
@@ -15,6 +17,8 @@ static __inline__ void setanim(TObj *p)
     p->anim = D_8011C420;
     AnimLoadDuration(p);
 }
+
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *p, short a, short b, short c, short d)
 {
     p->box0 = a;
@@ -23,6 +27,7 @@ static __inline__ void setbox(TObj *p, short a, short b, short c, short d)
     p->box3 = d;
 }
 
+/* Handler of the pink flying octopus. */
 void updateFlyingOctopus(TObj *o)
 {
     switch (o->b04) {

@@ -20,6 +20,8 @@ extern int PCY32_;
 typedef struct { char p[0x4c]; short w4c, w4e; } SC;
 extern SC *TC_;
 asm(".set TC_,0x1f8001d4");
+
+/* Gets the address of a scratchpad variable, as the original compiler did. */
 static __inline__ short *qsp(void) { short *q; asm("lui %0,0x1f80\n\taddiu %0,%0,242" : "=r"(q)); return q; }
 asm(".set PX_,0x1f80016a");
 asm(".set PY_,0x1f80016e");
@@ -53,6 +55,7 @@ extern void func_80020E38(void *);
 extern void func_8001C988(int, int);
 extern void func_8002B1E0(O *);
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void func_80115C64_slps01144(O *o)
 {
     switch (o->step) {

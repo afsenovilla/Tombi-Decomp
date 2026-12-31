@@ -11,6 +11,7 @@ extern unsigned char D_8009E50C;
 
 #define PX (*(short*)((char*)&SPAD.i174 + 2))
 
+/* Fills the list of scenery models that are visible around the camera in area 10. */
 void func_80115DB8_slps01144(Q *q, unsigned char *base)
 {
     short lo, hi, a, b, i; int t, u;

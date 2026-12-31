@@ -14,6 +14,7 @@ extern void flyingBugAccelerate(TObj *);
 
 #define ANIMS(o) (*(void ***)((char *)(o) + 0xa8))
 
+/* Moves the object by an angle and a speed. */
 static __inline__ void mv(TObj *o)
 {
     int i = o->d38;
@@ -25,6 +26,7 @@ static __inline__ void mv(TObj *o)
     o->y.raw += (short)(sn >> 12) << 8;
 }
 
+/* Turns the insect little by little to its next direction. */
 static __inline__ void turn(TObj *o)
 {
     if (o->subtype == 0 && ((SPAD.s1f8 + SPAD.i198) & 0xf) == 0) {
@@ -44,6 +46,7 @@ static __inline__ void turn(TObj *o)
     }
 }
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     if ((unsigned short)((*(Fix16 **)&PLAYER.obj.d)->p.whole - o->d->p.whole + 0x2d) >= 0x5b) return 0;
@@ -51,6 +54,7 @@ static __inline__ int near(TObj *o)
     return (unsigned short)((*(unsigned short*)&PLAYER.obj.y.p.whole) - o->y.p.whole + 0x50) < 0xa1;
 }
 
+/* The flying bug flies at random. */
 void flyingBugWander(TObj *o)
 {
     switch (o->state) {

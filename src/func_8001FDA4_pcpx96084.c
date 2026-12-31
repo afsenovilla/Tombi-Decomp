@@ -13,6 +13,7 @@ extern void func_80021238(void);
 extern void func_80021300(void);
 
 /* Task state1 (+0x4A): 0 intro, 1 gameplay, 2 game end screen, 3 game over (set by transitionToGameOver). */
+/* Runs the current state of the game: intro, play, final screen or game over. */
 void gameStateDispatcher(void)
 {
     switch (TASK_C->state1) {

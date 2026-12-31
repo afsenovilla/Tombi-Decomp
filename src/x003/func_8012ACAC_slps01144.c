@@ -8,6 +8,7 @@ extern unsigned char D_8009EA05;
 
 extern void treasureChestGuardTalk(TObj *);
 
+/* Runs the conversation with the guard of the millennium treasure chest. */
 void func_8012ACAC_slps01144(TObj *o)
 {
     if (o->b0c != 0x28) return;

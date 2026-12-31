@@ -14,6 +14,7 @@ extern void func_80022F5C_pcpx96084(int, int);
 extern TObj *func_8001A464_pcpx96084(void);
 extern void func_8002598C_pcpx96084(int);
 
+/* Adds to a counter of the game state, probably the adventure points. */
 void func_800217F0_pcpx96084(int i)
 {
     int st;

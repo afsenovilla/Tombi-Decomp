@@ -8,6 +8,7 @@ extern void hauntedMansionPigShotPickPoint(TObj *);
 extern void hauntedMansionPigShotAttack(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the shot of the Evil Pig of the mansion. */
 void updateHauntedMansionPigShot(TObj *o)
 {
     switch (o->b04) {

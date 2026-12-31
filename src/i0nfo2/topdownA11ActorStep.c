@@ -2,8 +2,8 @@
 // MATCHING 800f2994 444
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void topdownA11ActorPatrolVStep(TObj *o);
 extern void topdownA11ActorPatrolHStep(TObj *o);
 extern void topdownA11ActorPatrolDiagStepA(TObj *o);
@@ -12,6 +12,7 @@ extern void topdownA11ActorTalkStep(TObj *o);
 extern unsigned char D_800A60A3;
 extern void **TOPDOWN_A11_ACTOR_ANIMS[][3];
 
+/* Runs a character of Lumberjack Town: patrol of its kind, or conversation when the player touches it. */
 void topdownA11ActorStep(TObj *o)
 {
     switch (o->step) {

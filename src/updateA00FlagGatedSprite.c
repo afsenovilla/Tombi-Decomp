@@ -15,6 +15,7 @@ static void *D_8013B168[5] = {
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
 
+/* Handler of a sprite of area 0 that is there until a story event is complete. */
 void updateA00FlagGatedSprite(TObj *o)
 {
     unsigned char s = o->b04;

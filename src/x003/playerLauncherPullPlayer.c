@@ -8,8 +8,9 @@ extern short D_8007A1F0[], COS_TABLE[];
 extern short D_80078DB4[];
 extern void *D_8013987C[];
 extern void AnimLoadDuration(TObj *);
-extern int func_800205D8(int, int);
+extern int func_800205D8(int, int); /* angleFromDelta */
 
+/* The launcher pulls the player towards itself. */
 void playerLauncherPullPlayer(TObj *o)
 {
     TObj *pl = &PLAYER;

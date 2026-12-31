@@ -7,6 +7,7 @@
 #include "TOBJ.H"
 typedef struct { TObj t; char c0[0x18]; short we8; short wea; } PO;
 
+/* Tells whether the player's hand reaches an object's box, and how it can be grabbed. */
 int func_80056874_slps01144(PO *o, TObj *e)
 {
     short d, ad, dy, t;
@@ -87,6 +88,7 @@ int func_80056874_slps01144(PO *o, TObj *e)
 #include "TOBJ.H"
 typedef struct { TObj t; char c0[0x1c]; short we8; short wea; } PO;
 
+/* Tells whether the player's hand reaches an object's box, and how it can be grabbed. */
 int probeGrabObjectBox(PO *o, TObj *e)
 {
     short d, ad, dy, t;
@@ -166,6 +168,7 @@ int probeGrabObjectBox(PO *o, TObj *e)
 #include "TOBJ.H"
 typedef struct { TObj t; char c0[0x28]; short we8; short wea; } PO;
 
+/* Tells whether the player's hand reaches an object's box, and how it can be grabbed. */
 int probeGrabObjectBox(PO *o, TObj *e)
 {
     short d, ad, dy, t;

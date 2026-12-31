@@ -3,6 +3,7 @@
 extern char *allocObjectLayer2(void);
 extern unsigned char DAT_8009c959;
 
+/* Creates one of the things that spawnGroundDebris drops. */
 void spawnGroundDebrisPiece(int unused, char sub, int x, int y, int z)
 {
     char *p = allocObjectLayer2();

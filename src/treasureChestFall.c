@@ -7,6 +7,7 @@
 extern void func_800202b4(void);
 extern short func_80040278(TObj *o, int a, int b);
 
+/* Treasure chest: falls until it lands. */
 void treasureChestFall(TObj *o)
 {
     func_800202b4();
@@ -31,6 +32,7 @@ void treasureChestFall(TObj *o)
 extern void func_800202b4(void);
 extern short func_80040278(TObj *o, int a, int b);
 
+/* Treasure chest: falls until it lands. */
 void treasureChestFall(TObj *o)
 {
     func_800202b4();

@@ -3,6 +3,8 @@
 #include "scriptctx.h"
 extern unsigned char *SCRIPT_OBJECTS[];
 void func_800EDFB8(unsigned char *a, int b);
+
+/* Script opcode: releases or takes the object linked to a type 0x19 object. No caller found. */
 void scriptOpReleaseType19(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

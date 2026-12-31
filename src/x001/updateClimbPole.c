@@ -16,6 +16,7 @@ extern void AnimLoadDuration(TObj *);
 extern void cullObjectToDrawList(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a pole that the player can climb. */
 void updateClimbPole(TObj *o)
 {
     switch (o->b04) {

@@ -2,11 +2,12 @@
 // MATCHING 801340c4 204
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern unsigned short PLAYER_ANIM_FRAME;
 extern int DAT_1f8002d4[];
 extern void *PTR_DAT_8013b184[];
 
+/* Creates the frog at a position. */
 void spawnFrog(int x, int y, int z)
 {
     TObj *o = allocObjectLayer2();

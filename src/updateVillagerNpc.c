@@ -3,6 +3,8 @@
 #include "gamestate.h"
 extern void FUN_801300b0(void);
 extern void FUN_8012d4ac(void);
+
+/* Handler of the villagers, by area and variant. */
 void updateVillagerNpc(void)
 {
     if (GAME.selectedArea == 3)

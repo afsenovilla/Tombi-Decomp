@@ -26,8 +26,8 @@ extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *o, short x, short y);
-extern void func_8002B920(TObj *);
-extern int func_8012BB18(TObj *);
+extern void func_8002B920(TObj *); /* cloneItemPickupObject */
+extern int func_8012BB18(TObj *); /* AnimAdvanceWithBox */
 
 #define SETANIM(A) { unsigned char *pv; \
     o->anim = (A)[0]; \
@@ -38,6 +38,7 @@ extern int func_8012BB18(TObj *);
     o->box3 = *pv; \
     o->animTimer = ((AH *)o->anim)->w6 & 0x3fff; }
 
+/* Checks if the object that falls has reached the ground. */
 static __inline__ int land2(TObj *o)
 {
     short t;
@@ -67,6 +68,7 @@ static __inline__ int land2(TObj *o)
     return 0;
 }
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ void blk(TObj *o)
 {
     Sub *s = (Sub *)&o->wb4;
@@ -77,6 +79,7 @@ static __inline__ void blk(TObj *o)
     if (probeWallAt(o, o->h->p.whole + s->wb8, o->y.p.whole, 1 - o->animFrame)) o->movetab = 0;
 }
 
+/* The Koma pig is hit: jumps back, falls to the ground and drops its item. */
 void komaPigHit(TObj *o)
 {
     Sub *t = (Sub *)&o->wb4;

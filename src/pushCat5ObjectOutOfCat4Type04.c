@@ -7,6 +7,7 @@
 #endif
 extern short pushObjectOutOfObjectBoxB();
 
+/* Pushes an item out of a category 4 type 4 object. */
 void pushCat5ObjectOutOfCat4Type04(int a, char *p)
 {
     if (*(int *)(p + 0x94) == 0 && pushObjectOutOfObjectBoxB() != 0)

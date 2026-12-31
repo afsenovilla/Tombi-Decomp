@@ -1,9 +1,10 @@
 // FUNC 80118390 316 X014
 // MATCHING 80118390 316
 #include "TOBJ.H"
-extern int FUN_8001f9e0(void);
-extern int FUN_800202b4(TObj *);
+extern int FUN_8001f9e0(void); /* Rand */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 
+/* A small piece that comes out of the effect emitter and moves away. */
 void evilPigEffectSubtype4Step(TObj *o)
 {
     switch (o->step) {

@@ -9,6 +9,7 @@ extern unsigned char **CAT4_OBJECT_LIST_SAVED;
 extern void func_80056874_slps01144(void *, unsigned char *);
 
 /* JP: no object type filter (PAL switches on p[2]) */
+/* Looks for an object the climbing player can grab. */
 int func_80056B58(void *o)
 {
     unsigned char **q = CAT4_OBJECT_LIST_SAVED;
@@ -31,6 +32,7 @@ extern unsigned short CAT4_OBJECT_COUNT_SAVED;
 extern unsigned char **CAT4_OBJECT_LIST_SAVED;
 extern void probeGrabObjectBox(void *, unsigned char *);
 
+/* Looks for an object the climbing player can grab. */
 int probeClimbGrabObject(void *o)
 {
     unsigned char **q = CAT4_OBJECT_LIST_SAVED;

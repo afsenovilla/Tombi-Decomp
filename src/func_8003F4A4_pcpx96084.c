@@ -5,6 +5,7 @@
 extern unsigned char D_800F4FE7;
 extern char *D_800F501C;
 
+/* Sets up an object that is drawn just in front of the player, with a wide flat collision box. */
 void func_8003F4A4_pcpx96084(unsigned char *o)
 {
     if (o[3] == 0) {

@@ -7,6 +7,8 @@
 // Japanese version of PAL x000 801231F4 (playerEventStepSpawnChicks.c): 189 -> 239.
 #include "tobj.h"
 extern void f1(TObj *), f3(TObj *, int), f4(int, int, int), f5(int, int);
+
+/* Event step of the player: plays an animation in which three chicks appear. */
 void playerEventStepSpawnChicks(TObj *o)
 {
     switch (o->state) {
@@ -50,6 +52,8 @@ extern void func_80020554(TObj *);
     }                                                                 \
 }
 extern void f1(TObj *), f4(int, int, int), f5(int, int);
+
+/* Event step of the player: plays an animation in which three chicks appear. */
 void playerEventStepSpawnChicks(TObj *o)
 {
     switch (o->state) {
@@ -81,6 +85,8 @@ void playerEventStepSpawnChicks(TObj *o)
 // Japanese version of PAL x000 801231F4 (playerEventStepSpawnChicks.c): 189 -> 239.
 #include "tobj.h"
 extern void f1(TObj *), f3(TObj *, int), f4(int, int, int), f5(int, int);
+
+/* Event step of the player: plays an animation in which three chicks appear. */
 void playerEventStepSpawnChicks(TObj *o)
 {
     switch (o->state) {
@@ -110,6 +116,8 @@ void playerEventStepSpawnChicks(TObj *o)
 #else
 #include "tobj.h"
 extern void f1(TObj *), f3(TObj *, int), f4(int, int, int), f5(int, int);
+
+/* Event step of the player: plays an animation in which three chicks appear. */
 void playerEventStepSpawnChicks(TObj *o)
 {
     switch (o->state) {

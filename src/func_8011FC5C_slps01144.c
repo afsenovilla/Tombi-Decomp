@@ -10,6 +10,7 @@ typedef struct G { char p[0x16]; short y; } G;
 extern G PLAYER;
 extern int DAT_800a60c4;
 
+/* Moves the platform with the player on it and tilts it by the terrain. */
 void func_8011FC5C(TObj *o)
 {
     int s, t;

@@ -5,6 +5,7 @@
 
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the characters who tell about the puppies, while their event is open. */
 void spawnPuppyRumorNpcs(TObj *o)
 {
     TObj *n, *m;

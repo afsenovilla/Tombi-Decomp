@@ -8,6 +8,7 @@ extern int ObjCullRegister(TObj *);
 extern void cullObjectToDrawListMargin(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a solid object that does not move. */
 void func_8011D824_slps01144(TObj *o)
 {
     switch (o->b04) {

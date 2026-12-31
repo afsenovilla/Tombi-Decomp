@@ -6,6 +6,7 @@ extern TObj *GRABBED_OBJECT;
 extern int rcos(int);
 extern int rsin(int);
 
+/* Places the player on the circle around the object they hold. */
 static __inline__ int orbit(TObj *o, int a)
 {
     o->wb8 = (rcos(a) * (GRABBED_OBJECT->box0 - 12)) >> 12;
@@ -13,6 +14,7 @@ static __inline__ int orbit(TObj *o, int a)
     return a;
 }
 
+/* Places the player who hangs from the seesaw plank, and says when to let go. */
 int seesawPlankSwingPivot(TObj *o)
 {
     TObj *g = GRABBED_OBJECT;

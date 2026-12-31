@@ -4,6 +4,7 @@
 // ASPSX.PCPX_96084 2.34
 #include "TOBJ.H"
 
+/* Puts the player on top of a sloped box. Returns 1 if they landed on it. */
 int landOnSlopedBoxTop(TObj *a, TObj *b)
 {
     unsigned short u5; int u6; int w;

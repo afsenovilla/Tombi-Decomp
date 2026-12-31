@@ -14,6 +14,7 @@ extern int resolveAreaVariant(void);
 extern void queueAreaSectionLists(int a, int b, int c);
 extern void loadAreaSoundBank(void);
 
+/* Loads everything the current area and section need and decides the next play mode. */
 void loadCurrentArea(unsigned short p)
 {
     int u;

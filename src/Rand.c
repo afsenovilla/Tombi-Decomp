@@ -1,6 +1,9 @@
 // FUNC 8001f9e0 64 MAIN0
 // MATCHING 8001f9e0 64
 extern int GAME_RAND_SEED;
+
+/* The game's random number generator (linear congruential, seed in GAME_RAND_SEED). Returns the upper 16
+ * bits. */
 unsigned Rand(void)
 {
     unsigned u;

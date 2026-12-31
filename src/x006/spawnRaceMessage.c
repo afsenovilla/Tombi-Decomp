@@ -30,6 +30,7 @@ static E8 *D_8011F3CC[7] = {
 #endif
 extern TObj *ObjAlloc(void);
 
+/* Creates the letters of a race message. */
 void spawnRaceMessage(short sub, short x, short y)
 {
     E8 *e = D_8011F3CC[sub];

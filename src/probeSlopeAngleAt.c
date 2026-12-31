@@ -9,6 +9,7 @@ extern int angleFromDelta(int, int);
 extern unsigned short *COLLISION_SEG_PTR;
 extern short SLOPE_PROBE_ANGLE;
 
+/* Returns the angle of the slope at a point. No caller found. */
 int func_80041D20(TObj *o, short a, int b)
 {
     char pad[8];
@@ -71,6 +72,7 @@ extern int angleFromDelta(int, int);
 extern unsigned short *COLLISION_SEG_PTR;
 extern short SLOPE_PROBE_ANGLE;
 
+/* Returns the angle of the slope at a point. No caller found. */
 int probeSlopeAngleAt(TObj *o, short a, int b)
 {
     char pad[8];

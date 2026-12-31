@@ -1,6 +1,6 @@
 // FUNC 800672d0 88 MAIN0
 // MATCHING 800672d0 88
-// Portado de psx_tomba (psyq/libcd/c_003.c, StUnSetRing); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_003.c, StUnSetRing); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -16,6 +16,7 @@ extern int D_800A15CC;
 extern int D_800A15D0;
 extern StHEADER* D_800A326C;
 
+/* Psy-Q libcd streaming: releases the ring buffer and its callbacks. */
 void StUnSetRing(void)
 {
     EnterCriticalSection();

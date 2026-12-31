@@ -6,6 +6,7 @@
 // AS gnu
 #include "padlocal.h"
 
+/* Psy-Q libpad: exchanges one byte with the controller and stores the reply in the port. */
 int _padSioRW(padPort *inObj, int inByte)
 {
     register padPort *port = inObj;

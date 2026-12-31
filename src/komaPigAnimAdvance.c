@@ -4,6 +4,8 @@
 typedef struct A { short w0; unsigned short w2; unsigned short w4; unsigned short w6; } A;
 typedef struct B { unsigned char c[4]; } B;
 extern B KOMA_PIG_ANIM_BOXES[];
+
+/* Advances the Koma pig's animation and loads the collision box of the new frame. */
 int komaPigAnimAdvance(TObj *o)
 {
     A *a;

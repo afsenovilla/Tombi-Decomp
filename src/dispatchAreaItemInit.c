@@ -6,6 +6,7 @@
 void updateA00ItemObj(void);
 void func_8011E154(void);
 
+/* Runs the current area's item object handler (areas 0 and 4). */
 void dispatchAreaItemInit(void)
 {
     unsigned short v = GAME.selectedArea;

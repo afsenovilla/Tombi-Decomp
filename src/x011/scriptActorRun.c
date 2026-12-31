@@ -16,6 +16,8 @@ extern int AnimAdvance(S *);
 extern void TileCollideAt(S *, int, int);
 extern void scriptActorWalk(S *), scriptActorJump(S *), scriptActorLaneJump(S *);
 extern S *showMessageBoxDirectTimed(int, int, V *, int);
+
+/* Runs a character of a scene: walk, jump, change of plane and messages, blocking the player's way. */
 void scriptActorRun(S *o)
 {
     V v;

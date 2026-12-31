@@ -3,13 +3,15 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern unsigned char D_8009CDAB;
 extern unsigned char D_8009CDF6;
 extern unsigned char D_8009CE3B;
 extern unsigned char D_8009CFCA;
 extern unsigned char D_8009CFFF;
 
+/* Opens the conversation of a character of the Hidden Village, by who it is and the state of the story.
+ * Returns 1 if there was one. */
 short topdownA19ActorOpenDialogue(TObj *o)
 {
     Pos6 p;

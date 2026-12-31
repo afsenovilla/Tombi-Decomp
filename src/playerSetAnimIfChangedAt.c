@@ -7,6 +7,8 @@ typedef struct P { char p0[0x2c]; unsigned short a; unsigned short b; } P;
 extern P *PLAYER_EXT;
 extern void FUN_800efc04(void *);
 extern void FUN_8001fe94(void *, int);
+
+/* Changes the player's animation at a frame, only if it is not the one already playing. */
 void playerSetAnimIfChangedAt(void *o, unsigned short x, short y)
 {
     P *p = PLAYER_EXT;
@@ -23,6 +25,8 @@ typedef struct P { char p0[0x2c]; unsigned short a; unsigned short b; } P;
 extern P *PLAYER_EXT;
 extern void FUN_800efc04(void *);
 extern void FUN_8001fe94(void *, int);
+
+/* Changes the player's animation at a frame, only if it is not the one already playing. */
 void playerSetAnimIfChangedAt(void *o, unsigned short x, short y)
 {
     P *p = PLAYER_EXT;

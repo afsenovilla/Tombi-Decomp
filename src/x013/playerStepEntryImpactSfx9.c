@@ -1,9 +1,10 @@
 // FUNC 801043f4 96 X013
 // MATCHING 801043f4 96
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void PlayerSetAnimIfChanged(void *o, int a);
 extern void spawnImpactEffect(int a, int b, int c, int d);
 
+/* Start of a bite step: sound, animation and impact effect. No caller found. */
 void playerStepEntryImpactSfx9(char *o)
 {
     *(short *)(o + 0x20) = 0;

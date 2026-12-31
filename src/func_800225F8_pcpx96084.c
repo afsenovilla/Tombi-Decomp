@@ -6,6 +6,7 @@ extern int open(char *, int);
 extern int read(int, void *, int);
 extern int close(int);
 
+/* Reads the first 512 bytes of a memory card file. Returns -1 if it fails. */
 int func_800225F8_pcpx96084(char *name, void *buf)
 {
     int fd = open(name, 3);

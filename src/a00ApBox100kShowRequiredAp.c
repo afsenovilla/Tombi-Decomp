@@ -24,8 +24,9 @@ typedef struct O {
     P *p[6];
 } O;
 extern unsigned char DAT_800a60da;
-extern P *FUN_80018448();
+extern P *FUN_80018448(); /* ObjAlloc */
 
+/* Step of the 100,000 AP box: shows the number of points needed while the player touches the box. */
 void a00ApBox100kShowRequiredAp(O *o)
 {
     P *p;

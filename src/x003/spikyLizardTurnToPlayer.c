@@ -10,8 +10,9 @@ extern unsigned char D_80135D63[];
 extern void ObjSetFacingToPlayer(TObj *);
 extern int Rand(void);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* The spiky lizard turns to the player. */
 void spikyLizardTurnToPlayer(TObj *o)
 {
     switch (o->substep) {

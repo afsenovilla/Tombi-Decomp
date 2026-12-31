@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SLPS_01144)
-// Japanese version of USA func_80058E14 (src/func_80058E14_scus94236.c); portado de psx_tomba (main/game/objpool.c, func_80058E14); licencia MIT del proyecto original.
+// Japanese version of USA func_80058E14 (src/func_80058E14_scus94236.c); ported from psx_tomba (main/game/objpool.c, func_80058E14); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -25,6 +25,7 @@ extern void *D_80015590[];
 extern void *D_800155A4[];
 extern void *D_800155BC[];
 
+/* Handler of an object with other pictures and colours in each area. Its exact kind is not certain. */
 void func_80058E14_scus94236(GameObject *obj)
 {
     Player *pl = &PLAYER;

@@ -3,6 +3,7 @@
 typedef struct N { unsigned char active; unsigned char b1; unsigned char type; char p[0x91]; struct N *next; } N;
 extern N *GRABBED_OBJECT;
 
+/* Gives the object that the player clung to its normal state back. No caller found. */
 void playerRestoreClingObjectActive(void)
 {
     N *p;

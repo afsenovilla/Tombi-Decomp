@@ -1,5 +1,6 @@
 // FUNC 800205d8 436 MAIN0
 // MATCHING 800205d8 436
+/* Angle of the vector (a, b) in 1/256 of a turn, approximated with a division per octant. */
 int angleFromDelta(int a, int b)
 {
     int q;

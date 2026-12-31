@@ -9,6 +9,7 @@ extern int weaponOnHitGetResult(O *, O *);
 extern void spawnImpactEffect(int, int, int, int);
 extern void SfxPlay(int);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(O *a, O *b)
 {
     short d;
@@ -25,6 +26,7 @@ static __inline__ short hit(O *a, O *b)
     return 1;
 }
 
+/* Handles a weapon hitting an object of category 2 type 0xE: result by weapon, impact effect and sound. */
 void weaponHitCat2Type0E(O *a, O *b)
 {
     int r;

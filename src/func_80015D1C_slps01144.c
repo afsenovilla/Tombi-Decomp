@@ -19,6 +19,8 @@ extern int SP_1D8, SP_1E0;
 extern volatile u16 SP_1E8; extern u16 SP_1EA, SP_1EC, SP_1F0;
 extern short SP_1F4;
 extern u8 SP_1CC;
+
+/* Start of the program: sets up the system and creates the first task. The exact split is not certain. */
 asm(".set SP_1D8,0x1f8001d8
 .set SP_1E0,0x1f8001e0
 .set SP_1E8,0x1f8001e8

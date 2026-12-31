@@ -21,6 +21,7 @@ extern unsigned short GetClut(int x, int y);
 extern unsigned short GetTPage(int tp, int abr, int x, int y);
 extern void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws a number of two digits. */
 void memCardDrawNumber2(int n, short x, short y, int force)
 {
     SPRT *S = (SPRT *)0x1F800000;

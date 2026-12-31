@@ -8,6 +8,7 @@ extern void SpuSetReverbDepth(RevAttr *);
 extern void SpuSetReverbVoice(int, int);
 extern void SpuSetReverb(int);
 
+/* Turns the reverb on with a mode and depth. */
 void func_8002357C_pcpx96084(int mode, int depth)
 {
     RevAttr r;

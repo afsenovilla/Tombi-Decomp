@@ -11,6 +11,7 @@ extern short *D_800DE544;
 extern unsigned short D_1F8002BA;
 extern void func_8003E7DC(TObj *, int);
 
+/* Handler of a hanging rope or vine made of segments, which bends as the player hangs from it. */
 void func_8003E6B4_pcpx96084(TObj *o)
 {
     unsigned char s = o->b04;

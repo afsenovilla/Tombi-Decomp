@@ -8,6 +8,7 @@
 extern void stepPlayerWalkInScene(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Checks if the player can start the scene. */
 static __inline__ short Cond(void)
 {
     if (!GVARS.playerLanded) return 0;
@@ -18,6 +19,7 @@ static __inline__ short Cond(void)
     return 1;
 }
 
+/* Controller of the scene in which the player walks in by themselves. */
 void updatePlayerWalkInTrigger(TObj *o)
 {
     switch (o->b04) {

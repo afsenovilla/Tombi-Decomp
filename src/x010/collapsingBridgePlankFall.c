@@ -4,6 +4,7 @@
 
 int Rand(void);
 
+/* A plank of the collapsing bridge falls, turning at random. */
 void collapsingBridgePlankFall(TObj *o)
 {
     if (o->subtype == 0) {

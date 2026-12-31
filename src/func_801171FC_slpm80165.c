@@ -7,6 +7,7 @@
 extern short D_8006D7B8[];
 extern short D_8006DBB8[];
 
+/* Handler of an object made of three linked parts that bends under the player. */
 void func_801171FC_slpm80165(TObj *o)
 {
     int dy, dx;

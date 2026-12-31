@@ -6,6 +6,7 @@
 // PrePre 8 version of PAL main0 800284D8 (stepScrollApproachX.c): PAL C of src/stepScrollApproachX.c (0.929 masked), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 typedef struct S { char pad[0x20]; int v; char pad2[0x6d - 0x24]; signed char m; char pad3; signed char t; } S;
 
+/* Moves the horizontal scroll speed one step towards its target. Returns 1 when it gets there. */
 int stepScrollApproachX(S *s)
 {
     switch (s->m) {
@@ -27,6 +28,7 @@ int stepScrollApproachX(S *s)
 #else
 typedef struct S { char pad[0x20]; int v; char pad2[0x6d - 0x24]; signed char m; char pad3; signed char t; } S;
 
+/* Moves the horizontal scroll speed one step towards its target. Returns 1 when it gets there. */
 int stepScrollApproachX(S *s)
 {
     switch (s->m) {

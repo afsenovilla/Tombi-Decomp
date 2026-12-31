@@ -41,6 +41,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: one more point of maximum vitality. */
 void func_8003DDE8(GameObject* arg0)
 {
     increaseMaxHealth();
@@ -89,6 +90,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: one more point of maximum vitality. */
 void rewardVitalityMaxUp(GameObject* arg0)
 {
     if (GVARS_PLAYER_HURT_STATE == 0) {

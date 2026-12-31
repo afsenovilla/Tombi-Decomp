@@ -20,6 +20,7 @@ void SsSetMVol(short a, short b);
 void SsSeqSetVol(short a, short b, short c);
 void SsSeqPlay(short a, int b, int c);
 
+/* Opens the music of the current area and starts it, silent at first when it has to fade in. */
 void func_800233FC_pcpx96084(void)
 {
     unsigned short t;

@@ -5,6 +5,7 @@ extern T74 PLAYER_DECEL_PARAMS[];
 extern unsigned char GAME_EQUIPPED_PANTS, DAT_8009c990, DAT_8009cf06, DAT_8009d006;
 typedef struct { char pad[0x2e]; unsigned short animFrame; char p1[0xb2 - 0x30]; short wb2; char pad2[0xc1 - 0xb4]; unsigned char bc1; } P;
 
+/* Lowers a value towards zero step by step. */
 static __inline__ void decel(P *o, int u)
 {
     unsigned short w = o->wb2;
@@ -32,6 +33,7 @@ static __inline__ void decel(P *o, int u)
         o->wb2 = w + PLAYER_DECEL_PARAMS[u].g[9];
 }
 
+/* Changes the speed of the player who skids, by the side they look at. */
 static __inline__ void step(P *o, int u)
 {
     int v, s;
@@ -80,6 +82,7 @@ static __inline__ void step(P *o, int u)
     }
 }
 
+/* Body of the function, kept as an inline function so that the compiled code matches. */
 static __inline__ void body(P *o)
 {
     int b = o->bc1;
@@ -92,6 +95,8 @@ static __inline__ void body(P *o)
         u = 8;
     step(o, u);
 }
+
+/* Slows the player down while they skid. */
 void playerSkidDecelerate(P *o)
 {
     body(o);

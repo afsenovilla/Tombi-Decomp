@@ -2,13 +2,14 @@
 // MATCHING 800ee140 288
 #include "TOBJ.H"
 #include "spad.h"
-extern void func_80018790(TObj *o);
-extern void func_8001FE6C(TObj *o);
-extern void func_800202B4(TObj *o);
+extern void func_80018790(TObj *o); /* freeObjectLayer2 */
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern void tunnelTalkSpotStep(TObj *o);
 extern void *D_8001219C[];
 extern short D_800EED84[][4];
 
+/* Handler of an invisible spot that can be read or talked to. */
 void tunnelTalkSpotHandler(TObj *o)
 {
     switch (o->b04) {

@@ -5,6 +5,7 @@ extern unsigned short JOYPAD_STATE;
 extern void playSFX(int id);
 extern int subScreenCountEvents(void);
 
+/* Moves the cursor over the event list with the pad. */
 int subScreenMoveEventCursor(Menu *m)
 {
     int n = (subScreenCountEvents() + 9) / 10 * 10;

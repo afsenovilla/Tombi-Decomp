@@ -6,13 +6,14 @@ extern void FUN_80118040(TObj *, short, short, short, int);
 extern void FUN_8011832c(TObj *, short, short, short, int);
 extern void FUN_801188fc(TObj *, short, short, short, int);
 extern void FUN_8011a448(TObj *, short, short, short, int);
-extern void FUN_80116d50(TObj *, short, short, short, int);
+extern void FUN_80116d50(TObj *, short, short, short, int); /* spawnLoadedModelObject */
 extern void FUN_80116258(TObj *, short, short, short, int);
 extern void FUN_80118440(TObj *, short, short, short, int);
 extern void FUN_80117cbc(TObj *, short, short, short, int);
 extern void FUN_801162b8(TObj *, short, short, short, int);
 extern void FUN_80116920(TObj *, short, short, short, int);
 
+/* Gives points and shows the number at a position, through the function of the current area. */
 void awardAPByArea(TObj *o, short x, short y, short z)
 {
     switch (GAME) {

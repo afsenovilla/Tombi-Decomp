@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern char *D_800CCCCC;
 
+/* Makes the player fall, slower while they run fast, up to a maximum speed. */
 void func_800427A0_pcpx96084(char *o)
 {
     short a = *(short *)(o + 0xAA);

@@ -28,6 +28,7 @@ extern char SUBSCREEN_FONT[];
 extern void subScreenDrawString(int pri, int multiline);
 extern void drawBalloonFrame(L *l, int c, int tp);
 
+/* Draws the small list of options over the menu. */
 void subScreenDrawPopupMenu(void)
 {
     TILE *T = (TILE *)0x1F800014;
@@ -124,6 +125,7 @@ extern char SUBSCREEN_FONT[];
 extern void subScreenDrawString(int pri, int multiline);
 extern void drawBalloonFrame(L *l, int c, int tp);
 
+/* Draws the small list of options over the menu. */
 void subScreenDrawPopupMenu(void)
 {
     TILE *T = (TILE *)0x1F800014;

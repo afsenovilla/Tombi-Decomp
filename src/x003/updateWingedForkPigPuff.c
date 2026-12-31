@@ -5,9 +5,10 @@
 extern void *D_8013A704[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the puff of smoke of the winged pig. */
 void updateWingedForkPigPuff(TObj *o)
 {
     unsigned char b = o->b04;

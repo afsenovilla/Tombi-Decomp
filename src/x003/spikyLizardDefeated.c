@@ -6,8 +6,9 @@ extern char MOVE_TABLE_2[];
 extern B SPIKY_LIZARD_ANIM_BOXES[];
 extern void *SPIKY_LIZARD_ANIMS[];
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* The defeated spiky lizard flies off the screen. */
 void spikyLizardDefeated(TObj *o)
 {
     switch (o->state) {

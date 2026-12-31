@@ -16,6 +16,7 @@ extern void func_8001C988(int, int);
 extern void printInfoMessage(int, int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of the fish food after it is used: floats in the water and completes its event. */
 void func_8011C280_slps01144(TObj *o)
 {
     switch (o->b04) {

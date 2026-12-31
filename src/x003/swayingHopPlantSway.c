@@ -2,6 +2,7 @@
 // MATCHING 8012526c 324
 #include "TOBJ.H"
 
+/* The hopping plant sways until the player is below it. */
 void swayingHopPlantSway(TObj *o)
 {
     switch (o->state) {

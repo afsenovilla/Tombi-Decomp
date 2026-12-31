@@ -5,6 +5,7 @@ extern TObj *allocObjectLayer2(void);
 extern unsigned char DAT_8009cda9;
 extern unsigned GAME_AREA00_EVENT_CONTROL[];
 
+/* Creates the dark cloaked figure of area 0 in the place that its event needs. */
 void spawnA00DarkCloakedFigure(TObj *o)
 {
     TObj **p = (TObj **)&o->category;

@@ -16,6 +16,7 @@ typedef struct { char p[0x4c]; short w4c, w4e; } SC;
 extern void AnimLoadDuration(TObj *);
 extern TObj *showMessageBox(int, int, int, int);
 
+/* Race event: the rival offers another race. */
 void raceOfferRematch(TObj *o)
 {
     TObj *e = *(TObj **)&o->category;

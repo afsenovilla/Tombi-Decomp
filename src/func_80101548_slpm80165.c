@@ -61,6 +61,8 @@ extern void demoAnimRestart(void *) asm("func_80020554");
 extern void dzMoveAt(void *, int, int) asm("func_800202FC");
 extern void dzStick(void *) asm("func_800203CC");
 extern short dzDriftH asm("D_8009A7F4"), dzDriftY asm("D_8009A7F6");
+
+/* Turns the player to the slope of the ground. */
 static __inline__ void demoSetAngleFromSlope(void *o)
 {
     short v = *(short *)((char *)o + 0xb0);
@@ -69,6 +71,7 @@ static __inline__ void demoSetAngleFromSlope(void *o)
     else *(short *)((char *)o + 0xb6) = 0;
 }
 
+/* Changes the player's animation if it is a different one. */
 static __inline__ void demoSetAnim(void *o, unsigned short anim)
 {
     struct DemoAnimExt *p = demoAnimExt;
@@ -80,6 +83,7 @@ static __inline__ void demoSetAnim(void *o, unsigned short anim)
     }
 }
 
+/* Step 0x17 of the player: slides down a surface. */
 void func_80101548(P *o)
 {
     switch (o->state) {

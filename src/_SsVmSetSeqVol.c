@@ -1,6 +1,6 @@
 // FUNC 800737c4 1344 MAIN0
 // MATCHING 800737c4 1344
-// Portado de psx_tomba (psyq/libsnd/vm_seq.c, _SsVmSetSeqVol); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_seq.c, _SsVmSetSeqVol); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -189,6 +189,7 @@ extern struct struct_svm _svm_cur;
 extern struct SpuVoice _svm_voice[24];
 extern char spuVmMaxVoice;
 
+/* Psy-Q libsnd voice manager: sets the volume of a sequence. */
 short _SsVmSetSeqVol(short seq_sep_no, u16 voll, u16 volr, short arg3) {
     struct SeqStruct* score;
     int vol;

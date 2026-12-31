@@ -7,14 +7,15 @@ extern unsigned char GVARS_USE_ITEM_PENDING[];
 extern void *PTR_8013b0d8; extern unsigned char GVARS_USE_ITEM_ID;
 extern int DAT_1f8002d4[];
 extern unsigned char DAT_8009cd98, DAT_8009cd9c, DAT_800b146c, DAT_800b1474, DAT_800b1470;
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_80063548(int);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int FUN_80063548(int); /* rcos */
 extern void setEventComplete(int, int);
 extern void printInfoMessage(int, int);
 extern void freeObjectLayer5(TObj *);
 
+/* Object that appears when item 0x7E is used, and completes an event. */
 void a00UseItem7EObj(TObj *o)
 {
     int v;

@@ -9,6 +9,7 @@ extern char *D_800F2A78[];
 extern void func_8001E388(int a, int b); /* SfxPlay2 */
 extern int func_8005853C(char *fs); /* format */
 
+/* Step that asks whether to format the memory card and formats it. */
 int func_800EB728(Menu *m, Card *c)
 {
     int i;

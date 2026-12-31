@@ -14,7 +14,7 @@ extern unsigned short COLLISION_HIT_FLAGS;
 extern void spawnItemNotification(int, int);
 extern void applyFrameVelocityY(TObj *);
 extern void applyFrameVelocityX(TObj *);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern short probeWallAt(TObj *, short, short, short);
 extern int komaPigCheckLanded(TObj *);
 
@@ -33,6 +33,7 @@ extern int komaPigCheckLanded(TObj *);
     probeWallAt(o, o->h->p.whole - 8, o->y.p.whole + 8, 1); \
     komaPigCheckLanded(o);
 
+/* Koma pig that the player has bitten: is held, and gets away if it is not thrown. */
 void komaPigGrabbed(TObj *o)
 {
     TObj *n;

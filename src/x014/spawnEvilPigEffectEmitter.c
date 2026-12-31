@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *ObjAlloc(void);
 
+/* Creates the source of small pieces of an effect. */
 void spawnEvilPigEffectEmitter(short x, short y, short z)
 {
     TObj *n = ObjAlloc();

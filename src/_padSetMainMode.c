@@ -5,6 +5,7 @@
 /* _padSetMainMode (US psx_tomba libpad/padcmd.c). */
 #include "padlocal.h"
 
+/* Psy-Q libpad: starts the command that changes the controller's mode. */
 int _padSetMainMode(padPort *obj, int byte1, int byte2) {
     register int compareByte asm("$19");
     register int flag asm("$3");

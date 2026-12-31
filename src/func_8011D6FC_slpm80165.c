@@ -16,6 +16,7 @@ typedef struct O {
 extern short DAT_8007a1f0[], COS_TABLE[];
 extern short func_8003DE50(O *, int, int);
 
+/* Tells whether an enemy has a wall just ahead. */
 int enemyCheckWallAhead(O *o)
 {
     unsigned short a, b;

@@ -6,6 +6,7 @@ extern void npcSet0ESceneStep2(TObj *o);
 extern void npcSet0ESceneStep3(TObj *o);
 extern unsigned char D_8009CFA7, D_8009CFA8, D_8009CFAA;
 
+/* Runs the current scene of Stonetown. No caller found. */
 void stepNpcSet0E(TObj *o)
 {
     switch (o->step) {

@@ -18,6 +18,7 @@ extern void objCollideSideWalls(TObj *);
 extern short ObjTileCollide(TObj *, int, int);
 extern void playerHurtLandRecover(TObj *);
 
+/* Changes the player's state between the ground and the air. */
 static __inline__ void land(TObj *o, short n)
 {
     int v;
@@ -36,6 +37,7 @@ static __inline__ void land(TObj *o, short n)
     o->substep = 0;
 }
 
+/* Player step: the player is thrown through the air and lands hurt. */
 void func_8011D630(TObj *o)
 {
     short v;
@@ -141,6 +143,7 @@ extern void objCollideSideWalls(TObj *);
 extern short ObjTileCollide(TObj *, int, int);
 extern void playerHurtLandRecover(TObj *);
 
+/* Changes the player's state between the ground and the air. */
 static __inline__ void land(TObj *o, short n)
 {
     *(unsigned char *)&PLAYER_EXT->w08 = 0;
@@ -153,6 +156,7 @@ static __inline__ void land(TObj *o, short n)
     o->substep = 0;
 }
 
+/* Player step: the player is thrown through the air and lands hurt. */
 void playerStepLaunched(TObj *o)
 {
     short v;

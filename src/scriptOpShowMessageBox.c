@@ -15,6 +15,7 @@ extern int showMessageBoxDirect(int, int, V6 *);
 extern void func_80113754(TObj *);
 extern void func_800ECBBC(TObj *);
 
+/* Script opcode: gives an object a command: wait, walk, talk, change animation... */
 void scriptOpShowMessageBox(void)
 {
     ScriptCtx *s = SCRIPT_CTX;
@@ -143,6 +144,7 @@ extern int showMessageBoxDirect(int, int, V6 *);
 extern void objSetAnimFromSubtypeTable(TObj *);
 extern void func_800ECBBC(TObj *);
 
+/* Script opcode: gives an object a command: wait, walk, talk, change animation... */
 void scriptOpShowMessageBox(void)
 {
     ScriptCtx *s = SCRIPT_CTX;

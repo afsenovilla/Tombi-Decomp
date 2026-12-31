@@ -24,6 +24,7 @@ extern void playerCheckPerchLanding(TObj *);
 
 typedef struct { unsigned char b0; char p1; short w2; char p4[8]; short wc; short we; char p10[0x28 - 0x10]; unsigned short w28, w2a; } PL;
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -36,6 +37,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL *p = (PL *)PLAYER_EXT;
@@ -50,6 +52,7 @@ static __inline__ void rot(TObj *o)
     o->h->p.whole += (o->animFrame & 1) ? -4 : 4; \
     probeCollisionAtDepthC(o, (short)(o->h->p.whole + ((o->animFrame & 1) ? -8 : 8)), (short)(o->y.p.whole - 0x10));
 
+/* Step 12 of the player: flips up around a fixed point and ends standing on it. */
 void func_800F9530(TObj *o)
 {
     PL *p;
@@ -199,6 +202,7 @@ extern void playerCheckPerchLanding(TObj *);
 
 typedef struct { unsigned char b0; char p1; short w2; char p4[8]; short wc; short we; char p10[0x28 - 0x10]; unsigned short w28, w2a; } PL;
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -211,6 +215,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL *p = (PL *)PLAYER_EXT;
@@ -225,6 +230,7 @@ static __inline__ void rot(TObj *o)
     o->h->p.whole += (o->animFrame & 1) ? -4 : 4; \
     probeCollisionAtDepthC(o, (short)(o->h->p.whole + ((o->animFrame & 1) ? -8 : 8)), (short)(o->y.p.whole - 0x10));
 
+/* Step 12 of the player: flips up around a fixed point and ends standing on it. */
 void playerStepFlipOntoPerch(TObj *o)
 {
     PL *p;
@@ -373,6 +379,7 @@ extern void playerCheckPerchLanding(TObj *);
 
 typedef struct { unsigned char b0; char p1; short w2; char p4[8]; short wc; short we; char p10[0x28 - 0x10]; unsigned short w28, w2a; } PL;
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -385,6 +392,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL *p = (PL *)PLAYER_EXT;
@@ -399,6 +407,7 @@ static __inline__ void rot(TObj *o)
     o->h->p.whole += (o->animFrame & 1) ? -4 : 4; \
     probeCollisionAtDepthC(o, (short)(o->h->p.whole + ((o->animFrame & 1) ? -8 : 8)), (short)(o->y.p.whole - 0x10));
 
+/* Step 12 of the player: flips up around a fixed point and ends standing on it. */
 void playerStepFlipOntoPerch(TObj *o)
 {
     PL *p;

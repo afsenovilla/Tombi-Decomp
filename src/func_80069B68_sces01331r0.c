@@ -2,8 +2,9 @@
 // AS.SCES_01331_R0 gnu
 #if defined(VERSION_SCES_01331_R0)
 // SCES_01331_R0 version: SCUS_94236 C of src/_padSioRW_scus94236.c (_padSioRW, twin score 1.000) [-O2 -G0] (tools/demo_sweep.py)
-// Portado de psx_tomba (psyq/libpad/padmain.c, _padSioRW); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padmain.c, _padSioRW); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: exchanges one byte with the controller and stores the reply in the port. */
 int _padSioRW(padPort* inObj, int inByte)
 {
     register padPort* port = inObj;

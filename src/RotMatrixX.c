@@ -2,6 +2,7 @@
 // MATCHING 800644dc 100
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: rotates a matrix around the X axis. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotMatrixX\n.type RotMatrixX,@function\nRotMatrixX:\n"
 "	addu	$15,$4,$0\n"

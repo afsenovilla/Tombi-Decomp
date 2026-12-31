@@ -3,6 +3,7 @@
 #include "gcd.h"
 #include "TOBJ.H"
 
+/* Moves the character towards its target in X. */
 static __inline__ void moveh(TObj *o, short v)
 {
     Fix16 *h;
@@ -20,6 +21,7 @@ static __inline__ void moveh(TObj *o, short v)
     }
 }
 
+/* Moves the character towards its target in height. */
 static __inline__ void movey(TObj *o, short v)
 {
     short y;
@@ -34,6 +36,7 @@ static __inline__ void movey(TObj *o, short v)
     }
 }
 
+/* Moves the character of the painting room to their next place. */
 void paintingSlotHintNpcMoveTo(TObj *o)
 {
     if (*(int *)&o->velH == 0) return;

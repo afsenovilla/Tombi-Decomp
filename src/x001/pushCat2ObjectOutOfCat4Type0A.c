@@ -7,6 +7,7 @@
 #endif
 extern short pushCat2ObjectOutOfType04();
 
+/* Pushes a category 2 object out of a solid object of kind 0xA. */
 void pushCat2ObjectOutOfCat4Type0A(void)
 {
     if (pushCat2ObjectOutOfType04() != 0)

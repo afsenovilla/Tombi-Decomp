@@ -3,6 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 
+/* Marks the object for removal. */
 void func_800FC0E4(TObj *o)
 {
     o->b04 = 3;

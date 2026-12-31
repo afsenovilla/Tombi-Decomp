@@ -33,6 +33,7 @@ extern unsigned long *CURRENT_OT;
 extern DRAWENV *GetDrawEnv(DRAWENV *env);
 extern void AddDrawMode(int tpage, int pri);
 
+/* Draws a text of the menu. */
 void func_800ED0DC(int pri)
 {
     DRAWENV env;

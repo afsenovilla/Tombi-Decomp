@@ -22,6 +22,7 @@ extern void sevenFriendsMemberSetAnim(void *, int, int);
 extern void setEventComplete(int, int);
 extern void playerSetAnim(TObj *, int, int);
 
+/* Scene where the gate opens with the help of the seven friends and Baron. */
 void func_8011AFEC(TObj *o)
 {
     TObj *a = SCRIPT_OBJECTS;
@@ -250,6 +251,7 @@ extern void sevenFriendsMemberSetAnim(void *, int, int);
 extern void setEventComplete(int, int);
 extern void playerSetAnim(TObj *, int, int);
 
+/* Scene where the gate opens with the help of the seven friends and Baron. */
 void pigGateSevenFriendsScene(TObj *o)
 {
     TObj *a = SCRIPT_OBJECTS;

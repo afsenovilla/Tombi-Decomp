@@ -2,6 +2,7 @@
 // MATCHING 80110eec 240
 #include "TOBJ.H"
 
+/* Speeds up the player who runs downhill. */
 static __inline__ void inc(TObj *o, short w)
 {
     if (w < -0x144) o->wb2 = w + 0x20;
@@ -13,6 +14,7 @@ static __inline__ void inc(TObj *o, short w)
     else o->wb2 = 0x500;
 }
 
+/* Slows down the player who runs downhill. */
 static __inline__ void dec(TObj *o, short w)
 {
     if (w >= 0x145) o->wb2 = w - 0x20;
@@ -24,6 +26,7 @@ static __inline__ void dec(TObj *o, short w)
     else o->wb2 = -0x500;
 }
 
+/* Speeds the player up in the direction in which the floor slides. */
 void playerAccelerateDownhill(TObj *o)
 {
     switch (o->bbe & 1) {

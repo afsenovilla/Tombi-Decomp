@@ -5,11 +5,12 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void baccusVillagePigShotFall(TObj *);
 extern void baccusVillagePigShotPieceStep(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the shots of the Evil Pig of Baccus Village and their pieces. */
 void updateBaccusVillagePigShot(TObj *o)
 {
     switch (o->b04) {

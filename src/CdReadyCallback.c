@@ -1,6 +1,6 @@
 // FUNC 80064ec8 24 MAIN0
 // MATCHING 80064ec8 24
-// Portado de psx_tomba (psyq/libcd/sys.c, CdReadyCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdReadyCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -40,12 +40,14 @@ int CdReady(int mode, u_char* result);
 
 CdlCB CdSyncCallback(CdlCB func);
 
+/* Psy-Q libcd: sets the function called when a sector is ready. */
 CdlCB CdReadyCallback(CdlCB func) {
     CdlCB old = CD_CBREADY;
     CD_CBREADY = func;
     return old;
 }
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;

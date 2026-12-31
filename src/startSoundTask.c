@@ -4,6 +4,7 @@ extern char LOAD_COMPLETE_SYM;
 extern void ThreadCreate(int, void *);
 extern char LAB_8004eb08[];
 
+/* Starts the loading task on the second thread. */
 void startSoundTask(void)
 {
     LOAD_COMPLETE_SYM = 0;

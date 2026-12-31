@@ -9,10 +9,11 @@ extern unsigned char D_8012F494[];
 extern void playSFX(int);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
 extern int Rand(void);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
@@ -28,6 +29,7 @@ static __inline__ void setAnim(TObj *o, void *a)
     o->box3 = a3; \
     setAnim(o, SPEAR_PIG_ANIMS[k]); }
 
+/* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -41,6 +43,7 @@ static __inline__ short land(TObj *o)
     return 0;
 }
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     int k;
@@ -53,6 +56,8 @@ static __inline__ int near(TObj *o)
     t = (*(unsigned short*)((char*)&SPAD.i16c + 2)) - o->y.p.whole + 0x60;
     return !(k < t);
 }
+
+/* The spear pig makes a high jump to attack. */
 void spearPigJumpAttack(TObj *o)
 {
     FUN_8001f8e4(o);

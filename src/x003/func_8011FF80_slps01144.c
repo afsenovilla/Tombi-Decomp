@@ -12,6 +12,7 @@ extern unsigned char DAT_80138fd8[];
 extern unsigned short *PTR_DAT_8013a1b8[];
 extern unsigned short *PTR_DAT_8013a1bc[];
 
+/* State 6 of the Koma pig: hops and falls back to the ground. */
 void komaPigState6(TObj *o)
 {
     EX *x = (EX *)((char *)o + 0xb4);

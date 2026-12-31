@@ -8,6 +8,7 @@
 extern short pushOutOfBoxX(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 
+/* Collision of the player with an object of the area, which is solid or hurts, by its kind and side. */
 void func_8011EF5C_slps01144(unsigned char *a, unsigned char *b)
 {
     short dy, d, t, tt, w, e0, e1, x, s2;

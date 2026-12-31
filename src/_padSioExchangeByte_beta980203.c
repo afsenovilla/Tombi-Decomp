@@ -3,7 +3,7 @@
 // AS gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: the USA libpad exchange (func_8006979C_scus94236.c) with non-volatile counter/target reads (a memory barrier keeps them in the loop) and target in a2.
-// Portado de psx_tomba (psyq/libpad/padmain.c, func_8006979C); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padmain.c, func_8006979C); MIT licence of the original project.
 #include "padlocal_scus94236.h"
 // beta names
 extern __typeof__(D_8009B6A4) D_800A1E1C;
@@ -16,6 +16,7 @@ extern __typeof__(padmain_sio) D_800949A4;
 #define _padSioState D_80094984
 #define padmain_istat D_800949A0
 #define padmain_sio D_800949A4
+/* Psy-Q libpad: sends one byte to the controller and waits for its acknowledge. Returns -2 on timeout. */
 int _padSioExchangeByte(padPort* obj, int value)
 {
     padSio* sio;

@@ -21,6 +21,8 @@ extern void initHudState(void);
 extern void startAreaBgm(void);
 extern void FUN_8001acdc(void);
 
+/* Area task, mode 2 (normal side-view play): sets the area up on its first call, then runs one game frame
+ * per call. */
 void areaMode2Handler(void)
 {
     Th *t = TASK_C;

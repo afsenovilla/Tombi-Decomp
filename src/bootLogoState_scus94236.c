@@ -2,12 +2,13 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/system/boot.c, bootLogoState); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/system/boot.c, bootLogoState); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
 // INCLUDE_ASM("nonmatchings/main/system/boot", bootLogoState);
+/* Boot step: loads the first files, plays the publisher's logo and movie, then goes on to the next state. */
 void bootLogoState(void)
 {
     u16 state2;

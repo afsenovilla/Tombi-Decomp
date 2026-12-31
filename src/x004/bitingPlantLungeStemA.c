@@ -2,6 +2,7 @@
 // MATCHING 801247d8 380
 #include "TOBJ.H"
 
+/* First stem part of the biting plant following the head in a lunge. */
 void bitingPlantLungeStemA(TObj *o)
 {
     int v;

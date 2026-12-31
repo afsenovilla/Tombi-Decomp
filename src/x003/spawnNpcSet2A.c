@@ -10,6 +10,7 @@ extern E28 *D_8013613C;
 extern TObj *allocObjectLayer2(void);
 extern TObj *allocObjectLayer4(void);
 
+/* Creates the guard of the treasure chest and the tunnel digger, while their events are open. */
 void spawnNpcSet2A(TObj *o)
 {
     E28 *base;

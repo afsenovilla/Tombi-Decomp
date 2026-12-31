@@ -2,6 +2,7 @@
 // MATCHING 80017678 288
 extern char CAT7_OBJECT_LIST_BUF, OBJECT_POOL, CAT4_OBJECT_LIST_BUF, CAT5_OBJECT_LIST_BUF, ONSCREEN_OBJECT_LIST_BUF, CAT3_OBJECT_LIST_BUF, CAT8_OBJECT_LIST_BUF;
 
+/* Points every list of visible objects back to the start of its buffer. */
 void resetDrawLists(void)
 {
     *(void **)0x1f800218 = &ONSCREEN_OBJECT_LIST_BUF;

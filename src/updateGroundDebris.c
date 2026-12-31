@@ -23,6 +23,7 @@ extern unsigned FUN_8001f9e0(void);
 extern int FUN_800202b4(TObj *);
 extern void FUN_800187e4(TObj *);
 
+/* Handler of the dust raised from the ground. */
 void func_800EBF70(TObj *o)
 {
     TObj *c;
@@ -197,6 +198,7 @@ extern unsigned FUN_8001f9e0(void);
 extern int FUN_800202b4(TObj *);
 extern void FUN_800187e4(TObj *);
 
+/* Handler of the dust raised from the ground. */
 void updateGroundDebris(TObj *o)
 {
     TObj *c;

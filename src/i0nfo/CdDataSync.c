@@ -1,6 +1,6 @@
 // FUNC 800ecc0c 32 I0NFO
 // MATCHING 800ecc0c 32
-// Portado de psx_tomba (psyq/libcd/sys.c, CdDataSync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdDataSync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -42,6 +42,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;
@@ -76,6 +77,8 @@ int CdMix(CdlATV* vol);
 int CdGetSector(void* madr, int size);
 void(*CdDataCallback(void (*func)()));
 
+/* Advances an object's animation; the name comes from another version of the game's library and does not
+ * describe it. */
 int CdDataSync(int mode) {
     func_8001FEC0(mode);
 }

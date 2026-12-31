@@ -8,6 +8,7 @@ extern unsigned char *PLAYER_EXT[];
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* The shot of the Evil Pig of the flower forest hurts the player or changes them, by its kind. */
 void flowerForestPigShotContact(TObj *a, TObj *b)
 {
     short v;

@@ -10,8 +10,10 @@ extern char *D_1F800334x[]; /* debt: second name, the game loads the pointer twi
 extern int ObjCullRegister(TObj *);
 extern TObj *ObjAlloc(void);
 extern void setEventStarted(int, int, int);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of an object that starts event 0x18 when it is hit, with an effect. The use of its other kinds
+ * is not certain. */
 void updateEventHitSwitch(TObj *o)
 {
     unsigned char s;

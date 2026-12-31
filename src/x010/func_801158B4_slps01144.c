@@ -25,6 +25,7 @@ extern void stepPlayerXToward(int);
 extern int func_80027EA8_slps01144(TObj *, int, int);
 extern void func_8002B2D4_slps01144(TObj *);
 
+/* Second camera controller of area 10, which also starts its scenes. */
 void func_801158B4_slps01144(TObj *o)
 {
     unsigned char *pl = D_800A7B78;

@@ -10,6 +10,8 @@ extern unsigned short COLLISION_HIT_SURFACE[], COLLISION_HIT_FLAGS[];
 typedef struct { char pad[0xa0]; unsigned char ba0; } XA0;
 #define BA0(o) (((XA0 *)(o))->ba0)
 
+/* Stores in the object what the last collision test hit: height, surface angle, slope kind and special
+ * tile flags. */
 void applyCollisionTileResponse(TObj *o)
 {
     char pad[4];

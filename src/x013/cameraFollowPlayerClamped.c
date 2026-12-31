@@ -9,6 +9,7 @@ typedef struct {
 extern TObj PLAYER;
 extern Fix16 VIEW_CAMERA_Y_FIX;
 
+/* Camera that follows the player, within the limits of the room. */
 void cameraFollowPlayerClamped(Cam *c)
 {
     TObj *pl = &PLAYER;

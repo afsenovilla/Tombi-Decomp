@@ -7,6 +7,8 @@
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 extern void playerSetAnim(TObj *, int, int);
+
+/* The shot of the Evil Pig of Phoenix Mountain catches or hurts the player. */
 void func_8011A1D8(TObj *o, TObj *e)
 {
     if (o->active & 2) return;
@@ -38,6 +40,7 @@ extern short boxesOverlap(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 extern void playerSetAnim(unsigned char *, int, int);
 
+/* The shot of the Evil Pig of Phoenix Mountain catches or hurts the player. */
 void phoenixMountainPigShotContact(unsigned char *a, unsigned char *b)
 {
     if (SPAD.b1a4 != 0) return;

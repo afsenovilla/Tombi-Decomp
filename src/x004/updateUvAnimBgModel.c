@@ -5,12 +5,13 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
-extern void FUN_80018d2c(TObj *);
+extern void FUN_80018d2c(TObj *); /* ObjListPush_1F800230 */
 extern void uvAnimBgModelFlip(TObj *);
 extern void uvAnimBgModelStepB(TObj *);
 extern void uvAnimBgModelStepC(TObj *);
 extern void freeObjectLayer8(TObj *);
 
+/* Handler of a scenery model whose texture moves, such as water. */
 void updateUvAnimBgModel(TObj *o)
 {
     unsigned char t = o->b04;

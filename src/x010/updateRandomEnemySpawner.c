@@ -10,6 +10,7 @@ extern unsigned short Rand(void);
 extern void spawnGroundDebrisPiece(TObj *, int, int, int, int);
 extern void PoolFree_1F800210(TObj *);
 
+/* Lets something fall from time to time at a place near the camera. The kind of object is not certain. */
 void updateRandomEnemySpawner(TObj *o)
 {
     int t;

@@ -1,6 +1,6 @@
 // FUNC 80076eb8 412 MAIN0
 // MATCHING 80076eb8 412
-// Portado de psx_tomba (psyq/libspu/s_crwa.c, SpuClearReverbWorkArea); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_crwa.c, SpuClearReverbWorkArea); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
@@ -11,6 +11,7 @@ static s32 D_800984DC[256] = {
     0,
 };
 
+/* Psy-Q libspu: clears the memory used by the reverb. */
 s32 SpuClearReverbWorkArea(u32 rev_mode) {
     volatile s32 callback;
     s32 oldTransmode;

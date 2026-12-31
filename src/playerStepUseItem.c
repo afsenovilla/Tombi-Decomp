@@ -49,6 +49,7 @@ extern void spawnPlayerPoolType12Object(void);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Clears the state of the player before they use the item. */
 static __inline__ void sub(TObj *o)
 {
     X(o)->c7 = 1;
@@ -58,6 +59,7 @@ static __inline__ void sub(TObj *o)
     PLAYER_EXT->b0 = 0;
 }
 
+/* Clears the state of the player and lets go of what they hold. */
 static __inline__ void reset(TObj *o)
 {
     if (*(unsigned char *)&o->wac >= 2) {
@@ -71,6 +73,7 @@ static __inline__ void reset(TObj *o)
     sub(o);
 }
 
+/* Step 0x30 of the player: uses an item, with the effect of each one. */
 void func_800FF590(TObj *o)
 {
     short s;
@@ -293,6 +296,7 @@ extern void spawnPlayerPoolType12Object(void);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Clears the state of the player before they use the item. */
 static __inline__ void sub(TObj *o)
 {
     X(o)->c7 = 1;
@@ -302,6 +306,7 @@ static __inline__ void sub(TObj *o)
     PLAYER_EXT->b0 = 0;
 }
 
+/* Clears the state of the player and lets go of what they hold. */
 static __inline__ void reset(TObj *o)
 {
     if (*(unsigned char *)&o->wac >= 2) {
@@ -315,6 +320,7 @@ static __inline__ void reset(TObj *o)
     sub(o);
 }
 
+/* Step 0x30 of the player: uses an item, with the effect of each one. */
 void playerStepUseItem(TObj *o)
 {
     short s;

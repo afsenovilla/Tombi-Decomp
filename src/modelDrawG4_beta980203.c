@@ -38,6 +38,7 @@ typedef struct { char pad[0xe]; unsigned char b0e; } O;
 typedef struct { long c[4]; } C4;
 extern C4 MODEL_G4_COLORS[];
 
+/* Model group renderer: gradient quads without lighting. */
 char *modelDrawG4(O *o, long *f, char *vtx, unsigned long *ot)
 {
     long otz;

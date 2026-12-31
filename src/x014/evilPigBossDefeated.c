@@ -24,6 +24,7 @@ extern void spawnEvilPigHitStars(TObj *);
 
 typedef struct { char pad[0xa8]; void **tbl; } TB;
 
+/* The defeated Evil Pig bounces and stays on the ground, ready to be captured. */
 void func_8011C1F8(TObj *o)
 {
     unsigned char *p;
@@ -145,6 +146,7 @@ extern void spawnEvilPigHitStars(TObj *);
 
 typedef struct { char pad[0xa8]; void **tbl; } TB;
 
+/* The defeated Evil Pig bounces and stays on the ground, ready to be captured. */
 void evilPigBossDefeated(TObj *o)
 {
     unsigned char *p;

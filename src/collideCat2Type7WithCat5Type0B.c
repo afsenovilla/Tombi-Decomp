@@ -11,6 +11,8 @@ extern unsigned char **CAT5_OBJECT_LIST;
 extern short LIST_COUNTER;
 extern void collideCat2Type7Cat5Type0BPair(unsigned char *a, unsigned char *b);
 
+/* In one room (AREA00, section 1): tests carried or thrown type 7 objects against category 5 objects of
+ * type 0xB. */
 void FUN_800490ac(void)
 {
     short n;
@@ -45,6 +47,8 @@ extern unsigned char **CAT5_OBJECT_LIST;
 extern short LIST_COUNTER;
 extern void collideCat2Type7Cat5Type0BPair(unsigned char *a, unsigned char *b);
 
+/* In one room (AREA00, section 1): tests carried or thrown type 7 objects against category 5 objects of
+ * type 0xB. */
 void collideCat2Type7WithCat5Type0B(void)
 {
     short n;

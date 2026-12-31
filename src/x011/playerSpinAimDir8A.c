@@ -6,6 +6,7 @@ typedef struct { short v[9]; } T9;
 extern T9 PLAYER_SPIN_AIM_ANGLES_A;
 extern unsigned char *PLAYER_EXT;
 
+/* Reads the direction of a spin from the pad, in eight directions (first table). */
 void playerSpinAimDir8A(TObj *o)
 {
     T9 t = PLAYER_SPIN_AIM_ANGLES_A;

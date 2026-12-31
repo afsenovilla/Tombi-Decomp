@@ -10,8 +10,8 @@ extern volatile unsigned short PAD_PRESSED[], PAD_PRESSED_PREV;
 extern char HUD_STATE;
 extern char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B, DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
 extern void InitSubsystems(void);
-extern void FUN_80017b44(void);
-extern void FUN_80021858(void);
+extern void FUN_80017b44(void); /* initHud */
+extern void FUN_80021858(void); /* initPlayerAtSpawn */
 extern void initSectionCamera(void);
 extern void spawnSectionUnlayeredObjects(void);
 extern void initHudState(void);
@@ -19,6 +19,7 @@ extern void startAreaBgm(void);
 extern void areaMode5Tick(void);
 extern unsigned char *allocObjectLayer7(void);
 
+/* Area task, mode 5: sets the area up on its first call, then runs areaMode5Tick every frame. */
 void areaMode5Handler(void)
 {
     Th *t = TASK_C;

@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern volatile unsigned short PAD_PRESSED[];
 
+/* Reads the direction held on the pad, in eight directions. */
 void topdownPlayerReadDpadDir(TObj *o)
 {
     if (*(unsigned char *)&o->wac < 2) {

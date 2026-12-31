@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern void bitingPlantEatBaitStep(TObj *);
 
+/* Runs the step where the biting plant eats a bait, on its three parts. */
 void bitingPlantEatBait(TObj *o)
 {
     TObj *c;

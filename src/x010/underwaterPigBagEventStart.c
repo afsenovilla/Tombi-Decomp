@@ -5,6 +5,7 @@
 extern unsigned char PLAYER, PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern void setEventStarted(int, int, int);
 
+/* Scene that starts event 0x7B, of the Evil Pig bag under the water. */
 void underwaterPigBagEventStart(TObj *o)
 {
     switch (o->state) {

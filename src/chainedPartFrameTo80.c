@@ -7,6 +7,7 @@
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_SLPM_80165)
 // Demo-only helper: steps the frame (+0x2e) towards 128.
+/* Straightens the parts of a chained object step by step. */
 void func_80116314(char *o)
 {
     unsigned short x = *(unsigned short *)(o + 0x2e);
@@ -18,6 +19,7 @@ void func_80116314(char *o)
 #elif defined(VERSION_PCPX_96084)
 // PrePre 8 version of PAL x000 8011D204 (chainedPartFrameTo80.c): SLPM_80165 C of src/chainedPartFrameTo80.c (func_80116314_slpm80165, twin score 0.909) [-O2 -G0] (tools/demo_sweep.py)
 // Demo-only helper: steps the frame (+0x2e) towards 128.
+/* Straightens the parts of a chained object step by step. */
 void func_80116314(char *o)
 {
     unsigned short x = *(unsigned short *)(o + 0x2e);
@@ -29,6 +31,7 @@ void func_80116314(char *o)
 #else
 #include "TOBJ.H"
 
+/* Straightens the parts of a chained object step by step. */
 void chainedPartFrameTo80(TObj *o)
 {
     if (o->animFrame != 0x80) {
@@ -37,11 +40,13 @@ void chainedPartFrameTo80(TObj *o)
     }
 }
 
+/* Straightens the parts of a chained object step by step. */
 void func_8011D230(TObj *o)
 {
     if (o->animFrame != 0x8f) o->animFrame++;
 }
 
+/* Straightens the parts of a chained object step by step. */
 void func_8011D250(TObj *o)
 {
     if (o->animFrame != 0x87) {
@@ -50,6 +55,7 @@ void func_8011D250(TObj *o)
     }
 }
 
+/* Straightens the parts of a chained object step by step. */
 void func_8011D27C(TObj *o)
 {
     if (o->animFrame != 0x83) {
@@ -58,12 +64,14 @@ void func_8011D27C(TObj *o)
     }
 }
 
+/* Straightens the parts of a chained object step by step. */
 void func_8011D2A8(TObj *o)
 {
     o->animFrame += 2;
     if (o->animFrame >= 0x90) o->animFrame = 0x8f;
 }
 
+/* Straightens the parts of a chained object step by step. */
 void func_8011D2D4(TObj *o)
 {
     o->animFrame += 2;

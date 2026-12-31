@@ -6,11 +6,13 @@
 extern int Rand(void);
 extern void playSFX(int);
 
+/* Adds two numbers, as a function so that the compiled code matches. */
 static __inline__ int add(int a, int b)
 {
     return a + b;
 }
 
+/* Changes the direction of the bag when it reaches an edge of the screen. */
 unsigned char bossCaptureBounceDirection(TObj *o, int d)
 {
     int t;

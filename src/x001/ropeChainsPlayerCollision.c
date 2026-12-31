@@ -4,6 +4,7 @@
 
 extern void ropeChainsOverlapTest(TObj *, TObj *);
 
+/* Collision of the player with the rope chains, on which they can stand. */
 void ropeChainsPlayerCollision(TObj *o, TObj *p)
 {
     p->b69 = 0;

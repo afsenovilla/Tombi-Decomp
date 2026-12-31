@@ -6,6 +6,9 @@ typedef struct S {
     P *pos; P *pos2; char p2[0x6c - 0x48];
     unsigned short wx; short rx; unsigned short wz; short rz;
 } S;
+
+/* Tests whether two objects' boxes overlap. Returns 1 or 0 for the side the first one is on, or -1 for no
+ * contact. */
 int boxesOverlapSide(S *a, S *b)
 {
     short dx;

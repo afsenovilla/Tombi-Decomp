@@ -11,12 +11,12 @@ typedef void (*Fn)(TObj *);
 
 extern PL PLAYER;
 extern void sectionClearCameraFollow();
-extern void FUN_8002a4d0();
+extern void FUN_8002a4d0(); /* cameraEventScrollHandler */
 extern char D_80116934[];
 extern void sectionClearCameraReturn();
-extern void func_8002A0FC();
+extern void func_8002A0FC(); /* cameraModeHandler3 */
 extern void updateLookScroll();
-extern void func_8002A258();
+extern void func_8002A258(); /* cameraModeHandler5 */
 static Fn D_8012568C[7] = {
     (Fn)sectionClearCameraFollow, (Fn)FUN_8002a4d0, (Fn)D_80116934, (Fn)sectionClearCameraReturn,
     (Fn)func_8002A0FC, (Fn)updateLookScroll, (Fn)func_8002A258,
@@ -27,7 +27,7 @@ static short D_801256A8[8] = {
 extern unsigned char A14_SECTION_STREAM_IDS[];
 extern unsigned char D_8009C93Fx[];
 extern unsigned short VIEW_CAMERA_Y[];
-extern void D_8001D6A4(void);
+extern void D_8001D6A4(void); /* moviePlayerTask */
 extern unsigned int stepScrollReturnY(TObj *);
 extern unsigned int stepScrollClearX(TObj *);
 extern void cameraFollowPlayerX(TObj *);
@@ -40,6 +40,7 @@ extern int Rand(void);
 extern TObj *allocObjectLayer2(void);
 extern void spawnSectionClearEffect(void);
 
+/* Controller of the Evil Pigs' rooms: camera, end of the fight, its event and the way out. */
 void updateSectionClearController(TObj *o)
 {
     PL *pl = &PLAYER;

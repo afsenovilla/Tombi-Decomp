@@ -25,6 +25,7 @@ extern void setEventStarted(int, int, int);
 extern void playJingle(int);
 extern void FUN_800187e4(TObj *);
 
+/* Handler of the farmer who starts the race: conversation, countdown, goal and new try. */
 void updateMotocrossRaceStarter(TObj *o)
 {
     TObj *pl = (*(TObj **)&GVARS.p4c);
@@ -272,6 +273,7 @@ extern void setEventStarted(int, int, int);
 extern void playJingle(int);
 extern void FUN_800187e4(TObj *);
 
+/* Handler of the farmer who starts the race: conversation, countdown, goal and new try. */
 void updateMotocrossRaceStarter(TObj *o)
 {
     TObj *pl = (*(TObj **)&GVARS.p4c);

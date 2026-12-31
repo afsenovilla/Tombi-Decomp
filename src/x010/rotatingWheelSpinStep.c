@@ -2,6 +2,7 @@
 // MATCHING 80119374 364
 #include "TOBJ.H"
 
+/* Turns the wheel by the movement of the player on it. */
 void rotatingWheelSpinStep(TObj *o)
 {
     char pad;

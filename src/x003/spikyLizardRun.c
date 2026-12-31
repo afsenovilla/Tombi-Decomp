@@ -2,7 +2,7 @@
 // MATCHING 8012632c 2108
 #include "spad.h"
 #include "TOBJ.H"
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int Rand(void);
@@ -15,6 +15,7 @@ extern unsigned char D_80135D54[], D_80135D4C[];
 extern unsigned short D_80135D2C[];
 extern char MOVE_TABLE_1[], MOVE_TABLE_0[];
 
+/* Sets the current animation of the enemy together with its collision box. */
 static __inline__ void set(TObj *o)
 {
     unsigned char *p;
@@ -29,6 +30,7 @@ static __inline__ void set(TObj *o)
 
 #define SET() set(o)
 
+/* Goes to the next step with a timer and an animation. */
 static __inline__ void go3(TObj *o, short w, short n)
 {
     unsigned char t = o->substep;
@@ -39,6 +41,7 @@ static __inline__ void go3(TObj *o, short w, short n)
     set(o);
 }
 
+/* Turns the enemy to the slope of the ground. */
 static __inline__ void slope(TObj *o)
 {
     unsigned int v;
@@ -59,6 +62,7 @@ static __inline__ void slope(TObj *o)
     }
 }
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     unsigned short t;
@@ -71,6 +75,7 @@ static __inline__ int near(TObj *o)
     return t <= lim + 0xa0;
 }
 
+/* The spiky lizard runs or rolls. */
 void spikyLizardRun(TObj *o)
 {
     short *w = &o->wb4;

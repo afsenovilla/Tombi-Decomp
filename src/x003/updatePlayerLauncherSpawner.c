@@ -9,6 +9,7 @@ extern R D_80135ED0[];
 extern TObj *allocObjectLayer4(void);
 extern void PoolFree_1F800210(TObj *);
 
+/* Creates an object of the kind that this function handles. */
 static __inline__ TObj *spawn(R *r, TObj *link)
 {
     TObj *e = allocObjectLayer4();
@@ -28,6 +29,7 @@ static __inline__ TObj *spawn(R *r, TObj *link)
     return 0;
 }
 
+/* Creates the launchers of each section. */
 void updatePlayerLauncherSpawner(TObj *o)
 {
     TObj *p;

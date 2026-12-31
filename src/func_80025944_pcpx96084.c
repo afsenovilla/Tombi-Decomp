@@ -7,6 +7,7 @@ extern int D_800DE0E0;
 extern Pair D_800E24D0[];
 extern Pair D_800A24E8[];
 
+/* Clears the counter of adventure points and sets the start values of a table of ten entries. */
 void func_80025944_pcpx96084(void)
 {
     int i;

@@ -10,6 +10,7 @@ typedef struct {
 extern unsigned short GAME_SELECTED_SECTION;
 extern unsigned char D_800A60A3;
 
+/* Chooses the pieces of the backdrop to draw by the zone and the camera position. */
 void func_800EA360(PtrList *l, int *base)
 {
     short i, s, end;
@@ -56,6 +57,7 @@ typedef struct {
 extern unsigned short GAME_SELECTED_SECTION;
 extern unsigned char D_800A60A3;
 
+/* Chooses the pieces of the backdrop to draw by the zone and the camera position. */
 void tunnelSelectBackdropPieces(PtrList *l, int *base)
 {
     short i, s, end;

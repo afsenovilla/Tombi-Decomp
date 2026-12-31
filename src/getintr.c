@@ -1,7 +1,7 @@
 // FUNC 80065490 1416 MAIN0
 // MATCHING 80065490 1416
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libcd/bios.c, getintr); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libcd/bios.c, getintr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -11,8 +11,8 @@ extern u8 CD_POS_x[] asm("CD_POS");
 extern u8 CD_STATUS_x[] asm("CD_STATUS");
 extern u8 D_80015F34_x[] asm("D_80015F34");
 extern u8 D_8001612C_x[] asm("D_8001612C");
-extern u8 D_800962C8_x[] asm("D_80096F64");
-extern u8 D_8009B2A8_x[] asm("D_8009BF40");
+extern u8 D_800962C8_x[] asm("D_80096F64"); /* CD_INTR */
+extern u8 D_8009B2A8_x[] asm("D_8009BF40"); /* cd_result_sync */
 
 u32 CD_CBSYNC_d[1] asm("CD_CBSYNC") = {
     0x00000000,
@@ -173,22 +173,22 @@ extern int D_80096130[];
 extern const char* D_80096E4C[];
 extern int D_80096230[]; // CD_COMATTR
 extern int D_80096294;
-extern volatile u_char* D_80096F50;
-extern volatile u_char* D_80096F54;
+extern volatile u_char* D_80096F50; /* cd_reg1 */
+extern volatile u_char* D_80096F54; /* cd_reg2 */
 extern volatile int* D_800962C0;
 extern void* D_800962C4;
 extern volatile CdlIntr D_80096F64; // CD_INTR
 extern void* D_800962CC[];
-extern volatile unsigned char* D_80096F4C;
+extern volatile unsigned char* D_80096F4C; /* cd_reg0 */
 extern s32* D_800962E4;
 extern s32* D_800962E8;
 extern s32* D_800962EC;
 extern s32* D_800962F0;
 extern volatile s32* D_800962F4;
-extern char D_8009BF40[];
-extern char D_8009BF48[];
-extern volatile u_char* D_80096F58;
-extern char D_8009BF50[];
+extern char D_8009BF40[]; /* cd_result_sync */
+extern char D_8009BF48[]; /* cd_result_ready */
+extern volatile u_char* D_80096F58; /* cd_reg3 */
+extern char D_8009BF50[]; /* cd_result_end */
 extern int D_8009B2C0;
 extern int D_8009B2C4; // timeout
 extern char* D_8009B2C8[];
@@ -196,6 +196,7 @@ extern char* D_8009B2C8[];
 void CD_flush(void);
 void callback(void);
 
+/* Copies the eight result bytes of a CD command, if there is a buffer for them. */
 static inline void rescpy(void* _dst, void* _src) {
     char *pDst = (char*)_dst;
     char *pSrc = (char*)_src;
@@ -208,6 +209,7 @@ static inline void rescpy(void* _dst, void* _src) {
     }
 }
 
+/* Checks if the CD has not answered in time, and prints its state in that case. */
 static inline int get_alarm(void) {
     if ((D_8009B2C0 < VSync(-1)) || D_8009B2C4++ > 0x3C0000) {
         puts("CD timeout: ");
@@ -223,6 +225,7 @@ static inline int get_alarm(void) {
     return 0;
 }
 
+/* Psy-Q libcd: reads the answer and the interrupt cause from the CD-ROM controller. */
 int getintr(void) {
     volatile char nReg;
     volatile char buf[8];

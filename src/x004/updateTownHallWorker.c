@@ -10,6 +10,7 @@ extern void townHallWorkerTalk(TObj *o);
 extern void initTownHallWorker(TObj *o);
 extern void freeObjectLayer2(TObj *o);
 
+/* Handler of the town hall worker. */
 void updateTownHallWorker(TObj *o)
 {
     switch (o->b04) {

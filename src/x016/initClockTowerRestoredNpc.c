@@ -14,6 +14,7 @@ extern int SPR_DATA[];
 
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character who talks about the Clock Tower. */
 void initClockTowerRestoredNpc(TObj *o)
 {
     o->box0 = CLOCK_TOWER_RESTORED_NPC_DEFS[o->subtype].b0;

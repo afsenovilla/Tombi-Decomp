@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
+/* Sets up an object with no collision box and no rotation. */
 void func_8003CD94_pcpx96084(unsigned char *o)
 {
     *(short *)(o + 0x6c) = 0;

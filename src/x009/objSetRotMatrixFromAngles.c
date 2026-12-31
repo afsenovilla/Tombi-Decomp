@@ -5,6 +5,7 @@ typedef struct { short vx, vy, vz, pad; } SV;
 extern void getBaseMatrix(void *);
 extern void RotMatrix(SV *, void *);
 
+/* Makes the rotation matrix of the object from its angles. */
 void objSetRotMatrixFromAngles(TObj *o)
 {
     SV r;

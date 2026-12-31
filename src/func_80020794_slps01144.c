@@ -12,6 +12,7 @@ extern unsigned short D_800A137A;
 extern unsigned short JOYPAD_STATE;
 extern unsigned short JOYPAD_RELEASED;
 
+/* Reads both controllers: notes the buttons that are held, pressed and released. */
 void func_80020794(void)
 {
     D_8009F204 = D_8009F200[0];

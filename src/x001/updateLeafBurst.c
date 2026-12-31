@@ -5,10 +5,11 @@
 
 extern void *LEAF_BURST_ANIMS[];
 extern TObj *ObjAlloc(void);
-extern int FUN_8001f9e0(void);
+extern int FUN_8001f9e0(void); /* Rand */
 extern int ObjCullRegister(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a burst of leaves. */
 void updateLeafBurst(TObj *o)
 {
     TObj *e;

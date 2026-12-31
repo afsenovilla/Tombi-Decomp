@@ -8,8 +8,9 @@ extern char D_8013C564[];
 extern void cullObjectToDrawList(TObj *, int);
 extern void seesawPlankTilt(TObj *);
 extern void applyItemEffect(char *, V3 *, int, int, int);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of the seesaw plank, which tilts under the player. */
 void updateSeesawPlank(TObj *o)
 {
     unsigned char b = o->b04;

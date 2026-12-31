@@ -22,6 +22,7 @@ extern unsigned short GetClut(int x, int y);
 extern unsigned short GetTPage(int tp, int abr, int x, int y);
 extern void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws the background of the save and load screens. */
 void memCardDrawBackground(void)
 {
     SPRT *S = (SPRT *)0x1F800000;

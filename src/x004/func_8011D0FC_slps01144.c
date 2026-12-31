@@ -13,6 +13,8 @@ extern int rcos(int);
 extern void setEventComplete(int, int);
 extern void printInfoMessage(int, int);
 extern void freeObjectLayer5(TObj *);
+
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *q, short a, short b, short c, short d)
 {
     q->box0 = a;
@@ -21,6 +23,7 @@ static __inline__ void setbox(TObj *q, short a, short b, short c, short d)
     q->box3 = d;
 }
 
+/* Handler of the fish food after it is used: floats in the water and completes its event. */
 void func_8011D0FC_slps01144(TObj *o)
 {
     unsigned char *p;

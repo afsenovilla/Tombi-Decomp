@@ -49,6 +49,7 @@ extern char *modelDrawG4Lit(char *f, char *vtx, unsigned long *ot);
 #define gte_strgb3_g3(r0) __asm__ volatile ("swc2 $20, 4( %0 );swc2 $21, 12( %0 );swc2 $22, 20( %0 )" : : "r"(r0) : "memory")
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the flat triangles of the model. */
 static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -93,6 +94,7 @@ static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the textured triangles of the model. */
 static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -139,6 +141,7 @@ static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the flat triangles of the model with light. */
 static __inline__ char *drawF3L(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -186,6 +189,7 @@ static __inline__ char *drawF3L(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the shaded triangles of the model with light. */
 static __inline__ char *drawG3L(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -233,6 +237,7 @@ static __inline__ char *drawG3L(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws a model by its eight primitive groups; "lit" chooses the renderers with lighting. Uses the GTE. */
 void drawModel(char *f, unsigned long *ot, void *o, unsigned char lit)
 {
     f = modelDrawFT3(f, f + 4, ot);
@@ -298,6 +303,7 @@ extern char *modelDrawG4Lit(char *f, char *vtx, unsigned long *ot);
 #define gte_strgb3_g3(r0) __asm__ volatile ("swc2 $20, 4( %0 );swc2 $21, 12( %0 );swc2 $22, 20( %0 )" : : "r"(r0) : "memory")
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the flat triangles of the model. */
 static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -342,6 +348,7 @@ static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the textured triangles of the model. */
 static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -388,6 +395,7 @@ static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the flat triangles of the model with light. */
 static __inline__ char *drawF3L(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -435,6 +443,7 @@ static __inline__ char *drawF3L(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the shaded triangles of the model with light. */
 static __inline__ char *drawG3L(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -482,6 +491,7 @@ static __inline__ char *drawG3L(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws a model by its eight primitive groups; "lit" chooses the renderers with lighting. Uses the GTE. */
 void drawModel(char *f, unsigned long *ot, void *o, unsigned char lit)
 {
     f = modelDrawFT3(f, f + 4, ot);

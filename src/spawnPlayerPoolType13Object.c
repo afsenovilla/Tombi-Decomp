@@ -6,6 +6,8 @@ typedef struct { int x, y, z; } V3;
 extern unsigned short GetClut(int, int);
 extern int g2cc, g2d8[];
 extern unsigned char PLAYER_DRAW_DEPTH[];
+
+/* Spawns a type 0x13 effect at an object, with its palette chosen by the second parameter. */
 void spawnPlayerPoolType13Object(TObj *a, short b, char c)
 {
     TObj *o = alloc();

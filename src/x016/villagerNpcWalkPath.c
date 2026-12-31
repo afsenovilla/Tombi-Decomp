@@ -38,12 +38,13 @@ extern unsigned char DAT_8009d079;
 extern int *VILLAGER_NPC_WALK_PATHS[];
 extern char MODEL_PRIM_BUFFERS[];
 extern void copyModelPrimGroups(int, int);
-extern void FUN_80024ea0(int, int, int);
-extern short FUN_8001e4f0(int);
+extern void FUN_80024ea0(int, int, int); /* subtractScaledVertices */
+extern short FUN_8001e4f0(int); /* playSFX */
 extern void queueSfxKeyOff(int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void setEventComplete(int, int);
 
+/* Moves the object along its path, with sounds and a change of shape, and completes its event. */
 void villagerNpcWalkPath(S *o)
 {
     E *e;

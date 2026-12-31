@@ -12,6 +12,7 @@ extern void overheadPlayerLandStep(TObj *o);
 extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 extern TObj *D_8009DEE0;
 
+/* Runs the player during an event: stand, walk, leave or arrive. */
 void func_800EB3FC(TObj *o)
 {
     unsigned short k;

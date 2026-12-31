@@ -12,6 +12,7 @@ extern short MulCosDup(int, int);
 extern short MulNegSin(int, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a branch that bends when the player hangs from it. */
 void func_8011B2E0(TObj *o)
 {
     switch (o->b04) {
@@ -68,6 +69,7 @@ extern short MulCosDup(int, int);
 extern short MulNegSin(int, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a branch that bends when the player hangs from it. */
 void updateBendingBranch(TObj *o)
 {
     switch (o->b04) {

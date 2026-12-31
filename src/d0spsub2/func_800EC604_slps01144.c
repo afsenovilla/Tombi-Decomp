@@ -32,6 +32,7 @@ extern void func_800EDD3C(int n, int x, int y); /* memCardDrawNumber2 */
 extern void func_800EDFF4(int tbl, int idx, int x, int y); /* memCardDrawFileLocation */
 extern void memCardDrawScrollArrow(int n, int x, int y);
 
+/* Draws the save or load screen. */
 void func_800EC604(void)
 {
     Menu *m;

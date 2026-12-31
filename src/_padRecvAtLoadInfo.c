@@ -10,6 +10,8 @@
 extern int _padGetActSize(padPort *);
 extern int _padLoadActInfo(padPort *, u8 *);
 
+/* Psy-Q libpad: handles the replies of the "load information" sequence and notes whether the controller
+ * changed. */
 int _padRecvAtLoadInfo(padPort *obj)
 {
     register u8 *r asm("$4");

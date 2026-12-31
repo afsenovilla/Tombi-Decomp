@@ -5,6 +5,8 @@ typedef struct O { char p0[0x16]; short s16; char p1[0x40 - 0x18]; short *h; } O
 extern unsigned short PLAYER_Y;
 extern short *PLAYER_H;
 extern short angleBetweenPoints(P, P);
+
+/* Angle from the object to the player, in 1/256 of a turn. */
 short angleToPlayer(O *o)
 {
     P b, a;

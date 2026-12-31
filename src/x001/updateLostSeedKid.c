@@ -12,6 +12,7 @@ extern short checkLostSeedKidTalk(TObj *);
 extern void lostSeedKidTalk(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the event of the child who looks for flower seeds. */
 void func_80136650(TObj *o)
 {
     TObj *e;
@@ -58,6 +59,7 @@ extern short checkLostSeedKidTalk(TObj *);
 extern void lostSeedKidTalk(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the event of the child who looks for flower seeds. */
 void updateLostSeedKid(TObj *o)
 {
     TObj *e;

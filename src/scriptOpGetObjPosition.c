@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: returns the position of an object. */
 void scriptOpGetObjPosition(void)
 {
     ScriptContext* p = SCRIPT_CTX;

@@ -2,12 +2,13 @@
 // MATCHING 800ee260 436
 #include "TOBJ.H"
 #include "raw7.h"
-extern TObj *func_800183B8(void);
+extern TObj *func_800183B8(void); /* allocObjectLayer2 */
 extern unsigned char D_8009CE34;
 extern TObj *SCRIPT_OBJECTS[];
 typedef struct { short s[14]; } EntE260;
 extern EntE260 *TUNNEL_ACTOR_SPAWN_RECORDS;
 
+/* Creates the characters of the tunnels. */
 void tunnelSpawnActors(TObj *o)
 {
     register EntE260 *base asm("s3") = TUNNEL_ACTOR_SPAWN_RECORDS;

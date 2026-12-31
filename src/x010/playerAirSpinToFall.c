@@ -8,6 +8,7 @@ extern char PLAYER_FALL_ANIM[];
 void AnimLoadDuration(TObj *o);
 void AnimJump(TObj *o, short n);
 
+/* In the air, turns the player back upright and then changes to the falling animation. */
 void playerAirSpinToFall(TObj *o)
 {
     switch (*(unsigned short *)o->anim) {

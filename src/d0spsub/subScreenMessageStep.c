@@ -33,6 +33,7 @@ extern void freeMessageGlyphs(int slot);
 extern int loadMessageGlyph(int slot, int id, int bank);
 extern void drawMessageBox(void *o);
 
+/* Runs the box that explains an item or an event: text, pages and closing. */
 void subScreenMessageStep(Msg *o, int bank)
 {
     unsigned short c;

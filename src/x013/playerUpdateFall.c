@@ -6,15 +6,16 @@ extern TObj *PLAYER_EXT;
 extern short FREE_OBJECT_COUNT;
 extern unsigned short TICK_COUNT;
 extern XY PLAYER_FOOT_OFFSET_BY_DIR[];
-extern void FUN_800efc04(TObj *, TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_800efc04(TObj *, TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern short spawnPlayerFootstepEffect(void);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern void playerAirSpinToFall(TObj *);
 extern void playerAirAccelerateX(TObj *);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
+extern void FUN_8010f0f4(TObj *); /* ObjGravityStep */
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
 
+/* Moves the player while they fall. */
 void playerUpdateFall(TObj *o)
 {
     TObj *p = PLAYER_EXT;

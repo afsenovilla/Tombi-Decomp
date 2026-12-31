@@ -14,6 +14,7 @@ extern short DRAW_FROZEN;
 extern void func_800229FC(TObj *);
 extern int func_800307AC(int, int, V6 *);
 
+/* The researcher of the Mushroom Forest repeats what they know about the yellow Bonsugee. */
 void func_801171EC(TObj *o)
 {
     V6 v;

@@ -2,6 +2,8 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/start_slps01144.c (start) [-O2 -G0] (tools/demo_sweep.py)
+/* Entry point of the executable: clears the uninitialised data, sets up the stack and the heap, and calls
+ * main. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl start\n.type start,@function\nstart:\n"
 "	lui	$2,%hi(D_8009DAC8_beta980203)\n"

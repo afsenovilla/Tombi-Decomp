@@ -11,6 +11,7 @@ extern short LIST_COUNTER;
 typedef struct { TObj t; char pc0[0xd0 - 0xc0]; short wd0; } TD;
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ int ovl(TObj *a, TObj *b)
 {
     if ((unsigned short)(a->d->p.whole - b->d->p.whole + 0x14) >= 0x29) {
@@ -22,6 +23,7 @@ static __inline__ int ovl(TObj *a, TObj *b)
     return (unsigned short)(a->y.p.whole - b->y.p.whole + (a->box2 + b->box2)) <= a->box3 + b->box3;
 }
 
+/* The bike hits a pig with a pitchfork, which faints, and the bike falls. */
 void func_8011D534_slps01144(TObj *o, TObj *e)
 {
     TD *p;

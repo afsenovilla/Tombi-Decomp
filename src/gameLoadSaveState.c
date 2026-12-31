@@ -25,6 +25,8 @@ extern void FUN_8001dbdc(void);
 extern void FUN_8001f110(int);
 extern void setTask(void (*)(void));
 
+/* Game task step for Continue: loads the memory card screen and runs it until a game is loaded or
+ * cancelled. */
 void func_80019824(void)
 {
     int r;
@@ -98,6 +100,8 @@ extern void FUN_8001dbdc(void);
 extern void FUN_8001f110(int);
 extern void setTask(void (*)(void));
 
+/* Game task step for Continue: loads the memory card screen and runs it until a game is loaded or
+ * cancelled. */
 void gameLoadSaveState(void)
 {
     int r;

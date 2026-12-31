@@ -28,6 +28,7 @@ extern unsigned short GetClut(int x, int y);
 extern void AddDrawMode(int a, int b);
 extern void memCardDrawString(int a, int b);
 
+/* Draws the icon of a save, or the frame of an empty slot. */
 void memCardDrawFileIcon(int big, int pri, int pal, int lit)
 {
     SPRT *S = (SPRT *)0x1F800000;

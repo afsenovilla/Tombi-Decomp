@@ -4,8 +4,9 @@
 extern char *PLAYER_EXT;
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Forced step of the player: is held still. */
 void playerStepForcedHold(TObj *o)
 {
     switch (o->state) {

@@ -8,6 +8,7 @@
 #define TO87(x) if ((x)->animFrame != 0x87) { if ((x)->animFrame < 0x87) (x)->animFrame++; else (x)->animFrame--; }
 #define UP(x) (x)->animFrame += 2; if ((x)->animFrame >= 0x90) (x)->animFrame = 0x8f;
 
+/* Bends a chained object (third kind) under the player's weight, by the part they touch. */
 void chainedPartsBendSub2(TObj *o)
 {
     TObj *a, *b, *c;

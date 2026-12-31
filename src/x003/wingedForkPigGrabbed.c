@@ -4,9 +4,10 @@
 #include "TOBJ.H"
 extern void *D_8013A70C[];
 extern void spawnItemNotification(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
 {
     if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
@@ -16,6 +17,7 @@ static __inline__ short land(TObj *o)
     return 0;
 }
 
+/* The player holds the winged pig. */
 void wingedForkPigGrabbed(TObj *o)
 {
     switch (o->state) {

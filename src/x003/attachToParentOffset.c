@@ -28,6 +28,7 @@ static __inline__ void init(TObj *p)
     }
 }
 
+/* Notes the distance between the object and its parent. */
 void attachToParentOffset(TObj *o)
 {
     char pad2[16];

@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* BIOS call: deletes a file. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl erase\n.type erase,@function\nerase:\n"
 "	addiu	$10,$0,176\n"

@@ -5,6 +5,8 @@
 /* PadInfoAct (US psx_tomba libpad/padentry.c). */
 #include "padlocal.h"
 
+/* Psy-Q libpad: returns information about one of the controller's actuators (vibration motors), or their
+ * number when index < 0. */
 int PadInfoAct(int channel, int index, int field) {
     padPort *obj;
     PadCapabilityRecord *entry;

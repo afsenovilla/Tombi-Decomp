@@ -11,6 +11,7 @@ extern TObj *allocObjectLayer5(void);
 extern unsigned char ITEM_INIT_INDEX[];
 extern unsigned char *ITEM_INIT_TABLE[];
 
+/* Creates an item that jumps out and flies. */
 void func_80123E50(Fix16 *pos, unsigned char c, short vx)
 {
     TObj *o = allocObjectLayer5();
@@ -38,6 +39,7 @@ extern TObj *allocObjectLayer5(void);
 extern unsigned char ITEM_INIT_INDEX[];
 extern unsigned char *ITEM_INIT_TABLE[];
 
+/* Creates an item that jumps out and flies. */
 void spawnItemEffectFlyingItem(Fix16 *pos, unsigned char c, short vx)
 {
     TObj *o = allocObjectLayer5();

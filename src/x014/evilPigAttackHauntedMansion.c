@@ -15,6 +15,7 @@ extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
 extern void spawnHauntedMansionPigShot(TObj *o);
 
+/* Attack of the Evil Pig of the mansion. */
 void evilPigAttackHauntedMansion(TObj *o)
 {
     switch (o->substep) {
@@ -70,6 +71,7 @@ extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
 extern void spawnHauntedMansionPigShot(TObj *o);
 
+/* Attack of the Evil Pig of the mansion. */
 void evilPigAttackHauntedMansion(TObj *o)
 {
     switch (o->substep) {

@@ -3,6 +3,7 @@
 
 
 #include "globals.h"
+/* Sets one of the flags of the saved game data. */
 void setScriptGlobalFlagBit(int n)
 {
     int q = n / 8;

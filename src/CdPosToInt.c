@@ -1,6 +1,6 @@
 // FUNC 80065410 128 MAIN0
 // MATCHING 80065410 128
-// Portado de psx_tomba (psyq/libcd/sys.c, CdPosToInt); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdPosToInt); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -42,6 +42,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;
@@ -80,6 +81,7 @@ int CdDataSync(int mode);
 
 CdlLOC* CdIntToPos(int i, CdlLOC* p);
 
+/* Psy-Q libcd: converts minutes, seconds and sectors to a sector number. */
 int CdPosToInt(CdlLOC* p) {
     #define DECODE_BCD(x) (((x) >> 4) * 10 + ((x) & 0xF))
 

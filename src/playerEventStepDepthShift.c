@@ -10,6 +10,7 @@ extern unsigned char GAME_DISABLE_SELECT_MENU, GVARS_PLAYER_LANDED;
 extern void FUN_800eeb5c(TObj *, int);
 extern void FUN_8001fec0(TObj *);
 
+/* Event step of the player: walks towards or away from the screen to another path. */
 void playerEventStepDepthShift(TObj *o)
 {
     unsigned char t;
@@ -76,6 +77,7 @@ extern unsigned char GAME_DISABLE_SELECT_MENU, GVARS_PLAYER_LANDED;
 extern void FUN_800eeb5c(TObj *, int);
 extern void FUN_8001fec0(TObj *);
 
+/* Event step of the player: walks towards or away from the screen to another path. */
 void playerEventStepDepthShift(TObj *o)
 {
     unsigned char t;

@@ -1,6 +1,6 @@
 // FUNC 80060e08 644 MAIN0
 // MATCHING 80060e08 644
-// Portado de psx_tomba (psyq/libgpu/sys.c, _drs); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _drs); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -450,6 +450,7 @@ s32 _clr(RECT* rect, u32 color);
 
 s32 _dws(RECT* arg0, s32* arg1);
 
+/* Psy-Q libgpu: reads a rectangle of video memory. */
 s32 _drs(RECT* arg0, s32* arg1) {
     s32 temp_a0;
     s32 size;

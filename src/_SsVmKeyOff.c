@@ -1,7 +1,7 @@
 // FUNC 80072370 332 MAIN0
 // MATCHING 80072370 332
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/vm_key.c, _SsVmKeyOff); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/vm_key.c, _SsVmKeyOff); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -22,6 +22,7 @@ extern void _SsVmKeyOnNow(u8 count, u16 pitch);
 
 int _SsVmKeyOn(unsigned short seq_sep_no, short vabId, short prog, unsigned short note, unsigned short voll, unsigned short pan);
 
+/* Psy-Q libsnd voice manager: releases the voices of a note. */
 int _SsVmKeyOff(short seq_sep_no, short vabId, short prog, unsigned short note) {
     u8 i;
     int count;

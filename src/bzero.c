@@ -10,6 +10,7 @@ extern void (*D_8005B850[2])(void);
 
 extern void (*D_8006F59C[])();
 
+/* C library: clears a block of memory. */
 void *bzero(unsigned char *p, int n) {
     unsigned char *s;
 

@@ -19,6 +19,8 @@ extern void RotMatrixX(int a, OB *o);
 extern void RotMatrixY(int a, OB *o);
 extern void ApplyMatrix(OB *o, SVECTOR *v, VECTOR *r);
 
+/* Loads the GTE's colours, the light colour matrix and a light direction rotated by the object's two
+ * angles. */
 void func_8001ADB4_pcpx96084(OB *o)
 {
     SVECTOR v;

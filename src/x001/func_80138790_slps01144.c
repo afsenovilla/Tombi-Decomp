@@ -8,6 +8,7 @@ extern unsigned char D_8009EA53, D_800A7BE1, D_8009E4EA, D_800A7C38;
 extern short D_800A7B8E;
 extern Fix16 *PLAYER_H;
 
+/* Checks if the player stands at a place during an event and presses the talk button. */
 int func_80138790_slps01144(unsigned char *o)
 {
     int r = 0;

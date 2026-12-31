@@ -15,6 +15,7 @@ extern short DAT_80079784[];
 extern unsigned char DAT_800a6104[];
 extern unsigned char GAME_PLAYER_HEALTH[], GAME_PLAYER_MAX_HEALTH[];
 
+/* Updates the on-screen display: animates vitality changes and hides it after a while. */
 void func_80027348(TObj *o)
 {
     int i;
@@ -152,6 +153,7 @@ extern short DAT_80079784[];
 extern unsigned char DAT_800a6104[];
 extern unsigned char GAME_PLAYER_HEALTH[], GAME_PLAYER_MAX_HEALTH[];
 
+/* Updates the on-screen display: animates vitality changes and hides it after a while. */
 void updateHud(TObj *o)
 {
     int i;

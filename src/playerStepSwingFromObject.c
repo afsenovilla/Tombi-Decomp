@@ -44,6 +44,7 @@ extern void playerSwingPlaceOnCircle(TObj *, int);
 extern void playerSwingHandlePad(TObj *);
 extern void playerCheckPerchLanding(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     PL705C *p = D_8009C330;
@@ -56,6 +57,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL705C *p = D_8009C330;
@@ -66,6 +68,7 @@ static __inline__ void rot(TObj *o)
     if ((unsigned short)(o->wb6 + 0xfff) < 0x800) D_8009C330->b8 = 1;
 }
 
+/* Works out the player's angle while they swing. */
 static __inline__ void swing(TObj *o, int p)
 {
     int s;
@@ -121,6 +124,7 @@ static __inline__ void swing(TObj *o, int p)
     if (r) { o->step = 2; o->state = 3; o->substep = 0; } \
     else { o->step = 0; o->state = 0; o->substep = 0; } }
 
+/* Step 6 of the player: hangs from an object and swings. */
 void func_800F6CF0(TObj *o)
 {
     PL705C *q;
@@ -276,6 +280,7 @@ extern void playerSwingPlaceOnCircle(TObj *, int);
 extern void playerSwingHandlePad(TObj *);
 extern void playerCheckPerchLanding(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     PL705C *p = D_8009C330;
@@ -288,6 +293,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL705C *p = D_8009C330;
@@ -298,6 +304,7 @@ static __inline__ void rot(TObj *o)
     if ((unsigned short)(o->wb6 + 0xfff) < 0x800) D_8009C330->b8 = 1;
 }
 
+/* Works out the player's angle while they swing. */
 static __inline__ void swing(TObj *o, int p)
 {
     int s;
@@ -353,6 +360,7 @@ static __inline__ void swing(TObj *o, int p)
     if (r) { o->step = 2; o->state = 3; o->substep = 0; } \
     else { o->step = 0; o->state = 0; o->substep = 0; } }
 
+/* Step 6 of the player: hangs from an object and swings. */
 void playerStepSwingFromObject(TObj *o)
 {
     PL705C *q;
@@ -507,6 +515,7 @@ extern void playerSwingPlaceOnCircle(TObj *, int);
 extern void playerSwingHandlePad(TObj *);
 extern void playerCheckPerchLanding(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     PL705C *p = D_8009C330;
@@ -519,6 +528,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL705C *p = D_8009C330;
@@ -529,6 +539,7 @@ static __inline__ void rot(TObj *o)
     if ((unsigned short)(o->wb6 + 0xfff) < 0x800) D_8009C330->b8 = 1;
 }
 
+/* Works out the player's angle while they swing. */
 static __inline__ void swing(TObj *o, int p)
 {
     int s;
@@ -584,6 +595,7 @@ static __inline__ void swing(TObj *o, int p)
     if (r) { o->step = 2; o->state = 3; o->substep = 0; } \
     else { o->step = 0; o->state = 0; o->substep = 0; } }
 
+/* Step 6 of the player: hangs from an object and swings. */
 void playerStepSwingFromObject(TObj *o)
 {
     PL705C *q;

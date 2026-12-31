@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern int collidePlayerWithTiltedBar(TObj *a, TObj *b, unsigned char mode, int ang);
 
+/* Collision of the player with a plank that turns, on which they can stand. */
 void turningPlankPlayerCollision(TObj *a, TObj *o)
 {
     switch (o->subtype) {

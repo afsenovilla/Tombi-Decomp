@@ -8,8 +8,9 @@
 extern int D_8009C960A[]; /* second name for ((unsigned short*)&GAME.selectedArea) (int read; debt) */
 extern void *D_8013DE38, *D_8013DE34, *D_8013DE08;
 extern void *D_8013DDDC, *D_8013DDD8, *D_8013DD50;
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* Sets up a forest dwarf: box, graphics and animation by the area. */
 void initForestDwarf(TObj *o)
 {
     TObj *p;

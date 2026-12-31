@@ -15,6 +15,7 @@ extern unsigned short *D_800C7708;
 extern struct { short v; } D_800E2562;
 extern void _SsVmKeyOffNow(int);
 
+/* Psy-Q libsnd voice manager: resets all the voices. */
 void func_800996B4_pcpx96084(void)
 {
     short i;

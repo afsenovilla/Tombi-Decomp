@@ -6,6 +6,7 @@ extern short probeCollisionAtDepthB(TObj *, int, int);
 typedef struct { char pad[0xa1]; unsigned char ba1; } XA1;
 #define BA1(o) (((XA1 *)(o))->ba1)
 
+/* Gets the kind of surface from the collision flags. */
 static __inline__ unsigned char attr(TObj *o)
 {
     int n;
@@ -21,6 +22,7 @@ static __inline__ unsigned char attr(TObj *o)
     return 0;
 }
 
+/* Tests the ground at three points of the object's top and stores the shape of the first one that hits. */
 int probeTileShapeThreePoints(TObj *o_, short dy)
 {
     TObj *o = o_;

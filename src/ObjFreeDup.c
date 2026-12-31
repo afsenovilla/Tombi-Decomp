@@ -4,6 +4,7 @@
 extern int *FREE_OBJECTS;
 extern unsigned short FREE_OBJECT_COUNT;
 
+/* Identical copy of ObjFree. */
 void ObjFreeDup(volatile int *o)
 {
     int *p;

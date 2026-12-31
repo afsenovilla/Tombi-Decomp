@@ -14,6 +14,7 @@ extern void ObjListPush_1F800220(TObj *o);
 extern short MulNegSin(short a, short b);
 extern void ObjFree(TObj *o);
 
+/* Handler of type 0x20: the item notice that flies from the player to its place on the display. */
 void updateGrabSnout(TObj *o)
 {
     short v;

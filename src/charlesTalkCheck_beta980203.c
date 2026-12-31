@@ -17,6 +17,7 @@ extern unsigned char D_8009CEBD;
 extern unsigned char D_8009D00D;
 extern unsigned char D_8009CFFB;
 
+/* Returns 1 when the player can start talking to Charles in the current section. */
 short charlesTalkCheck(TObj *o)
 {
     short n = 0;

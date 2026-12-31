@@ -19,6 +19,8 @@ extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
 extern unsigned short D_8009E50A;
+
+/* Handler of a decoration that moves in the wind and stays still after the wind dies. */
 void updateWindSwayDecor(TObj *o)
 {
     switch (o->b04) {
@@ -59,6 +61,7 @@ extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of a decoration that moves in the wind and stays still after the wind dies. */
 void updateWindSwayDecor(TObj *o)
 {
     switch (o->b04) {

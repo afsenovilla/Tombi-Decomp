@@ -8,12 +8,13 @@ typedef struct { void **p; int x, y; } AT3;
 
 extern AT3 TEN_THOUSAND_YEAR_ELDER_DEFS_ANIMS[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_80026e0c(int, int);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 
+/* Conversation with the collector who gives the Power fish for the five golden items. */
 void powerFishCollectorTalk(TObj *o)
 {
     B12 v;

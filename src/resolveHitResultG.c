@@ -5,6 +5,7 @@ extern int weaponOnHitGetResult(TObj *a, TObj *b);
 extern void playSFX(int);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Weapon hit where strong weapons set the target's health (+0x98) to 0 and the others do not hurt it. */
 int resolveHitResultG(TObj *a, TObj *b)
 {
     int r = 1;

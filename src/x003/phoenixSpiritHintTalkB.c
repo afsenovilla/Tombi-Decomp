@@ -15,6 +15,7 @@ extern void setEventComplete(int, int);
 extern void AnimAdvance(TObj *);
 extern void npcSetAnim(TObj *, int, int);
 
+/* Conversation about the evil spirit of Phoenix Mountain, which starts and completes its event. */
 void phoenixSpiritHintTalkB(TObj *o)
 {
     TObj *p = D_8009F2E0;

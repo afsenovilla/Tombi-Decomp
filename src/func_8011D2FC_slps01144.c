@@ -13,6 +13,7 @@ int func_800202B4(TObj *o);
 void func_8011E1B0(TObj *o);
 void func_80018838(TObj *o);
 
+/* Handler of the switches, doors and moving parts of the area. */
 void func_8011D2FC_slps01144(TObj *o)
 {
     switch (o->b04) {

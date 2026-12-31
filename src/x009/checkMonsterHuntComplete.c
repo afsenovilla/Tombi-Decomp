@@ -8,6 +8,7 @@ extern void setEventComplete(int, int);
 /* The `goto ret0` after the call keeps case 1's `return 0` block alive: with a plain `return 0` jump2
    cross-jumps case 1's `move v0,0; j end` into case 0's copy (the label before it drops the minimum to 1)
    and reorg then steals the move into the bne's delay slot. */
+/* Completes event 0x25 when the last monster is defeated, with a pause. */
 int checkMonsterHuntComplete(TObj *o)
 {
     unsigned char t;

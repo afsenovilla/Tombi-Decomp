@@ -37,6 +37,7 @@ extern void despawnObjectOffscreen(TObj *o);
 extern void treasureChestTossMove(TObj *o);
 extern void spawnBreakPieces(TObj *o, int x, int y, int z);
 
+/* Opens a carried treasure chest, which gives two items and is thrown off. */
 void treasureChestOpenCarried(TObj *o)
 {
     TObj *p = (TObj *)o->d90;

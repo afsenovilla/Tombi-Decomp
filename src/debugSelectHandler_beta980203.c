@@ -5,6 +5,7 @@
 #include "common.h"
 #include "game.h"
 
+/* Task step of the debug menu: loads it, shows the area select and starts the chosen area. */
 void debugSelectHandler(void)
 {
     int var_a0;

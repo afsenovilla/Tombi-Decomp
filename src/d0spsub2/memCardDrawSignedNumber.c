@@ -27,6 +27,7 @@ extern unsigned short GetClut(int x, int y);
 extern unsigned short GetTPage(int tp, int abr, int x, int y);
 extern void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws a number of up to eight digits with its sign. */
 void memCardDrawSignedNumber(int n, short x, short y, int bright)
 {
     SPRT *S = (SPRT *)0x1F800000;

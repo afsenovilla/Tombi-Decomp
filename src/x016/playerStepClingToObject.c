@@ -26,9 +26,9 @@ extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short PAD_PRESSED;
 extern void PLAYER_CROUCH_ANIM();
 extern void FUN_80010dac();
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern void playerReleaseClingObject(TObj *);
 extern void playerTryAttack(TObj *, int);
 
@@ -37,6 +37,7 @@ extern void playerTryAttack(TObj *, int);
     if (GRABBED_OBJECT->type == 0x24) o->y.p.whole = GRABBED_OBJECT->y.p.whole + o->wba + 0x10; \
     else o->y.p.whole = GRABBED_OBJECT->y.p.whole + o->wba;
 
+/* Lets go of the object if the player presses the button. Returns 1 when they do. */
 static __inline__ short chk(TObj *o)
 {
     short r = 0;
@@ -57,6 +58,7 @@ static __inline__ short chk(TObj *o)
     return r;
 }
 
+/* The player who clings starts to turn the object they hold. */
 static __inline__ void turn(TObj *o)
 {
     G330 *p;
@@ -75,6 +77,7 @@ static __inline__ void turn(TObj *o)
     o->state++;
 }
 
+/* Player step: clings to an object and moves around it. */
 void playerStepClingToObject(TObj *o)
 {
     short tbl[12] = { 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1 };

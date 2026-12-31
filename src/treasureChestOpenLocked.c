@@ -4,7 +4,7 @@
 #include "gcd.h"
 /* GAME (halfword name for D_8009C960) stays: a cast, a union or -fno-expensive-optimizations all CSE the la (21). */
 #include "TOBJ.H"
-extern int D_8009C960[];
+extern int D_8009C960[]; /* GAME */
 extern unsigned short GAME[];
 extern int *TREASURE_CHEST_A3S9_ANIM_SETS[];
 extern int *TREASURE_CHEST_ANIM_SETS[];
@@ -19,6 +19,7 @@ void spawnBreakPieces(TObj *o, int a, int b, int c);
 void despawnObjectOffscreen(TObj *o);
 int Rand(void);
 
+/* Checks if the event that unlocks the chest has happened. */
 static __inline__ int check(TObj *o)
 {
     unsigned char v;
@@ -35,6 +36,7 @@ fail:
     return 0;
 }
 
+/* Locked treasure chest: opens if the player has the right key, throws out its items and breaks. */
 void treasureChestOpenLocked(TObj *o)
 {
     ObjCullRegister(o);

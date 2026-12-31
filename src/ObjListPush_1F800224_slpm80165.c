@@ -4,6 +4,7 @@
 extern int *D_1F800220;
 extern unsigned short D_1F80024A;
 
+/* Adds an object to the list of visible category 4 objects. */
 void ObjListPush_1F800224(int v)
 {
     int *p = D_1F800220 - 1;

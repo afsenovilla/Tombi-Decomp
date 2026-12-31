@@ -4,6 +4,8 @@ extern int *PAD_INTR;
 extern unsigned short *PAD_SIO;
 extern int chkRC2wait();
 
+/* Psy-Q libpad: acknowledges the serial port interrupt, waiting for the line to clear. Returns 0 on
+ * timeout. */
 int _padClrIntSio0(void)
 {
     int *is = PAD_INTR;

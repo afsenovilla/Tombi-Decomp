@@ -2,6 +2,7 @@
 // MATCHING 80047f3c 408
 #include "TOBJ.H"
 
+/* Pushes a category 2 object out of a solid one of type 4. */
 int pushCat2ObjectOutOfType04(TObj *o, TObj *p)
 {
     char pad;

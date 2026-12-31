@@ -10,6 +10,7 @@ extern void func_8004D980(unsigned char *, int);
 extern void func_800208E4(int, int, int, int);
 #define SPAD_19E (*(short *)0x1F80019E)
 
+/* Contact of the player with an enemy of the area: the player lands on it, bites it or gets hurt. */
 void func_801201B4_slps01144(unsigned char *a, unsigned char *b)
 {
     short r;

@@ -18,6 +18,8 @@ extern short TileCollideAt(TObj *, int, int);
 extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Conversation with the son who plays hide-and-seek, to whom the player takes a food basket from his
+ * father. */
 void hidingSonTalk(TObj *o)
 {
     V v;

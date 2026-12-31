@@ -1,11 +1,12 @@
 // FUNC 80037454 2092 MAIN0
 // MATCHING 80037454 2092
-// Portado de psx_tomba (objutil.c, fillBytesUnrolled); licencia MIT del proyecto original.
+// Ported from psx_tomba (objutil.c, fillBytesUnrolled); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
 
+/* Writes a byte n times (255 at most) with an unrolled switch, and returns the next address. */
 u8* fillBytesUnrolled(s32 n, u8* dst, u8 val)
 {
     switch (n) {

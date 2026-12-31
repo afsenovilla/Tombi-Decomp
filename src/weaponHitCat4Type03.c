@@ -8,6 +8,7 @@ extern int weaponOnHitGetResult(TObj *, TObj *, int);
 extern void spawnImpactEffect(int, int, int, int);
 extern void SfxPlay(int);
 
+/* Handles a weapon hitting an object of category 4 type 3, with a hit box that depends on its variant. */
 void weaponHitCat4Type03(TObj *o, TObj *q)
 {
     P2 *t;

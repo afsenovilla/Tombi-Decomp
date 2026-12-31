@@ -8,8 +8,9 @@ typedef struct { unsigned short w0, w2, w4, w6, w8, wa, wc; } E;
 extern E BIG_KEY_PAINTING_PIECE_DEFS[];
 extern unsigned short PLAYER_Y[];
 extern TObj *allocObjectLayer2(void);
-extern void FUN_80026e0c(int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 
+/* When the player uses a piece of the painting, puts it in its place and takes it from the inventory. */
 void bigKeyPaintingCheckPiece(TObj *o)
 {
     switch (o->state) {

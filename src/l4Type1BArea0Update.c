@@ -40,6 +40,8 @@ void l4Type1BProbe(TObj *o);
     o->y.p.whole = o->d60; \
     o->b.p.whole = o->d64;
 
+/* Handler of the area 0 platform made of linked parts: creates them, turns them with the parent and draws
+ * them. */
 void func_8011FD80_slps01144(TObj *o)
 {
     short sv[3];
@@ -185,6 +187,8 @@ void l4Type1BProbe(TObj *o);
     o->y.p.whole = o->d60; \
     o->b.p.whole = o->d64;
 
+/* Handler of the area 0 platform made of linked parts: creates them, turns them with the parent and draws
+ * them. */
 void l4Type1BArea0Update(TObj *o)
 {
     short sv[3];

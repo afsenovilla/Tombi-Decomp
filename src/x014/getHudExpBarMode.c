@@ -3,6 +3,7 @@
 #include "gcd.h"
 #include "gamestate.h"
 
+/* Chooses what the display shows below the vitality, by area and story flags. */
 int getHudExpBarMode(void)
 {
     short t = GCD.bcffb != 0;

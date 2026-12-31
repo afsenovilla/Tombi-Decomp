@@ -5,6 +5,7 @@ extern unsigned char PLAYER_SWING_ANIM_PAIRS[][2];
 typedef struct { short w0; short w2; char pad[0xa]; short we; } P;
 extern P *PLAYER_EXT;
 
+/* Chooses the pair of animations of the player on a swing. */
 void playerSetAnimPairB(TObj *o)
 {
     unsigned char *t = PLAYER_SWING_ANIM_PAIRS[o->wb2];

@@ -27,6 +27,7 @@ extern unsigned short GetClut(int x, int y);
 extern void memCardDrawString(int a, int b);
 extern void drawBalloonFrame(L *l, int c, int tp);
 
+/* Draws a message in its balloon, with the yes/no cursor when it is a question. */
 void memCardDrawMessage(int n)
 {
     TILE *T = (TILE *)0x1F800000;

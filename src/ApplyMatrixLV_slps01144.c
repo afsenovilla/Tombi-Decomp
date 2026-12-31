@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libgte: multiplies a long vector by a matrix with the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ApplyMatrixLV\n.type ApplyMatrixLV,@function\nApplyMatrixLV:\n"
 "	lw	$8,0($4)\n"

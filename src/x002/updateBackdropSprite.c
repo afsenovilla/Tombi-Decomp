@@ -11,6 +11,7 @@ extern int AnimAdvance(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of a sprite of the far background. */
 void updateBackdropSprite(TObj *o)
 {
     switch (o->b04) {

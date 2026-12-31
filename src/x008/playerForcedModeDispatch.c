@@ -3,6 +3,7 @@
 typedef struct { char p0[4]; unsigned char b4, step, state; char p1[0x2e - 7]; unsigned short af; char p2[0x69 - 0x30]; unsigned char b69; char p3[0x8c - 0x6a]; int d8c; char p4[0x9e - 0x90]; unsigned char b9e; char p5[7]; unsigned char ba6; char p6; unsigned char ba8; } O;
 extern void playerStepPerchIdle(O *), playerStepForcedHold(O *), playerStepForcedJump(O *), playerStepForcedLaunch(O *), playerStepTossed(O *), objCollideSideWalls(O *);
 
+/* Runs the player's current step when another object moves them. */
 void playerForcedModeDispatch(O *o)
 {
     switch (o->step) {

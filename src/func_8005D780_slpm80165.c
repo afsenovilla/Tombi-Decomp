@@ -4,6 +4,7 @@
 extern int D_800CCB94;
 extern void func_80093ECC_pcpx96084(void);
 
+/* Reads the controllers through the BIOS and returns the pressed buttons as set bits. */
 int func_80093E84_pcpx96084(void)
 {
     func_80093ECC_pcpx96084();

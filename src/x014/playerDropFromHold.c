@@ -7,6 +7,8 @@
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
+
+/* Makes the player let go of what they hang from and drop, facing away from it. */
 void playerDropFromHold(TObj *o)
 {
     int v;
@@ -41,6 +43,8 @@ void playerDropFromHold(TObj *o)
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
+
+/* Makes the player let go of what they hang from and drop, facing away from it. */
 void playerDropFromHold(TObj *o)
 {
     int v;

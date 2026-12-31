@@ -33,12 +33,14 @@ extern void func_8012A794(TObj *);
 extern void func_8012AB64(TObj *);
 extern void func_8012B184(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -59,11 +61,13 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a; o->box1 = b; o->box2 = c; o->box3 = d;
 }
 
+/* Sets four values of the object. */
 static __inline__ void setw(TObj *o, short a, short b, short c, short d)
 {
     o->w48 = a; o->w4a = b; o->w4e = c; o->w50 = d;
@@ -71,6 +75,7 @@ static __inline__ void setw(TObj *o, short a, short b, short c, short d)
 
 typedef struct { TObj t; char pad[0xd2 - 0xc0]; unsigned short wd2; } BX;
 #define o (&b->t)
+/* Handler of the purple crawler, an enemy with many legs: normal states, hit, held and defeated. */
 void updatePurpleCrawler(BX *b)
 {
     short *q = &o->wb4;
@@ -316,12 +321,14 @@ extern void purpleCrawlerCrawlWall(TObj *);
 extern void purpleCrawlerHit(TObj *);
 extern void purpleCrawlerDefeated(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -342,11 +349,13 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a; o->box1 = b; o->box2 = c; o->box3 = d;
 }
 
+/* Sets four values of the object. */
 static __inline__ void setw(TObj *o, short a, short b, short c, short d)
 {
     o->w48 = a; o->w4a = b; o->w4e = c; o->w50 = d;
@@ -354,6 +363,7 @@ static __inline__ void setw(TObj *o, short a, short b, short c, short d)
 
 typedef struct { TObj t; char pad[0xd2 - 0xc0]; unsigned short wd2; } BX;
 #define o (&b->t)
+/* Handler of the purple crawler, an enemy with many legs: normal states, hit, held and defeated. */
 void updatePurpleCrawler(BX *b)
 {
     short *q = &o->wb4;

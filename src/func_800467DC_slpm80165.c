@@ -21,6 +21,8 @@ extern void FUN_80023b04(int, int, TObj *, int);
 extern VECTOR D_1F800040;
 extern MATRIX *ScaleMatrix(MATRIX *, VECTOR *);
 extern void func_8003F160(TObj *, int);
+
+/* Draws the object's model rotated by its three angles, exchanging X and Z when the room swaps its axes. */
 void FUN_80057470(TObj *o)
 {
     getBaseMatrix(&DAT_1f800020);

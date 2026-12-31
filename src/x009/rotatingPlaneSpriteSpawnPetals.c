@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
 
+/* Lets out petals from the platform's sprite. */
 void rotatingPlaneSpriteSpawnPetals(TObj *o)
 {
     TObj *n;

@@ -5,6 +5,7 @@ extern int weaponOnHitGetResult();
 extern void spawnImpactEffect(int a, int x, int y, int z);
 extern void playSFX(int n);
 
+/* Like resolveHitResultA, for targets that tell more kinds of hit apart. */
 int resolveHitResultB(TObj *a, TObj *o)
 {
     int r;

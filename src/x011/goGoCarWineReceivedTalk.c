@@ -15,6 +15,7 @@ extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 extern TObj *allocObjectLayer5(void);
 
+/* The mechanic gets the wine of Baccus Village, makes the fuel bar and drives away. */
 void goGoCarWineReceivedTalk(TObj *o)
 {
     V6 v;

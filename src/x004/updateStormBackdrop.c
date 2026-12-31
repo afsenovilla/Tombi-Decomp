@@ -20,6 +20,7 @@ extern void playSFX(int);
 extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Places the object for the current camera position. */
 static __inline__ void place(TObj *o)
 {
     int x;
@@ -49,6 +50,7 @@ static __inline__ void place(TObj *o)
     ObjListPush_1F80022C(o);
 }
 
+/* Handler of the stormy sky of the mansion, with its lightning and thunder. */
 void func_8011C14C(TObj *o)
 {
     unsigned char t;
@@ -141,6 +143,7 @@ extern void playSFX(int);
 extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Places the object for the current camera position. */
 static __inline__ void place(TObj *o)
 {
     int x;
@@ -170,6 +173,7 @@ static __inline__ void place(TObj *o)
     ObjListPush_1F80022C(o);
 }
 
+/* Handler of the stormy sky of the mansion, with its lightning and thunder. */
 void updateStormBackdrop(TObj *o)
 {
     unsigned char t;

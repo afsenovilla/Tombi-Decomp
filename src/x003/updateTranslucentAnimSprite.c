@@ -20,6 +20,7 @@ extern void translucentSpriteDrift(TObj *);
 extern void translucentSpriteDriftB(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of a translucent animated sprite that drifts across the screen. */
 void updateTranslucentAnimSprite(TObj *o)
 {
     switch (o->b04) {

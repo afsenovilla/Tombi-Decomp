@@ -6,6 +6,8 @@ extern char DAT_800a;
 extern int PAD_BUFFERS[];
 extern void PadInitDirect(int *, int *);
 extern void PadStartCom(void);
+
+/* Starts the controller driver with vibration switched on. */
 void joypadInit(void)
 {
 PAD_VIBRATION_ENABLED = 1;

@@ -37,6 +37,7 @@ extern unsigned long *CURRENT_OT;
 
 #define DIM(c) ((c) = (otz >> 2) < (c) ? (c) - (otz >> 2) : 8)
 
+/* Draws the textured quads of a model of area 9. */
 char *func_8011ED08_slps01144(long *f, unsigned long *ot)
 {
     long otz;

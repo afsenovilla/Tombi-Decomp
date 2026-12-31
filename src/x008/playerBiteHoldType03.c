@@ -6,11 +6,12 @@ extern unsigned short PAD_PRESSED;
 extern unsigned char GAME_PLAYER_MODE;
 extern unsigned short JOYPAD_STATE;
 extern unsigned short BUTTON_MASK_B;
-extern void FUN_800ee680(TObj *);
-extern void FUN_800eeb5c(TObj *, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern void FUN_800ee680(TObj *); /* ObjMotionStep */
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern void playerSetSlopeTilt(TObj *, int);
 
+/* The player holds a bitten object of kinds 3, 0x12 or 0x2B. */
 void playerBiteHoldType03(TObj *o)
 {
     short flag;

@@ -15,6 +15,7 @@ extern void swimTeacherNoBananasTalk(char *);
 extern void swimTeacherJumpInTalk(char *);
 extern void swimTeacherFloatTalk(char *);
 
+/* Handler of the monkey who teaches to swim. */
 void func_80126B90(char *o)
 {
     unsigned char s = o[4];
@@ -101,6 +102,7 @@ extern void swimTeacherNoBananasTalk(char *);
 extern void swimTeacherJumpInTalk(char *);
 extern void swimTeacherFloatTalk(char *);
 
+/* Handler of the monkey who teaches to swim. */
 void updateSwimTeacher(char *o)
 {
     unsigned char s = o[4];

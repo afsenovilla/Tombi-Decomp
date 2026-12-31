@@ -15,6 +15,7 @@ extern int showMessageBoxDirect(int, int, V6 *);
 extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (((TX *)o)->wd2 != n) {
@@ -24,6 +25,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* The Witch Mizuno uses the magic mirror to join two weapons into the grapple. */
 void witchMizunoMagicMirrorTalk(TObj *o)
 {
     V6 v;

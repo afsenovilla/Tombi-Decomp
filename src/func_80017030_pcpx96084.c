@@ -8,6 +8,8 @@ extern char *D_800E2B20, *D_800E2B2C;
 extern char D_800E07D8[];
 extern void PutDispEnv(void *), PutDrawEnv(void *), func_800175DC_pcpx96084(void *), DrawOTag(void *);
 
+/* Swaps the double buffer: sets up the display and draw environments, starts drawing the finished ordering
+ * table and clears the other one. */
 void func_80017030_pcpx96084(void)
 {
     int n = D_1F8002A8 ^ 1;

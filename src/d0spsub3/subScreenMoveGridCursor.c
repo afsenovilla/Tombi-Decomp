@@ -6,6 +6,7 @@ extern unsigned short D_8009D2A4[];
 #define CNT D_8009D2A4[0]
 extern void playSFX(int id);
 
+/* Moves the cursor over the item grid with the pad. */
 int subScreenMoveGridCursor(Menu *m)
 {
     unsigned short pad = JOYPAD_STATE;

@@ -4,6 +4,7 @@
 extern void updateAreaScroll(void);
 extern void a06SectionScrollStep(void);
 
+/* Runs the camera of the section: race or normal room. */
 void a06UpdateScroll(void)
 {
     if (GAME.selectedSection) updateAreaScroll();

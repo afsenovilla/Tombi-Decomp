@@ -5,6 +5,7 @@
 
 extern void ObjListPush_1F80022C(TObj *);
 
+/* Moves a sprite of the far background, such as the clouds, with the wind and the camera. */
 void updateBackdropSpritePos(TObj *o)
 {
     switch (o->b0c) {

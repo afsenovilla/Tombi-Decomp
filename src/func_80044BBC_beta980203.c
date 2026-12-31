@@ -6,6 +6,7 @@ typedef struct {
     unsigned short w8, wa, pad1[2], w10, w12, pad2[2], w18, w1a, pad3[2], w20, w22;
 } Q;
 
+/* Tells whether any corner of a four-point primitive falls inside the screen. */
 int func_80044BBC_beta980203(Q *o)
 {
     if (o->wa < 0xf1 || o->w12 < 0xf1 || o->w1a < 0xf1 || o->w22 < 0xf1) {

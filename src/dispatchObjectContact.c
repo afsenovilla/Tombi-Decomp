@@ -1,6 +1,6 @@
 // FUNC 80045d0c 140 MAIN0
 // MATCHING 80045d0c 140
-// Portado de psx_tomba (main/game/actor1.c, dispatchObjectContact); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/actor1.c, dispatchObjectContact); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -47,6 +47,7 @@ INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/actor1", func_80051DA4);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/actor1", func_80051EE0);
 
+/* Checks if the two collision boxes overlap. */
 static inline u8 boxesOverlapInline(u8* p0, u8* p1) {
     u8* a = p0;
     u8* b = p1;
@@ -128,6 +129,8 @@ void callObjectInteraction(void);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/actor1", func_80053BB4);
 
+/* Handles a contact by the kind of the second object: 3 has its own handler in some rooms, 4 pushes out
+ * sideways, the rest use the common box test. */
 void dispatchObjectContact(u8* arg0, u8* arg1) {
     switch (arg1[0xC]) {
     case 3:

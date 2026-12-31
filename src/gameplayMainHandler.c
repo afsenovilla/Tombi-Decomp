@@ -1,13 +1,15 @@
 // FUNC 8001a64c 756 MAIN0
 // MATCHING 8001a64c 756
 // VERSION SLPS_01144 slps01144 8001A2B8 776
-// Portado de psx_tomba (gamestate.c, gameplayMainHandler); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, gameplayMainHandler); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
-// Portado de psx_tomba (gamestate.c, gameplayMainHandler); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, gameplayMainHandler); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
+/* Area task, mode 1 (side-view play with collisions and scripts): sets the area up, then runs gameplayTick
+ * every frame. */
 void func_8001A2B8(void)
 {
     u_short temp_v1;
@@ -98,6 +100,8 @@ void func_8001A2B8(void)
 #include "common.h"
 #include "game.h"
 
+/* Area task, mode 1 (side-view play with collisions and scripts): sets the area up, then runs gameplayTick
+ * every frame. */
 void gameplayMainHandler(void)
 {
     u_short temp_v1;

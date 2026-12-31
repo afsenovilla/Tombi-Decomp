@@ -50,6 +50,7 @@ extern char *modelDrawG4(void *o, char *f, char *vtx, unsigned long *ot);
 #define gte_strgb(r0) __asm__ volatile ("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_strgb3_g3(r0) __asm__ volatile ("swc2 $20, 4( %0 );swc2 $21, 12( %0 );swc2 $22, 20( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the flat triangles of the model. */
 static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -94,6 +95,7 @@ static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the textured triangles of the model. */
 static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -140,6 +142,7 @@ static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the flat triangles of the model with light. */
 static __inline__ char *litF3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -187,6 +190,7 @@ static __inline__ char *litF3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the shaded triangles of the model with light. */
 static __inline__ char *litG3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -234,6 +238,7 @@ static __inline__ char *litG3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Like drawModel, with the vertices taken from a separate block (for deformed models). */
 void drawModelVtx(char *f, unsigned long *ot, void *o, char *x, unsigned char lit)
 {
     char **v = D_1F80008C;
@@ -306,6 +311,7 @@ extern char *modelDrawG4(void *o, char *f, char *vtx, unsigned long *ot);
 #define gte_strgb(r0) __asm__ volatile ("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_strgb3_g3(r0) __asm__ volatile ("swc2 $20, 4( %0 );swc2 $21, 12( %0 );swc2 $22, 20( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the flat triangles of the model. */
 static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -350,6 +356,7 @@ static __inline__ char *drawF3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the textured triangles of the model. */
 static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -396,6 +403,7 @@ static __inline__ char *drawFT3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the flat triangles of the model with light. */
 static __inline__ char *litF3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -443,6 +451,7 @@ static __inline__ char *litF3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Draws the shaded triangles of the model with light. */
 static __inline__ char *litG3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -490,6 +499,7 @@ static __inline__ char *litG3(long *f, char *vtx, unsigned long *ot)
     return (char *)f;
 }
 
+/* Like drawModel, with the vertices taken from a separate block (for deformed models). */
 void drawModelVtx(char *f, unsigned long *ot, void *o, char *x, unsigned char lit)
 {
     char **v = D_1F80008C;

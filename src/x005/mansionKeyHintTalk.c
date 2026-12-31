@@ -8,6 +8,7 @@
 typedef struct { short v[6]; } V6;
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* Conversation with a character who asks about the key of the Haunted Mansion. */
 void mansionKeyHintTalk(TObj *o)
 {
     V6 v;

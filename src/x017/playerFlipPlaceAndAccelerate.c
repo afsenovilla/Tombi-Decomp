@@ -4,9 +4,10 @@
 typedef struct G { char p0[2]; short w2; char p1[4]; unsigned char b8; char p2[5]; short we; } G;
 extern unsigned char *PLAYER_EXT;
 extern G *DAT_8009c330b[];
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
+extern int FUN_8001fe3c(int, int); /* MulCosDup */
+extern int FUN_8001fe0c(int, int); /* MulNegSin */
 
+/* Places the player on the circle around a fixed perch, and changes the speed of the turn. */
 void playerFlipPlaceAndAccelerate(TObj *o, int b, int p)
 {
     int s;

@@ -15,6 +15,7 @@ static void *D_8013E6B0[5] = {
 void func_80018DA4(TObj *o);
 void freeObjectLayer7(TObj *o);
 
+/* Handler of a background sprite that moves slower than the camera, by its depth. */
 void updateParallaxBackdropSprite(TObj *o)
 {
     switch (o->b04) {

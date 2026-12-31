@@ -1,6 +1,6 @@
 // FUNC 80061d58 64 MAIN0
 // MATCHING 80061d58 64
-// Portado de psx_tomba (psyq/libgpu/tmd.c, OpenTMD); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/tmd.c, OpenTMD); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -39,6 +39,7 @@ int OpenTIM(u_long* addr);
 
 TIM_IMAGE* ReadTIM(TIM_IMAGE* timimg);
 
+/* Psy-Q libgpu: opens a TMD model for ReadTMD. */
 int OpenTMD(u_long* tmd, int obj_no)
 {
     D_8009BF38 = get_tmd_addr(

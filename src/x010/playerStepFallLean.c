@@ -10,6 +10,7 @@ extern void playerSetFallLean(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerAttackDecelerate(TObj *);
 
+/* Player step: falls leaning forward and can attack. */
 void playerStepFallLean(TObj *o)
 {
     TObj *pl;

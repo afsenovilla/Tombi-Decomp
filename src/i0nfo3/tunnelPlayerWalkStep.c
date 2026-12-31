@@ -14,6 +14,7 @@ extern unsigned char D_8009CE34;
 extern unsigned char D_8009CE35;
 extern volatile unsigned short PAD_PRESSED[];
 
+/* The player walks or runs, stops at walls and completes event 0x91 at one place. */
 void tunnelPlayerWalkStep(TObj *o)
 {
     if (GVARS_PLAYER_LANDED != 0) {
@@ -74,6 +75,7 @@ extern unsigned char D_8009CE34;
 extern unsigned char D_8009CE35;
 extern volatile unsigned short PAD_PRESSED[];
 
+/* The player walks or runs, stops at walls and completes event 0x91 at one place. */
 void tunnelPlayerWalkStep(TObj *o)
 {
     if (GVARS_PLAYER_LANDED != 0) {

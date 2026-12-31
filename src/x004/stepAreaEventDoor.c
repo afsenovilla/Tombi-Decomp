@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned char D_800A4555;
 
+/* Moves a door of the area when its event says so. */
 void stepAreaEventDoor(TObj *o)
 {
     switch (o->step) {

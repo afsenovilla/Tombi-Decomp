@@ -12,6 +12,7 @@ extern char PLAYER_CROUCH_WALK_ANIM[];
 extern void AnimLoadDuration(TObj *);
 extern void AnimJump(TObj *, int);
 
+/* Changes the player's animation on the ground without breaking the current movement. */
 void func_800EF8CC(TObj *o, unsigned short k)
 {
     int r = 0;
@@ -282,6 +283,7 @@ extern char PLAYER_CROUCH_WALK_ANIM[];
 extern void AnimLoadDuration(TObj *);
 extern void AnimJump(TObj *, int);
 
+/* Changes the player's animation on the ground without breaking the current movement. */
 void func_800EF8CC(TObj *o, unsigned short k)
 {
     int r = 0;
@@ -519,6 +521,7 @@ extern char PLAYER_CROUCH_WALK_ANIM[];
 extern void AnimLoadDuration(TObj *);
 extern void AnimJump(TObj *, int);
 
+/* Changes the player's animation on the ground without breaking the current movement. */
 void playerGroundAnimTransition(TObj *o, unsigned short k)
 {
     int r = 0;

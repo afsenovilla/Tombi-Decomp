@@ -7,6 +7,8 @@
 typedef struct S { char pad[0x6c]; signed char a6c, a6d, a6e, a6f; } S;
 extern unsigned short JOYPAD_STATE;
 extern unsigned char DAT_800a60d8;
+
+/* Starts, keeps or cancels looking up or down with the pad. Returns 1 when nothing changes. */
 int handleLookScrollInput(S *s)
 {
     if ((JOYPAD_STATE & 0x1000) && DAT_800a60d8 != 4) {
@@ -47,6 +49,8 @@ one:
 typedef struct S { char pad[0x6c]; signed char a6c, a6d, a6e, a6f; } S;
 extern unsigned short JOYPAD_STATE;
 extern unsigned char DAT_800a60d8;
+
+/* Starts, keeps or cancels looking up or down with the pad. Returns 1 when nothing changes. */
 int handleLookScrollInput(S *s)
 {
     if ((JOYPAD_STATE & 0x1000) && DAT_800a60d8 != 4) {
@@ -86,6 +90,8 @@ one:
 typedef struct S { char pad[0x6c]; signed char a6c, a6d, a6e, a6f; } S;
 extern unsigned short JOYPAD_STATE;
 extern unsigned char DAT_800a60d8;
+
+/* Starts, keeps or cancels looking up or down with the pad. Returns 1 when nothing changes. */
 int handleLookScrollInput(S *s)
 {
     if ((JOYPAD_STATE & 0x10) && DAT_800a60d8 != 4) {

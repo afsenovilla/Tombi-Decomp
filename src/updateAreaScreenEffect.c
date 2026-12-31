@@ -8,6 +8,8 @@ extern unsigned char DAT_36c2;
 extern void dispatchScreenEffect(void);
 extern void updateObjectsLayer1(void);
 
+/* Chooses the player object's kind for the current area and section, and updates the player and the
+ * weapons. */
 void updateAreaScreenEffect(void)
 {
     unsigned char v;

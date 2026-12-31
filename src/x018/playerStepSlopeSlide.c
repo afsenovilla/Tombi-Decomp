@@ -16,10 +16,11 @@ extern void playerCheckGroundAndFall(TObj *);
 extern void startPadVibration(int, int, int, int);
 extern void spawnGroundDebris(int, int, int, int);
 extern void applyFrameVelocityX(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_800eeb5c(TObj *, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 
+/* Player step: slides down a steep slope, with dust and vibration. */
 void playerStepSlopeSlide(TObj *o)
 {
     unsigned char *g;

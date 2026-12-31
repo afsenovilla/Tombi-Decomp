@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: the safe mushroom, which completes its event. */
 void rewardSafeMushroom(GameObject* arg0)
 {
     setEventComplete(EVENT_ASAFEMUSHROOM, 0);

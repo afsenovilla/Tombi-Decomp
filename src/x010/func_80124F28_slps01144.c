@@ -15,6 +15,8 @@ extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
 
+/* First conversation with the 10000 Year Old Man, who lost ten numbered beads under the water, and their
+ * reminders. */
 void func_80124F28_slps01144(TObj *o)
 {
     V6 v;

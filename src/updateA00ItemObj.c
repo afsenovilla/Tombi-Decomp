@@ -13,6 +13,7 @@ extern int ObjCullRegister(TObj *o);
 extern void playSFX(int n);
 extern void freeObjectLayer5(TObj *o);
 
+/* Handler of an item of area 0 that the player picks up. */
 void updateA00ItemObj(TObj *o)
 {
     TObj *p;

@@ -11,6 +11,7 @@ extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char GVARS_PLAYER_LANDED;
 extern volatile unsigned short PAD_PRESSED[];
 
+/* The player walks or runs, and stops at walls. */
 void overheadPlayerWalkStep(TObj *o)
 {
     if (GVARS_PLAYER_LANDED != 0) {
@@ -60,6 +61,7 @@ extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char GVARS_PLAYER_LANDED;
 extern volatile unsigned short PAD_PRESSED[];
 
+/* The player walks or runs, and stops at walls. */
 void overheadPlayerWalkStep(TObj *o)
 {
     if (GVARS_PLAYER_LANDED != 0) {

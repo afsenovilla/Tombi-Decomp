@@ -2,14 +2,15 @@
 // MATCHING 800e88a0 504
 #include "TOBJ.H"
 extern int rand(void);
-extern void func_8001FE6C(TObj *o);
-extern int func_8001FEC0(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern int func_8001FEC0(TObj *o); /* AnimAdvance */
 extern unsigned char TALK_POSE;
 extern TObj *PLAYER_EXT;
 extern void *D_800106F0[];
 extern void *D_80010700[];
 extern void *D_8001070C[];
 
+/* Sets the player's animation for the current talking pose. */
 void overheadPlayerStatusAnim(TObj *arg)
 {
     register TObj *o asm("$17") = arg;

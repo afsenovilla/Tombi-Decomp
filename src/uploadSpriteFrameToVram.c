@@ -13,6 +13,8 @@ extern void unpackSpriteFrame(int, int, char *, int);
 extern void loadTIM(char *, short, int, int, int);
 extern void ClearImage(RECT *, int, int, int);
 
+/* Decompresses the current sprite frame of the object and copies it to video memory for the frame being
+ * drawn. */
 void uploadSpriteFrameToVram(O *o)
 {
     RECT r;
@@ -48,6 +50,8 @@ extern void unpackSpriteFrame(int, int, char *, int);
 extern void loadTIM(char *, short, int, int, int);
 extern void ClearImage(RECT *, int, int, int);
 
+/* Decompresses the current sprite frame of the object and copies it to video memory for the frame being
+ * drawn. */
 void uploadSpriteFrameToVram(O *o)
 {
     RECT r;

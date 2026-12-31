@@ -19,6 +19,7 @@ extern int GAME;
 extern void SetRotMatrix(MATRIX *);
 extern void SetTransMatrix(MATRIX *);
 
+/* Projects the object's position to the screen. Returns 1 when it cannot be projected. */
 int func_80043278_slps01144(char *p, long *sxy, long *z)
 {
     WORK_VEC_A.vx = *(short *)(p + 0x12);
@@ -52,6 +53,7 @@ extern int GAME;
 extern void SetRotMatrix(MATRIX *);
 extern void SetTransMatrix(MATRIX *);
 
+/* Projects the object's position to the screen. Returns 1 when it cannot be projected. */
 int projectActorPosition(char *p, long *sxy, long *z)
 {
     WORK_VEC_A.vx = *(short *)(p + 0x12);

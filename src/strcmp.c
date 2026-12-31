@@ -1,10 +1,11 @@
 // FUNC 8005bed4 100 MAIN0
 // MATCHING 8005bed4 100
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libc2/strcmp.c, strcmp); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libc2/strcmp.c, strcmp); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
+/* C library: compares two strings. */
 int strcmp(const char *a, const char *b)
 {
     if ((a == NULL) || (b == NULL)) {

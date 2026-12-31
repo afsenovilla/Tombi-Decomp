@@ -1,10 +1,11 @@
 // FUNC 80077868 136 MAIN0
 // MATCHING 80077868 136
-// Portado de psx_tomba (psyq/libspu/sr_gaks.c, SpuGetAllKeysStatus); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/sr_gaks.c, SpuGetAllKeysStatus); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
 
+/* Psy-Q libspu: gets the state of a range of voices. */
 static inline s32 SpuRGetAllKeysStatus(s32 min, s32 max, s8* status) {
     s32 voice;
     u16 volumex;
@@ -44,6 +45,7 @@ static inline s32 SpuRGetAllKeysStatus(s32 min, s32 max, s8* status) {
     return 0;
 }
 
+/* Psy-Q libspu: reads the on/off status of all the voices. */
 void SpuGetAllKeysStatus(s8* status) {
     SpuRGetAllKeysStatus(0, NUM_SPU_CHANNELS, status);
 }

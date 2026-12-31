@@ -33,6 +33,7 @@ extern unsigned long *CURRENT_OT;
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 
 
+/* Draws the shaded triangles of a model of area 9. */
 char *func_8011EFD4_slps01144(long *f, unsigned long *ot)
 {
     long otz;

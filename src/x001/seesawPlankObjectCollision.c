@@ -4,6 +4,7 @@
 
 extern int collideObjectWithTiltedBar(TObj *, TObj *, int, int);
 
+/* Collision of a weapon or thrown object with the seesaw plank. */
 void seesawPlankObjectCollision(TObj *a, TObj *b)
 {
     if (b->subtype == 0) {

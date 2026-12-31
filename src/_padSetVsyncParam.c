@@ -3,6 +3,8 @@
 // FLAGS -O1 -G0
 extern int D[];
 extern void LA(), LB();
+
+/* Psy-Q libpad: fills in the interrupt handler structure used at each vertical blank. */
 void _padSetVsyncParam(void)
 {
     D[1] = (int)LA;

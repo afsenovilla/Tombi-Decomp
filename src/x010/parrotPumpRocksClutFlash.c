@@ -8,6 +8,7 @@ typedef struct { short x, y, w, h; } RECT;
 
 extern int MoveImage(RECT *r, int x, int y);
 
+/* Makes the colours of the accordion rocks flash once event 0x3F is complete. */
 void parrotPumpRocksClutFlash(TObj *o)
 {
     RECT r;

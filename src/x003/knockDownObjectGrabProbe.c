@@ -5,6 +5,7 @@
 extern short probeGrabPointInBoxB(TObj *, TObj *);
 extern short LIST_COUNTER;
 
+/* Checks if the player can grab an object that can be knocked down. */
 void knockDownObjectGrabProbe(TObj *o, TObj *p)
 {
     TObj *q;

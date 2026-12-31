@@ -6,6 +6,7 @@ extern void applyAnimVelocityX(TObj *, unsigned short);
 extern char MOVE_TABLE_2[];
 extern void *D_8012E9F8[];
 
+/* The defeated red flower flies off the screen. */
 void redFlowerDefeated(TObj *o)
 {
     switch (o->state) {

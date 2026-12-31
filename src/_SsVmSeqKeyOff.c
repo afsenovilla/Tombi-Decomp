@@ -1,6 +1,6 @@
 // FUNC 80073e10 156 MAIN0
 // MATCHING 80073e10 156
-// Portado de psx_tomba (psyq/libsnd/vm_seq.c, _SsVmSeqKeyOff); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_seq.c, _SsVmSeqKeyOff); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -197,6 +197,7 @@ INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libsnd/vm_seq", _SsVmGetSeqLVol);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libsnd/vm_seq", _SsVmGetSeqRVol);
 
+/* Psy-Q libsnd voice manager: releases every voice of a sequence. */
 void _SsVmSeqKeyOff(s16 seq_sep_num) {
     u8 i;
 

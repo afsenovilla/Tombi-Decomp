@@ -7,13 +7,14 @@ extern char DAT_1f800000[]; /* same scratchpad matrix, second name: the game rel
 extern void getBaseMatrix(void *);
 extern void *MulMatrix0(void *, void *, void *);
 extern void ApplyRotMatrix(SVEC *, void *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void ObjFreeDup(TObj *);
 
 #define V5C (*(int *)((char *)o + 0x5c))
 #define V60 (o->d60)
 #define V64 (o->d64)
 
+/* Handler of a part that turns together with a larger object and catches the player. */
 void updateRotatedChildPartB(TObj *o)
 {
     TObj *e;

@@ -11,6 +11,7 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_A;
 extern void FUN_800ef760(TObj *o, int v);
 
+/* Chooses the animation of standing, walking or running by the player's speed. */
 void playerSelectGroundAnim(TObj *o)
 {
     short v;
@@ -49,6 +50,7 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_A;
 extern void playerGroundAnimTransition(TObj *o, int v);
 
+/* Chooses the animation of standing, walking or running by the player's speed. */
 void playerSelectGroundAnim(TObj *o)
 {
     short v;

@@ -7,6 +7,7 @@
 #include "gv6.h"
 #include "TOBJ.H"
 
+/* Sets the aim of the weapon from the pad: forward, diagonal or up. */
 void setWeaponAimFromPad(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -40,6 +41,7 @@ void setWeaponAimFromPad(TObj *o)
 #include "gv6.h"
 #include "TOBJ.H"
 
+/* Sets the aim of the weapon from the pad: forward, diagonal or up. */
 void setWeaponAimFromPad(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -72,6 +74,7 @@ void setWeaponAimFromPad(TObj *o)
 #include "gv6.h"
 #include "TOBJ.H"
 
+/* Sets the aim of the weapon from the pad: forward, diagonal or up. */
 void setWeaponAimFromPad(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;

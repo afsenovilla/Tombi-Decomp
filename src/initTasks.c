@@ -1,5 +1,6 @@
 // FUNC 8001703c 76 MAIN0
 // MATCHING 8001703c 76
+/* Prepares the task slots, their stacks and the status register of their threads. */
 void initTasks(void)
 {
 int r = *(int *)0x110; char *p = (char *)

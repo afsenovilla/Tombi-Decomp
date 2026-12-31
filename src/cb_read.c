@@ -23,6 +23,7 @@ typedef struct {
 static CdlCB CD_ReadCallbackFunc = NULL;
 static volatile cdreadStruct D_80032DBC = {0};
 
+/* Psy-Q libcd: handler of CdRead: copies each sector and counts the ones left. */
 void cb_read(u_char arg0, u_char* result) {
     int pos[3];
 

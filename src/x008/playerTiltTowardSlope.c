@@ -2,6 +2,8 @@
 // MATCHING 800ee454 140
 #include "TOBJ.H"
 extern unsigned char SLOPE_TILT_TABLE[];
+
+/* Tilts the player towards the slope of the floor little by little. */
 void playerTiltTowardSlope(TObj *o)
 {
     unsigned int c = (unsigned char)(SLOPE_TILT_TABLE[o->wb0] - o->d8c);

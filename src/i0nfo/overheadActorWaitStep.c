@@ -1,9 +1,10 @@
 // FUNC 800ecc70 164 I0NFO
 // MATCHING 800ecc70 164
 #include "TOBJ.H"
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern unsigned char D_8009C942;
 
+/* The character stands still for a time. */
 void overheadActorWaitStep(TObj *o)
 {
     switch (o->state) {

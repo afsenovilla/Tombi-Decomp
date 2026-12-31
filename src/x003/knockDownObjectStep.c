@@ -5,6 +5,7 @@
 void startPadVibration(int a, int b, int c, int d);
 void FUN_8001e4f0(int a);
 
+/* Makes the object wobble when touched and fall with vibration. */
 void knockDownObjectStep(TObj *o)
 {
     switch (o->step) {

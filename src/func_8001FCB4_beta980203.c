@@ -10,6 +10,7 @@ extern unsigned char *D_80072138_beta980203[];
 extern short VAB_IDS[];
 extern short SsUtKeyOnV(short, int, int, int, int, int, int, int);
 
+/* Looks for a free voice among those of the sound effects. Returns -1 if there is none. */
 static inline int find(unsigned x)
 {
     int j = 0x17;
@@ -24,6 +25,7 @@ static inline int find(unsigned x)
     return -1;
 }
 
+/* Plays a sound effect in a free voice at a given volume. */
 int func_8001FCB4_beta980203(unsigned a, short b)
 {
     int i;

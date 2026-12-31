@@ -32,6 +32,8 @@ void drawDebugText(int, int, int, char *);
 void setTask(void (*)(void));
 void ThreadWaitFrames(int n);
 
+/* Main task of the program start: clears the state, then goes through the logos, the intro movie, the
+ * title and the game. */
 void func_80018818_slps01144(void)
 {
     T80019244 *p;

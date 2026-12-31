@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCES_01331_R0)
-// Portado de psx_tomba (main/game/objpool.c, func_8004AF10); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/objpool.c, func_8004AF10); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -27,6 +27,7 @@ extern void *D_80015040[];
 extern void *D_80015054[];
 extern void *D_8001506C[];
 
+/* Handler of an object with other pictures and colours in each area. Its exact kind is not certain. */
 void func_8004AF10_sces01331r0(GameObject *obj)
 {
     Player *pl = &PLAYER;

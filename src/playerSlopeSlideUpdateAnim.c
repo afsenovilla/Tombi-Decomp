@@ -7,13 +7,14 @@ extern unsigned short TICK_COUNT;
 extern unsigned short GAME;
 extern unsigned short GAME_SELECTED_SECTION;
 extern void FUN_800efc04();
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerSelectGroundAnim(TObj *);
 extern void setFacingAndUpDownFromPad(TObj *);
 extern void playerSetAngleFromSlope(TObj *);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 
+/* Animates the player tumbling down a slope, with sounds, and goes back to walking when they slow down. */
 void playerSlopeSlideUpdateAnim(TObj *o)
 {
     P *p;

@@ -7,6 +7,8 @@ extern void FUN_800ea124(void *);
 extern void drawPlayerSpriteDefault(void *);
 extern void FUN_800eb714(void *);
 extern void FUN_800ead48(void *);
+
+/* Draws the player with the renderer of its kind, when it is active. */
 void drawPlayer(void)
 {
     unsigned char *p = PLAYER;

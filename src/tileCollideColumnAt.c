@@ -12,6 +12,7 @@ extern unsigned short D_8009BD84;
 extern short D_8009BD88, D_8009BD8C, D_8009BD90;
 #define D COLLISION_SEG_PTR
 
+/* Tests an object against the collision entries of one column: floor, slopes and walls. */
 int tileCollideColumnAt(TObj *o_, unsigned short x_, short y)
 {
 #define x (x_ & 7)

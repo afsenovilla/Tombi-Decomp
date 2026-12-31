@@ -11,19 +11,21 @@ extern TObj *D_8009F2DC;
 extern TObj PLAYER;
 extern unsigned char *PLAYER_EXT;
 extern char PLAYER_WALK_ANIM[];
-extern void FUN_8001d6a4();
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001d6a4(); /* moviePlayerTask */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void playerSetAnim(TObj *, int, int);
 extern void cdSeekStream(int);
-extern void FUN_8001f110(int);
-extern void FUN_800171b8(int, void *);
+extern void FUN_8001f110(int); /* stopBgm */
+extern void FUN_800171b8(int, void *); /* ThreadCreate */
 extern void startAreaBgm(void);
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void a17NpcSetAnimB(TObj *, unsigned short, short);
 
+/* Scene in which the grateful villagers tell about the 10000 Year Old Man, give the key of the old pond
+ * and take the player to the raft. */
 void waterfallElderHintScene(TObj *o)
 {
     TObj *s1 = SCRIPT_OBJECTS;

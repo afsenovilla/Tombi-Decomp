@@ -28,6 +28,7 @@ extern short columnProbeA(O *, short, short, unsigned char);
 extern short tileCollideColumnAtX(O *, short, short, int);
 extern void applyCollisionTileResponse(O *);
 
+/* Collision of the player with a flower platform, on which they can stand. */
 void flowerPlatformPlayerCollision(O *o, O *e)
 {
     unsigned short a, b, d;

@@ -10,6 +10,7 @@ extern unsigned short *D_8001347C;
 extern char D_800A1898[];
 extern void func_800707EC(TObj *);
 
+/* Start of Koma pig variant 7: stays attached to another object. */
 void func_8007957C_pcpx96084(TObj *o)
 {
     unsigned short *p;

@@ -26,6 +26,7 @@ void stepPuppyBaron(TObj *o);
 void addItemToInventory(int a, int b, int c);
 void freeObjectLayer2(TObj *o);
 
+/* Handler of the puppy Baron: waits, is picked up as an item and is carried. */
 void func_80135A00(TObj *o)
 {
     int v;
@@ -121,6 +122,7 @@ void stepPuppyBaron(TObj *o);
 void addItemToInventory(int a, int b, int c);
 void freeObjectLayer2(TObj *o);
 
+/* Handler of the puppy Baron: waits, is picked up as an item and is carried. */
 void updatePuppyBaron(TObj *o)
 {
     int v;

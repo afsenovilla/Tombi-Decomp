@@ -21,6 +21,7 @@ extern void RotMatrixZ(int, MATRIX *);
 extern void MulMatrix0(MATRIX *, MATRIX *, MATRIX *);
 extern void ApplyRotMatrix(SVECTOR *, int *);
 
+/* Handler of the cross of four platforms, its centre and its arms. */
 void updateRotatingPlatformCross(TObj *o)
 {
     SVECTOR sv;

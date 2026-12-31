@@ -23,6 +23,7 @@ void SsSeqSetVol(short a, short b, short c);
 void SsSeqPlay(short a, int b, int c);
 void setReverbMode(int a, short b);
 
+/* Opens the music of the current area and starts it, silent at first when it has to fade in. */
 int func_8001EBEC(int arg)
 {
     unsigned short *p;
@@ -125,6 +126,7 @@ void SsSeqSetVol(short a, short b, short c);
 void SsSeqPlay(short a, int b, int c);
 void setReverbMode(int a, short b);
 
+/* Opens the music of the current area and starts it, silent at first when it has to fade in. */
 int openAreaBgm(int arg)
 {
     unsigned short *p;
@@ -228,6 +230,7 @@ void SsSeqSetVol(short a, short b, short c);
 void SsSeqPlay(short a, int b, int c);
 void setReverbMode(int a, short b);
 
+/* Opens the music of the current area and starts it, silent at first when it has to fade in. */
 int openAreaBgm(int arg)
 {
     unsigned short *p;

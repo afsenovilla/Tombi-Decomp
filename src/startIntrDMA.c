@@ -16,8 +16,9 @@ extern void InterruptCallback(int, void*);
 /* port: the INTR_DMA.OBJ data is defined by src/trapIntrDMA.c (PAL names) */
 extern volatile unsigned long* dma_dicr; /* DMA Interrupt Register pointer */
 extern Callback dma_callbacks[8];
-extern unsigned long* D_8009819C;
+extern unsigned long* D_8009819C; /* dma_madr */
 
+/* Psy-Q libetc: starts the DMA interrupts. */
 void* startIntrDMA(void) {
     DMA_memclr(&dma_callbacks, 8);
     *dma_dicr = 0;

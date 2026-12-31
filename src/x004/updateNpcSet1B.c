@@ -4,6 +4,7 @@
 extern void spawnNpcSet1B(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates the characters of a scene of the mansion. */
 void updateNpcSet1B(TObj *o)
 {
     switch (o->b04) {

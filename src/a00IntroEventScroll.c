@@ -26,6 +26,7 @@ extern void startAreaBgm(void);
 extern void FUN_8001d6a4();
 extern void FUN_800171b8(int, void *);
 
+/* Moves the object and advances the animation to the next step of its table. */
 static __inline__ void slide(TObj *o)
 {
     int v;
@@ -48,6 +49,7 @@ static __inline__ void slide(TObj *o)
     }
 }
 
+/* Camera sequence of the event at the start of area 0. */
 void func_80115AD0(TObj *o)
 {
     G6038 *g = &PLAYER;
@@ -173,6 +175,7 @@ extern void startAreaBgm(void);
 extern void FUN_8001d6a4();
 extern void FUN_800171b8(int, void *);
 
+/* Moves the object and advances the animation to the next step of its table. */
 static __inline__ void slide(TObj *o)
 {
     int v;
@@ -195,6 +198,7 @@ static __inline__ void slide(TObj *o)
     }
 }
 
+/* Camera sequence of the event at the start of area 0. */
 void a00IntroEventScroll(TObj *o)
 {
     G6038 *g = &PLAYER;

@@ -5,6 +5,7 @@
 /* PadEnableCom (US psx_tomba libpad/padmain.c). */
 #include "padlocal.h"
 
+/* Psy-Q libpad: enables or disables communication per port (bit mask). Returns the previous mask. */
 int PadEnableCom(int mask)
 {
     int old;

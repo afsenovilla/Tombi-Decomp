@@ -7,6 +7,7 @@ extern unsigned short *DAT_8013a214;
 extern char MOVE_TABLE_0[];
 extern void FUN_80127214(TObj *);
 
+/* Start of Koma pig variant 7: stays attached to another object. */
 void komaPigSubtype07Step(TObj *o)
 {
     unsigned char *p;

@@ -31,6 +31,7 @@ extern void printInfoMessage(int, int);
 extern short TileCollideAt(TObj *, int, int);
 extern void despawnObjectOffscreen(TObj *);
 
+/* Runs the puppy Baron: waits, is picked up, is carried or is dropped. */
 void func_80135378(TObj *o)
 {
     R4 *r;
@@ -233,6 +234,7 @@ extern void printInfoMessage(int, int);
 extern short TileCollideAt(TObj *, int, int);
 extern void despawnObjectOffscreen(TObj *);
 
+/* Runs the puppy Baron: waits, is picked up, is carried or is dropped. */
 void stepPuppyBaron(TObj *o)
 {
     R4 *r;

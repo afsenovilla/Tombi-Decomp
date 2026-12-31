@@ -2,6 +2,7 @@
 // MATCHING 80063ddc 48
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: loads a rotation matrix into the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SetRotMatrix\n.type SetRotMatrix,@function\nSetRotMatrix:\n"
 "	lw	$8,0($4)\n"

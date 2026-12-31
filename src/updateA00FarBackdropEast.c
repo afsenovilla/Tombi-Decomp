@@ -16,6 +16,7 @@ extern unsigned short SCREEN_ORIGIN_Y;
 extern void FUN_80018da4(TObj *, int);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of the far backdrop of the east part of area 0, which scrolls slower than the camera. */
 void func_80122724(TObj *o)
 {
     unsigned short v, t;
@@ -70,6 +71,7 @@ extern unsigned short SCREEN_ORIGIN_Y;
 extern void FUN_80018da4(TObj *, int);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of the far backdrop of the east part of area 0, which scrolls slower than the camera. */
 void func_80121700_slps01144(TObj *o)
 {
     unsigned short v, t;
@@ -124,6 +126,7 @@ extern unsigned short SCREEN_ORIGIN_Y;
 extern void FUN_80018da4(TObj *, int);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of the far backdrop of the east part of area 0, which scrolls slower than the camera. */
 void updateA00FarBackdropEast(TObj *o)
 {
     unsigned short v, t;

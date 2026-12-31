@@ -19,6 +19,7 @@ extern unsigned short GetClut(int, int);
 extern void AddPrim(void *, void *);
 extern void AddDrawMode(int, int);
 
+/* Draws an 8 x 8 sprite. */
 static __inline__ void spr(SPRT_8 *p, short x, short y, unsigned char u, unsigned char v)
 {
     SetSprt8(p);
@@ -34,17 +35,20 @@ static __inline__ void spr(SPRT_8 *p, short x, short y, unsigned char u, unsigne
 #define SPR(p, x, y, u, v) spr(p, x, y, u, v)
 #define SPRN(x, y, u, v) { SPRT_8 *q = (SPRT_8 *)NEXT_PRIM + 1; NEXT_PRIM = (char *)q; spr(q, x, y, u, v); }
 
+/* Draws a digit. */
 static __inline__ void digit(short x, short y, short d)
 {
     SPRN(x, y, d * 8, 0x18);
 }
 
+/* Draws two digits. */
 static __inline__ void digit2(short xa, short xb, short y, short d0, short d1)
 {
     SPRN(xa, y, d0 * 8, 0x18);
     SPRN(xb, y, d1 * 8, 0x18);
 }
 
+/* Draws the best time of the race. */
 void drawRaceHudBestTime(int unused, int x, short y)
 {
     short t = (*(unsigned short*)&GCD.scfe2);

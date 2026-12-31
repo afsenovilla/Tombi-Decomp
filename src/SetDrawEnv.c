@@ -1,6 +1,6 @@
 // FUNC 80060060 536 MAIN0
 // MATCHING 80060060 536
-// Portado de psx_tomba (psyq/libgpu/sys.c, SetDrawEnv); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, SetDrawEnv); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

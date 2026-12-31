@@ -39,6 +39,7 @@ extern void uploadSpriteFrameToVram(TObj *);
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stszotz(r0) __asm__ volatile ("mfc2 $12, $19;nop;sra $12, $12, 2;sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
 
+/* Projects a point of the scene to the screen. */
 static __inline__ int proj(void)
 {
     gte_ldv0(((short*)&SPAD.s60));
@@ -48,6 +49,7 @@ static __inline__ int proj(void)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned long e)
 {
     d = ((signed char)d + c) << 2;
@@ -69,6 +71,7 @@ static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned lo
 #define C f[-1]
 #define D f[0]
 
+/* Draws the side-view player, sending its sprite frame to video memory first. */
 void drawPlayerSpriteDefault(TObj *o)
 {
     PolyFT4 *p;

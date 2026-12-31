@@ -8,6 +8,7 @@ extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of an animated prop. What it is is not certain. */
 void updateAnimProp(TObj *o)
 {
     switch (o->b04) {

@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Straightens the camera and goes on with the look-around scroll. */
 void updateLookScroll(u8* self)
 {
     s16 v = VIEW_CAMERA_ROT_Y;

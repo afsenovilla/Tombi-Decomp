@@ -2,6 +2,7 @@
 // MATCHING 8005d3c8 136
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libcard: patches the BIOS memory card driver. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl _patch_card\n.type _patch_card,@function\n_patch_card:\n"
 "	lui	$1,%hi(D_8009BC48)\n"

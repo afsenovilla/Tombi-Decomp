@@ -13,6 +13,8 @@ extern Fix16 *PLAYER_H[];
 extern void AnimLoadDuration(TObj *o);
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
+
+/* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
 void updatePoolType66Object(TObj *o)
 {
     unsigned char s = o->b04;
@@ -72,6 +74,8 @@ extern void AnimLoadDuration(TObj *o);
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
 extern signed char *D_800893C8;
+
+/* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
 void func_8002C73C(TObj *o)
 {
     unsigned char s = o->b04;
@@ -129,6 +133,8 @@ extern Fix16 *PLAYER_H[];
 extern void AnimLoadDuration(TObj *o);
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
+
+/* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
 void updatePoolType66Object(TObj *o)
 {
     unsigned char s = o->b04;
@@ -185,6 +191,8 @@ extern Fix16 *PLAYER_H[];
 extern void AnimLoadDuration(TObj *o);
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
+
+/* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
 void updatePoolType66Object(TObj *o)
 {
     unsigned char s = o->b04;

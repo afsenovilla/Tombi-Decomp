@@ -13,6 +13,8 @@ extern void PadSetAct();
 extern int PadGetState(int);
 extern void PadSetActAlign(int, void *);
 
+/* Runs the vibration state machine: sets up the controller's motors, sends the motor values and stops them
+ * in time. */
 void updatePadVibration(void)
 {
     B buf;

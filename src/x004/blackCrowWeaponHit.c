@@ -10,6 +10,7 @@ extern short resolveHitResultD(TObj *, TObj *);
 extern void cloneItemPickupObject(TObj *);
 extern void awardAPByArea(int, int, int, int);
 
+/* Handles a weapon hitting the black crow: hit, item, points or defeat. */
 void blackCrowWeaponHit(TObj *a, TObj *o)
 {
     short r;

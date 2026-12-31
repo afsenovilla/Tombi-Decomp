@@ -4,8 +4,9 @@
 extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern unsigned char DAT_8009cda6;
 extern void a00FogCloudWobble(TObj *);
-extern void FUN_80018ca4(TObj *);
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
 
+/* Step of the big fog cloud of area 0: drifts, and clears away as the introduction of the area advances. */
 void a00FogCloudClearStep(TObj *o)
 {
     switch (o->step) {

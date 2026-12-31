@@ -11,6 +11,7 @@ extern void ClearImage(RECT *r, int a, int b, int c);
 extern void initGameConfig(void);
 extern void func_8001653C(void);
 
+/* First step of the game task: clears video memory and the game's state, then chooses new game or load. */
 void gameInitState(void)
 {
     char *s = TASK_C;
@@ -51,6 +52,7 @@ extern unsigned char DAT_1f8001cf;
 extern void ClearImage(RECT *r, int a, int b, int c);
 extern void initGameConfig(void);
 
+/* First step of the game task: clears video memory and the game's state, then chooses new game or load. */
 void func_80019748(void)
 {
     char *s = TASK_C;
@@ -90,6 +92,7 @@ extern unsigned char DAT_1f8001cf;
 extern void ClearImage(RECT *r, int a, int b, int c);
 extern void initGameConfig(void);
 
+/* First step of the game task: clears video memory and the game's state, then chooses new game or load. */
 void gameInitState(void)
 {
     char *s = TASK_C;

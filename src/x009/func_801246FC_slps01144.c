@@ -14,6 +14,7 @@ extern void playSFX(int);
 extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int wallchk(TObj *o)
 {
     unsigned short f = o->animFrame;
@@ -30,6 +31,7 @@ static __inline__ int wallchk(TObj *o)
 
 #define PAR(o) (*(TObj **)&(o)->wa8)
 
+/* The jellyfish swims fast towards the player. */
 void func_801246FC_slps01144(TObj *o)
 {
     unsigned char t;

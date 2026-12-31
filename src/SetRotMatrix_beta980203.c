@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/SetRotMatrix_slps01144.c (SetRotMatrix) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: loads a rotation matrix into the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SetRotMatrix\n.type SetRotMatrix,@function\nSetRotMatrix:\n"
 "	lw	$8,0($4)\n"

@@ -9,6 +9,8 @@ extern TObj *BITTEN_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
 void SfxPlay3(int, int);
 void setEventComplete(int, int);
+
+/* Landing of a jump: sound, release of the bitten object and running speed. */
 void playerLandFromJump(TObj *o)
 {
     if (*((unsigned char *)o + 0xc9)) PLAYER_EXT->w2e = 0xff;

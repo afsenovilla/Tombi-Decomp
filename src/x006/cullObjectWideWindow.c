@@ -7,6 +7,7 @@ extern void ObjListPush_1F800218(TObj *), ObjListPush_1F80021C(TObj *),
     ObjListPush_1F800228(TObj *), ObjListPush_1F80022C(TObj *),
     ObjListPush_1F800230(TObj *);
 
+/* Adds the object to its drawing list if it is inside a wide area around the camera. */
 int cullObjectWideWindow(TObj *o)
 {
     if (o->active == 0) return 0;

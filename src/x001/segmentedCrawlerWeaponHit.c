@@ -9,6 +9,7 @@ extern int resolveHitResultD(TObj *, TObj *);
 extern void cloneItemPickupObject(TObj *);
 extern void awardAPByArea(int, int, int, int);
 
+/* Handles a weapon hitting a segment of the crawler: points, item and defeat. */
 void segmentedCrawlerWeaponHit(TObj *o, TObj *e)
 {
     TObj *q;

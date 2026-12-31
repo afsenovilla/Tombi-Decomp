@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* BIOS call: releases an event descriptor. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl CloseEvent\n.type CloseEvent,@function\nCloseEvent:\n"
 "	addiu	$10,$0,176\n"

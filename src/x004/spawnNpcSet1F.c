@@ -11,6 +11,7 @@ extern SP *D_80131438;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the son who plays hide-and-seek in the mansion. */
 void spawnNpcSet1F(TObj *o)
 {
     SP *p, *list;

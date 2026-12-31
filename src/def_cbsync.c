@@ -1,6 +1,6 @@
 // FUNC 80064c9c 40 MAIN0
 // MATCHING 80064c9c 40
-// Portado de psx_tomba (psyq/libcd/event.c, def_cbsync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/event.c, def_cbsync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -12,6 +12,7 @@ void def_cbread(u_char intr, u_char* result);
 
 int CdInit(void);
 
+/* Psy-Q libcd: default callback of a finished command. */
 void def_cbsync(u_char intr, u_char* result) {
     DeliverEvent(HwCdRom, EvSpCOMP);
 }

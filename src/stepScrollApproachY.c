@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Moves the vertical scroll speed one step towards its target. Returns 1 when it gets there. */
 s32 stepScrollApproachY(u8* self)
 {
     s32 t;

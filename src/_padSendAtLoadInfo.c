@@ -4,6 +4,7 @@ extern void padSetCmdQueryModel(char *);
 extern void padSetCmdQueryMode(char *, int);
 extern void padSetCmdQueryComb(char *, int);
 
+/* Psy-Q libpad: sends the next command of the "load information" sequence (model, modes, combinations). */
 void _padSendAtLoadInfo(char *o)
 {
     switch ((unsigned char)o[0x46]) {

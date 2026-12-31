@@ -7,10 +7,11 @@ extern void *D_8013986C[];
 extern short D_8007A1F0[], COS_TABLE[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void playerLauncherTurnToward(TObj *, int, int);
 extern int playerLauncherCheckReach(TObj *);
 
+/* Moves the object by its angle and speed. */
 static __inline__ void move(TObj *o)
 {
     o->velY = (o->velV * D_8007A1F0[*(unsigned char *)&o->d8c]) >> 12;
@@ -23,6 +24,7 @@ static __inline__ void move(TObj *o)
     o->y.raw += o->velY << 8;
 }
 
+/* The launcher lunges at the player and holds them. */
 void playerLauncherGrab(TObj *o)
 {
     short v;

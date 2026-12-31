@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Runs the current area's list of placed objects (areas 0 and 3). */
 void dispatchAreaInitA(void)
 {
     if (GAME.selectedArea == AREA00_VILLAGEOFALLBEGINNINGS) {

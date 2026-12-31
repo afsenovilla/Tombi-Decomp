@@ -1,5 +1,6 @@
 // FUNC 800ea118 72 D0SPSUB2
 // MATCHING 800ea118 72
+/* Checks that the checksum of a save is right. */
 int memCardVerifyChecksum(unsigned char *p, int n)
 {
     unsigned char x = 0;

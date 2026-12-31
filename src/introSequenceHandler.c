@@ -21,6 +21,9 @@ extern char LAB_8001d6a4[];
 
 extern char D_800A2A18[];
 extern void func_80018254(char *);
+
+/* Runs the opening of a new game: loads the first area, shows the loading screen and plays the opening
+ * movie. */
 void introSequenceHandler(void)
 {
     unsigned char *p974;
@@ -93,6 +96,8 @@ extern void displayLoadingScreen(void);
 extern void ThreadCreate(int, void *);
 extern void func_8001D5E0_slps01144(void);
 
+/* Runs the opening of a new game: loads the first area, shows the loading screen and plays the opening
+ * movie. */
 void func_80019A8C_slps01144(void)
 {
     unsigned char *p974;
@@ -163,6 +168,8 @@ extern void displayLoadingScreen(void);
 extern void ThreadCreate(int, void *);
 extern char LAB_8001d6a4[];
 
+/* Runs the opening of a new game: loads the first area, shows the loading screen and plays the opening
+ * movie. */
 void introSequenceHandler(void)
 {
     unsigned char *p974;

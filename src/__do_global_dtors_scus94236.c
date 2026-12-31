@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* Compiler runtime: runs the C++ global destructors. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl __do_global_dtors\n.type __do_global_dtors,@function\n__do_global_dtors:\n"
 "	lui	$8,%hi(D_800975B8)\n"

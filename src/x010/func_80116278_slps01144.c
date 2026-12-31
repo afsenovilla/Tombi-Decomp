@@ -11,6 +11,7 @@ extern void freeObjectLayer8(TObj *);
 #define S176 (*(short *)0x1F800176)
 #define S1F8 (*(unsigned short *)0x1F8001F8)
 
+/* Handler of a scenery model whose texture moves, such as the river. */
 void func_80116278_slps01144(TObj *o)
 {
     switch (o->b04) {

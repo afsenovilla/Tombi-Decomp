@@ -25,6 +25,7 @@
 
 
 
+/* Returns an object to the pool of its layer. */
 void freeObjectByLayer(s32* self)
 {
     switch (((u8*)self)[0x1C] & 0x7F) {
@@ -144,6 +145,7 @@ const char BUILD_DATE[] asm("D_80010000") = "98/8/26";
 const char BUILD_TIME[] asm("D_80010008") = "14:10";
 #endif
 
+/* Returns an object to the pool of its layer. */
 void freeObjectByLayer(s32* self)
 {
     switch (((u8*)self)[0x1C] & 0x7F) {

@@ -9,6 +9,7 @@
 extern short objectBoxOverlapSideFacing(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 
+/* Contact of the player with the black crow: the player lands on it or gets hurt. */
 void func_8011E874(unsigned char *a, unsigned char *b)
 {
     short r;

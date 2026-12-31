@@ -38,6 +38,8 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: a power jewel. It is only given at experience level 9 of its colour; otherwise a message
+ * explains it. */
 void rewardJewel(GameObject* arg0)
 {
     int var_a0;

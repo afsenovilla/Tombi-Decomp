@@ -46,6 +46,7 @@ extern void cloneItemPickupObject(TObj *);
         } \
     }
 
+/* Koma pig hit by a weapon: jumps, falls and gets up again. */
 void komaPigHit(TObj *o)
 {
     X *x2 = (X *)((char *)o + 0xb4);

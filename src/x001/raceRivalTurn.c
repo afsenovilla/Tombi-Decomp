@@ -9,6 +9,7 @@ extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern short probeCollisionAtDepthA(TObj *, short, short);
 
+/* The race rival climbs up a wall of the course. */
 void raceRivalTurn(TObj *o)
 {
     short d;

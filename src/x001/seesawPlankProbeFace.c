@@ -57,6 +57,7 @@ extern int rcos(int);
 extern int rsin(int);
 
 #define o (&p->t)
+/* Checks if the player can grab one side of the seesaw plank. */
 int seesawPlankProbeFace(PL *p, TObj *e, unsigned char t, int ang)
 {
     unsigned short dx, dy;
@@ -255,6 +256,7 @@ extern int rcos(int);
 extern int rsin(int);
 
 #define o (&p->t)
+/* Checks if the player can grab one side of the seesaw plank. */
 int seesawPlankProbeFace(PL *p, TObj *e, unsigned char t, int ang)
 {
     unsigned short dx, dy;

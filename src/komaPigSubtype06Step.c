@@ -10,6 +10,7 @@ extern void FUN_80127214(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern int enemyProbeGround(TObj *);
 
+/* Start of Koma pig variant 6: falls to the ground and starts moving. */
 void komaPigSubtype06Step(TObj *o)
 {
     unsigned char *p;

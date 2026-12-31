@@ -4,6 +4,7 @@
 extern void playerPowerAuraFacingStep(TObj *);
 extern void playerPowerAuraHiddenStep(TObj *);
 
+/* Updates the player's power aura by its kind. */
 void playerPowerAuraStep(TObj *o)
 {
     switch (o->subtype) {

@@ -3,6 +3,7 @@
 extern short boxesOverlap(void);
 extern int *PLAYER_EXT;
 
+/* Contact of the player with a category 2 type 1 object: slows the player down. */
 void playerContactCat2Type01(unsigned char *o, unsigned char *p)
 {
     unsigned short u;

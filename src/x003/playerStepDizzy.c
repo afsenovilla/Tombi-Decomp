@@ -8,6 +8,7 @@ extern void playSFX(int);
 extern int AnimAdvance(TObj *);
 extern void playerSetAngleFromSlope(TObj *);
 
+/* Player step: the player is dizzy and cannot move for some seconds. */
 void playerStepDizzy(TObj *o)
 {
     unsigned char one;

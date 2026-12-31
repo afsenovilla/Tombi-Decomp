@@ -6,13 +6,14 @@ extern unsigned short GAME;
 extern unsigned char KOMA_PIG_DUST_PUFF_VARIANT_BY_AREA[], KOMA_PIG_DUST_PUFF_VARIANT_B_BY_AREA[];
 extern void **KOMA_PIG_DUST_PUFF_ANIMS_BY_AREA[];
 extern char MOVE_TABLE_0[];
-extern void FUN_8001e4f0(int);
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_800187e4(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_8001e4f0(int); /* playSFX */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_800187e4(TObj *); /* ObjFree */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 
+/* Handler of the dust that the Koma pig raises. */
 void updateKomaPigDustPuff(TObj *o)
 {
     int a, v;

@@ -36,6 +36,7 @@
 extern int rcos(int);
 extern int rsin(int);
 
+/* Absolute value of a number. */
 static __inline__ short sabs(short x)
 {
     short r;
@@ -44,6 +45,8 @@ static __inline__ short sabs(short x)
     return r;
 }
 
+/* Collision of the player with a tilted bar, by its angle and side. The body is that of
+ * collidePlayerWithTiltedBar. */
 int collidePlayerWithTiltedBar(TObj *a, TObj *b, unsigned char mode, int ang)
 {
     short dx, dy, cx, cy, ax, ay, s2, s7;

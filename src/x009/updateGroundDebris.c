@@ -16,11 +16,12 @@ static void *DAT_8012e02c[4] = {
 };
 extern short GROUND_DEBRIS_RAND_VEL_H[];
 extern short GROUND_DEBRIS_RAND_VEL_V[];
-extern TObj *FUN_80018448(void);
-extern unsigned FUN_8001f9e0(void);
-extern int FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern unsigned FUN_8001f9e0(void); /* Rand */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the dust raised from the ground. */
 void updateGroundDebris(TObj *o)
 {
     TObj *c;

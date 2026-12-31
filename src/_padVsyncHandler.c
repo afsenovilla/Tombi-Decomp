@@ -24,6 +24,8 @@ extern int _padTotalCurr;
 extern void (*_padFuncNextPort)(int);
 int _padInitSioMode(E *e);
 void padCommandStep(E *e);
+
+/* Psy-Q libpad: runs at each vertical blank and polls every enabled controller port. */
 int _padVsyncHandler(void)
 {
     int t;
@@ -65,6 +67,8 @@ extern int _padTotalCurr;
 extern void (*_padFuncNextPort)(int);
 int _padInitSioMode(E *e);
 void padCommandStep(E *e);
+
+/* Psy-Q libpad: runs at each vertical blank and polls every enabled controller port. */
 int _padVsyncHandler(void)
 {
     int t;
@@ -106,6 +110,8 @@ extern int _padTotalCurr;
 extern void (*_padFuncNextPort)(int);
 int _padInitSioMode(E *e);
 void padCommandStep(E *e);
+
+/* Psy-Q libpad: runs at each vertical blank and polls every enabled controller port. */
 int _padVsyncHandler(void)
 {
     int t;
@@ -145,6 +151,8 @@ extern int _padTotalCurr;
 extern void (*_padFuncNextPort)(int);
 int _padInitSioMode(E *e);
 void padCommandStep(E *e);
+
+/* Psy-Q libpad: runs at each vertical blank and polls every enabled controller port. */
 int _padVsyncHandler(void)
 {
     int t;

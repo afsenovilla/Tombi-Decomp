@@ -7,6 +7,7 @@ extern void titleDrawSprite(SprDef *d, short tpage, unsigned char pri);
 extern void optionsDrawLabel(short x, short y, int i);
 extern void optionsDrawLabelPal2(short x, short y, int i);
 
+/* Draws the names of the actions on the buttons, for the chosen setting. */
 void buttonConfigDrawText(unsigned int sel)
 {
     SprDef *d;

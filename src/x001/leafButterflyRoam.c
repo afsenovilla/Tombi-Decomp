@@ -10,6 +10,7 @@ extern int Rand(void);
 extern int AnimAdvance(TObj *);
 extern int MulNegSinScaled(short a, int b);
 
+/* Keeps the object below the upper limit of its place. */
 static __inline__ void lo(TObj *o, TObj *p, short y, short b)
 {
     if (o->y.p.whole < y - b) {
@@ -18,6 +19,7 @@ static __inline__ void lo(TObj *o, TObj *p, short y, short b)
     }
 }
 
+/* Keeps the object above the lower limit of its place. */
 static __inline__ void hi(TObj *o, TObj *p, short y, short b)
 {
     if (y + b < o->y.p.whole) {
@@ -26,6 +28,7 @@ static __inline__ void hi(TObj *o, TObj *p, short y, short b)
     }
 }
 
+/* Keeps the object above the lower limit and starts its movement again. */
 static __inline__ void hi2(TObj *o, TObj *p, short y, short b)
 {
     if (y + b < o->y.p.whole) {
@@ -35,6 +38,7 @@ static __inline__ void hi2(TObj *o, TObj *p, short y, short b)
     }
 }
 
+/* Keeps the object below the upper limit and starts its movement again. */
 static __inline__ void lo2(TObj *o, TObj *p, short y, short b)
 {
     if (o->y.p.whole < y - b) {
@@ -47,6 +51,7 @@ static __inline__ void lo2(TObj *o, TObj *p, short y, short b)
 #define LO() lo(o, p, p->y.p.whole, p->box2)
 #define HI() hi(o, p, p->y.p.whole, p->box2)
 
+/* The leaf butterfly flies around at random inside its area. */
 void leafButterflyRoam(TObj *o)
 {
     TObj *p = (TObj *)o->d90;

@@ -8,6 +8,7 @@ extern void FUN_8011d9d8(TObj *);
 extern void FUN_8011d670(TObj *);
 extern void FUN_8011d300(TObj *);
 
+/* Handler of an object made of three linked parts that bends under the player. */
 void updateChainedPartsObj(TObj *o)
 {
     int dy, dx;

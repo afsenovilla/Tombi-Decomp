@@ -12,6 +12,7 @@ void ObjCullRegister(TObj *o);
 void func_80033B44(TObj *o);
 void freeObjectLayer1(TObj *o);
 
+/* Handler of weapon types 5 to 7: sets the weapon up, throws it and removes it when it ends. */
 void func_80034F58(TObj *o)
 {
     unsigned char st;
@@ -59,6 +60,7 @@ void ObjCullRegister(TObj *o);
 void weapon5to7Swing(TObj *o);
 void freeObjectLayer1(TObj *o);
 
+/* Handler of weapon types 5 to 7: sets the weapon up, throws it and removes it when it ends. */
 void weapon5to7ObjTick(TObj *o)
 {
     unsigned char st;

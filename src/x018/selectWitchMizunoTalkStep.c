@@ -5,6 +5,7 @@
 #include "TOBJ.H"
 
 
+/* Chooses the conversation of the Witch Mizuno, by the state of her events. */
 void selectWitchMizunoTalkStep(TObj *o)
 {
     unsigned char *p;

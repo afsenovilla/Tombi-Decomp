@@ -11,6 +11,7 @@ extern void waterfallHintNpcWalkScene(TObj *);
 extern void pigGateFavorTalk(TObj *);
 extern void setEventComplete(int, int);
 
+/* Chooses the conversation of the character of the waterfall hint, by the events and the used item. */
 void stepWaterfallHintNpcTalk(TObj *o)
 {
     switch (o->step) {

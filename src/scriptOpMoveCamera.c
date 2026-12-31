@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: moves the player (through the overlay's function) with two parameters. */
 void scriptOpMoveCamera(void)
 {
     ScriptContext* temp_s0;

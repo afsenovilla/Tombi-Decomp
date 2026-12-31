@@ -3,6 +3,8 @@
 extern unsigned short SCREEN_ORIGIN_X, SCREEN_ORIGIN_Y;
 extern void P1(unsigned char *), P2(unsigned char *), P3(unsigned char *), P4(unsigned char *), P5(unsigned char *), P7(unsigned char *), P8(unsigned char *);
 
+/* Marks the object as visible when it is inside the screen window and adds it to the visible list of its
+ * category. */
 int ObjCullRegister(unsigned char *o)
 {
     if (o[0] == 0)

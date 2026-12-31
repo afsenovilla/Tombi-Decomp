@@ -39,6 +39,7 @@ extern void getBaseMatrix(MAT *);
 extern void MulMatrix0(MAT *, MAT *, MAT *);
 extern void ApplyRotMatrix(SVEC *, int *);
 
+/* Handler of the rider's sprite over the bike. The exact part is not certain. */
 void func_801163FC(TObj *o)
 {
     TObj *p;
@@ -140,6 +141,7 @@ extern void getBaseMatrix(MAT *);
 extern void MulMatrix0(MAT *, MAT *, MAT *);
 extern void ApplyRotMatrix(SVEC *, int *);
 
+/* Handler of the rider's sprite over the bike. The exact part is not certain. */
 void updateL3Type3BObject(TObj *o)
 {
     TObj *p;

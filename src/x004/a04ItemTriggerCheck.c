@@ -5,6 +5,9 @@
 #include "TOBJ.H"
 extern unsigned char D_8009E9CA, D_8009E4E8, D_8009E4E9, D_8009E9E5;
 extern short PLAYER_Y;
+
+/* Chooses the conversation of the mermaid by the item used, the player's position and whether they talk to
+ * her. */
 void func_80127944(TObj *o)
 {
     if (D_8009E9CA == 0) return;
@@ -30,6 +33,8 @@ void func_80127944(TObj *o)
 #include "gamestate.h"
 
 
+/* Chooses the conversation of the mermaid by the item used, the player's position and whether they talk to
+ * her. */
 void a04ItemTriggerCheck(TObj *o)
 {
     if (GCD.bce22 == 0) return;

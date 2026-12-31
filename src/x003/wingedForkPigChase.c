@@ -10,6 +10,7 @@ extern int AnimAdvance(TObj *o);
 extern void AnimLoadDuration(TObj *o);
 extern int wingedForkPigCheckCollide(TObj *o);
 
+/* Checks where the player is in height, compared with the pig. */
 static __inline__ int side(TObj *o)
 {
     unsigned short d = (*(unsigned short*)((char*)&SPAD.i16c + 2));
@@ -17,6 +18,7 @@ static __inline__ int side(TObj *o)
     return (short)d > o->y.p.whole ? 6 : 2;
 }
 
+/* The winged pig flies after the player. */
 void wingedForkPigChase(TObj *o)
 {
     int r;

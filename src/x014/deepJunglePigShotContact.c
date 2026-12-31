@@ -6,6 +6,8 @@
 #include "TOBJ.H"
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
+
+/* The shot of the Evil Pig of the jungle hurts the player, or is defeated. */
 void func_80119DCC(TObj *a, TObj *b)
 {
     if (a->active & 2) return;
@@ -37,6 +39,7 @@ void func_80119DCC(TObj *a, TObj *b)
 extern short boxesOverlap(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 
+/* The shot of the Evil Pig of the jungle hurts the player, or is defeated. */
 void deepJunglePigShotContact(unsigned char *a, unsigned char *b)
 {
     if (U8(a, 0xac) == 2) return;

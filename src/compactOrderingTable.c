@@ -2,16 +2,17 @@
 // MATCHING 80016fc0 124
 // VERSION SLPM_80165 slpm80165 80015C18 124
 // VERSION PCPX_96084 tomba 800175DC 124
-// Portado de psx_tomba (task.c, compactOrderingTable); licencia MIT del proyecto original.
+// Ported from psx_tomba (task.c, compactOrderingTable); MIT licence of the original project.
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_SLPM_80165)
 // Demo version of PAL main0 80016FC0 (compactOrderingTable.c): ordering table length 0x807 (PAL 0x327).
-// Portado de psx_tomba (task.c, compactOrderingTable); licencia MIT del proyecto original.
+// Ported from psx_tomba (task.c, compactOrderingTable); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
 
+/* Relinks an ordering table so that it skips its empty entries, which makes the GPU's walk shorter. */
 void compactOrderingTable(u_long* ot)
 {
     s32     n;
@@ -79,6 +80,7 @@ link:
 #include "game.h"
 
 
+/* Relinks an ordering table so that it skips its empty entries, which makes the GPU's walk shorter. */
 void compactOrderingTable(u_long* ot)
 {
     s32     n;

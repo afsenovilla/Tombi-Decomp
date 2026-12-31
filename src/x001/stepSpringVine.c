@@ -14,6 +14,7 @@ static void (*D_8013C460[5])(TObj *) = {
 };
 extern void ObjListPush_1F800224(TObj *o);
 
+/* Runs the current step of the spring vine and its rope. */
 void stepSpringVine(TObj *o)
 {
     TObj *p;

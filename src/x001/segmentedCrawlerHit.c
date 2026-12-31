@@ -34,6 +34,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 
+/* The segmented crawler is hit: jumps back, falls and stays still for a while. */
 void segmentedCrawlerHit(TObj *o)
 {
     TObj *n;

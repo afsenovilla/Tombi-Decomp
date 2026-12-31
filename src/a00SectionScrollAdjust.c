@@ -4,6 +4,8 @@
 #include "gamestate.h"
 typedef struct { char p[2]; unsigned short s2; } P;
 typedef struct { char p[0x32]; short w32; P *p34; } S;
+
+/* Adjusts the vertical limit of the camera in sections 1 and 5 of area 0. */
 void a00SectionScrollAdjust(S *o)
 {
     short t;

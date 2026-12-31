@@ -8,6 +8,7 @@ extern int AREA_SOUND_BANK_LOADED;
 extern unsigned char DAT_8009cdb1, DAT_8009cdb8, DAT_8009cdb9, DAT_8009cedd;
 extern void loadWssFile(int, int);
 
+/* Loads the scene script file of the current area and section when the events so far need it. */
 void loadAreaSoundBank(void)
 {
     AREA_SOUND_BANK_LOADED = 0;
@@ -81,6 +82,7 @@ extern int AREA_SOUND_BANK_LOADED;
 extern unsigned char DAT_8009cdb1, DAT_8009cdb8, DAT_8009cdb9, DAT_8009cedd;
 extern void loadWssFile(int, int);
 
+/* Loads the scene script file of the current area and section when the events so far need it. */
 void loadAreaSoundBank(void)
 {
     AREA_SOUND_BANK_LOADED = 0;

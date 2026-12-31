@@ -20,12 +20,14 @@ extern signed char D_80138720[];
 extern signed char D_801386B4[];
 extern short NEG_SIN_TABLE[];
 extern unsigned char *allocObjectLayer2(void);
-extern void FUN_8001e4f0(int);
-extern void FUN_8006424c(SVECTOR *, MATRIX *);
-extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
+extern void FUN_8001e4f0(int); /* playSFX */
+extern void FUN_8006424c(SVECTOR *, MATRIX *); /* RotMatrix */
+extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *); /* ApplyMatrixLV */
 extern void ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a hinged object of area 0 that lets out another object when it moves. What it is is not
+ * certain. */
 void updateA00L4Type01(TO2 *o)
 {
     VECTOR v;

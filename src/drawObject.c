@@ -32,6 +32,8 @@ void drawObjectModelCameraFixed(TObj *o);
 void drawObjectModelOwnMatrix(TObj *o);
 void drawObjectModelOwnMatrixVtx(TObj *o);
 
+/* Draws an object with the renderer of its kind, skipping the invisible ones and a few hidden cases per
+ * room. */
 void drawObject(TObj *o)
 {
     if (o->visible == 0) return;

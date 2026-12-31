@@ -39,7 +39,7 @@ extern void SfxPlay(int);
 extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
 extern void applyAnimVelocityY(TObj *, int);
-extern int FUN_8001fdac(int, int);
+extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
 extern int angleBetweenPoints(P2, P2);
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern short probeFloorPlaneAt(TObj *, short, short);
@@ -47,6 +47,7 @@ extern short probeFloorPlaneAt(TObj *, short, short);
 #define TICK if (--U16(o->wbc) == 0) { o->wbc = 0x28; if (X(o)->wca) SfxPlay(0x12); }
 #define SETANIM(a) do { o->anim = (a); AnimLoadDuration(o); } while (0);
 
+/* Checks if the crow is low enough to go on. */
 static __inline__ int chk(int a, unsigned short dy) { return a == 1 && dy < 0xf8; }
 #define NEAR(o) ({ int r_; short s; unsigned short dy; \
     if (o->d->p.whole != (*(Fix16 **)&PLAYER.obj.d)->p.whole) r_ = 0; else { \
@@ -57,6 +58,7 @@ static __inline__ int chk(int a, unsigned short dy) { return a == 1 && dy < 0xf8
     dy = (*(unsigned short*)&PLAYER.obj.y.p.whole) - o->y.p.whole + 0x30; \
     r_ = s == 1 && dy < 0xf8; } r_; })
 
+/* The black crow flies around and lands again. */
 void blackCrowFlyAround(TObj *o)
 {
     P2 a, b;

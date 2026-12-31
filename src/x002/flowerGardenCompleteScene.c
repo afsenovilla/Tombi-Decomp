@@ -12,6 +12,8 @@ extern short DRAW_FROZEN;
 extern unsigned char D_8009C93FA[], D_8009C942A[];
 extern void setEventComplete(int, int);
 
+/* Scene of the flower garden when the player has enough points: the player is held and the event is
+ * completed. */
 void flowerGardenCompleteScene(TObj *o)
 {
     char pad[16];

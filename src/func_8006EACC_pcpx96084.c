@@ -5,6 +5,7 @@
 // PrePre 8 form of pushCat2ObjectOutOfType04 (src/pushCat2ObjectOutOfType04.c): side result in +0x69, no flag test before landing.
 #include "TOBJ.H"
 
+/* Pushes a category 2 object out of a solid one of type 4. */
 int func_8006EACC_pcpx96084(TObj *o, TObj *p)
 {
     char pad;

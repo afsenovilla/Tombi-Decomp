@@ -2,6 +2,7 @@
 // MATCHING 8011e364 80
 #include "gcd.h"
 
+/* Returns the prize level of a race time against its three limits. */
 int compareScfe2Range(void)
 {
     short x = GCD.scfe2;

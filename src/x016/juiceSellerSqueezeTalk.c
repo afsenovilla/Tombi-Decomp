@@ -15,6 +15,7 @@ extern int showMessageBoxDirect(int, int, V6 *);
 extern void addItemToInventory(int, int, int);
 extern void removeItemFromInventory(int, int);
 
+/* The juice seller squeezes the player's bananas into juice. */
 void juiceSellerSqueezeTalk(TObj *o)
 {
     V6 v;

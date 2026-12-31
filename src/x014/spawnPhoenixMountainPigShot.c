@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the shot of the Evil Pig of Phoenix Mountain. */
 int spawnPhoenixMountainPigShot(TObj *o)
 {
     TObj *p = allocObjectLayer2();

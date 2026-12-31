@@ -10,6 +10,8 @@ extern unsigned char ITEM_INIT_INDEX[];
 extern unsigned char *ITEM_INIT_TABLE[];
 extern unsigned short D_8009A810, D_8009A812;
 extern char **D_8006DFF0[];
+
+/* Spawns the item described by a table entry, launched with a velocity, and linked to its source object. */
 void spawnItemFromEntry(int idx, char *b, short c, short d, char *e)
 {
     char *a = D_8006DFF0[D_8009A810][D_8009A812];
@@ -36,6 +38,8 @@ void spawnItemFromEntry(int idx, char *b, short c, short d, char *e)
 extern char *alloc();
 extern unsigned char ITEM_INIT_INDEX[];
 extern unsigned char *ITEM_INIT_TABLE[];
+
+/* Spawns the item described by a table entry, launched with a velocity, and linked to its source object. */
 void spawnItemFromEntry(char *a, char *b, short c, short d, char *e)
 {
     char *o = alloc();

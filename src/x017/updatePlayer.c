@@ -32,7 +32,7 @@ extern void playerStepForcedJump(TObj *);
 extern void playerStepForcedLaunch(TObj *);
 extern void playerStepTossed(TObj *);
 extern void objCollideSideWalls(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 
 #define RESET(o) \
     { \
@@ -49,6 +49,7 @@ extern void FUN_8001fe94(TObj *, int);
         FUN_8001fe94(o, 1); \
     }
 
+/* Handler of the player: reads the pad and runs the current mode (start, normal, hurt, event or forced). */
 void updatePlayer(TObj *o)
 {
     unsigned char pad[8];

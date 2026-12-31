@@ -9,6 +9,7 @@ extern void blockDebrisFly(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of a piece of a broken block. */
 void updateBlockDebris(TObj *o)
 {
     short t;

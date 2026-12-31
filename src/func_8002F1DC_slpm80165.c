@@ -4,6 +4,7 @@
 extern void func_80109E18(char *);
 extern void func_800E8BFC(char *);
 
+/* Runs the current step of a chick: falling or wandering. */
 void func_8002F1DC_slpm80165(char *o)
 {
     switch (o[2]) {

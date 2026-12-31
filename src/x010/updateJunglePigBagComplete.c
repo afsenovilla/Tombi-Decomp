@@ -8,6 +8,7 @@ extern void spawnJunglePigBagCompleteNpcs(TObj *);
 extern void setEventComplete(int, int);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scene after the jungle's Evil Pig is captured. */
 void updateJunglePigBagComplete(TObj *o)
 {
     switch (o->b04) {

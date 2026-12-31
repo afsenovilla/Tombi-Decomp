@@ -36,6 +36,8 @@ void initDisplay(int, int, int);
 void drawBootLogo(int, int);
 void ThreadWaitFrames(int n);
 
+/* First task of the game: sets up the display and the controller, shows the boot logo and starts the next
+ * task. No caller found by address. */
 void bootStartupTask(void)
 {
     T80019244 *p;

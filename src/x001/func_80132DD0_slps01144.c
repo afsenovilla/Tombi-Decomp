@@ -11,6 +11,8 @@ extern char D_8013CA30[];
 extern void *D_800716F4;
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
+/* Bends a flexible platform under the player's weight and straightens it afterwards (second shape). The
+ * name of the object is not known. */
 void func_80132DD0(TObj *o)
 {
     switch (o->state) {

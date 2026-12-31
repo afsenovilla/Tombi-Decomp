@@ -22,6 +22,7 @@ extern unsigned char D_8009C62B[], D_8009C344[], D_8009C1A9[];
 extern TObj *func_80018354(void);
 extern TObj *func_800183E4(void);
 
+/* Creates the characters and objects of the Evil Pig gate scene. */
 void func_80118D6C(TObj *o)
 {
     E *e;

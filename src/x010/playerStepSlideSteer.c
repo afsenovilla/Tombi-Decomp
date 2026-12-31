@@ -18,6 +18,7 @@ void playerSetFallLean(TObj *o);
 void AnimJump(TObj *o, int a);
 void playerCheckGroundAndFall(TObj *o);
 
+/* Player step: slides down a slope that lets the player steer and grab things. */
 void playerStepSlideSteer(TObj *o)
 {
     volatile unsigned short *k;

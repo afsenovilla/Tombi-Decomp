@@ -7,6 +7,7 @@ extern short DRAW_FROZEN; extern volatile short D_800A7C2A;
 #include "player.h"
 extern int func_8002E42C(int, int, V6 *);
 
+/* The researcher of the Mushroom Forest repeats what they know about the yellow Bonsugee. */
 void func_80116F28_slps01144(TObj *o)
 {
     V6 v;

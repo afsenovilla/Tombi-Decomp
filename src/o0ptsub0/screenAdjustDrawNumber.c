@@ -6,6 +6,7 @@ extern int OPTIONS_DIGIT_STRINGS[];
 extern int OPTIONS_PLUS_STRING, OPTIONS_MINUS_STRING;
 extern void titleDrawString(MenuItem *m, int a, int b, int c);
 
+/* Draws a number with its sign. */
 void screenAdjustDrawNumber(short x, short y, int n)
 {
     MenuItem m;

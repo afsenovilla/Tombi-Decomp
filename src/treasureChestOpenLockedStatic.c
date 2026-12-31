@@ -2,7 +2,7 @@
 // MATCHING 80113034 900
 #include "gcd.h"
 #include "TOBJ.H"
-extern int D_8009C960[];
+extern int D_8009C960[]; /* GAME */
 extern unsigned short GAME;
 extern char D_8012E084[];
 extern char D_8012E0BC[];
@@ -22,6 +22,7 @@ extern void despawnObjectOffscreen(TObj *);
 extern int Rand(void);
 extern void spawnBreakPieces(TObj *, int, int, int);
 
+/* Checks if the event that unlocks the chest has happened. */
 static __inline__ short chk(TObj *o)
 {
     unsigned char f;
@@ -48,6 +49,8 @@ static __inline__ short chk(TObj *o)
     return 0;
 }
 
+/* Locked treasure chest that does not fall: opens if the player has the right key, throws out its items
+ * and breaks. */
 void treasureChestOpenLockedStatic(TObj *o)
 {
     ObjCullRegister(o);

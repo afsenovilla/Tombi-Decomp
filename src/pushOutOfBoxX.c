@@ -12,6 +12,7 @@ typedef struct {
     char p3[0xa2 - 0x74]; char ba6;
 } TO;
 
+/* Body of the function, written as an inline copy. */
 static __inline__ int f(TO *a, TO *b)
 {
     short d; short w; short t; short e0; short e1;
@@ -28,6 +29,7 @@ static __inline__ int f(TO *a, TO *b)
     return 2;
 }
 
+/* Moves an object horizontally out of another one's box. */
 int pushOutOfBoxX(TO *a, TO *b)
 {
     return f(a, b);
@@ -41,6 +43,7 @@ typedef struct {
     char p3[0xa6 - 0x74]; char ba6;
 } TO;
 
+/* Body of the function, written as an inline copy. */
 static __inline__ int f(TO *a, TO *b)
 {
     short d; short w; short t; short e0; short e1;
@@ -57,6 +60,7 @@ static __inline__ int f(TO *a, TO *b)
     return 2;
 }
 
+/* Moves an object horizontally out of another one's box. */
 int pushOutOfBoxX(TO *a, TO *b)
 {
     return f(a, b);

@@ -7,6 +7,8 @@
 
 extern void queueSystemLoadList(int);
 
+/* Game state 2: loads the final screen, shows it for 240 frames (it can be skipped), stops the music and
+ * restarts. Its exact use is not certain. */
 void gameEndScreenState(void)
 {
     Task* task = TASK_C;

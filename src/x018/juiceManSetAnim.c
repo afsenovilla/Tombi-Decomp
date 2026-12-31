@@ -6,6 +6,7 @@ typedef struct { TObj o; char pc0[0xd2 - 0xc0]; unsigned short wd2; } TX;
 extern AT JUICE_MAN_DEFS_ANIMS[];
 extern void AnimJump(TObj *, short);
 
+/* Changes the animation of the juice man if it is a different one. */
 void juiceManSetAnim(TObj *o, short n, short k)
 {
     if (n != ((TX *)o)->wd2) {

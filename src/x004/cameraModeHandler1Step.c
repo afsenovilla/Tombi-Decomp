@@ -19,6 +19,7 @@ typedef struct {
     short w62;             /* 0x62 */
 } S;
 
+/* One step of the turning view: speeds up, turns and stops. Returns 1 at the end. */
 int cameraModeHandler1Step(S *o)
 {
     int r = 0;

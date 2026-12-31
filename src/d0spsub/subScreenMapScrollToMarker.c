@@ -12,6 +12,7 @@ extern short SUBSCREEN_MAP_VIEW_X, SUBSCREEN_MAP_VIEW_Y;
 extern unsigned short D_8009D2C4[];
 extern Limit MAP_AREA_BOUNDS[];
 
+/* Scrolls the map to keep the marker on screen. */
 void func_800EF7BC(TObj *o)
 {
     SVECTOR v;
@@ -50,6 +51,7 @@ extern short SUBSCREEN_MAP_VIEW_X, SUBSCREEN_MAP_VIEW_Y;
 extern unsigned short D_8009D2C4[];
 extern Limit MAP_AREA_BOUNDS[];
 
+/* Scrolls the map to keep the marker on screen. */
 void subScreenMapScrollToMarker(TObj *o)
 {
     SVECTOR v;

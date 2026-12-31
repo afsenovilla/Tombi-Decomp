@@ -1,7 +1,7 @@
 // FUNC 800f809c 148 X008
 // MATCHING 800f809c 148
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(void *, int);
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void FUN_8001fe94(void *, int); /* AnimJump */
 static char DAT_801152e8[36] = {
     0, 0, 0, -2, -4, -6, -8, -0xc, -0x10, -0x14, -0x18, -0x1c, -0x20, -0x24, -0x28, -0x2c,
     -0x30, 0, 0, 0, 0x60, 0x58, 0x50, 0x48, 0x40, 0x38, 0x30, 0x28, 0x20, 0x18, 0x10, 0xc,
@@ -9,6 +9,7 @@ static char DAT_801152e8[36] = {
 };
 extern char PLAYER_HURT_ANIM[];
 
+/* Start of a player step with animation 1 and a small shift. No caller found. */
 void playerStepEntryAnim1ShiftY(char *o)
 {
     unsigned char b;

@@ -9,6 +9,7 @@ extern int *PLAYER_H;
 extern int SquareRoot0(int);
 extern int angleFromDelta(int, int);
 
+/* Moves the head of the launcher towards the player. Returns 1 when it reaches them. */
 int playerLauncherCheckReach(TObj *o)
 {
     int dx, dy;

@@ -14,12 +14,14 @@ extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern void g(TO *o, int a, int b);
 extern void ObjApplyVelocity(TO *o);
 
+/* Adds the wind or the current to the player's position. */
 static __inline__ void add(TO *p)
 {
     *p->h += GVARS_PLAYER_DRIFT_H << 8;
     p->y += GVARS_PLAYER_DRIFT_Y << 8;
 }
 
+/* Moves the player along the ground by angle and speed. */
 void playerMoveByAngleSpeed(TO *o)
 {
     g(o, o->w6, o->w2);

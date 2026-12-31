@@ -5,6 +5,7 @@
 // Box overlap contact: sets a->+0x6A and puts b in state 2 (shape of SCUS func_80052350).
 #include "TOBJ.H"
 
+/* Gives the first object reaction 4 when it touches the second one, and marks the contact. */
 void func_8006B7D4_pcpx96084(TObj *a, TObj *b)
 {
     if ((unsigned short)(a->d->p.whole - b->d->p.whole + 0x2d) >= 0x5b) return;

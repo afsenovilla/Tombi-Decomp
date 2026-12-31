@@ -21,6 +21,7 @@ extern void evilPigBossDefeated(TObj *);
 
 #define WC2(o) (*(unsigned short *)((char *)(o) + 0xc2))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short k)
 {
     unsigned char *p;
@@ -35,6 +36,7 @@ static __inline__ void setanim(TObj *o, short k)
     FUN_8001fe6c(o);
 }
 
+/* Handler of the Evil Pigs in their fights: talk, appear, wait, attack, are hit, defeated and captured. */
 void func_8011C860(TObj *o)
 {
     unsigned char *p;
@@ -140,6 +142,7 @@ extern void evilPigBossDefeated(TObj *);
 
 #define WC2(o) (*(unsigned short *)((char *)(o) + 0xc2))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short k)
 {
     unsigned char *p;
@@ -154,6 +157,7 @@ static __inline__ void setanim(TObj *o, short k)
     FUN_8001fe6c(o);
 }
 
+/* Handler of the Evil Pigs in their fights: talk, appear, wait, attack, are hit, defeated and captured. */
 void updateEvilPigBoss(TObj *o)
 {
     unsigned char *p;

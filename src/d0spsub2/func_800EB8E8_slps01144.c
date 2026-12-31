@@ -17,6 +17,8 @@ extern int func_800EA334(Card *c, int n); /* memCardProbe */
 extern int func_800EAC14(Menu *m, Card *c); /* memCardFileListStep */
 extern int func_800EB728(Menu *m, Card *c); /* memCardFormatStep */
 
+/* Runs the save or load screen: checks the two slots, chooses one and runs the list of saves or the format
+ * question. */
 int func_800EB8E8(void)
 {
     Menu *m = &D_800A6120;

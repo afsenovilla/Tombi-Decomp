@@ -1,6 +1,7 @@
 // FUNC 8010d7f0 152 X000
 // MATCHING 8010d7f0 152
 #include "TOBJ.H"
+/* Turns a direction (0 to 7) into an angle, and sets the speed. */
 void setAngleSpeedFromDir8(TObj *o)
 {
     switch (o->w76 & 7) {

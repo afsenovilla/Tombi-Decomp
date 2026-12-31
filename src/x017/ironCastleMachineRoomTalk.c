@@ -9,11 +9,12 @@ typedef struct { char c[12]; } V12;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT WATERFALL_HINT_NPC_DEFS_ANIMS[];
 extern short DRAW_FROZEN;
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern int showMessageBoxDirect(int, int, V12 *);
 extern void setEventStarted(int, int, int);
 
+/* The character says that the door of the machine room of the Iron Castle does not open. */
 void ironCastleMachineRoomTalk(TObj *o)
 {
     V12 b;

@@ -18,6 +18,7 @@ extern void applyFrameVelocityX(TObj *);
 extern short FUN_8004065c(TObj *, short, short, short);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Start of the third kind of spiky lizard: rolls along the ground with its sound. */
 void func_80126F38(TObj *o)
 {
     unsigned char *b;
@@ -87,6 +88,7 @@ extern void applyFrameVelocityX(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Start of the third kind of spiky lizard: rolls along the ground with its sound. */
 void spikyLizardSubtype2Step(TObj *o)
 {
     unsigned char *b;

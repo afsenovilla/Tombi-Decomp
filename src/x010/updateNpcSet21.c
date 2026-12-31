@@ -4,6 +4,7 @@
 extern void spawnNpcSet21(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates the son who plays hide-and-seek in the jungle. */
 void updateNpcSet21(TObj *o)
 {
     switch (o->b04) {

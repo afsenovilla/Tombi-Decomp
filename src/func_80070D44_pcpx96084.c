@@ -10,6 +10,7 @@ extern unsigned short PLAYER_D_WHOLE, PLAYER_Y_WHOLE, PLAYER_H_WHOLE;
 extern unsigned char *D_800AEB84[];
 extern unsigned Rand(void);
 
+/* Picks the next action of an enemy at random, from a table that depends on the player's distance. */
 unsigned char func_80070D44_pcpx96084(int a)
 {
     short s;

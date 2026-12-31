@@ -8,6 +8,7 @@ extern short D_800A60B4[], PLAYER_VEL_Y[];
 extern unsigned short D_800A6126[], D_800A612A[];
 extern Zone TUNNEL_SLIDE_ZONES[];
 
+/* Checks if the player is in one of the four slopes that make them slide. Returns 1 if so. */
 short tunnelCheckSlideZone(void)
 {
     unsigned short y, x;

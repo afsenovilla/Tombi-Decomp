@@ -1,6 +1,6 @@
 // FUNC 8006ef58 80 MAIN0
 // MATCHING 8006ef58 80
-// Portado de psx_tomba (psyq/libsnd/ut_roff.c, _SsSeqCalledTbyT_1per2); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ut_roff.c, _SsSeqCalledTbyT_1per2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -22,6 +22,7 @@ void SsStart2(void);
 
 void _SsTrapIntrVSync(void);
 
+/* Psy-Q libsnd: advances the sequences on one tick out of two. */
 void _SsSeqCalledTbyT_1per2(void) {
     struct SndSeqTickEnv* env = &_snd_seq_tick_env;
 

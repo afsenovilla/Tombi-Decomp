@@ -15,6 +15,7 @@ extern void AnimAdvance(TObj *);
 extern void SfxPlay2(int, int);
 extern void startPadVibration(int, int, int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -27,6 +28,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Player step: something holds the player, who breaks free by pressing buttons. */
 void playerStepGrabbedStruggle(TObj *o)
 {
     int k;

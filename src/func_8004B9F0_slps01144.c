@@ -11,6 +11,8 @@ extern unsigned char DAT_8009c93f;
 extern unsigned char HUD_STATE[];
 extern short DAT_800b1418;
 extern void drawHud(void *);
+
+/* Draws the on-screen display when it is switched on. */
 void func_8004B9F0_slps01144(void)
 {
     unsigned char *p = HUD_STATE;

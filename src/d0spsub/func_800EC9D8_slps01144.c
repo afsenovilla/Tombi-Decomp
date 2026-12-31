@@ -28,6 +28,7 @@ extern unsigned long *CURRENT_OT;
 extern short D_1F800018;
 extern void AddDrawMode(int, int);
 
+/* Draws a frame of the menu's graphics as sprites. */
 void func_800EC9D8(int pri)
 {
     SPRT *s = (SPRT *)0x1F800000;

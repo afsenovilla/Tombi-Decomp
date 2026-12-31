@@ -5,6 +5,7 @@
 extern char HUD_STATE[];
 extern void *memset(void *, int, int);
 
+/* Clears the state of the on-screen display. */
 void clearMenuState(void)
 {
     memset(HUD_STATE, 0, 0x68);

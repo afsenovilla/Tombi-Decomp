@@ -4,6 +4,7 @@
 extern void func_800E8ED4();
 extern void func_80115F88();
 
+/* Runs the overlay's section scroll step: section 0's or the others'. */
 void dispatchSectionScroll(void)
 {
     if (GAME.selectedSection == 0)

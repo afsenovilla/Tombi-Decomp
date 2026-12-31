@@ -14,8 +14,9 @@ typedef struct O {
 extern char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP, DAT_8009c942, DAT_8009c93f;
 extern short DRAW_FROZEN, DAT_800a60ea;
 extern int DAT_800a6094;
-extern void FUN_8001fec0();
+extern void FUN_8001fec0(); /* AnimAdvance */
 
+/* Event step: waits until the message box is closed and gives control back. */
 void playerEventWaitMessageClose(O *o)
 {
     char pad[16];

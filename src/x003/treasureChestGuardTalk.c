@@ -20,17 +20,20 @@ extern short FUN_80040278(TObj *, short, short);
 
 #define WC2(o) (*(unsigned short *)((char *)(o) + 0xc2))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, int n)
 {
     o->anim = TREASURE_CHEST_GUARD_DEFS_ANIMS[o->subtype].anims[n];
     FUN_8001fe94(o, 0);
 }
 
+/* Checks if the event that this character talks about is under way. */
 static __inline__ int chk(void)
 {
     return GCD.bd0c8 && D_8009CE58[5] != 0xff;
 }
 
+/* Conversation with the guard of the millennium treasure chest, who lets the holder of the key pass. */
 void func_8012A66C(TObj *o)
 {
     V6 v;
@@ -190,17 +193,20 @@ extern short FUN_80040278(TObj *, short, short);
 
 #define WC2(o) (*(unsigned short *)((char *)(o) + 0xc2))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, int n)
 {
     o->anim = TREASURE_CHEST_GUARD_DEFS_ANIMS[o->subtype].anims[n];
     FUN_8001fe94(o, 0);
 }
 
+/* Checks if the event that this character talks about is under way. */
 static __inline__ int chk(void)
 {
     return GCD.bd0c8 && D_8009CE58[5] != 0xff;
 }
 
+/* Conversation with the guard of the millennium treasure chest, who lets the holder of the key pass. */
 void treasureChestGuardTalk(TObj *o)
 {
     V6 v;

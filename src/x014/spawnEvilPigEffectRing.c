@@ -4,6 +4,7 @@
 extern TObj *ObjAlloc(void);
 extern int Rand(void);
 
+/* Creates the ring of light with which the Evil Pig appears or disappears. */
 void spawnEvilPigEffectRing(short sub, short x, short y, short z)
 {
     int i;

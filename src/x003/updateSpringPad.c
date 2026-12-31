@@ -14,6 +14,7 @@ extern void FUN_8001fe6c(TObj *);
 extern void FUN_8001e4f0(int);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a spring pad, which throws the player up with its sound. */
 void func_80123E68(TObj *o)
 {
     unsigned short *p;
@@ -76,6 +77,7 @@ extern void FUN_8001fe6c(TObj *);
 extern void FUN_8001e4f0(int);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a spring pad, which throws the player up with its sound. */
 void updateSpringPad(TObj *o)
 {
     unsigned short *p;

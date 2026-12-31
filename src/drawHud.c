@@ -16,6 +16,7 @@ extern short DAT_800802d4[];
 extern unsigned char DAT_8009c990;
 extern char HUD_ITEM_GAUGE_TIMERS[];
 
+/* Draws the on-screen display: lives, points, vitality, weapon and item gauges. */
 void func_8004BA68(char *o)
 {
     char env[0x60];
@@ -49,6 +50,7 @@ extern short DAT_800802d4[];
 extern unsigned char DAT_8009c990;
 extern char HUD_ITEM_GAUGE_TIMERS[];
 
+/* Draws the on-screen display: lives, points, vitality, weapon and item gauges. */
 void drawHud(char *o)
 {
     char env[0x60];
@@ -81,6 +83,7 @@ extern short DAT_800802d4[];
 extern unsigned char DAT_8009c990;
 extern char HUD_ITEM_GAUGE_TIMERS[];
 
+/* Draws the on-screen display: lives, points, vitality, weapon and item gauges. */
 void drawHud(char *o)
 {
     char env[0x60];

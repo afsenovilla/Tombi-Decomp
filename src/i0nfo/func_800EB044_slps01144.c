@@ -13,6 +13,7 @@ extern unsigned char D_8009E51D;
 extern unsigned char D_8009EE58[];
 extern volatile unsigned short D_8009F200[];
 
+/* Sets the direction by the direction buttons. */
 static __inline__ void setDir(TObj *o)
 {
     D_8009EE58[0] = 1;
@@ -34,6 +35,7 @@ static __inline__ void setDir(TObj *o)
     }
 }
 
+/* Runs the player in normal play: stand, walk, talk or use an item. */
 void func_800EB044(TObj *o)
 {
     *((unsigned char *)o + 0xD2) = 0;

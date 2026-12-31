@@ -23,6 +23,8 @@ int func_8013675C(short, short, short, short, short, short);
         o->y.p.whole = BITTEN_OBJECT->y.p.whole - (BITTEN_OBJECT->box3 - BITTEN_OBJECT->box2); \
         o->state = 2;                                                               \
     }
+
+/* The player holds on to a bitten object of types 0xB or 0x1C. */
 void playerBiteHoldType0B(TObj *o)
 {
     short f;

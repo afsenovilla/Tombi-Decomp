@@ -10,6 +10,7 @@
 extern int GetGraphType(void);
 extern void g(int a, int b, int c, int d, int e);
 
+/* Draws the two sprites of the "now loading" picture. */
 void drawNowLoading(short p)
 {
     int v;
@@ -22,6 +23,7 @@ void drawNowLoading(short p)
 extern int GetGraphType(void);
 extern void g(int a, int b, int c, int d, int e);
 
+/* Draws the two sprites of the "now loading" picture. */
 void drawNowLoading(short p)
 {
     int v;
@@ -37,6 +39,7 @@ void drawNowLoading(short p)
 extern int GetGraphType(void);
 extern void g(int a, int b, int c, int d, int e);
 
+/* Draws the two sprites of the "now loading" picture. */
 void drawNowLoading(short p)
 {
     int v;
@@ -49,6 +52,7 @@ void drawNowLoading(short p)
 extern int GetGraphType(void);
 extern void g(int a, int b, int c, int d, int e);
 
+/* Draws the two sprites of the "now loading" picture. */
 void drawNowLoading(short p)
 {
     int v;

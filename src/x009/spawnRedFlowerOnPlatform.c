@@ -5,6 +5,7 @@ typedef struct { unsigned char b0; signed char b1, b2, b3; } T4;
 extern T4 D_8012B218[];
 extern TObj *allocObjectLayer2(void);
 
+/* Creates a red flower on a flower platform, at the place given by its table entry. */
 TObj *spawnRedFlowerOnPlatform(TObj *o, int k)
 {
     unsigned char s;

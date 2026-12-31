@@ -4,6 +4,7 @@
 
 extern short playerContactCat4Type06Land(TObj *o, TObj *e);
 
+/* Contact of the player with a category 4 type 6 object: they stand on it or are pushed out. */
 void playerContactCat4Type06(TObj *o, TObj *e)
 {
     short dy0;

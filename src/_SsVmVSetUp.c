@@ -1,6 +1,6 @@
 // FUNC 800744e4 196 MAIN0
 // MATCHING 800744e4 196
-// Portado de psx_tomba (psyq/libsnd/vm_vsu.c, _SsVmVSetUp); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_vsu.c, _SsVmVSetUp); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -93,6 +93,7 @@ extern VabHdr* _svm_vh;
 extern ProgAtr* _svm_pg;
 extern VagAtr* _svm_tn;
 
+/* Psy-Q libsnd voice manager: selects the bank and the instrument to use. */
 int _SsVmVSetUp(short vabId, short prog) {
     if (vabId < 0 || vabId >= NUM_VAB) {
         return -1;

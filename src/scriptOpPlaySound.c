@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: plays a sound effect with a note and a volume. */
 void scriptOpPlaySound(void)
 {
     ScriptContext* p = SCRIPT_CTX;

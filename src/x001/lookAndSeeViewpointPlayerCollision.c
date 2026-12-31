@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern short boxesOverlap(TObj *, TObj *);
 
+/* Marks a viewpoint as touched by the player. */
 void lookAndSeeViewpointPlayerCollision(TObj *a, TObj *b)
 {
     b->b69 = 0;

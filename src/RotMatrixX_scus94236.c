@@ -2,6 +2,7 @@
 // AS.SCUS_94236 gnu
 #if defined(VERSION_SCUS_94236)
 // USA version: JP C of src/RotMatrixX_slps01144.c (RotMatrixX) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: rotates a matrix around the X axis. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotMatrixX\n.type RotMatrixX,@function\nRotMatrixX:\n"
 "	addu	$15,$4,$0\n"

@@ -20,6 +20,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Builds the camera matrix from the camera's position, angles and shake. */
 void computeCameraMatrix(O *o)
 {
     o->w08 = *o->d34 - 0xa00000;
@@ -57,6 +58,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Builds the camera matrix from the camera's position, angles and shake. */
 void computeCameraMatrix(O *o)
 {
     o->w08 = *o->d34 - 0xa00000;
@@ -94,6 +96,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Builds the camera matrix from the camera's position, angles and shake. */
 void computeCameraMatrix(O *o)
 {
     o->w08 = *o->d34 - 0xa00000;
@@ -130,6 +133,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Builds the camera matrix from the camera's position, angles and shake. */
 void computeCameraMatrix(O *o)
 {
     o->w08 = *o->d34 - 0xa00000;

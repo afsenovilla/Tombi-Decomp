@@ -13,6 +13,7 @@ extern short AREA_SECTION_COUNTS[];
 extern void spawnObjectFromRecord(E4d *e, int k);
 extern int testAreaFlagBit(int k);
 
+/* Second copy of spawnSectionObjects, used by another section controller. */
 void spawnSectionObjectsAlt(void)
 {
     E4d ***t = AREA_SECTION_SPAWN_LISTS[GAME];

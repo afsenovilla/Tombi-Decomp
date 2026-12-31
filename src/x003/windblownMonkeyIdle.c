@@ -12,12 +12,14 @@ extern int AnimAdvance(TObj *o);
 extern void AnimLoadDuration(TObj *o);
 extern short TileCollideAt(TObj *o, short x, short y);
 
+/* Checks if there is ground under either side of the object. */
 static __inline__ int hit(TObj *o)
 {
     if (TileCollideAt(o, o->h->p.whole + 8, o->y.p.whole + 0x10)) return 1;
     return TileCollideAt(o, o->h->p.whole - 8, o->y.p.whole + 0x10) != 0;
 }
 
+/* The monkey hangs in its place until the player frees it. */
 void windblownMonkeyIdle(TObj *o)
 {
     int k;

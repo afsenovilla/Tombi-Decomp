@@ -18,6 +18,7 @@ extern void spawnRotatingPlaneObjects(TObj *);
 extern void rotatingPlaneSway(TObj *);
 extern void rotatingPlanePlaySfx(TObj *);
 
+/* Handler of the large turning platform and of everything that stands on it. */
 void func_80116850(TObj *o)
 {
     TObj *e;
@@ -92,6 +93,7 @@ extern void spawnRotatingPlaneObjects(TObj *);
 extern void rotatingPlaneSway(TObj *);
 extern void rotatingPlanePlaySfx(TObj *);
 
+/* Handler of the large turning platform and of everything that stands on it. */
 void updateRotatingPlane(TObj *o)
 {
     TObj *e;

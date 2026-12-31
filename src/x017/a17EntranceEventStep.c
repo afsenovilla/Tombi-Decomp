@@ -10,11 +10,12 @@ extern TObj PLAYER;
 extern unsigned char D_800A60E0, D_8009C939, GVARS_PLAYER_LANDED;
 extern unsigned char PLAYER_STATE[], PLAYER_SUBSTATE[], PLAYER_STEP[], TALK_POSE[], D_8009C939A[];
 extern short VIEW_CAMERA_X[], VIEW_CAMERA_Y[];
-extern void FUN_8001e5f4(int, int);
-extern unsigned int FUN_8001f9e0(void);
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern unsigned int FUN_8001f9e0(void); /* Rand */
 extern void playerSetAnim(TObj *, int, int);
-extern void FUN_800eeb5c(TObj *, int);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
 
+/* Scene of the entrance: the player comes in from the background and stops to look. */
 void a17EntranceEventStep(TObj *o)
 {
     short *s;

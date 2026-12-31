@@ -3,6 +3,7 @@
 #include "globals.h"
 extern short g(short a);
 
+/* Silences one voice if it is playing. Returns -1 when it is not. */
 short keyOffSfxVoice(unsigned short a)
 {
     if (VOICE_KEY_STATUS[a] != 0) {

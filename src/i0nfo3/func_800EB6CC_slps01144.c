@@ -10,6 +10,7 @@ extern TObj *D_8009DEE0;
 extern unsigned char D_8009E51D[];
 extern unsigned char D_8009EE58;
 
+/* The player leaves the room: moves out of the screen, fade out and change of place. */
 void func_800EB6CC(TObj *o)
 {
     void *p;

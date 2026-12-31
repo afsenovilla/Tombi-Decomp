@@ -6,6 +6,7 @@ extern char *CAT2_OBJECT_LIST_SAVED;
 extern short CAT2_OBJECT_COUNT_SAVED;
 extern short CAT2_OBJECT_COUNT;
 
+/* Empties the list of visible category 2 objects. */
 void initLayer1DrawList(void)
 {
     CAT2_OBJECT_LIST = OBJECT_POOL;

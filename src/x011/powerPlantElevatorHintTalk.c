@@ -11,6 +11,7 @@ extern short DRAW_FROZEN;
 extern void AnimLoadDuration(TObj *);
 extern int showMessageBoxDirect(int, int, V12 *);
 
+/* The worker of the power plant reminds the player of the elevator. */
 void powerPlantElevatorHintTalk(TObj *o)
 {
     V12 b;

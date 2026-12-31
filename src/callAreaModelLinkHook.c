@@ -9,6 +9,7 @@ extern char AREA_MODEL_DRAW_LIST[];
 extern int WMD_DATA;
 extern void (*PTR_DAT_80079b3c[])(char *, int);
 
+/* Runs the area's function that links its model data, except in the sections that have none. */
 void callAreaModelLinkHook(void)
 {
     unsigned short v, x;

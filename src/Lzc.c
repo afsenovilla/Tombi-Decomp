@@ -1,6 +1,6 @@
 // FUNC 80064200 28 MAIN0
 // MATCHING 80064200 28
-// Portado de psx_tomba (psyq/libgte/reg13.c, Lzc); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/reg13.c, Lzc); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -26,6 +26,7 @@ INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libgte/reg13", OuterProduct12);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libgte/reg13", OuterProduct0);
 
+/* Psy-Q libgte: counts the leading zeros of a number. */
 long Lzc(long data) {
     long result;
 

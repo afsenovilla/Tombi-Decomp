@@ -33,6 +33,8 @@ void func_80121A40(TObj *o);
 void func_80121994(TObj *o);
 void func_8011D4FC(TObj *o);
 
+/* Tests every category 2 object against the category 4 objects and pushes it out of them, with a handler
+ * per type and area. */
 void collideCat2WithCat4Objects(void)
 {
     short n;

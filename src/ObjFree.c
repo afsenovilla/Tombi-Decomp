@@ -4,6 +4,7 @@
 extern int *FREE_OBJECTS;
 extern unsigned short FREE_OBJECT_COUNT;
 
+/* Clears the object and returns it to the pool ObjAlloc takes from. */
 void ObjFree(volatile int *o)
 {
     int *p;

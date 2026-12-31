@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libgte: squares the three components of a vector, shifted right by 12 bits. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl Square12\n.type Square12,@function\nSquare12:\n"
 "	lwc2	$9,0($4)\n"

@@ -5,9 +5,10 @@
 typedef struct { short s0, s2; } S2;
 extern void initClockTowerRestoredNpc(TObj *);
 extern void clockTowerRestoredTalk(TObj *);
-extern int func_800202B4(TObj *);
+extern int func_800202B4(TObj *); /* ObjCullRegister */
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the character who talks about the Clock Tower. */
 void updateClockTowerRestoredNpc(TObj *o)
 {
 

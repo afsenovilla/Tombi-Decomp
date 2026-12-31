@@ -5,6 +5,8 @@
 /* setRC2wait (libpad/waitrc2.c). Library code: GNU as fills the `lui at` / `sw lo(at)` delay slot. */
 extern int PAD_RC2_WAIT_LIMIT;
 extern int PAD_RC2_WAIT_START;
+
+/* Psy-Q libpad: starts a time limit counted with root counter 2. */
 void setRC2wait(int a)
 {
     int t = *(volatile unsigned short *)0x1f801120;

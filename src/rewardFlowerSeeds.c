@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: flower seeds, which start their event. */
 void rewardFlowerSeeds(GameObject* arg0)
 {
     setEventStarted(EVENT_FLOWERSEEDS, 0, 0);

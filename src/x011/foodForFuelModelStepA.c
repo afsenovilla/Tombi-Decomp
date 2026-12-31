@@ -23,8 +23,9 @@ typedef struct { int d0; int b8; int bc; } E;
 extern char MODEL_PRIM_BUFFERS[];
 extern int P_1F800334[], P_1F800318[], P_1F800314[], FOUR_DATA[];
 extern void copyModelPrimGroups(int, int);
-extern void FUN_80024ea0(int, int, int);
+extern void FUN_80024ea0(int, int, int); /* subtractScaledVertices */
 
+/* Changes the shape of the first model of the event "Food for fuel?" step by step. */
 int foodForFuelModelStepA(S *o)
 {
     int *p;

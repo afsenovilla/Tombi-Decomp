@@ -17,6 +17,8 @@ extern unsigned short LIST_COUNTER;
 extern short LIST_COUNTER_S;
 extern P *PLAYER_D;
 extern P *PLAYER_H;
+
+/* Looks for a character in front of the player to talk to. Returns 1 if there is one. */
 int func_8010E114(void)
 {
     S **list = (*(S ***)&SPAD.p260);
@@ -87,6 +89,8 @@ extern unsigned short LIST_COUNTER;
 extern short LIST_COUNTER_S;
 extern P *PLAYER_D;
 extern P *PLAYER_H;
+
+/* Looks for a character in front of the player to talk to. Returns 1 if there is one. */
 int playerTryTalkToNpc(void)
 {
     S **list = (*(S ***)&SPAD.p260);
@@ -158,6 +162,8 @@ extern unsigned short LIST_COUNTER;
 extern short LIST_COUNTER_S;
 extern P *PLAYER_D;
 extern P *PLAYER_H;
+
+/* Looks for a character in front of the player to talk to. Returns 1 if there is one. */
 int playerTryTalkToNpc(void)
 {
     S **list = (*(S ***)&SPAD.p260);

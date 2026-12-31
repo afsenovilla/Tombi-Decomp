@@ -2,6 +2,7 @@
 // MATCHING 80117cdc 148
 #include "TOBJ.H"
 
+/* Object that waits and then rises faster and faster. */
 void objStepRiseAccel(TObj *o)
 {
     switch (o->step) {

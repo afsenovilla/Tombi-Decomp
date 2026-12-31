@@ -15,6 +15,7 @@ extern int Rand(void);
 extern TObj *allocObjectLayer2(void);
 extern void PoolFree_1F800210(TObj *);
 
+/* Handler of an invisible point that creates segmented crawlers, two at most. */
 void updateSegmentedCrawlerSpawner(TObj *o)
 {
     TObj *e;

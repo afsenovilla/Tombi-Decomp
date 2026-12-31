@@ -6,6 +6,7 @@
 extern short boxesOverlapSide(TObj *, TObj *);
 extern void resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of a weapon or thrown object with a platform that goes to and fro. */
 void shuttlePlatformObjectCollision(TObj *o, TObj *e)
 {
     if (boxesOverlapSide(o, e) >= 0) {

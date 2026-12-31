@@ -15,6 +15,7 @@ extern void setEventComplete(int, int);
 extern void FUN_80026c50(int, int, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* The monkey thanks the player for the trousers and gives them the umbrella. */
 void func_8012C1E4(TObj *o)
 {
     V6 v;
@@ -101,6 +102,7 @@ extern void setEventComplete(int, int);
 extern void FUN_80026c50(int, int, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* The monkey thanks the player for the trousers and gives them the umbrella. */
 void windblownMonkeyGiveUmbrella(TObj *o)
 {
     V6 v;

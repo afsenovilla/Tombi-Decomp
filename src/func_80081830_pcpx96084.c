@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern int func_800180D8_pcpx96084(void *);
 
+/* Runs the animation of the object. */
 void func_80081830_pcpx96084(unsigned char *o)
 {
     switch (o[6]) {

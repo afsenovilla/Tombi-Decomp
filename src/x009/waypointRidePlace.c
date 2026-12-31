@@ -9,6 +9,7 @@ extern int rcos(int);
 
 #define DBC (*(int *)&o->wbc)
 
+/* Places the ride and the player at the current point of the path. */
 void waypointRidePlace(TObj *o)
 {
     o->d38 = rsin(o->wb8) * DBC >> 20;

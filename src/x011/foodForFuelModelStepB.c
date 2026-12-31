@@ -54,6 +54,7 @@ extern void subtractScaledVertices(int, int, int);
     q = Q; \
     goto tail;
 
+/* Changes the shape of the second model of the event "Food for fuel?" step by step. */
 int foodForFuelModelStepB(S *o)
 {
     int *p;

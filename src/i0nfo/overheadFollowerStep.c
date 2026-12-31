@@ -1,14 +1,15 @@
 // FUNC 800edad4 888 I0NFO
 // MATCHING 800edad4 888
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o);
-extern void func_800202B4(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern void **OVERHEAD_ACTOR_ANIMS[][3];
 extern TObj PLAYER;
 extern unsigned char D_8009CEAB;
 extern unsigned char D_8009CEDB;
 extern signed char GAME_PLAYER_MODE[];
 
+/* Keeps a companion sprite beside the player, by the side they face. */
 void overheadFollowerStep(TObj *o)
 {
     func_800202B4(o);

@@ -51,6 +51,7 @@ extern void ObjTileCollide(P *, int, int);
 extern void playerSetFallLean(P *);
 extern void startPadVibration(int, int, int, int);
 
+/* Step 0x17 of the player: slides down a surface. */
 void func_80121CAC(P *o)
 {
     int v;
@@ -191,6 +192,7 @@ extern void ObjTileCollide(P *, int, int);
 extern void playerSetFallLean(P *);
 extern void startPadVibration(int, int, int, int);
 
+/* Step 0x17 of the player: slides down a surface. */
 void playerStepSlideDownSurface(P *o)
 {
     switch (o->state) {

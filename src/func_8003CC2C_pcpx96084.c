@@ -7,6 +7,7 @@
 extern void func_80018550(TObj *);
 extern void func_8001A8C8_pcpx96084(TObj *);
 
+/* Controller of the scenes of the keyholes. In this version it only frees itself. */
 void updateKeyHoles(TObj *o)
 {
     switch (o->b04) {

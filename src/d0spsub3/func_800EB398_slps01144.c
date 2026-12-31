@@ -11,6 +11,7 @@ extern int D_800FE680, D_800FE694, D_800FE698;
 extern Text D_800FF57C;
 extern void func_800ED024(int pri);
 
+/* Draws the notes on the player's state at the bottom of the menu. */
 void func_800EB398(Menu *m)
 {
     int n;

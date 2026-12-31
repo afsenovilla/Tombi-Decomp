@@ -13,6 +13,7 @@ extern int ExitCriticalSection(void);
 extern int SysDeqIntRP(int, IntRP *);
 extern int SysEnqIntRP(int, IntRP *);
 
+/* BIOS call: removes a handler from an interrupt priority chain. */
 int func_8005D970(void)
 {
     EnterCriticalSection();

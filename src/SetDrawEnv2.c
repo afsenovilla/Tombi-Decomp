@@ -1,6 +1,6 @@
 // FUNC 80060278 656 MAIN0
 // MATCHING 80060278 656
-// Portado de psx_tomba (psyq/libgpu/sys.c, SetDrawEnv2); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, SetDrawEnv2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -428,6 +428,7 @@ void SetDrawMode(DR_MODE* p, s32 dfe, s32 dtd, s32 tpage, RECT* tw);
  */
 void SetDrawEnv(DR_ENV* dr_env, DRAWENV* env);
 
+/* Psy-Q libgpu: builds the commands of a drawing environment (second version). */
 int SetDrawEnv2(DR_ENV* dr_env, DRAWENV* env) {
     DR_ENV* dr;
     RECT rect;

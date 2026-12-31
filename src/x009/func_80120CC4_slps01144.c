@@ -15,6 +15,7 @@ extern int func_80020E38(unsigned char *);
 #include "spad.h"
 #define SPSUM ({ int _p = 0x1F800000, _x, _q; asm("" : "=r"(_p) : "0"(_p)); _x = *(unsigned short *)(_p + 0x1f8); asm volatile("" : "=r"(_x) : "0"(_x) : "memory"); _q = 0x1F800000; _x + *(int *)(_q + 0x198); })
 
+/* The enemy that stands on a flower platform falls off it. The exact case is not certain. */
 void func_80120CC4_slps01144(unsigned char *a)
 {
     unsigned char *new_var;

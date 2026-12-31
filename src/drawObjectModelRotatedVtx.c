@@ -11,13 +11,14 @@ extern SVECTOR WORK_VEC_A, WORK_VEC_B;
 extern unsigned short SPAWN_AXIS_SWAP;
 extern int *CURRENT_OT;
 extern void getBaseMatrix(MATRIX *);
-extern void FUN_8006424c(SVECTOR *, MATRIX *);
-extern void FUN_8006395c(MATRIX *, MATRIX *, MATRIX *);
-extern void FUN_80063bcc(SVECTOR *, int *);
-extern void FUN_80063ddc(MATRIX *);
-extern void FUN_80063e6c(MATRIX *);
+extern void FUN_8006424c(SVECTOR *, MATRIX *); /* RotMatrix */
+extern void FUN_8006395c(MATRIX *, MATRIX *, MATRIX *); /* MulMatrix0 */
+extern void FUN_80063bcc(SVECTOR *, int *); /* ApplyRotMatrix */
+extern void FUN_80063ddc(MATRIX *); /* SetRotMatrix */
+extern void FUN_80063e6c(MATRIX *); /* SetTransMatrix */
 extern void drawModelVtx(int, int *, O *, int, int);
 
+/* Like drawObjectModelRotated, for a deformed model with its own vertex block. */
 void drawObjectModelRotatedVtx(O *o)
 {
     getBaseMatrix(&OBJECT_MATRIX);

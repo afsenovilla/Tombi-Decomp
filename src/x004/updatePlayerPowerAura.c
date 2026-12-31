@@ -2,11 +2,12 @@
 // MATCHING 8011191c 308
 extern unsigned char PLAYER;
 extern void playerPowerAuraInit(void *);
-extern void FUN_800202b4(void *);
+extern void FUN_800202b4(void *); /* ObjCullRegister */
 extern void playerPowerAuraFacingStep(void *);
 extern void playerPowerAuraHiddenStep(void *);
 extern void freeObjectLayer1(void *);
 
+/* Handler of the player's power aura. */
 void updatePlayerPowerAura(unsigned char *o)
 {
     switch (o[4]) {

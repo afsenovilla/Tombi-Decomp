@@ -24,6 +24,7 @@ extern int showMessageBox(int, int, int, int);
 #define TRIG() \
     { GVARS.b42 = 1; PLAYER_STATE = 5; PLAYER_SUBSTATE = 0; PLAYER_STEP = 0; o->state = 1; }
 
+/* The character carried by the player follows them and gives hints when they go the wrong way. */
 void func_8012AA10(TObj *o)
 {
     E4 *e;
@@ -179,6 +180,7 @@ extern int showMessageBox(int, int, int, int);
 #define TRIG() \
     { GVARS.b42 = 1; PLAYER_STATE = 5; PLAYER_SUBSTATE = 0; PLAYER_STEP = 0; o->state = 1; }
 
+/* The character carried by the player follows them and gives hints when they go the wrong way. */
 void carriedGuideFollowPlayer(TObj *o)
 {
     E4 *e;

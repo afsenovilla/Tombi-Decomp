@@ -5,6 +5,8 @@
 #include "TOBJ.H"
 extern void *D_80011F00;
 extern void AnimLoadDuration(TObj *);
+
+/* Sets up a small icon object that shows an animation. */
 void func_8002FD60_slps01144(TObj *o)
 {
     o->active = 1;

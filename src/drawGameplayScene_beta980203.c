@@ -13,6 +13,8 @@ extern short DRAW_FROZEN;
 extern unsigned char GAME_FADE_SCREEN_CONTROL, GAME_FADE_SCREEN_AMOUNT;
 extern unsigned short GAME[];
 
+/* Draws one frame of play: player, every object category, area models, pause menu, fade and on-screen
+ * display. */
 void drawGameplayScene(void)
 {
     int u;

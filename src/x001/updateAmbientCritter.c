@@ -16,8 +16,9 @@ extern int AnimAdvance(TObj *);
 extern void ObjCullRegister(TObj *);
 extern int Rand(void);
 extern void applyFrameVelocityX(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a small animal of the scenery that only moves. */
 void updateAmbientCritter(TObj *o)
 {
     int v;

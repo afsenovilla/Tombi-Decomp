@@ -11,6 +11,7 @@ extern unsigned char D_800A2200[];
 extern unsigned long D_80124DC4[];
 extern void func_80022BFC_pcpx96084(void);
 
+/* Prepares the streaming of a movie and starts reading it from the disc. */
 void func_80022D60_pcpx96084(CdlLOC *loc)
 {
     int mode;

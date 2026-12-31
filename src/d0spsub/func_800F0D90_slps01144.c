@@ -185,6 +185,7 @@ extern void subScreenMapDrawRoutes(void);
     } \
 }
 
+/* Draws the item page: tabs, item grid, names, page number and options. */
 void func_800F0D90(void)
 {
     Menu *m = &D_800A6120;

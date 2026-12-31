@@ -9,11 +9,12 @@ typedef struct O {
     char p3[0x40 - 0x38]; H *h;
     char p4[0x84 - 0x44]; int d84; int d88; int d8c;
 } O;
-extern G *DAT_8009c330;
+extern G *DAT_8009c330; /* PLAYER_EXT */
 extern G *PLAYER_EXT[];
-extern int FUN_8001fddc(int, int);
-extern int FUN_8001fdac(int, int);
+extern int FUN_8001fddc(int, int); /* MulCos */
+extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
 
+/* Places the player on the circle of the spin and speeds the turn up. */
 void playerSpinPlaceAndAccelerate(O *o, short a, int b)
 {
     int d;

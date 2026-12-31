@@ -19,6 +19,7 @@ extern void flyingBugDefeated(TObj *);
 
 #define TBL(o) (*(void ***)((char *)(o) + 0xa8))
 
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -27,6 +28,7 @@ static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
     o->box3 = d;
 }
 
+/* Handler of a flying bug: flies at random, chases the player and is defeated. */
 void updateFlyingBug(TObj *o)
 {
     short *sv = &o->wb4;

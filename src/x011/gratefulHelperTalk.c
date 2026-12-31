@@ -14,6 +14,7 @@ extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void printInfoMessage(int, int);
 
+/* Conversation with a character who thanks the player and offers their help. Who speaks is not certain. */
 void gratefulHelperTalk(TObj *o)
 {
     V6 v;

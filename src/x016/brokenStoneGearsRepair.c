@@ -8,6 +8,7 @@
 extern void setEventComplete(int, int);
 extern void removeItemFromInventory(int, int);
 
+/* Scene in which the player repairs the stone gears with the item, which completes the event. */
 void brokenStoneGearsRepair(TObj *o)
 {
     switch (o->state) {

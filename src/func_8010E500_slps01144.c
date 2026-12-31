@@ -12,6 +12,7 @@ typedef struct { short f0, f2; unsigned short f4; short f6, f8; short pad[5]; } 
 
 extern T8010EAF8 D_80114748[];
 
+/* Gets the index of the speed table, by the surface and the state of the player. */
 static __inline__ int getU(TObj *o)
 {
     int b = U8(o, 0xc1);
@@ -25,6 +26,7 @@ static __inline__ int getU(TObj *o)
     return u;
 }
 
+/* Lowers a value towards zero step by step. */
 static __inline__ void decel(TObj *o, int u)
 {
     unsigned short x = o->velX;
@@ -50,6 +52,7 @@ static __inline__ void decel(TObj *o, int u)
     o->velX = r;
 }
 
+/* Changes the horizontal speed of the player in the air, by the held direction and the surface. */
 void func_8010E500_slps01144(TObj *o)
 {
     int u = getU(o);

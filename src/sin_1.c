@@ -1,6 +1,6 @@
 // FUNC 800634b8 144 MAIN0
 // MATCHING 800634b8 144
-// Portado de psx_tomba (psyq/libgte/geo_00.c, sin_1); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/geo_00.c, sin_1); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -8,6 +8,7 @@ extern s16 RSIN_TABLE[];
 
 s32 rsin(s32 arg0);
 
+/* Psy-Q libgte: helper of rsin: sine from the table, by quadrant. */
 s32 sin_1(s32 arg0) {
     if (arg0 < 0x801) {
         if (arg0 < 0x401) {

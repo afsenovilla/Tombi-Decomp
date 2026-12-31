@@ -10,6 +10,8 @@ extern D *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern void FUN_8001fe6c(void);
 extern void PLAYER_IDLE_ANIM(void);
+
+/* Start of a player step that leaves them standing still. No caller found. */
 void playerStepEntryResetAnimNext(O *o)
 {
 PLAYER_EXT->a = 0;
@@ -33,6 +35,8 @@ extern D *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern void FUN_8001fe6c(void);
 extern void PLAYER_IDLE_ANIM(void);
+
+/* Start of a player step that leaves them standing still. No caller found. */
 void playerStepEntryResetAnimNext(O *o)
 {
 PLAYER_EXT->a = 0;

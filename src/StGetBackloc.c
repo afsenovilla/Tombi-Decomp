@@ -1,6 +1,6 @@
 // FUNC 800673b8 96 MAIN0
 // MATCHING 800673b8 96
-// Portado de psx_tomba (psyq/libcd/c_003.c, StGetBackloc); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_003.c, StGetBackloc); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -20,6 +20,7 @@ void StUnSetRing(void);
 
 void data_ready_callback(void);
 
+/* Psy-Q libcd streaming: returns the disc position of the last sector. */
 int StGetBackloc(CdlLOC* loc)
 {
     if (StMode != 0) return -1;

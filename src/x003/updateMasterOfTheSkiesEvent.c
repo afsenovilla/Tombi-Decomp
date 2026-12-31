@@ -14,11 +14,14 @@ extern void func_8012964C_slps01144(TObj *o);
 extern void func_80128CCC(TObj *o);
 extern void func_80128ADC_slps01144(TObj *o, int);
 
+/* Checks if the player is using the item that this place needs. */
 static __inline__ int chk(void)
 {
     return D_8009E4E8 == 1 && D_8009E4E9 == 0x42;
 }
 
+/* Handler of the objects of event 0x23, "The Master of the Skies": takes the items, runs the scene and
+ * plays the movie. */
 void func_80129804(TObj *o)
 {
     switch (o->b04) {
@@ -71,11 +74,14 @@ extern void removeItemFromInventory(int, int);
 extern void initMasterOfTheSkiesEventObj(TObj *o);
 extern void masterOfTheSkiesScene(TObj *o);
 
+/* Checks if the player is using the item that this place needs. */
 static __inline__ int chk(void)
 {
     return GVARS.useItemPending == 1 && GVARS_USE_ITEM_ID == 0x42;
 }
 
+/* Handler of the objects of event 0x23, "The Master of the Skies": takes the items, runs the scene and
+ * plays the movie. */
 void updateMasterOfTheSkiesEvent(TObj *o)
 {
     TObj *p;

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: tells whether an object is on screen. */
 void scriptOpGetObjVisible(void)
 {
     ScriptContext* p = SCRIPT_CTX;

@@ -15,6 +15,7 @@ extern TObj *FUN_80018448(void);
 extern unsigned short FUN_8001f9e0(void);
 extern void spawnGroundDebrisPiece(TObj *, int, int, int, int);
 
+/* Creates dust on the ground at a position, and sometimes an item in area 1. */
 void func_800EC4DC(short x, short y, short z, unsigned char f)
 {
     TObj *o;
@@ -58,6 +59,7 @@ extern TObj *FUN_80018448(void);
 extern unsigned short FUN_8001f9e0(void);
 extern void spawnGroundDebrisPiece(TObj *, int, int, int, int);
 
+/* Creates dust on the ground at a position, and sometimes an item in area 1. */
 void spawnGroundDebris(short x, short y, short z, unsigned char f)
 {
     TObj *o;

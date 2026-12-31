@@ -4,8 +4,9 @@
 extern void *D_8013A700[], *D_8013A69C[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
 
+/* The winged pig appears after a wait, rising (second kind). */
 void wingedForkPigRiseB(TObj *o)
 {
     switch (o->state) {

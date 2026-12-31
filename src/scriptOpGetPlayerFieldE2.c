@@ -3,6 +3,7 @@
 #include "plx.h"
 #include "scriptctx.h"
 
+/* Script opcode: returns the player field PLX.b611a. */
 void scriptOpGetPlayerFieldE2(void)
 {
     ScriptCtx *p = SCRIPT_CTX;

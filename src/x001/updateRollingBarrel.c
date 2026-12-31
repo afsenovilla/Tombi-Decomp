@@ -14,15 +14,16 @@ extern short D_8007A1F0[], COS_TABLE[];
 extern short D_1F80017A[];
 extern TObj *allocObjectLayer8(void);
 extern void freeObjectLayer2(TObj *);
-extern void FUN_800202b4(TObj *);
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void setAreaFlagBit(int);
 extern void spawnItemDropAtPos(int, int, V3 *, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* Handler of a rolling barrel: is pushed, rolls with its sound, breaks and gives an item. */
 void updateRollingBarrel(TObj *o)
 {
     SB *sb = (SB *)&o->wb4;

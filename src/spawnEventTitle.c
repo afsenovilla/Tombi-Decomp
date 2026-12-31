@@ -26,6 +26,7 @@ extern s8 **D_80119884, **D_8011A7EC, **D_80128C70, **D_8011B350, **D_8011C088;
 extern s8 **D_8011CA44;
 extern u8 *allocObjectLayer1(void);
 
+/* Spawns the letters of an event's title when it starts or is cleared, laid out by its length. */
 void FUN_8005aa74(int event_id, int completed, int duration, int state)
 {
     s16 x;

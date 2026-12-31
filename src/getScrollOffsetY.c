@@ -10,6 +10,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Returns the vertical offset that corresponds to the camera's current angle. */
 s32 getScrollOffsetY(void)
 {
     s16 v = NEG_SIN_TABLE[D_800A38DC / 360];
@@ -22,6 +23,7 @@ s32 getScrollOffsetY(void)
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Returns the vertical offset that corresponds to the camera's current angle. */
 s32 getScrollOffsetY(void)
 {
     s16 v = NEG_SIN_TABLE[(D_800A38DC >> 8) / 360];

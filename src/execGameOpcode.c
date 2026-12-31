@@ -21,12 +21,12 @@ extern unsigned char GAME_PLAYER_MAX_HEALTH;
 extern short D_800A60D2[];
 extern unsigned char GAME_PLAYER_HEALTH[];
 extern void scriptOpSpawnObject(void);
-extern void FUN_80039e54(void);
+extern void FUN_80039e54(void); /* scriptOpShowMessageBox */
 extern void scriptOpSetPlayerStateEx(void);
 extern void objSetAnimFromSubtypeTable(TObj *);
 extern void func_800ECBBC(TObj *);
 extern void func_800E8348(TObj *);
-extern void FUN_800202b4(TObj *);
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void FUN_800ecb40(char *, int, int);
 extern void awardEventProgress(int, int, int);
 extern void printInfoMessage(int, int);
@@ -37,6 +37,7 @@ extern void increaseMaxHealth(void);
 extern void addItemToInventory(int, int, int);
 extern void playerSetAnimIfChangedAt(char *, int, int);
 
+/* Script command: moves an object at a given speed, by its kind. */
 static __inline__ int op81(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -64,6 +65,7 @@ static __inline__ int op81(void)
     return 1;
 }
 
+/* Script command: removes an object and the one attached to it. */
 static __inline__ int op82(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -78,6 +80,7 @@ static __inline__ int op82(void)
     return 1;
 }
 
+/* Script command: puts the player at a position. */
 static __inline__ int op83(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -88,6 +91,7 @@ static __inline__ int op83(void)
     return 1;
 }
 
+/* Script command: gets the position of the player. */
 static __inline__ int op84(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -100,6 +104,7 @@ static __inline__ int op84(void)
     return 1;
 }
 
+/* Script command: gets a state byte of an object. */
 static __inline__ int op86(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -109,6 +114,7 @@ static __inline__ int op86(void)
     return 1;
 }
 
+/* Script command: puts an object at a position. */
 static __inline__ int op87(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -122,6 +128,7 @@ static __inline__ int op87(void)
     return 1;
 }
 
+/* Script command: gets the position of an object. */
 static __inline__ int op88(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -135,6 +142,7 @@ static __inline__ int op88(void)
     return 1;
 }
 
+/* Script command: sets the animation frame (and side) of an object. */
 static __inline__ int op89(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -144,6 +152,7 @@ static __inline__ int op89(void)
     return 1;
 }
 
+/* Script command: gets the animation frame (and side) of an object. */
 static __inline__ int op8a(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -153,6 +162,7 @@ static __inline__ int op8a(void)
     return 1;
 }
 
+/* Script command: checks if an object has ended its task. */
 static __inline__ int op8b(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -162,6 +172,7 @@ static __inline__ int op8b(void)
     return 1;
 }
 
+/* Script command: sets if an object is active. */
 static __inline__ int op8c(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -171,6 +182,7 @@ static __inline__ int op8c(void)
     return 1;
 }
 
+/* Script command: checks if an object is on the screen. */
 static __inline__ int op8d(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -183,6 +195,7 @@ static __inline__ int op8d(void)
     return 1;
 }
 
+/* Script command: gets a flag of the script. */
 static __inline__ int op8e(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -192,6 +205,7 @@ static __inline__ int op8e(void)
     return 1;
 }
 
+/* Script command: sets a flag of the script. */
 static __inline__ int op8f(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -200,6 +214,7 @@ static __inline__ int op8f(void)
     return 1;
 }
 
+/* Script command: gets the contact flag of an object, only for some kinds. */
 static __inline__ int op90(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -218,6 +233,7 @@ static __inline__ int op90(void)
     return 1;
 }
 
+/* Script command: gets a global value of the scripts. */
 static __inline__ int op91(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -227,6 +243,7 @@ static __inline__ int op91(void)
     return 1;
 }
 
+/* Script command: sets a global value of the scripts. */
 static __inline__ int op92(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -235,6 +252,7 @@ static __inline__ int op92(void)
     return 1;
 }
 
+/* Script command: gets the height of the ground at the player's position. */
 static __inline__ int op93(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -244,6 +262,7 @@ static __inline__ int op93(void)
     return 1;
 }
 
+/* Script command: sets a state byte of an object. */
 static __inline__ int op94(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -253,6 +272,7 @@ static __inline__ int op94(void)
     return 1;
 }
 
+/* Script command: sets the drawing depth of an object. */
 static __inline__ int op95(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -279,6 +299,7 @@ static __inline__ int op95(void)
     return 1;
 }
 
+/* Script command: sets the mode of the player's control. */
 static __inline__ int op96(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -293,6 +314,7 @@ static __inline__ int op96(void)
     return 1;
 }
 
+/* Script command: gets the state of the player. */
 static __inline__ int op98(void)
 {
     char *p = (char *)SCRIPT_CTX;
@@ -301,6 +323,7 @@ static __inline__ int op98(void)
     return 1;
 }
 
+/* Script command: sets the side to which the player looks. */
 static __inline__ int op99(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -309,6 +332,7 @@ static __inline__ int op99(void)
     return 1;
 }
 
+/* Script command: gives the points of an event's start or end. */
 static __inline__ int op9a(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -321,6 +345,7 @@ static __inline__ int op9a(void)
     return 1;
 }
 
+/* Script command: gets a state byte of the player. */
 static __inline__ int op9b(void)
 {
     unsigned char *p = (unsigned char *)SCRIPT_CTX;
@@ -329,6 +354,7 @@ static __inline__ int op9b(void)
     return 1;
 }
 
+/* Script command: locks or unlocks the player's control. */
 static __inline__ int op9c(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -337,6 +363,7 @@ static __inline__ int op9c(void)
     return 1;
 }
 
+/* Script command: shows an information message. */
 static __inline__ int op9d(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -345,6 +372,7 @@ static __inline__ int op9d(void)
     return 1;
 }
 
+/* Script command: plays a sound with a note and a volume. */
 static __inline__ int op9e(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -353,6 +381,7 @@ static __inline__ int op9e(void)
     return 1;
 }
 
+/* Script command: changes the state of an object, by its kind. */
 static __inline__ int op9f(void)
 {
     unsigned char *g = (unsigned char *)SCRIPT_CTX;
@@ -370,6 +399,7 @@ static __inline__ int op9f(void)
     return 1;
 }
 
+/* Script command: starts to fade the screen. */
 static __inline__ int opa0(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -380,6 +410,7 @@ static __inline__ int opa0(void)
     return 1;
 }
 
+/* Script command: gives or takes an item, with or without its message. */
 static __inline__ int opa2(void)
 {
     char *p = (char *)SCRIPT_CTX;
@@ -399,6 +430,7 @@ static __inline__ int opa2(void)
     return 1;
 }
 
+/* Script command: gets another state byte of an object. */
 static __inline__ int opa3(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -408,6 +440,7 @@ static __inline__ int opa3(void)
     return 1;
 }
 
+/* Script command: sets another state byte of an object. */
 static __inline__ int opa4(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -417,6 +450,7 @@ static __inline__ int opa4(void)
     return 1;
 }
 
+/* Script command: sets the wall contact flag of an object. */
 static __inline__ int opa5(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -426,6 +460,7 @@ static __inline__ int opa5(void)
     return 1;
 }
 
+/* Script command: sets the animation of the player. */
 static __inline__ int opa6(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -434,6 +469,7 @@ static __inline__ int opa6(void)
     return 1;
 }
 
+/* Script command: gets the surface or place where the player is. */
 static __inline__ int opa7(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -442,6 +478,7 @@ static __inline__ int opa7(void)
     return 1;
 }
 
+/* Script command: gets a state byte of the player's extra data. */
 static __inline__ int opa8(void)
 {
     char *p = (char *)SCRIPT_CTX;
@@ -450,6 +487,7 @@ static __inline__ int opa8(void)
     return 1;
 }
 
+/* Script command: gives the player health. */
 static __inline__ int opa9(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -469,6 +507,7 @@ static __inline__ int opa9(void)
     return 1;
 }
 
+/* Script command: gets the adventure points of the player. */
 static __inline__ int opaa(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -477,6 +516,7 @@ static __inline__ int opaa(void)
     return 1;
 }
 
+/* Script command: waits until the next frame. */
 static __inline__ int opab(void)
 {
     ScriptCtx *g = SCRIPT_CTX;
@@ -484,6 +524,7 @@ static __inline__ int opab(void)
     return 0;
 }
 
+/* Script command: sets the state of the player once they have landed. */
 static __inline__ int op97(void)
 {
     if (GVARS.playerLanded == 0) return 0;
@@ -491,6 +532,8 @@ static __inline__ int op97(void)
     return 1;
 }
 
+/* Runs one game opcode (0x80 and up) of the scene scripts: spawn, move and animate objects, messages,
+ * camera, sound... */
 int execGameOpcode(unsigned char op)
 {
     int r = 0;

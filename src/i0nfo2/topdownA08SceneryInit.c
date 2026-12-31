@@ -5,8 +5,9 @@ extern struct { unsigned short v; } D_800FEE70;
 extern struct { short v; } D_800FEE74;
 extern struct { void **v; } D_800FEE78;
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 
+/* Sets up a scenery sprite of Baccus Lake. No caller found: its code is repeated inside the handler. */
 void topdownA08SceneryInit(TObj *o)
 {
     o->w1e = D_800FEE70.v;

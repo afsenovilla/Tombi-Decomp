@@ -14,11 +14,12 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern TObj *allocObjectLayer1(void);
 extern void SfxPlay2(int, int);
-extern void FUN_800eeb5c(TObj *, int);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
 extern void playerPlaceBittenObject(TObj *);
 extern void playerBiteHoldAttach(TObj *);
 extern void playerResetSlopeState(TObj *);
 
+/* Player step of area 10: holds a bitten pig and jumps with it. */
 void playerStep48Area10B(TObj *o)
 {
     TObj *p;

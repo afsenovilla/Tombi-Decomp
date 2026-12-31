@@ -15,6 +15,8 @@ extern void playerDecelerateSpeed(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
 extern void FUN_8001fec0(TObj *);
 
+/* Step 0x2A of the player: reaction to using item 0x82, first case. Slows down with an animation and a
+ * sound. */
 void func_80106844(TObj *o)
 {
     int t;
@@ -120,6 +122,8 @@ extern void playerDecelerateSpeed(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
 extern void FUN_8001fec0(TObj *);
 
+/* Step 0x2A of the player: reaction to using item 0x82, first case. Slows down with an animation and a
+ * sound. */
 void playerStepItemReactionA(TObj *o)
 {
     int t;

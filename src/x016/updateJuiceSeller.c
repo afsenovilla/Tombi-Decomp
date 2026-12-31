@@ -5,11 +5,12 @@
 
 extern unsigned char D_8009D12F;
 extern void initJuiceSeller(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void juiceSellerTalk(TObj *);
 extern void juiceSellerSqueezeTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the juice seller. */
 void updateJuiceSeller(TObj *o)
 {
     switch (o->b04) {

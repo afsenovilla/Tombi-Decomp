@@ -36,6 +36,7 @@ extern void ropeChainsRaiseLower(TObj *);
 extern void playSFX(int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the six rope chains: creates their links and moves them by the weight of the player. */
 void updateRopeChains(TObj *o)
 {
     Ctx *s1;

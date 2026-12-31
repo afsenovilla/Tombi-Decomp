@@ -5,6 +5,7 @@
 typedef struct AE { char p0[6]; unsigned short v; } AE;
 typedef struct { char p0[0x20]; unsigned short w20; char p1[2]; AE *a; char p2[4]; unsigned short t; } TA;
 
+/* Like AnimAdvance, with the same duration (+0x20) for every frame. */
 int tickAnimationFixedRate(TA *o)
 {
     AE *e, *n;

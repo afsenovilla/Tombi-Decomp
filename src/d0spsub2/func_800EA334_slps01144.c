@@ -10,6 +10,7 @@ extern void memCardWaitSwEvent(void);
 extern void memCardClearHwEvents(void);
 extern void memCardClearSwEvents(void);
 
+/* Checks a memory card slot: card ready, new or not formatted, no card, or error. */
 int func_800EA334(Card *c, int port)
 {
     int chan = (port != 0) << 4;

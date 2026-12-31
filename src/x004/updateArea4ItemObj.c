@@ -18,6 +18,7 @@ extern int ObjCullRegister(TObj *);
 extern void playSFX(int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of a special item of the mansion, which plays a sound and gives its prize when it is taken. */
 void updateArea4ItemObj(TObj *o)
 {
     TObj *p;

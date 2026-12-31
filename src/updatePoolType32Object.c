@@ -11,6 +11,7 @@ extern void initPoolType32Object(TObj *o);
 extern short COS_TABLE[];
 extern short NEG_SIN_TABLE[];
 
+/* Handler of type 0x32: scatters random particles around a point for a while. */
 void updatePoolType32Object(TObj *o)
 {
     TObj *n;

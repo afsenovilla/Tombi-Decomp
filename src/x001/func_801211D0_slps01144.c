@@ -18,6 +18,8 @@ extern L *GRABBED_OBJECT;
 extern unsigned int GAME_AREA00_EVENT_CONTROL[];
 extern volatile unsigned short PAD_PRESSED[];
 
+/* If the jump button is pressed while hanging from a chain, the player lets go and the chain is free
+ * again. */
 void func_801211D0_slps01144(TObj *o)
 {
     L *q, *n;

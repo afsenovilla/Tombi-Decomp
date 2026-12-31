@@ -1,6 +1,7 @@
 // FUNC 8003f524 116 MAIN0
 // MATCHING 8003f524 116
 #include "TOBJ.H"
+/* Stores and returns the shape (1 to 3) of the ground segment last hit, or 0 when it has none. */
 int readCollisionTileShape(TObj *o)
 {
     unsigned short v = *(unsigned short *)0x1f800282;

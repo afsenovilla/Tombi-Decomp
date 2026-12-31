@@ -6,6 +6,9 @@
 #if defined(VERSION_SCUS_94236)
 // USA version of PAL main0 8006ACF4 (padQueueMainModeCmd.c): PAL C of src/padQueueMainModeCmd.c (1.000 masked), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 typedef struct { char p[0x2c]; unsigned char *ptr; char q[5]; unsigned char b36; unsigned char b37; char r[0x47-0x38]; unsigned char k; } O;
+
+/* Psy-Q libpad: queues the commands that change the controller's mode and then restore the actuator
+ * mapping. */
 void padQueueMainModeCmd(O *o)
 {
     int k;
@@ -27,6 +30,9 @@ void padQueueMainModeCmd(O *o)
 // Beta version of PAL main0 8006ACF4 (padQueueMainModeCmd.c): SCUS_94236 branch of src/padQueueMainModeCmd.c [-O2 -G0] (tools/demo_sweep.py)
 // USA version of PAL main0 8006ACF4 (padQueueMainModeCmd.c): PAL C of src/padQueueMainModeCmd.c (1.000 masked), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 typedef struct { char p[0x2c]; unsigned char *ptr; char q[5]; unsigned char b36; unsigned char b37; char r[0x47-0x38]; unsigned char k; } O;
+
+/* Psy-Q libpad: queues the commands that change the controller's mode and then restore the actuator
+ * mapping. */
 void padQueueMainModeCmd(O *o)
 {
     int k;
@@ -48,6 +54,9 @@ void padQueueMainModeCmd(O *o)
 // SCES_01331_R0 version of PAL main0 8006ACF4 (padQueueMainModeCmd.c): SCUS_94236 branch of src/padQueueMainModeCmd.c [-O2 -G0] (tools/demo_sweep.py)
 // USA version of PAL main0 8006ACF4 (padQueueMainModeCmd.c): PAL C of src/padQueueMainModeCmd.c (1.000 masked), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 typedef struct { char p[0x2c]; unsigned char *ptr; char q[5]; unsigned char b36; unsigned char b37; char r[0x47-0x38]; unsigned char k; } O;
+
+/* Psy-Q libpad: queues the commands that change the controller's mode and then restore the actuator
+ * mapping. */
 void padQueueMainModeCmd(O *o)
 {
     int k;
@@ -67,6 +76,9 @@ void padQueueMainModeCmd(O *o)
 }
 #else
 typedef struct { char p[0x2c]; unsigned char *ptr; char q[6]; unsigned char b36; unsigned char b37; char r[0x46-0x38]; unsigned char k; } O;
+
+/* Psy-Q libpad: queues the commands that change the controller's mode and then restore the actuator
+ * mapping. */
 void padQueueMainModeCmd(O *o)
 {
     int k;

@@ -11,6 +11,7 @@
 extern short TREASURE_CHEST_TOSS_VELX_BY_ANGLE[];
 extern short DAT_8007a1f0[], COS_TABLE[];
 
+/* Moves a treasure chest thrown through the air, which bounces when it is hit. */
 void treasureChestTossMove(TObj *o)
 {
     int s;

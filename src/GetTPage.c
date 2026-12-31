@@ -1,6 +1,6 @@
 // FUNC 8005e350 208 MAIN0
 // MATCHING 8005e350 208
-// Portado de psx_tomba (psyq/libgpu/prim.c, GetTPage); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/prim.c, GetTPage); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -8,6 +8,7 @@
 #define CMD_CLEAR_CACHE 0x01000000
 #define CMD_COPY_CPU_TO_VRAM 0xA0000000
 
+/* Psy-Q libgpu: returns the identifier of a texture page from its mode and position. */
 u_short GetTPage(int tp, int abr, int x, int y)
 {
     s32 result;

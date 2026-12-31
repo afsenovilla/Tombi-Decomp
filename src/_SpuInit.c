@@ -1,12 +1,13 @@
 // FUNC 80074b8c 248 MAIN0
 // MATCHING 80074b8c 248
-// Portado de psx_tomba (psyq/libspu/s_ini.c, _SpuInit); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_ini.c, _SpuInit); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
 
 extern s32 _spu_trans_mode, _spu_transMode, _spu_keystat, _spu_RQmask, _spu_RQvoice, _spu_env;
 
+/* Psy-Q libspu: starts the sound library, keeping or clearing the sound memory. */
 void _SpuInit(s32 arg0) {
     s32 i;
     ResetCallback();

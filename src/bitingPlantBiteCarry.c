@@ -4,10 +4,11 @@
 #include "player.h"
 #include "TOBJ.H"
 #include "gamestate.h"
-extern unsigned char D_800A6066[];
+extern unsigned char D_800A6066[]; /* PLAYER_ANIM_FRAME */
 extern short PLAYER_ANIM_FRAME;
 extern void *BITING_PLANT_ANIMS;
 
+/* The biting plant closes its jaws on the player and carries them. */
 void bitingPlantBiteCarry(TObj *o)
 {
     switch (o->state) {

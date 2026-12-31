@@ -12,6 +12,7 @@ typedef struct Br {
     unsigned short wc6; char pc8[6]; unsigned short wce;
 } Br;
 
+/* Bends a part of a chain, with its neighbours, to the side of the push. */
 static __inline__ void bendUp(Br *o)
 {
     Br *p5 = o->d94;
@@ -27,6 +28,8 @@ static __inline__ void bendUp(Br *o)
     }
 }
 
+/* Bends a flexible platform under the player's weight and straightens it afterwards (first shape). The
+ * name of the object is not known. */
 void func_8007CD48_pcpx96084(Br *o)
 {
     unsigned char st = o->step;

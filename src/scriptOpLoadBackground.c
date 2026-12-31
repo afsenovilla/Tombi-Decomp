@@ -10,6 +10,7 @@
 #include "game.h"
 
 
+/* Script opcode: tests the ground at the player's position and returns the result. */
 void scriptOpLoadBackground(void)
 {
     ScriptContext* p = SCRIPT_CTX;
@@ -24,6 +25,7 @@ void scriptOpLoadBackground(void)
 #include "game.h"
 
 
+/* Script opcode: tests the ground at the player's position and returns the result. */
 void scriptOpLoadBackground(void)
 {
     ScriptContext* p = SCRIPT_CTX;

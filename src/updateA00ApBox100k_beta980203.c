@@ -11,6 +11,7 @@ extern void a00ApBox100kOpenAnim(TObj *);
 extern void FUN_80018838(TObj *);
 extern void spawnItemFromEntry(void *, Fix16 *, int, int, TObj *);
 
+/* Handler of the 100,000 AP box of area 0: shows the points needed, opens and gives its prize. */
 void updateA00ApBox100k(TObj *o)
 {
     Fix16 v[3];

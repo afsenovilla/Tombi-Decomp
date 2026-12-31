@@ -9,8 +9,9 @@ typedef struct {
 } ObjInit2;
 extern ObjInit2 TOPDOWN_SHADOW_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 
+/* Sets up a shadow. No caller found. */
 void topdownShadowInit(TObj *o)
 {
     o->w1e = TOPDOWN_SHADOW_DEFS[o->subtype].w1e;

@@ -32,6 +32,7 @@ extern unsigned char D_800EECE8[];
 extern unsigned short GAME_SELECTED_SPAWN_POINT;
 extern unsigned char GAME_PLAYER_HEALTH;
 
+/* Sets up the player on entering a room seen from above, with their shadow. */
 void func_800EB430(TObj *o)
 {
     short pad[4];
@@ -127,6 +128,7 @@ extern unsigned char D_800EECE8[];
 extern unsigned short GAME_SELECTED_SPAWN_POINT;
 extern unsigned char GAME_PLAYER_HEALTH;
 
+/* Sets up the player on entering a room seen from above, with their shadow. */
 void topdownPlayerInit(TObj *o)
 {
     short pad[4];
@@ -225,6 +227,7 @@ extern unsigned char D_800EECE8[];
 extern unsigned short GAME_SELECTED_SPAWN_POINT;
 extern unsigned char GAME_PLAYER_HEALTH;
 
+/* Sets up the player on entering a room seen from above, with their shadow. */
 void func_800EB430(TObj *o)
 {
     short pad[4];
@@ -320,6 +323,7 @@ extern unsigned char D_800EECE8[];
 extern unsigned short GAME_SELECTED_SPAWN_POINT;
 extern unsigned char GAME_PLAYER_HEALTH;
 
+/* Sets up the player on entering a room seen from above, with their shadow. */
 void topdownPlayerInit(TObj *o)
 {
     short pad[4];

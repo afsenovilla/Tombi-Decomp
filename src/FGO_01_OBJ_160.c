@@ -2,6 +2,8 @@
 // MATCHING 800643ac 300
 // FLAGS -O2 -G0
 // AS gnu
+/* Hand-written GTE library fragment (an unnamed piece of an object file): stores the products of sines and
+ * cosines of a rotation matrix. What calls it is not identified. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl FGO_01_OBJ_160\n.type FGO_01_OBJ_160,@function\nFGO_01_OBJ_160:\n"
 "	multu	$10,$9\n"

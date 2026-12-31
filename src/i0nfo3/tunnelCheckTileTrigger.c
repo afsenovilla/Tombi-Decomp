@@ -4,6 +4,7 @@
 extern unsigned short D_800A4670;
 extern unsigned char *TUNNEL_MAP_TILES;
 
+/* Marks the object if it is on a map tile that starts something. */
 void tunnelCheckTileTrigger(TObj *o, short x, short y)
 {
     if (!(o->active & 4)) {

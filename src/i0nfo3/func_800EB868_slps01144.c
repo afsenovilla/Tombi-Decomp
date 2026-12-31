@@ -17,6 +17,7 @@ extern unsigned char D_8009E4EA;
 extern unsigned char D_8009EBA1;
 extern unsigned char D_8009EE58;
 
+/* The player arrives in the room falling from above. */
 void func_800EB868(TObj *o)
 {
     TObj *n;

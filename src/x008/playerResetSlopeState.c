@@ -3,6 +3,7 @@
 extern char *BITTEN_OBJECT;
 extern void playerSetSlopeTilt(void *, int);
 
+/* Stops the player and tilts them, and the object they hold, by the slope. */
 void playerResetSlopeState(char *o)
 {
     o[0x69] = 0;

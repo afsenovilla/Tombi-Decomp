@@ -2,6 +2,8 @@
 // MATCHING 8003ab34 68
 #include "scriptctx.h"
 extern void printInfoMessage(int, int);
+
+/* Script opcode: shows an information message. */
 void scriptOpShowMessage(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

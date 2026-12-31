@@ -6,6 +6,7 @@
 extern short GRAB_POINT_OFFSET;
 extern short probeGrabPointInBoxA(TObj *, TObj *);
 
+/* Checks if the player can grab the object that blocks the flower tower. */
 void flowerTowerBlockerGrabProbe(TObj *o, TObj *e)
 {
     if (e->subtype && probeGrabPointInBoxA(o, e)) {

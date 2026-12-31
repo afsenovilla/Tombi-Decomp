@@ -2,6 +2,7 @@
 // MATCHING 800edc88 612
 #include "TOBJ.H"
 
+/* Pushes the player out of a character and marks it when the player wants to talk to it. */
 void topdownResolveNpcContact(TObj *a, TObj *b)
 {
     short dx, s, dy, t, w, h;

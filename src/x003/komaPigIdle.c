@@ -37,6 +37,7 @@ extern unsigned char enemyPickActionByPlayerDistance(TObj *);
         k = AnimAdvanceWithBox(o); \
     }
 
+/* The Koma pig rests for a while. */
 void komaPigIdle(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

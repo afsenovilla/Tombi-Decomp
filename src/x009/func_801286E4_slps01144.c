@@ -19,6 +19,7 @@ extern void func_80020E38(unsigned char *);
 extern void func_80017D64(unsigned char *);
 extern unsigned char *func_8002E3B4(int, int, int, int);
 
+/* Handler of the boatman, who offers a ride. */
 void func_801286E4_slps01144(unsigned char *a)
 {
     unsigned char *P = D_800A7B78;

@@ -25,6 +25,7 @@ void func_801210B4(TObj *o, TObj *e);
 void func_80121A40(TObj *o, TObj *e);
 void func_80121994(TObj *o, TObj *e);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *o, TObj *p)
 {
     if ((unsigned short)(o->d->p.whole - p->d->p.whole + 0x2d) >= 0x5b)
@@ -36,6 +37,8 @@ static __inline__ short hit(TObj *o, TObj *p)
     return 1;
 }
 
+/* Tests every category 5 object against the category 4 objects and pushes it out of them, with a handler
+ * per type and area. */
 void collideCat5WithCat4Objects(void)
 {
     short n;

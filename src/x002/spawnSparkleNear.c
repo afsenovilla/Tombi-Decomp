@@ -11,6 +11,7 @@ extern T D_80115FF4;
 #define TICK_COUNT (*(unsigned short *)0x1F8001F8)
 extern TObj *ObjAlloc(void);
 
+/* Creates a sparkle near a position. */
 void func_80119F40(int k, int x, int y, int z)
 {
     T t;
@@ -39,6 +40,7 @@ extern T D_80115FF4;
 extern unsigned short TICK_COUNT;
 extern TObj *ObjAlloc(void);
 
+/* Creates a sparkle near a position. */
 void spawnSparkleNear(int k, int x, int y, int z)
 {
     T t;

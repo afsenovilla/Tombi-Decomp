@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 extern TObj *D_8009B194;
 
+/* Turns the player to the slope of the ground. */
 static __inline__ void setAngle(TObj *o)
 {
     short v = o->wb0;
@@ -14,6 +15,7 @@ static __inline__ void setAngle(TObj *o)
     else o->wb6 = 0;
 }
 
+/* Sets the player's movement angle from the slope of the floor. */
 void func_800FC4F4(TObj *o)
 {
     o->b69 = 0;

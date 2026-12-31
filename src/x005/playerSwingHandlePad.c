@@ -7,6 +7,7 @@ extern unsigned char GAME_PLAYER_MODE;
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Reads the pad during the swing below an object: jump or up leaves upwards, down lets go. */
 void playerSwingHandlePad(TObj *o)
 {
     int a;

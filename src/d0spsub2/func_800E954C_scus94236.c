@@ -25,6 +25,7 @@ extern SJ *D_800F5424[];
 extern void *func_8005B814(void *p, int c, int n);
 extern void memCardStoreChecksum(void *p, int n);
 
+/* Fills the save data of a memory card slot: header, icon, title, game state and checksum. */
 void func_800E954C(int slot_)
 {
     int slot;

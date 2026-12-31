@@ -4,6 +4,7 @@
 extern char A00_AP_BOX_50K_ITEM_ENTRY[];
 extern void spawnItemFromEntry(void *, void *, int, int, TObj *);
 
+/* Step of the 50,000 AP box: throws out the prizes and makes the box blink away. */
 void a00ApBox50kReward(TObj *o)
 {
     switch (o->step) {

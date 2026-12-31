@@ -11,8 +11,9 @@ extern void phoenixSpiritHintLeaveB(TObj *);
 extern void phoenixSpiritHintWalkC(TObj *);
 extern void phoenixSpiritHintLeaveC(TObj *);
 extern void phoenixSpiritHintTalk(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Runs the characters who talk about the evil spirit of Phoenix Mountain, by their group. */
 void stepPhoenixSpiritHintTalk(TObj *o)
 {
     switch ((unsigned short)o->wba) {

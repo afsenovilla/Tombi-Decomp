@@ -12,6 +12,7 @@ extern void FUN_8001fe6c(char *);
 extern void FUN_8001e4f0(int);
 extern void FUN_800187e4(char *);
 
+/* Handler of the drops of a splash in area 0. */
 void FUN_8011926c(char *o)
 {
     unsigned char s = o[4];
@@ -52,6 +53,7 @@ extern void FUN_8001fe6c(char *);
 extern void FUN_8001e4f0(int);
 extern void FUN_800187e4(char *);
 
+/* Handler of the drops of a splash in area 0. */
 void updateA00SplashDroplets(char *o)
 {
     unsigned char s = o[4];

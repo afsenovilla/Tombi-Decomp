@@ -11,6 +11,8 @@ extern unsigned short SPAWN_AXIS_SWAP;
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void AnimAdvance(TObj *);
 extern short probeFlaggedSegmentB(int, int, int);
+
+/* Step 17 of the player: moves to another path in the depth of the scene and falls onto it. */
 void func_8010834C(TObj *o)
 {
     unsigned short f;
@@ -101,6 +103,8 @@ extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void AnimAdvance(TObj *);
 extern void playerSetFallLean(TObj *);
 extern short probeFlaggedSegmentB(int, int, int);
+
+/* Step 17 of the player: moves to another path in the depth of the scene and falls onto it. */
 void playerStepLaneShiftFall(TObj *o)
 {
     unsigned short f;
@@ -197,6 +201,8 @@ extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void AnimAdvance(TObj *);
 extern void playerSetFallLean(TObj *);
 extern short probeFlaggedSegmentB(int, int, int);
+
+/* Step 17 of the player: moves to another path in the depth of the scene and falls onto it. */
 void playerStepLaneShiftFall(TObj *o)
 {
     unsigned short f;

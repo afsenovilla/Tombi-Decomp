@@ -4,6 +4,7 @@
 
 extern short D_80125C30[];
 
+/* Moves an arm of the cross of platforms, which falls to one side when the cross stops. */
 void rotatingPlatformCrossArmStep(TObj *o)
 {
     TObj *p;

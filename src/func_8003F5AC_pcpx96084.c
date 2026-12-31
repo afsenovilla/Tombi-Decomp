@@ -10,6 +10,7 @@ extern unsigned char D_800F4FDD;
 extern unsigned char D_800F4FE7[];
 extern short *D_800F501C[];
 
+/* Handler of the model shown in the scene of a00Variant0EventScene. */
 void func_8003F5AC_pcpx96084(TObj *o)
 {
     switch (o->b04) {

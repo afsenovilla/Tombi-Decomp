@@ -11,6 +11,7 @@ extern void func_80018550(TObj *);
 extern void func_8001A87C_pcpx96084(TObj *);
 extern int D_1F80015C;
 
+/* Handler of an animated scenery sprite. */
 void func_800353DC_pcpx96084(TObj *o)
 {
     unsigned char h;

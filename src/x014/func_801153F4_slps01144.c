@@ -32,6 +32,7 @@ extern void cameraScrollInputStep(TObj *, int);
 extern void FUN_800274e4(TObj *);
 extern void cameraClampAroundTarget(TObj *);
 
+/* Camera of the Evil Pigs' rooms that follows the player. */
 void func_801153F4_slps01144(TObj *o)
 {
     TObj *p = &PLAYER;

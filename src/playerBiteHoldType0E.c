@@ -35,6 +35,7 @@ extern void FUN_8001fd94(O *);
 extern void playerSetAnim(O *, int, int);
 extern short FUN_8003fd78(O *, int, int);
 
+/* The player holds on to a bitten object of type 0xE, and of type 0x29 in some cases. */
 void FUN_80103d40(O *o)
 {
     short flag;
@@ -118,6 +119,7 @@ extern void FUN_800eeb5c(O *, int);
 extern void playerSetAnim(O *, int, int);
 extern short FUN_8003fd78(O *, int, int);
 
+/* The player holds on to a bitten object of type 0xE, and of type 0x29 in some cases. */
 void playerBiteHoldType0E(O *o)
 {
     short flag;
@@ -207,6 +209,7 @@ extern void FUN_800eeb5c(O *, int);
 extern void playerSetAnim(O *, int, int);
 extern short FUN_8003fd78(O *, int, int);
 
+/* The player holds on to a bitten object of type 0xE, and of type 0x29 in some cases. */
 void playerBiteHoldType0E(O *o)
 {
     short flag;

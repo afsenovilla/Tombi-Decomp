@@ -17,6 +17,7 @@ typedef struct SvmCur {
 extern SvmCur D_8009F120;
 extern VagAtr *_svm_tn;
 
+/* Psy-Q libsnd voice manager: finds the tones of an instrument that cover a note. */
 u_char _SsVmSelectToneAndVag(u_char *tones, u_char *vags) {
     char i;
     u_char n = 0;

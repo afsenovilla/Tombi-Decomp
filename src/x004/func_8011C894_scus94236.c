@@ -19,6 +19,7 @@ extern void func_8001FFE8(int);
 extern void func_80018D40(TObj *);
 extern void func_800188D0(TObj *);
 
+/* Places the object for the current camera position. */
 static __inline__ void place(TObj *o)
 {
     int x;
@@ -48,6 +49,7 @@ static __inline__ void place(TObj *o)
     func_80018D40(o);
 }
 
+/* Handler of the stormy sky of the mansion, with its lightning and thunder. */
 void func_8011C894(TObj *o)
 {
     unsigned char t;

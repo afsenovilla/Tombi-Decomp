@@ -7,7 +7,7 @@ extern char MOVE_TABLE_1[];
 extern B KOMA_PIG_ANIM_BOXES[];
 extern A *KOMA_PIG_ANIMS[];
 extern unsigned char D_80135C5C[];
-extern int func_80120438(TObj *);
+extern int func_80120438(TObj *); /* AnimAdvanceWithBox */
 extern int komaPigCheckLanded(TObj *);
 
 #define SETANIM(k) \
@@ -29,6 +29,7 @@ extern int komaPigCheckLanded(TObj *);
         } \
     } }
 
+/* The Koma pig jumps into the room. */
 void komaPigSceneEntry(TObj *o)
 {
     switch (o->state) {

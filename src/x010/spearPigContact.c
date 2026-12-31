@@ -8,6 +8,7 @@ extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Contact of the player with the spear pig: the player lands on it or gets hurt. */
 void spearPigContact(TObj *o, TObj *e)
 {
     short r;

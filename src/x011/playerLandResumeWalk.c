@@ -2,8 +2,9 @@
 // MATCHING 800f434c 132
 #include "TOBJ.H"
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void func_8001e5f4(int a, int b);
+extern void func_8001e5f4(int a, int b); /* SfxPlay3 */
 
+/* The player lands and goes on walking or sliding. */
 void playerLandResumeWalk(TObj *o)
 {
     func_8001e5f4(0x1c, 0x7f);

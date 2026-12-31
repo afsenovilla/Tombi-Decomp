@@ -15,6 +15,7 @@ extern void func_8001E3D8(int);
 extern void func_800266D0(int);
 extern unsigned char *ObjAlloc(void);
 
+/* Marks an event as started the first time, with its points, title, message and sound. Returns its flag. */
 int func_8001C4F4(int p, int b, int c)
 {
     if (SCRIPT_FLAGS[p] == 0) {

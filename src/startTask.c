@@ -8,6 +8,7 @@ extern void FUN_800171b8(int, int);
 #else
 #define TASK_ENTRY 0x801fd80c
 #endif
+/* Starts task i. */
 void startTask(int i)
 {
     int k = i * 0x70;

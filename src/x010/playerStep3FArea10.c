@@ -42,6 +42,7 @@ extern int ObjCheckHeadCollision(S *);
 extern short TileCollideAt(S *, short, short);
 extern void spawnPlayerPowerEffect(int);
 
+/* Player step of area 10: jumps off a bitten spear pig or a held object, which becomes a thrown one. */
 void func_80119EB4(S *s)
 {
     TObj *n;
@@ -206,6 +207,7 @@ extern int ObjCheckHeadCollision(S *);
 extern short TileCollideAt(S *, short, short);
 extern void spawnPlayerPowerEffect(int);
 
+/* Player step of area 10: jumps off a bitten spear pig or a held object, which becomes a thrown one. */
 void playerStep3FArea10(S *s)
 {
     TObj *n;

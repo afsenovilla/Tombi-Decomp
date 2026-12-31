@@ -31,6 +31,7 @@ extern void FUN_8001fd94(O *);
 extern void FUN_8001f96c(int, int, int, int);
 extern void FUN_8001e4f0(int);
 
+/* The player holds on to a bitten object of type 0x18. */
 void FUN_80104454(O *o)
 {
     short flag;
@@ -104,6 +105,7 @@ extern void FUN_800eeb5c(O *, int);
 extern void spawnImpactEffect(int, int, int, int);
 extern void FUN_8001e4f0(int);
 
+/* The player holds on to a bitten object of type 0x18. */
 void playerBiteHoldType18(O *o)
 {
     short flag;

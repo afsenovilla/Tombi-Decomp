@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* On its first call, notes the current section and spawns its objects with spawnSectionObjectsAlt. */
 void initSectionSpawnerAlt(u8* self)
 {
     if (self[4] == 0) {

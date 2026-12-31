@@ -11,6 +11,8 @@ extern void AnimAdvance(TObj *);
 extern short probeWallAt(TObj *, short, short, int);
 extern void applyFrameVelocityX(TObj *);
 extern short TileCollideAt(TObj *, short, short);
+
+/* Step of the frog: waits, and hops towards the player. */
 void frogHop(TObj *o)
 {
     unsigned short px, hx;

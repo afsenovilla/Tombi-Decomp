@@ -33,11 +33,11 @@ extern unsigned char GAME_PLAYER_MODE, GAME_BITTEN_JUMP_KIND, DAT_8009d2c3;
 extern unsigned char DAT_8009ce55, DAT_8009ce56, DAT_8009ce57, DAT_8009cee2, DAT_8009cf03, DAT_8009cdcc;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern void spawnColorBurst(int);
-extern void FUN_80026e0c(int, int);
-extern void FUN_80030b9c(int, int, int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void FUN_80030b9c(int, int, int, int); /* spawnEffectObject */
 extern void spawnPlayerPoolType12Object(void);
 
 #define SETANIM_IF(n) \
@@ -49,6 +49,7 @@ extern void spawnPlayerPoolType12Object(void);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Clears the state of the player before they use the item. */
 static __inline__ void sub(TObj *o)
 {
     X(o)->c7 = 1;
@@ -58,6 +59,7 @@ static __inline__ void sub(TObj *o)
     PLAYER_EXT->b0 = 0;
 }
 
+/* Clears the state of the player and lets go of what they hold. */
 static __inline__ void reset(TObj *o)
 {
     if (*(unsigned char *)&o->wac >= 2) {
@@ -71,6 +73,7 @@ static __inline__ void reset(TObj *o)
     sub(o);
 }
 
+/* Player step: uses the item chosen in the inventory, with the effect of each one. */
 void playerStepUseItem(TObj *o)
 {
     short s;

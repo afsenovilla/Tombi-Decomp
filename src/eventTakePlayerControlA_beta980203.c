@@ -13,6 +13,7 @@ extern int AnimAdvance(TObj *);
 extern void playerSetAnim(TObj *, int, int);
 extern void AnimLoadDuration(TObj *);
 
+/* Event object that takes control of the player in a scene and plays their animations on a timer. */
 void eventTakePlayerControlA(TObj *o)
 {
     TObj *pl = &PLAYER;

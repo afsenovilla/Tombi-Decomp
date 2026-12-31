@@ -35,6 +35,7 @@ extern int func_801261DC_slps01144(TObj *);
     }
 #define ANIMT(o) o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff
 
+/* Moves the object and handles the walls. */
 static __inline__ void move(TObj *o)
 {
     P *p = (P *)&o->wb4;
@@ -54,6 +55,8 @@ static __inline__ void move(TObj *o)
     }
 }
 
+/* State 4 of the Koma pig of area 0, also used as the handler of a layer 2 object: jumps and falls to the
+ * ground. */
 void func_801275C8(TObj *o)
 {
     P *p = (P *)&o->wb4;

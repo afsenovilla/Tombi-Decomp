@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Tells whether the player is within the given horizontal and vertical distances of the object. */
 s32 isPlayerInRange(u8* self, s16 arg1, s16 arg2)
 {
     u16 dx;

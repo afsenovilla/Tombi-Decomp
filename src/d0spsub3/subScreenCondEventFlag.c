@@ -2,6 +2,7 @@
 // MATCHING 800ee688 200
 extern unsigned char SCRIPT_FLAGS[];
 
+/* Item condition: compares the state of an event with a value. */
 int subScreenCondEventFlag(int op, short i, short val)
 {
     int v;

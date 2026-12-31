@@ -8,11 +8,12 @@ extern void **TREASURE_CHEST_A3S9_ANIM_SETS[];
 extern void **TREASURE_CHEST_ANIM_SETS[];
 extern unsigned short TICK_COUNT;
 extern int UPDATE_OBJECT_INDEX;
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a piece of a broken object, which flies off and disappears. */
 void updateBreakPiece(TObj *o)
 {
     unsigned short *p;

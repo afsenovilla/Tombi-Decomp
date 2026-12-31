@@ -25,6 +25,7 @@ typedef struct {
 } H;
 extern unsigned char D_80137290_slpm80165[][8][12];
 
+/* Makes the 50,000 AP box give off sparkles. */
 void func_80119384_slpm80165(TObj *o)
 {
     short n;

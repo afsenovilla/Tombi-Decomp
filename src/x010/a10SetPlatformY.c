@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
+/* Sets the height of the river by the section and the state of the jungle. */
 void a10SetPlatformY(TObj *o)
 {
     if (GAME.selectedSection == 1) o->y.raw = -0xea;

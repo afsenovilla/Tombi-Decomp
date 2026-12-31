@@ -8,6 +8,7 @@ extern B KOMA_PIG_ANIM_BOXES[];
 extern A *D_80138774[];
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
+/* Koma pig after being thrown: flies off the screen. */
 void komaPigDefeated(TObj *o)
 {
     switch (o->state) {

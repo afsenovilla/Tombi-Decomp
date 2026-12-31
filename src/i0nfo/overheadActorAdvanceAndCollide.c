@@ -4,6 +4,7 @@
 extern int AnimAdvance(TObj *o);
 extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 
+/* Advances the character's animation and checks the walls of the map. */
 void overheadActorAdvanceAndCollide(TObj *o)
 {
     AnimAdvance(o);

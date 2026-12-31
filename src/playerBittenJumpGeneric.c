@@ -27,6 +27,7 @@ extern TObj *allocObjectLayer1(void);
 extern void playerPlaceBittenObject(TObj *o);
 extern void playerBittenJumpAirMove(TObj *o);
 
+/* Jump of the player with a bitten object: rise, throw it and fall. Used by most kinds of object. */
 void func_80104C64(TObj *o)
 {
     TObj *p;
@@ -250,6 +251,7 @@ extern TObj *allocObjectLayer1(void);
 extern void playerPlaceBittenObject(TObj *o);
 extern void playerBittenJumpAirMove(TObj *o);
 
+/* Jump of the player with a bitten object: rise, throw it and fall. Used by most kinds of object. */
 void playerBittenJumpGeneric(TObj *o)
 {
     TObj *p;

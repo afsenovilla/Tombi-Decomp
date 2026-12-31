@@ -4,6 +4,7 @@
 typedef struct { char pad[0x2c]; short w2c; } P;
 extern P *PLAYER_EXT;
 
+/* Starts the jump if the jump or attack button was pressed. */
 void playerCheckJumpPressedB(TObj *o)
 {
     unsigned short m = *(unsigned short *)0x1F8001FC;

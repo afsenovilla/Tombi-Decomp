@@ -5,6 +5,8 @@ typedef struct D { short d[64]; char *base; char *cur; unsigned char f; } D;
 extern int AREA_SOUND_BANK_LOADED;
 extern int printf(char *, ...);
 
+/* Checks a scene script file's signature and connects it to a script context. Returns -2 when it is not
+ * one. */
 int openScriptFile(char *p, D *o)
 {
     H h;

@@ -7,6 +7,7 @@
 extern TObj PLAYER;
 void PoolFree_1F800210(TObj *o);
 
+/* Controller of the current of the river, which pushes the player who swims. */
 void updateWaterCurrent(TObj *o)
 {
     switch (o->b04) {

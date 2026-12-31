@@ -11,6 +11,7 @@ extern void func_800215BC_beta980203(int);
 extern void func_80020A24(void);
 extern void ThreadCreate(int, void (*)(void));
 
+/* Queues the file lists of an area and one of its sections. */
 void queueAreaSectionLists(int a, int b, int c)
 {
     if (c == 0) {

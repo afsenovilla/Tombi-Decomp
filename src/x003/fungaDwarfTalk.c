@@ -8,26 +8,29 @@
 typedef struct { short v[6]; } V6;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT FUNGA_DWARF_DEFS_ANIMS[];
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
 #define WC2(o) (*(unsigned short *)((char *)(o) + 0xc2))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, int n)
 {
     o->anim = FUNGA_DWARF_DEFS_ANIMS[o->subtype].anims[n];
     FUN_8001fe94(o, 0);
 }
 
+/* Checks if the event that this character talks about is under way. */
 static __inline__ int chk(void)
 {
     return GCD.bd003 && ((unsigned char*)&GCD.bcdc0)[8] != 0xff;
 }
 
+/* Conversation with the "Funga" dwarf, which starts and completes its event. */
 void fungaDwarfTalk(TObj *o)
 {
     V6 v;

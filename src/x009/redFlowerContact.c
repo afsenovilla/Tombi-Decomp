@@ -11,6 +11,7 @@ extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 extern void spawnImpactEffect(int, short, short, short);
 
+/* What happens on contact: the flower is hurt and pushed to the other side. */
 static __inline__ void hit(TObj *o, TObj *e)
 {
     short r;
@@ -23,6 +24,7 @@ static __inline__ void hit(TObj *o, TObj *e)
     decreaseObjectTimer(o, 1);
 }
 
+/* Contact of the player with the red flower: it is solid, hurts or can be bitten, by its state. */
 void func_8011FF10(TObj *o, TObj *e)
 {
     short q;
@@ -102,6 +104,7 @@ extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 extern void spawnImpactEffect(int, short, short, short);
 
+/* What happens on contact: the flower is hurt and pushed to the other side. */
 static __inline__ void hit(TObj *o, TObj *e)
 {
     short r;
@@ -114,6 +117,7 @@ static __inline__ void hit(TObj *o, TObj *e)
     decreaseObjectTimer(o, 1);
 }
 
+/* Contact of the player with the red flower: it is solid, hurts or can be bitten, by its state. */
 void redFlowerContact(TObj *o, TObj *e)
 {
     short q;

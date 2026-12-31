@@ -5,6 +5,7 @@ extern void spawnAspiringActorGuardNpcs(TObj *);
 extern void aspiringActorGuardTalk(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scene of the guard who wants to be an actor. */
 void updateAspiringActorGuard(TObj *o)
 {
     switch (o->b04) {

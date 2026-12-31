@@ -12,6 +12,7 @@ extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void AnimJump(TObj *, int);
 extern void AnimAdvance(TObj *);
 
+/* Conversation with the character who offers the raft back to the Haunted Mansion. */
 void raftReturnTalk(TObj *o)
 {
     B12 v;

@@ -2,9 +2,10 @@
 // MATCHING 800e964c 156
 #include "TOBJ.H"
 #include "raw7.h"
-extern TObj *func_80018448(void);
+extern TObj *func_80018448(void); /* ObjAlloc */
 extern unsigned short TOPDOWN_SHADOW_DEFS[];
 
+/* Creates the player's shadow. */
 void topdownSpawnPlayerShadow(TObj *o)
 {
     TObj *n = func_80018448();

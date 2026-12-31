@@ -14,14 +14,15 @@ extern AH *D_8013DAF0[], *D_8013DAF4[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short D_8013C8E8[];
 extern char D_80077D30[];
-extern short FUN_8001fddc(short, int);
-extern short FUN_8001fdac(short, int);
+extern short FUN_8001fddc(short, int); /* MulCos */
+extern short FUN_8001fdac(short, int); /* MulNegSinScaled */
 extern short TileCollideAt(TObj *o, short x, short y);
 extern void spawnGroundDebris(short, int, int, int);
 extern void applyFrameVelocityY(TObj *);
-extern void FUN_8001e4f0(int);
-extern void func_8012BB18(TObj *o);
+extern void FUN_8001e4f0(int); /* playSFX */
+extern void func_8012BB18(TObj *o); /* AnimAdvanceWithBox */
 
+/* Checks if the object that falls has reached the ground. */
 static __inline__ int land2(TObj *o)
 {
     short t;
@@ -71,6 +72,7 @@ static __inline__ int land2(TObj *o)
     o->y.raw += o->velV << 8; \
 }
 
+/* The Koma pig hops along the ground. */
 void komaPigMove(TObj *o)
 {
     Sub *s = (Sub *)&o->wb4;

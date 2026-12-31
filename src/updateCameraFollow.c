@@ -21,6 +21,7 @@ extern void cameraFollowPlayerY(O *);
 extern void cameraFollowRampStep(O *);
 extern void updateCameraScroll(O *);
 
+/* Keeps the player near the camera. */
 static __inline__ void Clamp(O *o)
 {
     S *s = &PLAYER;
@@ -46,6 +47,7 @@ static __inline__ void Clamp(O *o)
     }
 }
 
+/* Follows the player in the way their current mode needs, and applies the scroll and the limits. */
 void func_8002AAC4(O *o)
 {
     S *s = &PLAYER;
@@ -123,6 +125,7 @@ extern void cameraFollowPlayerY(O *);
 extern void cameraFollowRampStep(O *);
 extern void updateCameraScroll(O *);
 
+/* Keeps the player near the camera. */
 static __inline__ void Clamp(O *o)
 {
     S *s = &PLAYER;
@@ -148,6 +151,7 @@ static __inline__ void Clamp(O *o)
     }
 }
 
+/* Follows the player in the way their current mode needs, and applies the scroll and the limits. */
 void updateCameraFollow(O *o)
 {
     S *s = &PLAYER;

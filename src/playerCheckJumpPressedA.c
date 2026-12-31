@@ -6,6 +6,8 @@
 #include "gv6.h"
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
+
+/* Starts the jump if the jump or attack button was pressed, with the animation for the held direction. */
 void playerCheckJumpPressedA(TObj *o)
 {
     unsigned short m = *(unsigned short *)0x1f8001fc;
@@ -24,6 +26,8 @@ void playerCheckJumpPressedA(TObj *o)
 #include "gv6.h"
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
+
+/* Starts the jump if the jump or attack button was pressed, with the animation for the held direction. */
 void playerCheckJumpPressedA(TObj *o)
 {
     unsigned short m = *(unsigned short *)0x1f8001fc;

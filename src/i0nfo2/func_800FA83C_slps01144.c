@@ -17,6 +17,7 @@ extern U8S D_800A7B7D;
 extern U8S D_800A7B7E;
 extern struct { unsigned short v; } D_800A7BA6;
 
+/* Baccus Village scene: message of a character that completes an event and gives an item. */
 void func_800FA83C(TObj *o)
 {
     Pos6 p;

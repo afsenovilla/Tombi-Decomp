@@ -2,13 +2,15 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/video/movie.c, movieDecodeNextFrame); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/video/movie.c, movieDecodeNextFrame); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 #include "psyq/libcd.h"
 
 // INCLUDE_ASM("nonmatchings/main/video/movie", movieDecodeNextFrame);
+/* Gets the next frame of the movie from the CD ring and decodes it. Notes when the movie ends or is
+ * skipped. */
 int movieDecodeNextFrame(DecEnv* dec)
 {
     u_long* addr;

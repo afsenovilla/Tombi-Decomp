@@ -15,6 +15,7 @@ extern unsigned short PAD_PRESSED;
 extern int MEMCARD_PAD_LAST, MEMCARD_PAD_REPEAT_TIMER;
 extern int memCardScreenStep(int pad, Menu *m);
 
+/* Entry of the save and load screens, called every frame: pad repeat and current step. */
 int func_800EBC00(int a0, int a1, int ret)
 {
     Menu *m = &MENU_STATE;
@@ -62,6 +63,7 @@ extern unsigned short PAD_PRESSED;
 extern int MEMCARD_PAD_LAST, MEMCARD_PAD_REPEAT_TIMER;
 extern int memCardScreenStep(int pad, Menu *m);
 
+/* Entry of the save and load screens, called every frame: pad repeat and current step. */
 int memCardScreenUpdate(int a0, int a1, int ret)
 {
     Menu *m = &MENU_STATE;

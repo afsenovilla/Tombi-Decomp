@@ -14,11 +14,12 @@ static short DAT_80114a98[8] = {
 static short DAT_80114aa8[8] = {
     -0x160, -0x180, -0x1a0, -0x1c0, -0x1e0, -0x200, -0x220, -0x240,
 };
-extern TObj *FUN_80018448(void);
-extern unsigned FUN_8001f9e0(void);
-extern int FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern unsigned FUN_8001f9e0(void); /* Rand */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the dust raised from the ground. */
 void updateGroundDebris(TObj *o)
 {
     TObj *c;

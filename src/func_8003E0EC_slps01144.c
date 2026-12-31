@@ -7,6 +7,8 @@ extern unsigned char D_8009EC23;
 extern void addItemToInventory(int, int, int);
 extern void setEventStarted(int, int, int);
 extern void func_80021A40(int);
+
+/* Gives the player an item and starts event 0xA9. */
 void func_8003E0EC_slps01144(TObj *o)
 {
     addItemToInventory(8, 1, 1);

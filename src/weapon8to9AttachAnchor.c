@@ -8,6 +8,8 @@ void playSFX(int id);
 int abs(int);
 int csqrt(int x);
 short angleToPlayer(unsigned char *o);
+
+/* Hooks the grapple to what it hit and prepares the player's swing: anchor, distance and angle. */
 void weapon8to9AttachAnchor(unsigned char *o)
 {
     int dx, dy, d, n;

@@ -18,6 +18,7 @@ extern unsigned short D_8009E508;
 extern short D_800A7B8E;
 extern struct { short pad; short whole; } *D_800A7BB8;
 
+/* Sets the direction by the direction buttons. */
 static __inline__ void setDir(TObj *o)
 {
     D_8009EE58[0] = 1;
@@ -39,6 +40,7 @@ static __inline__ void setDir(TObj *o)
     }
 }
 
+/* Runs the player in normal play: stand, walk, talk or use an item. */
 void func_800EC5A8(TObj *o)
 {
     short i;

@@ -44,6 +44,8 @@ extern int CdControlB(int, int, int);
 extern void exitTask(void);
 extern void ThreadWaitFrames(int);
 
+/* Task that plays one movie: opens the stream, decodes and shows its frames, and closes it at the end or
+ * when skipped. */
 void moviePlayerTask(void)
 {
     int k;

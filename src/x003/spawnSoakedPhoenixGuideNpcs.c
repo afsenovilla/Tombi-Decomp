@@ -12,6 +12,7 @@ extern TObj *D_8009F3D4[];
 extern TObj *allocObjectLayer2(void);
 extern TObj *allocObjectLayer4(void);
 
+/* Creates the characters of the Phoenix guide's event, by the section. */
 void spawnSoakedPhoenixGuideNpcs(TObj *o)
 {
     E28 *p;

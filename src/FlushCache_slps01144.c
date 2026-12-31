@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* BIOS call: flushes the instruction cache. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl FlushCache\n.type FlushCache,@function\nFlushCache:\n"
 "	addiu	$10,$0,160\n"

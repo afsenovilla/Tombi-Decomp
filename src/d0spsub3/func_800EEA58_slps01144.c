@@ -34,6 +34,7 @@ extern void freeMessageGlyphs(int slot);
 extern int loadMessageGlyph(int slot, int id, int bank);
 extern void func_800492AC(void *o);
 
+/* Runs the box that explains an item or an event: text, pages and closing. */
 void func_800EEA58(Msg *o, int bank)
 {
     unsigned short c;

@@ -2,6 +2,7 @@
 // MATCHING 80132a3c 296
 #include "TOBJ.H"
 
+/* Makes the head of the segmented crawler sway. */
 void segmentedCrawlerWiggle(TObj *o)
 {
     short t;

@@ -1,6 +1,6 @@
 // FUNC 8005e244 208 MAIN0
 // MATCHING 8005e244 208
-// Portado de psx_tomba (psyq/libgpu/ext.c, SetDefDrawEnv); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/ext.c, SetDefDrawEnv); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

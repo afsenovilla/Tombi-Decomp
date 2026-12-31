@@ -5,6 +5,7 @@ extern int weaponOnHitGetResult();
 extern void SfxPlay(int);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Like resolveHitResultD; strong hits also set the target's health (+0x98) to 0. */
 int resolveHitResultE(TObj *o, unsigned char *q, int c)
 {
     int r = 1;

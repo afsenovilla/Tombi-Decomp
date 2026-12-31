@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 extern void topdownPlayerSetMoveAnim(TObj *o);
-extern void func_80026E0C(int item, int n);
+extern void func_80026E0C(int item, int n); /* removeItemFromInventory */
 extern TObj *PLAYER_EXT;
 extern unsigned char D_8009C93F[];
 extern unsigned char GVARS_USE_ITEM_PENDING, GVARS_USE_ITEM_ID;
@@ -24,6 +24,7 @@ extern unsigned char D_8009CDCF, D_8009CE4B, D_8009CEED, D_8009CFC6, D_8009CFC7,
     } \
     r; })
 
+/* The player uses an item in a room seen from above. */
 void topdownPlayerItemUseStep(TObj *o)
 {
     switch (o->state) {

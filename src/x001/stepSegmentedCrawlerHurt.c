@@ -15,6 +15,7 @@ extern void segmentedCrawlerGrabbed(TObj *);
 extern void segmentedCrawlerDefeated(TObj *);
 extern void segmentedCrawlerHurtFlyOff(TObj *);
 
+/* Runs the segmented crawler while it is hit, held, thrown or defeated. */
 void func_8013321C(TObj *o)
 {
     TObj *e;
@@ -92,6 +93,7 @@ extern void segmentedCrawlerGrabbed(TObj *);
 extern void segmentedCrawlerDefeated(TObj *);
 extern void segmentedCrawlerHurtFlyOff(TObj *);
 
+/* Runs the segmented crawler while it is hit, held, thrown or defeated. */
 void stepSegmentedCrawlerHurt(TObj *o)
 {
     TObj *e;

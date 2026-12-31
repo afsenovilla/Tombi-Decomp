@@ -3,8 +3,9 @@
 #include "gcd.h"
 #include "TOBJ.H"
 
-extern short FUN_8004461c(TObj *a, TObj *b);
+extern short FUN_8004461c(TObj *a, TObj *b); /* boxesOverlapSigned */
 
+/* Handles a weapon hitting the Koma pig of the first appearance. */
 void komaPigIntroWeaponHit(TObj *o, TObj *p)
 {
     if (FUN_8004461c(o, p) != -1) {

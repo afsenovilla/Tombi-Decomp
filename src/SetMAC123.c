@@ -1,6 +1,6 @@
 // FUNC 80063f64 20 MAIN0
 // MATCHING 80063f64 20
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetMAC123); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetMAC123); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -63,6 +63,7 @@ void SetSXSYfifo(int r0, int r1, int r2);
 
 void SetRii(int r0, int r1, int r2);
 
+/* Psy-Q libgte: sets the MAC1, MAC2 and MAC3 registers. */
 void SetMAC123(int r0, int r1, int r2)
 {
     gte_ldMAC1(r0);

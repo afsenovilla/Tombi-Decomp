@@ -1,6 +1,6 @@
 // FUNC 8006897c 172 MAIN0
 // MATCHING 8006897c 172
-// Portado de psx_tomba (psyq/libetc/intr.c, stopIntr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr.c, stopIntr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -68,6 +68,7 @@ INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/intr", trapIntr);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/intr", setIntr);
 
+/* Psy-Q libetc: stops the interrupt system. */
 u16* stopIntr(void) {
     if (intr_env.unk0) {
         EnterCriticalSection();

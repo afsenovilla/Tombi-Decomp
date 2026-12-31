@@ -14,6 +14,7 @@ extern void noticeBoardTownsfolkTalk(TObj *);
 extern void safeMushroomHintTalk(TObj *);
 extern void wineKeeperTalk(TObj *);
 
+/* Runs the conversation of each character of Baccus Village. */
 void stepBacoTownNpcTalk(TObj *o)
 {
     B12 v;

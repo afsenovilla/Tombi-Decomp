@@ -7,6 +7,7 @@ extern unsigned short COLLISION_HIT_FLAGS;
 #include "TOBJ.H"
 extern short *getCollisionPlaneAt(int a, int b);
 #define SEG COLLISION_SEG_PTR
+/* Finds the ceiling over the object in the collision segments and pushes the object below it. */
 int func_80043154(TObj *o)
 {
     short n;

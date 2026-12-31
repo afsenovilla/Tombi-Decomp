@@ -23,6 +23,7 @@ extern TObj *SCRIPT_OBJECTS[], *D_8009F378[], *D_8009F328[], *D_8009F2E0[];
 extern TObj *allocObjectLayer2(void);
 extern TObj *FUN_80018448(void);
 
+/* Creates the characters and objects of the Evil Pig gate scene. */
 void func_80118CB8(TObj *o)
 {
     E *e;
@@ -150,6 +151,7 @@ extern TObj *SCRIPT_OBJECTS[], *D_8009F378[], *D_8009F328[], *D_8009F2E0[];
 extern TObj *allocObjectLayer2(void);
 extern TObj *FUN_80018448(void);
 
+/* Creates the characters and objects of the Evil Pig gate scene. */
 void spawnPigGateSceneNpcs(TObj *o)
 {
     E *e;

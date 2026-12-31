@@ -19,6 +19,8 @@ extern int memCardFormatStep(Menu *m, Card *c);
 extern void playSFX(int id);
 extern void SfxPlay2(int a, int b);
 
+/* Runs the save or load screen: checks the two slots, chooses one and runs the list of saves or the format
+ * question. */
 int memCardScreenStep(void)
 {
     Menu *m = &MENU_STATE;
@@ -183,6 +185,8 @@ extern int memCardFormatStep(Menu *m, Card *c);
 extern void playSFX(int id);
 extern void SfxPlay2(int a, int b);
 
+/* Runs the save or load screen: checks the two slots, chooses one and runs the list of saves or the format
+ * question. */
 int memCardScreenStep(void)
 {
     Menu *m = &MENU_STATE;

@@ -1,12 +1,13 @@
 // FUNC 800759b0 712 MAIN0
 // MATCHING 800759b0 712
-// Portado de psx_tomba (psyq/libspu/s_m_m.c, SpuMalloc); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_m_m.c, SpuMalloc); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
 
 extern int _spu_AllocLastNum;
 
+/* Psy-Q libspu: reserves an area of sound memory. */
 long SpuMalloc(long size) {
     s32 var_s2;
     s32 var_s3;

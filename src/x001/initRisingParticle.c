@@ -5,6 +5,7 @@
 extern void *RISING_PARTICLE_ANIMS[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up a rising particle. */
 void initRisingParticle(TObj *o)
 {
     o->active = 1;

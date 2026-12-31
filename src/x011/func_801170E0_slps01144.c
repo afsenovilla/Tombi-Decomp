@@ -7,6 +7,7 @@ extern short DRAW_FROZEN; extern volatile short D_800A7C2A;
 #include "player.h"
 extern int func_8002E42C(int, int, V6 *);
 
+/* First conversation with the boss of the factory. */
 void func_801170E0_slps01144(TObj *o)
 {
     V6 v;

@@ -4,6 +4,7 @@
 
 extern TObj *ObjAlloc(void);
 
+/* Creates the effect of the attack of the Real Evil Pig. */
 int spawnRealEvilPigEffect(TObj *o)
 {
     TObj *p = ObjAlloc();

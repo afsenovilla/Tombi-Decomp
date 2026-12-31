@@ -15,6 +15,7 @@ extern short COS_TABLE[];
     (o)->d88 = 0; \
     (o)->w74 = 0;
 
+/* The spring vine makes a short bounce. */
 void springVineStep3(TObj *o)
 {
     switch (o->state) {

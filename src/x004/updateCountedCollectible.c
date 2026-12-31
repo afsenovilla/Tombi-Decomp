@@ -8,11 +8,11 @@
 extern int DAT_1f8002d4[];
 extern void *D_80134D0C[];
 extern unsigned char D_80131168[];
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void cullObjectPerspective(TObj *);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void spawnPoolType05Ring(TObj *, short, short, short);
-extern unsigned int FUN_8001f9e0(void);
+extern unsigned int FUN_8001f9e0(void); /* Rand */
 extern void freeObjectLayer2(TObj *);
 
 #define SPARKLE(o)                                                         \
@@ -39,6 +39,7 @@ extern void freeObjectLayer2(TObj *);
         break;                                                             \
     }
 
+/* Tests the flag of one collectible. */
 static __inline__ int bit(int n)
 {
     int q = n / 8;
@@ -47,6 +48,7 @@ static __inline__ int bit(int n)
     return ((unsigned char*)&GCD.bcefc)[q] & (1 << r);
 }
 
+/* Checks if this is the special collectible and it is not taken yet. */
 static __inline__ int is16(TObj *o)
 {
     if (o->subtype == 0x16)
@@ -54,6 +56,7 @@ static __inline__ int is16(TObj *o)
     return 0;
 }
 
+/* Handler of a counted collectible of the mansion: waits, is picked up, shines and is counted. */
 void updateCountedCollectible(TObj *o)
 {
     int n, m, k;

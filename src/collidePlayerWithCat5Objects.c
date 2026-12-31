@@ -13,6 +13,8 @@ typedef struct {
 extern short LIST_COUNTER;
 extern unsigned short CAT5_OBJECT_COUNT;
 extern TO **CAT5_OBJECT_LIST;
+
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TO *a, TO *b)
 {
     if ((unsigned short)(a->h44->s2 - b->h44->s2 + 0x2d) >= 0x5b)
@@ -23,6 +25,8 @@ static __inline__ short hit(TO *a, TO *b)
         return 0;
     return 1;
 }
+
+/* Handles the contact with one object. */
 static __inline__ void one(TO *a, TO *b)
 {
     if (hit(a, b)) {
@@ -33,6 +37,8 @@ static __inline__ void one(TO *a, TO *b)
         b->t6 = 0;
     }
 }
+
+/* Tests the player against every category 5 object. No caller found. */
 void func_80052BA8(TO *o)
 {
     TO **pp;
@@ -56,6 +62,8 @@ extern short LIST_COUNTER;
 extern unsigned short CAT5_OBJECT_COUNT;
 extern unsigned char **CAT5_OBJECT_LIST;
 extern void collidePlayerWithCat5Object(TObj *o, unsigned char *p);
+
+/* Tests the player against every category 5 object. No caller found. */
 void collidePlayerWithCat5Objects(TObj *o)
 {
     unsigned char **pp;

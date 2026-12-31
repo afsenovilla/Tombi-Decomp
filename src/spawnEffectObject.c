@@ -1,6 +1,6 @@
 // FUNC 80030b9c 268 MAIN0
 // MATCHING 80030b9c 268
-// Portado de psx_tomba (effect.c, spawnEffectObject); licencia MIT del proyecto original.
+// Ported from psx_tomba (effect.c, spawnEffectObject); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -11,6 +11,7 @@ extern u8 D_8009BCA6;
 
 void func_800346A8(u8* self);
 
+/* Spawns a type 0x20 effect at a position, facing the player's way, with a message for some subtypes. */
 void spawnEffectObject(s16 arg0, s32 arg1, s32 arg2, s32 arg3)
 {
     ObjectPosView* temp_v0;

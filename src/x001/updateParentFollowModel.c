@@ -23,6 +23,7 @@ extern void func_80026B7C(int, P40 *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer8(TObj *);
 
+/* Handler of a model that moves with its parent object, with its own copy of the drawing data. */
 void func_8013029C(TObj *o)
 {
     TObj *p;
@@ -127,6 +128,7 @@ extern void copyModelPrimGroups(int, P40 *);
 extern int FUN_800202b4(TObj *);
 extern void freeObjectLayer8(TObj *);
 
+/* Handler of a model that moves with its parent object, with its own copy of the drawing data. */
 void updateParentFollowModel(TObj *o)
 {
     TObj *p;

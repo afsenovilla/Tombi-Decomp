@@ -23,6 +23,7 @@ extern unsigned char DAT_8009c942b[];
 extern unsigned char DAT_8009c93fb[];
 extern unsigned char SLOPE_TILT_TABLE[];
 
+/* Event step of the player: falls from above into the room and lands. */
 void playerEventStepDropIn(TObj *o)
 {
     TObj *p;

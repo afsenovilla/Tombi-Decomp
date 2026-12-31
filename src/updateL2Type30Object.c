@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Handler of layer 2 type 0x30: runs the handler of the overhead-view overlay for the current area. */
 void updateL2Type30Object(void)
 {
     switch (GAME.selectedArea) {

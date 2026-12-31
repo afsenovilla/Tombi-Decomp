@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: returns the field +0x6A of an object. */
 void scriptOpGetObjField6A(void)
 {
     ScriptContext* p = SCRIPT_CTX;

@@ -3,6 +3,8 @@
 typedef struct O { char p0[3]; unsigned char t; char p1[2]; unsigned char s; char p2[0x94 - 7]; struct O *next; } O;
 extern void area4Type07StepC(O *);
 extern void copyParentB8cToD8c(O *);
+
+/* Makes the hanging chain swing and copies the angle to its other parts. */
 void area4Type07StepCChain(O *o)
 {
     int i;

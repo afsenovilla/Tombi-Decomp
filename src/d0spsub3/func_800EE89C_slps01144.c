@@ -13,6 +13,7 @@ extern short D_800FF560, D_800FF564, D_800FF566, D_800FF568, D_800FF56A, D_800FF
 extern short D_800A6190[][4];
 extern Bank *WFM3_DATA[];
 
+/* Opens the box that explains an item or an event. */
 unsigned char *func_800EE89C(int kind, int add, int bank)
 {
     int i;

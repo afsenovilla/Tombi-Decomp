@@ -5,6 +5,7 @@
 /* _padLoadActInfo (US psx_tomba libpad/padcmd.c): same source, built with GNU as (the jal/branch delay slots are filled by the assembler, not by cc1). */
 #include "padlocal.h"
 
+/* Psy-Q libpad: starts reading the controller's actuator tables into a buffer. */
 int _padLoadActInfo(padPort *obj, unsigned char *buffer) {
     int cursor;
     int result;

@@ -9,6 +9,7 @@ extern void func_800EDA04(TObj *);
 extern void func_80020554(TObj *);
 extern void func_800205A8(TObj *);
 
+/* Forced step of the player: is held still. */
 void func_80103580(TObj *o)
 {
     switch (o->state) {

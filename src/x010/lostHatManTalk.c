@@ -13,19 +13,21 @@ extern unsigned char GVARS_USE_ITEM_PENDING;
 extern unsigned char D_8009CDF2a[];
 extern unsigned char D_8009D143;
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_80026e0c(int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern void AnimJump(TObj *, int);
 
 #define NEXT(o) (*(short *)((char *)(o) + 0xc2))
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimJump(o, 0);
 }
 
+/* Conversation with the man from the Watch Tower whose hat a monkey took, who gets it back later. */
 void lostHatManTalk(TObj *o)
 {
     V6 v;

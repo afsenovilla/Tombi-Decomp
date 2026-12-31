@@ -8,6 +8,7 @@ extern unsigned char D_8009A7EB;
 extern short FUN_80040278(TObj *, int, int);
 extern void FUN_800202b4(TObj *);
 
+/* Treasure chest: rests on the ground, tilted by the slope. */
 void treasureChestSettleOnGround(TObj *o)
 {
     short yy;

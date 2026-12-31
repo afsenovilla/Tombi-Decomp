@@ -16,6 +16,7 @@ extern void func_80023914(int a, int b, int c, int d, int e);
 extern void drawUiSprite(short x, short y, short c);
 extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws the loading screen's turning sprite over a chequered background. */
 void drawLoadingSprites(int c, short s)
 {
     int i, j;

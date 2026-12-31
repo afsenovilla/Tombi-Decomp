@@ -10,6 +10,7 @@
 typedef struct { TObj o; char p[0xd4 - 0xc0]; TObj *e4; } TObjX;
 extern short playerPushOutOfObjectBox(TObjX *o, TObj *p);
 
+/* Pushes the player out of an object; when they land on it biting, the object becomes the one they hold. */
 void tryAttachObjectOnOverlap(TObjX *o, TObj *p)
 {
     short r = playerPushOutOfObjectBox(o, p);
@@ -33,6 +34,7 @@ void tryAttachObjectOnOverlap(TObjX *o, TObj *p)
 typedef struct { TObj o; char p[0xd0 - 0xc0]; TObj *e4; } TObjX;
 extern short playerPushOutOfObjectBox(TObjX *o, TObj *p);
 
+/* Pushes the player out of an object; when they land on it biting, the object becomes the one they hold. */
 void tryAttachObjectOnOverlap(TObjX *o, TObj *p)
 {
     short r = playerPushOutOfObjectBox(o, p);
@@ -56,6 +58,7 @@ void tryAttachObjectOnOverlap(TObjX *o, TObj *p)
 typedef struct { TObj o; char p[0xd8 - 0xc0]; TObj *e4; } TObjX;
 extern short playerPushOutOfObjectBox(TObjX *o, TObj *p);
 
+/* Pushes the player out of an object; when they land on it biting, the object becomes the one they hold. */
 void tryAttachObjectOnOverlap(TObjX *o, TObj *p)
 {
     short r = playerPushOutOfObjectBox(o, p);
@@ -78,6 +81,7 @@ void tryAttachObjectOnOverlap(TObjX *o, TObj *p)
 typedef struct { TObj o; char p[0xe4 - 0xc0]; TObj *e4; } TObjX;
 extern short playerPushOutOfObjectBox(TObjX *o, TObj *p);
 
+/* Pushes the player out of an object; when they land on it biting, the object becomes the one they hold. */
 void tryAttachObjectOnOverlap(TObjX *o, TObj *p)
 {
     short r = playerPushOutOfObjectBox(o, p);

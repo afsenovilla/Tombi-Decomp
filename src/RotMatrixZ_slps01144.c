@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libgte: rotates a matrix around the Z axis. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotMatrixZ\n.type RotMatrixZ,@function\nRotMatrixZ:\n"
 "	addu	$15,$4,$0\n"

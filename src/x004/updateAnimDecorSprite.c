@@ -7,6 +7,7 @@ extern int AnimAdvance(TObj *);
 extern void ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of an animated decoration. */
 void updateAnimDecorSprite(TObj *o)
 {
     switch (o->b04) {

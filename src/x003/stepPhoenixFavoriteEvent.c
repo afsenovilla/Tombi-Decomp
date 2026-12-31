@@ -6,6 +6,7 @@
 
 extern void setEventComplete(int, int);
 
+/* Runs event 0xAB and completes it when its count reaches 5. */
 void stepPhoenixFavoriteEvent(TObj *o)
 {
     switch (o->step) {

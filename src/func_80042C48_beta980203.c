@@ -7,6 +7,7 @@ extern short D_1F80027E, COLLISION_HIT_TOP;
 extern unsigned short COLLISION_HIT_FLAGS;
 #define COLLISION_SEG_PTR D_1F800278
 #define COLLISION_HIT_HEIGHT D_1F80027E
+/* Checks if a point is inside a wall of the collision segments, and notes the side. */
 int func_80042C48_beta980203(S *o, int x, unsigned short y)
 {
     char pad;

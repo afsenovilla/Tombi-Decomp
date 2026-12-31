@@ -15,6 +15,7 @@ extern void setEventComplete(int, int);
 extern void printInfoMessage(int, int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of the fish food after it is used: floats in the water and completes its event. */
 void updateMightyFishFood(TObj *o)
 {
     switch (o->b04) {

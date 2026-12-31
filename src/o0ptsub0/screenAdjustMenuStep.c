@@ -15,6 +15,7 @@ extern void playSFXAndSetNote(int a, int b);
 extern void updateSound(void);
 extern void screenAdjustMenuDraw(int dir);
 
+/* Step of the screen position screen: moves the picture with the pad, or puts the old position back. */
 int screenAdjustMenuStep(void)
 {
     int dir;

@@ -1,6 +1,8 @@
 // FUNC 80117e14 532 X013
 // MATCHING 80117e14 532
 extern void drawStatsDigit(int, short, short);
+
+/* Draws the play time of the ending statistics. */
 void drawStatsPlayTime(int n, int m, short x, short y)
 {
     int h, t, o, d, q;

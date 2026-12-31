@@ -1,5 +1,6 @@
 // VERSION SLPS_01144 x03 80132FE8 12
 #if defined(VERSION_SLPS_01144)
+/* Marks the object for removal. */
 void func_80132FE8_slps01144(unsigned char *p)
 {
     p[4] = 3;

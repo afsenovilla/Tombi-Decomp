@@ -2,6 +2,7 @@
 // MATCHING 80064034 40
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: applies the local light colour and depth cueing to a colour. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl DpqColorLight\n.type DpqColorLight,@function\nDpqColorLight:\n"
 "	lwc2	$9,0($4)\n"

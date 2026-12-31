@@ -1,9 +1,10 @@
 // FUNC 80113b6c 340 X010
 // MATCHING 80113b6c 340
 #include "TOBJ.H"
-extern void FUN_8001fec0(TObj *);
-extern short FUN_80040278(TObj *, int, int);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 
+/* Actor of a scene script: jumps and lands. */
 void scriptActorJump(TObj *o)
 {
     switch (o->state) {

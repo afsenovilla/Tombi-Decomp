@@ -8,6 +8,7 @@ typedef struct {
 } GameFlags;
 extern GameFlags GAME;
 
+/* Tests a bit of the current area's flags. */
 int func_800219F0(int n)
 {
     int q = n / 32;

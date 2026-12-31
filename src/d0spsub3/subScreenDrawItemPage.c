@@ -27,6 +27,7 @@ extern void subScreenDrawItemNames(Menu *m);
 extern void subScreenDrawPageNumber(Menu *m, int n);
 extern void subScreenDrawSprite(int n);
 
+/* Draws the item page: tabs, item grid, names, page number and options. */
 void subScreenDrawItemPage(void)
 {
     Menu *m = &MENU_STATE;

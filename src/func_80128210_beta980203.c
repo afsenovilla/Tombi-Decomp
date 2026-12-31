@@ -5,6 +5,7 @@
 #include "TOBJ.H"
 
 
+/* Marks the switch or mechanism of the area that the player is touching. */
 void areaMechanismsPlayerCollision(TObj *o, TObj *e)
 {
     if (e->subtype != 1) return;

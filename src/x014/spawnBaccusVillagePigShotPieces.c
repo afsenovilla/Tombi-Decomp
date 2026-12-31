@@ -7,6 +7,7 @@ typedef struct { short a, b; } AB;
 extern AB D_801265B0[];
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the three pieces of the broken shot of the Evil Pig of Baccus Village. */
 void spawnBaccusVillagePigShotPieces(TObj *o, int k)
 {
     TObj *n;

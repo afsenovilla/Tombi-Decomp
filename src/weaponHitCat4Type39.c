@@ -7,8 +7,9 @@
 extern unsigned short LIST_COUNTER;
 extern int weaponOnHitGetResult(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
 {
     if ((unsigned short)(U16(a->d, 2) - U16(b->d, 2) + 0x2d) >= 0x5b)
@@ -20,6 +21,7 @@ static __inline__ short hit(TObj *a, TObj *b)
     return 1;
 }
 
+/* Handles a weapon hitting an object of category 4 type 0x39: result by weapon, impact effect and sound. */
 void weaponHitCat4Type39(TObj *a, TObj *b)
 {
     int r;

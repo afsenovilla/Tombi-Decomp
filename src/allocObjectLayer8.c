@@ -4,6 +4,8 @@ typedef struct Q { char pad[0x40]; char *a; char *b; } Q;
 extern short FREE_OBJECT_COUNT_LAYER8;
 extern Q **FREE_OBJECTS_LAYER8;
 extern unsigned short SPAWN_AXIS_SWAP;
+
+/* Takes an object from the layer 8 pool. Returns 0 when it is empty. */
 Q *allocObjectLayer8(void)
 {
     Q *q; short n = FREE_OBJECT_COUNT_LAYER8;

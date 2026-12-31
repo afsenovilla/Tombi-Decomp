@@ -5,6 +5,7 @@
 extern void bigKeyPaintingCheckPiece(TObj *);
 extern void paintingBigKeyReward(TObj *);
 
+/* Runs the painting with the five pieces: placing them and giving the big key. */
 void stepBigKeyPainting(TObj *o)
 {
     short i;

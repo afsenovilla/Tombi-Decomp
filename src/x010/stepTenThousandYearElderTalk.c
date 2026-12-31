@@ -8,6 +8,7 @@ extern void tenThousandYearElderBeadsTalk(TObj *);
 extern void powerFishCollectorTalk(TObj *);
 extern int AnimAdvance(TObj *);
 
+/* Runs the conversations of the 10000 Year Old Man. */
 void stepTenThousandYearElderTalk(TObj *o)
 {
     switch (o->step) {

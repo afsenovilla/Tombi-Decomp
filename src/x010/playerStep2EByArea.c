@@ -5,6 +5,7 @@ extern unsigned short GAME;
 extern void FUN_80122f54(void);
 extern void playerStepRideTurningPlank(void);
 
+/* Step 0x2E of the player: runs the function of area 1 or 10. */
 void playerStep2EByArea(void)
 {
     switch (GAME) {

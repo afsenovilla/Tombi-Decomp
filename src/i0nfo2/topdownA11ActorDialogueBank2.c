@@ -3,10 +3,11 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern unsigned char D_8009CDF3[];
 extern unsigned char D_8009CFA9;
 
+/* Opens a message of a character of Lumberjack Town by the state of its events. No caller found. */
 int topdownA11ActorDialogueBank2(TObj *o)
 {
     Pos6 p;

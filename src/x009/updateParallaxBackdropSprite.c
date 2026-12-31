@@ -9,9 +9,10 @@ extern char D_8012E694[];
 static void *D_8012E03C[4] = {
     D_8012E67C, D_8012E684, D_8012E68C, D_8012E694,
 };
-extern void FUN_80018da4(TObj *);
+extern void FUN_80018da4(TObj *); /* ObjListPush_1F80022C */
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of a background sprite that moves slower than the camera, by its depth. */
 void updateParallaxBackdropSprite(TObj *o)
 {
     unsigned short v;

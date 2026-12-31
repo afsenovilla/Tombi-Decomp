@@ -9,6 +9,7 @@ extern char PLAYER_CROUCH_WALK_ANIM[];
 extern void AnimLoadDuration(TObj *);
 extern void AnimJump(TObj *, int);
 
+/* Chooses the next ground animation when the speed changes (stand, walk, jog, run). */
 void playerGroundAnimTransition(TObj *o, unsigned short k)
 {
     int r = 0;

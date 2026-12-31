@@ -9,6 +9,7 @@
 extern short D_1F8002A6;
 extern TObj *D_800E2450;
 
+/* Makes the player grab the edge of a category 4 type 6 object if their hands reach it. */
 void func_80082194_pcpx96084(TObj *o, TObj *p)
 {
     if (p->b0c == 0 && p->subtype != 2

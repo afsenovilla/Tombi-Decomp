@@ -14,6 +14,7 @@ extern void gameOverSetupLighting(void);
 extern void gameOverLetterStep(TObj *o, int hold);
 extern void gameOverDrawLetters(void);
 
+/* Task of the ending version of the letters screen: the letters stay until the time is nearly up. */
 void gameEndScreenTask(void)
 {
     short i;

@@ -16,6 +16,7 @@ extern int SCRIPT_OBJECTS[64];
 extern char D_80013650[];
 extern int printf(char *, ...);
 
+/* Script opcode: opens another scene script file and restarts the context with it. */
 void scriptLoadHeader(void)
 {
     G *g = SCRIPT_CTX;

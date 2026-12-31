@@ -15,6 +15,7 @@ typedef struct {
 extern TILE *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 
+/* Draws the green cursor behind a choice. */
 void memCardDrawCursorTile(short x, short y)
 {
     TILE *p;

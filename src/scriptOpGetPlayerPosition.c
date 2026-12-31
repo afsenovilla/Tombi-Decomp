@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: returns the player's position. */
 void scriptOpGetPlayerPosition(void)
 {
     *(s32*)((u8*)SCRIPT_CTX + 0x1190) = PLAYER_H[1];

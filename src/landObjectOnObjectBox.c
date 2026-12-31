@@ -3,6 +3,7 @@
 #define U(p, o) (*(unsigned short *)((p) + (o)))
 #define S(p, o) (*(short *)((p) + (o)))
 
+/* Lands object a on top of b, or pushes it below. Returns 1 or 3, or 0 for no contact. No caller found. */
 int landObjectOnObjectBox(unsigned char *a, unsigned char *b)
 {
     int dy;

@@ -5,6 +5,8 @@
 // AS gnu
 #include "padlocal.h"
 
+/* Psy-Q libpad: sets up the library for controllers plugged straight into the console, and installs the
+ * port callbacks. */
 int PadInitDirect(u8 *output0, u8 *output1) {
     u8 *savedOutput0 = output0;
     u8 *savedOutput1 = output1;

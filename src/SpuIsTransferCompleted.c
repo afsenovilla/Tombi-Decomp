@@ -1,10 +1,11 @@
 // FUNC 80077318 168 MAIN0
 // MATCHING 80077318 168
-// Portado de psx_tomba (psyq/libspu/s_itc.c, SpuIsTransferCompleted); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_itc.c, SpuIsTransferCompleted); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
 
+/* Psy-Q libspu: tells whether a transfer to sound memory has ended. */
 s32 SpuIsTransferCompleted(s32 arg0) {
     s32 in_transfer;
 

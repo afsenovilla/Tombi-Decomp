@@ -1,6 +1,6 @@
 // FUNC 80063ef0 20 MAIN0
 // MATCHING 80063ef0 20
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetIR123); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetIR123); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -51,6 +51,7 @@ void SetVertexTri(SVECTOR* r0, SVECTOR* r1, SVECTOR* r2);
 
 void SetRGBfifo(int r0, int r1, int r2);
 
+/* Psy-Q libgte: sets the IR1, IR2 and IR3 registers. */
 void SetIR123(int r0, int r1, int r2)
 {
     gte_ldsv_(r0,r1,r2);

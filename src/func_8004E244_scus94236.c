@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/render/sprite.c, func_8004E244); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/render/sprite.c, func_8004E244); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -11,6 +11,7 @@
 typedef struct { s16 tpage; s16 x; s16 y; u8 u; u8 v; s16 w; s16 h; s16 cx; s16 cy; s16 semi; } SprPart;
 extern SprPart *D_8007EBEC[];
 
+/* Draws the sprites of an object from its list of parts, at fixed places of the screen. */
 void func_8004E244_scus94236(GameObject *obj)
 {
     SprPart *e = D_8007EBEC[obj->id];

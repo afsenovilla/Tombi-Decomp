@@ -1,7 +1,7 @@
 // VERSION BETA_980203 beta980203 800168A4 388
 // HEADERS.BETA_980203 tomba26
 #if defined(VERSION_BETA_980203)
-// Beta version: screen rectangle (0, 8, 256, 224) set at once. // Portado de psx_tomba (main/main.c, initDisplay); licencia MIT del proyecto original.
+// Beta version: screen rectangle (0, 8, 256, 224) set at once. // Ported from psx_tomba (main/main.c, initDisplay); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -10,6 +10,8 @@
 #include "psyq/libcd.h"
 extern u_long _ramsize;
 extern u_long _stacksize;
+
+/* Sets up both frame buffers with a background colour. */
 void initDisplay(u_char r0, u_char g0, u_char b0)
 {
     DISPENV* dispenv1;

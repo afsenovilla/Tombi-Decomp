@@ -7,6 +7,7 @@
 extern short probeCollisionAtDepthA(TObj *, short, short);
 extern short FUN_80040278(TObj *, short, short);
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -20,6 +21,7 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* Checks if the winged pig hits the ceiling, the ground or the limits of its area. */
 int func_8012C6F0(TObj *o)
 {
     switch (o->velX & 7) {
@@ -45,6 +47,7 @@ int func_8012C6F0(TObj *o)
 extern short probeCollisionAtDepthA(TObj *, short, short);
 extern short FUN_80040278(TObj *, short, short);
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -58,6 +61,7 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* Checks if the winged pig hits the ceiling, the ground or the limits of its area. */
 int wingedForkPigCheckCollide(TObj *o)
 {
     switch (o->velX & 7) {

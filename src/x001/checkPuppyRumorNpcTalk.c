@@ -10,6 +10,7 @@ extern unsigned short JOYPAD_STATE;
 extern unsigned short BUTTON_MASK_A;
 extern unsigned char D_800A60F8;
 
+/* Checks if the player talks to the character who tells about the puppies. */
 int checkPuppyRumorNpcTalk(TObj *o)
 {
     int r = 0;

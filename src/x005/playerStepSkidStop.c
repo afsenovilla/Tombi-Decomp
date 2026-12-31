@@ -22,6 +22,8 @@ void playerCheckGroundAndFall(TObj *o);
 void ObjAddVelY7E(TObj *o);
 short ObjTileCollide(TObj *, int, int);
 void playerTryAttack(TObj *o, int);
+
+/* Step 0x13 of the player: skids to a stop. */
 void playerStepSkidStop(TObj *o)
 {
     G *g;
@@ -111,6 +113,8 @@ void playerCheckGroundAndFall(TObj *o);
 void ObjAddVelY7E(TObj *o);
 short ObjTileCollide(TObj *, int, int);
 void playerTryAttack(TObj *o, int);
+
+/* Step 0x13 of the player: skids to a stop. */
 void playerStepSkidStop(TObj *o)
 {
     G *g;

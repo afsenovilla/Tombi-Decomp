@@ -2,11 +2,12 @@
 // MATCHING 800f9548 316
 #include "TOBJ.H"
 typedef struct G { char p0[2]; short w2; char p1[4]; unsigned char b8; char p2[5]; short we; } G;
-extern unsigned char *DAT_8009c330;
+extern unsigned char *DAT_8009c330; /* PLAYER_EXT */
 extern G *PLAYER_EXT[];
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
+extern int FUN_8001fe3c(int, int); /* MulCosDup */
+extern int FUN_8001fe0c(int, int); /* MulNegSin */
 
+/* Places the player on the circle of a flip around a fixed point, and speeds the turn up. */
 void playerFlipPlaceAndAccelerate(TObj *o, int b, int p)
 {
     int s;

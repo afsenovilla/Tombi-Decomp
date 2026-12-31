@@ -10,6 +10,7 @@ extern void optionsDrawLabelPal2(short x, short y, int i);
 extern void optionsDrawLabelPal(short x, short y, int i, int c);
 extern void screenAdjustDrawNumber(short x, short y, int n);
 
+/* Draws the screen position screen: arrows and current values. */
 void screenAdjustDrawText(int dir)
 {
     SprDef *d;

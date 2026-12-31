@@ -4,6 +4,7 @@
 #include "gv2.h"
 #include "TOBJ.H"
 
+/* Chooses the scene of the Seven Friends event by its progress. */
 void selectSevenFriendsSceneStep(TObj *o)
 {
     unsigned char c = GCD.bce41;

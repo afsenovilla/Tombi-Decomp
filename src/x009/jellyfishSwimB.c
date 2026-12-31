@@ -6,12 +6,12 @@
 extern void *D_8012EE84[], *D_8012EE94[], *D_8012EE80[];
 extern char MOVE_TABLE_2[], D_80077D00[];
 extern short COS_TABLE[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
 #define WALLCHK(o, r)                                                       \
     {                                                                       \
@@ -31,6 +31,7 @@ extern short FUN_80040278(TObj *, short, short);
 
 #define PAR(o) (*(TObj **)&(o)->wa8)
 
+/* The jellyfish swims fast towards the player. */
 void jellyfishSwimB(TObj *o)
 {
     unsigned char t;

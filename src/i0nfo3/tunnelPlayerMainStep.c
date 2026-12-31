@@ -1,7 +1,7 @@
 // FUNC 800ea644 1344 I0NFO3
 // MATCHING 800ea644 1344
 #include "TOBJ.H"
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void tunnelPlayerStatusAnim(TObj *o);
 extern void tunnelPlayerSetMoveAnim(TObj *o);
 extern void tunnelPlayerWalkStep(TObj *o);
@@ -37,6 +37,7 @@ extern TObj PLAYER;
     } \
 }
 
+/* Runs the player in normal play: stand, walk, talk or use an item, and notes the zone they are in. */
 void tunnelPlayerMainStep(TObj *o)
 {
     short i;

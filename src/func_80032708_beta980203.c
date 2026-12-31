@@ -10,6 +10,7 @@ extern void AnimLoadDuration(TObj *);
 extern void func_80030D78_beta980203(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of the trail of a weapon. */
 void func_80032708_beta980203(TObj *o)
 {
     switch (o->b04) {

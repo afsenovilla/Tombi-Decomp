@@ -2,6 +2,7 @@
 // AS.SLPM_80165 gnu
 #if defined(VERSION_SLPM_80165)
 // Demo version: SCUS_94236 C of src/func_8005CEA8_scus94236.c (func_8005CEA8_scus94236, twin score 1.000) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libpad: waits a short time, running from uncached memory. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_8005CEA8_scus94236\n.type func_8005CEA8_scus94236,@function\nfunc_8005CEA8_scus94236:\n"
 "	lui	$8,%hi(func_8005CEA8_scus94236)\n"

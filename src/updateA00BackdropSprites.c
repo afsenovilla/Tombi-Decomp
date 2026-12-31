@@ -16,6 +16,7 @@ extern void *D_8013B2C0;
 extern void *D_8013B2C4a[]; /* array: keeps its load after the field store (case 6 schedules differently from case 5) */
 extern void *D_8013B2C8;
 
+/* Handler of the backdrop sprites of area 0. */
 void updateA00BackdropSprites(TObj *o)
 {
     int x;

@@ -6,6 +6,7 @@ extern void playSFX(int);
 extern void increaseMaxHealth(void);
 extern void addItemToInventory(int, int, int);
 
+/* Script opcode: gives an item, or raises the maximum vitality when the item number is negative. */
 void scriptOpGiveItem(void)
 {
     ScriptCtx *p = SCRIPT_CTX;

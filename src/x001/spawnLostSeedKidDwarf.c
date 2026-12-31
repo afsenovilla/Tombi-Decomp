@@ -6,6 +6,7 @@
 
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the child who looks for flower seeds, while the event is not over. */
 void spawnLostSeedKidDwarf(TObj *o)
 {
     TObj *n;

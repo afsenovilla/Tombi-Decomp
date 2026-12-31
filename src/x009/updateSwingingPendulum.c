@@ -4,14 +4,15 @@
 #include "TOBJ.H"
 extern void *D_8012DB6C[];
 extern void *D_8012DB74[];
-extern short FUN_8005e420(int, int);
-extern int FUN_8001fe0c(int, int);
-extern int FUN_8001fe3c(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_80018838(TObj *);
+extern short FUN_8005e420(int, int); /* GetClut */
+extern int FUN_8001fe0c(int, int); /* MulNegSin */
+extern int FUN_8001fe3c(int, int); /* MulCosDup */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of an object that swings like a pendulum. Its exact kind is not certain. */
 void updateSwingingPendulum(TObj *o)
 {
     TObj *e;

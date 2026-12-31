@@ -8,6 +8,8 @@ extern short AREA_SECTION_COUNTS[];
 extern void spawnObjectFromRecord(E *, int);
 extern int testAreaFlagBit(int);
 
+/* Creates the objects of the current section: its own list and the area's shared list, leaving out what
+ * was already taken. */
 void spawnSectionObjects(void)
 {
     E ***tab = (E ***)AREA_SECTION_SPAWN_LISTS[GAME];

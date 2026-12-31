@@ -22,12 +22,14 @@ extern int showMessageBoxDirect(int, int, void *);
 extern void FUN_8001fe6c(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* Conversation with the character who was singing and tells what a miner found. */
 void func_8012A9BC(TObj *o)
 {
     TObj *p;
@@ -118,12 +120,14 @@ extern int showMessageBoxDirect(int, int, void *);
 extern void FUN_8001fe6c(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* Conversation with the character who was singing and tells what a miner found. */
 void singingMinerRumorTalk(TObj *o)
 {
     TObj *p;

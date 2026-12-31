@@ -8,6 +8,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int Rand(void);
 
+/* Checks if the condition to go on is met. */
 static __inline__ int check(TObj *o)
 {
     short r;
@@ -32,6 +33,7 @@ static __inline__ int check(TObj *o)
     return x;
 }
 
+/* Red bird: looks around and attacks if the player is near. */
 void redBirdStep4(TObj *o)
 {
     switch (o->substep) {

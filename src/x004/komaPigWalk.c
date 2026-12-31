@@ -9,7 +9,7 @@ extern unsigned short *D_80133B98[], *D_80133B9C[];
 extern void ObjSetFacingToPlayer(TObj *);
 extern void applyFrameVelocityXY(TObj *);
 extern void applyAnimVelocityXY(TObj *, unsigned short);
-extern unsigned FUN_8001f9e0(void);
+extern unsigned FUN_8001f9e0(void); /* Rand */
 extern short probeSlopeWallSideAt(TObj *, short, short);
 extern int komaPigCheckLanded(TObj *);
 extern int komaPigCheckWall(TObj *);
@@ -29,6 +29,7 @@ extern int AnimAdvanceWithBox(TObj *);
         o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff; \
     }
 
+/* Checks if the player is near enough. */
 static __inline__ int inRange(TObj *o)
 {
     if ((unsigned short)(o->d->p.whole - *(unsigned short *)0x1F800172 + 45) >= 91) return 0;
@@ -36,6 +37,7 @@ static __inline__ int inRange(TObj *o)
     return (unsigned short)(o->h->p.whole - *(unsigned short *)0x1F80016A + 128) < 257;
 }
 
+/* The Koma pig walks towards the player. */
 void komaPigWalk(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

@@ -24,6 +24,7 @@ extern short *PLAYER_H;
 extern short *PLAYER_D;
 extern short PLAYER_Y;
 
+/* Type 0x4E effect, first variant: lasts 180 frames around the player, fading in and out, with vibration. */
 void func_80030440(TObj *o)
 {
     unsigned char b;
@@ -110,6 +111,7 @@ extern short *PLAYER_H;
 extern short *PLAYER_D;
 extern short PLAYER_Y;
 
+/* Type 0x4E effect, first variant: lasts 180 frames around the player, fading in and out, with vibration. */
 void playerEffect4EStepA(TObj *o)
 {
     unsigned char b;

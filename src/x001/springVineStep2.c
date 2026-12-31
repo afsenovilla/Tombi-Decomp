@@ -5,8 +5,9 @@
 
 extern short NEG_SIN_TABLE[];
 extern short COS_TABLE[];
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* The spring vine swings after something hits it. */
 void springVineStep2(TObj *o)
 {
     int s;

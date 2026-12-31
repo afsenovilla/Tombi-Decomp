@@ -10,6 +10,7 @@ extern int FUN_8003facc(char *);
 #define I32(p, o) (*(int *)((p) + (o)))
 #define S16(p, o) (*(short *)((p) + (o)))
 
+/* Climbs up or down the rope with Up and Down. */
 void FUN_800fb0c0(char *o)
 {
     P *q;
@@ -52,6 +53,7 @@ extern int FUN_8003facc(char *);
 #define I32(p, o) (*(int *)((p) + (o)))
 #define S16(p, o) (*(short *)((p) + (o)))
 
+/* Climbs up or down the rope with Up and Down. */
 void playerRopeAdjustLength(char *o)
 {
     P *q;

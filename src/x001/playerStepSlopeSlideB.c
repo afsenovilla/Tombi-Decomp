@@ -23,6 +23,7 @@ extern void setObjectSpeedPolar2(TObj *, int, int);
 extern void ObjApplyVelocity(TObj *);
 extern void playerSetSlopeTilt(TObj *, short);
 
+/* Player step: slides down a slope at a limited speed, until the slope ends or the jump button is pressed. */
 void func_80122404(TObj *o)
 {
     switch (o->state) {
@@ -136,6 +137,7 @@ extern void setObjectSpeedPolar2(TObj *, int, int);
 extern void ObjApplyVelocity(TObj *);
 extern void playerSetSlopeTilt(TObj *, short);
 
+/* Player step: slides down a slope at a limited speed, until the slope ends or the jump button is pressed. */
 void playerStepSlopeSlideB(TObj *o)
 {
     switch (o->state) {

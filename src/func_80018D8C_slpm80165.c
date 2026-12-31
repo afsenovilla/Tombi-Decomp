@@ -11,6 +11,7 @@ extern void func_80015A98(int, int, int);
 extern void func_8001FEDC(int);
 extern void func_800E7920(void), func_800E7928(void);
 
+/* Main task of the opening: boot logo, intro movie, title screen and options, one state per frame. */
 void func_80018D8C(unsigned int *flag)
 {
     switch (D_1F8001D4->w4a) {

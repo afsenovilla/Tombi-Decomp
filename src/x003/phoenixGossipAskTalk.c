@@ -14,12 +14,14 @@ extern int showMessageBoxDirect(int, int, void *);
 extern void FUN_8001fe6c(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* Conversation with a character who asks if the player wants to see the Phoenix. */
 void phoenixGossipAskTalk(TObj *o)
 {
     TObj *p;
@@ -76,12 +78,14 @@ extern int showMessageBoxDirect(int, int, void *);
 extern void FUN_8001fe6c(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* Conversation with a character who asks if the player wants to see the Phoenix. */
 void phoenixGossipAskTalk(TObj *o)
 {
     TObj *p;

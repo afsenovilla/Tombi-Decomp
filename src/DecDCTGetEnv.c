@@ -1,6 +1,6 @@
 // FUNC 8005d5c8 140 MAIN0
 // MATCHING 8005d5c8 140
-// Portado de psx_tomba (psyq/libpress/libpress.c, DecDCTGetEnv); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, DecDCTGetEnv); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -40,6 +40,7 @@ int MDEC_out_sync(void);
 
 void DecDCTReset(int mode);
 
+/* Psy-Q libpress: reads the tables of the movie decoder. */
 DECDCTENV* DecDCTGetEnv(DECDCTENV* env) {
     int i;
     u32 *dst, *src;

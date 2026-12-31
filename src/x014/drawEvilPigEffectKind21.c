@@ -34,6 +34,7 @@ extern void AddPrim(void *, void *);
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws an effect of the Evil Pigs made of a quad. */
 void drawEvilPigEffectKind21(TObj *o)
 {
     char *vb4;
@@ -130,6 +131,7 @@ extern void AddPrim(void *, void *);
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws an effect of the Evil Pigs made of a quad. */
 void drawEvilPigEffectKind21(TObj *o)
 {
     int m;

@@ -1,7 +1,7 @@
 // FUNC 8001eb84 36 MAIN0
 // HEADERS tomba24
 // MATCHING 8001eb84 36
-// Portado de psx_tomba (main/audio/sound.c, startAreaBgmWithReverb); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/audio/sound.c, startAreaBgmWithReverb); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -41,6 +41,7 @@ void updateSound(void);
 
 s32 keyOnQueuedSfx(s32 cmd);
 
+/* Gets the place of a sound effect in its bank. */
 static inline s32 getSfxVabOffset(u16 arg0)
 {
     u8 a = D_800778E4[arg0 * 2];
@@ -49,6 +50,7 @@ static inline s32 getSfxVabOffset(u16 arg0)
     return SFX_BANKS[a] + b * sizeof(SfxDef);
 }
 
+/* Turns off the voice of a sound effect. */
 static inline s16 keyOffSfxVoice(s16 voice)
 {
     u16 i = voice;
@@ -88,11 +90,13 @@ void keyOffActiveSfxVoices(void);
 
 void startAreaBgm(void);
 
+/* Opens and starts the music of the current area with a reverb depth. */
 void startAreaBgmWithReverb(s16 reverbDepth)
 {
     openAreaBgm(reverbDepth);
 }
 
+/* Changes the volume of the music by the area. */
 static inline s32 adjustAreaBgmVolume(s32 id)
 {
     switch (GAME.selectedArea) {

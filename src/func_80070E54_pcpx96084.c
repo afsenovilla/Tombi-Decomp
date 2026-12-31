@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern void func_8003357C(short x, int k, short y, int z);
 
+/* Breaks the object when it goes past a point, and leaves two others in its place. */
 void func_80070E54_pcpx96084(unsigned char *o)
 {
     if (*(short *)(*(char **)(o + 0x40) + 2) > 2370) {

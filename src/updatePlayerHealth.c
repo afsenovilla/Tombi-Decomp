@@ -10,6 +10,7 @@ extern P *PLAYER_EXT;
 extern void stopBgm(int);
 extern void playJingle(int);
 
+/* Copies the player's vitality to the save data, and starts the game over when it reaches 0. */
 void updatePlayerHealth(TObj *o)
 {
     char pad;
@@ -34,6 +35,7 @@ extern P *PLAYER_EXT;
 extern void stopBgm(int);
 extern void playJingle(int);
 
+/* Copies the player's vitality to the save data, and starts the game over when it reaches 0. */
 void updatePlayerHealth(TObj *o)
 {
     char pad;

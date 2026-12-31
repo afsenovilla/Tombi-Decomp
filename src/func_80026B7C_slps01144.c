@@ -3,6 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 typedef struct { char c[8]; } B8;
 
+/* Unpacks the polygon lists of a model from their compact form to the form that the drawing code uses. */
 void func_80026B7C_slps01144(char *p, char *q)
 {
     int n;

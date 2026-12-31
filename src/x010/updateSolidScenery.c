@@ -5,6 +5,7 @@
 extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a solid piece of scenery, by its kind. */
 void updateSolidScenery(TObj *o)
 {
     switch (o->b04) {

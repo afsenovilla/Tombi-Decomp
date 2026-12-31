@@ -11,6 +11,7 @@ extern void *D_8013F1BC;
 extern TObj *allocObjectLayer2(void);
 extern void insertionSortU32(int, TObj **);
 
+/* Sets up a crawler made of segments: creates the other segments and links them. */
 void initSegmentedCrawler(TObj *o)
 {
     TObj *list[6];

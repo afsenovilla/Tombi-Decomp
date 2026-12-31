@@ -7,6 +7,7 @@ extern void ObjListPush_1F800224(TObj *);
 extern void ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a tall invisible wall. */
 void func_80031DF8(TObj *o)
 {
     switch (o->b04) {

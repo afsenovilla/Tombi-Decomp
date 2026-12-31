@@ -2,6 +2,8 @@
 // MATCHING 8011e4ec 168
 #include "raw7.h"
 extern char *allocObjectLayer5();
+
+/* Creates an item that belongs to another object of area 4. */
 void a04SpawnL5Type7Child(char *p, char *q, int c)
 {
     char *o = allocObjectLayer5();

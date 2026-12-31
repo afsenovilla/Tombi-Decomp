@@ -26,6 +26,7 @@ extern unsigned int func_80029890(O *);
 extern int func_80115A14_slps01144(O *);
 extern void func_800217A0(void);
 
+/* Camera controller of an area: follows the player and changes the plane. */
 void func_80115BE4_slps01144(O *o)
 {
     if (D_8009E4E0) {

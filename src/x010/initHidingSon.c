@@ -14,6 +14,7 @@ extern int SPR_DATA[];
 
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the son who plays hide-and-seek. */
 void initHidingSon(TObj *o)
 {
     o->box0 = HIDING_SON_DEFS[o->subtype].b0;

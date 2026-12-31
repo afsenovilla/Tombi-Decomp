@@ -20,6 +20,7 @@ extern void bitingPlantStep3(TObj *);
 extern void bitingPlantEatBait(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Checks if two objects are near each other. */
 static __inline__ int nearObj(TObj *o, TObj *p)
 {
     if (p == 0) return 0;
@@ -28,6 +29,7 @@ static __inline__ int nearObj(TObj *o, TObj *p)
     return (unsigned short)(o->h->p.whole - p->h->p.whole + 16) < 33;
 }
 
+/* Checks if the object is near the player or the camera. */
 static __inline__ int nearCam(TObj *o)
 {
     short dv;
@@ -37,6 +39,7 @@ static __inline__ int nearCam(TObj *o)
     return (unsigned short)(o->h->p.whole - *(unsigned short *)0x1F80016A + 16) < 33;
 }
 
+/* Handler of the biting plant of area 0, made of three parts. */
 void updateA00BitingPlant(TObj *o)
 {
     Pos8012ED60 s;

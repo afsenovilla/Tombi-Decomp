@@ -10,6 +10,7 @@ typedef struct { char pad[8]; unsigned char b8; } P;
 extern P *PLAYER_EXT;
 extern void func_8001E3D8(int);
 
+/* Copies the player's vitality to the save data, and starts the game over when it reaches 0. */
 void updatePlayerHealth(TObj *o)
 {
     if (*(unsigned char *)0x1F8001A4 == 0 && o->w98 > 0) {

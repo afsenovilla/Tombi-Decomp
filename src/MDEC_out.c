@@ -1,6 +1,6 @@
 // FUNC 8005d9e8 144 MAIN0
 // MATCHING 8005d9e8 144
-// Portado de psx_tomba (psyq/libpress/libpress.c, MDEC_out); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, MDEC_out); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -62,6 +62,7 @@ void MDEC_reset(int mode);
 
 void MDEC_in(u_long* buf, int size);
 
+/* Psy-Q libpress: starts the transfer from the movie decoder. */
 void MDEC_out(u_long* buf, int size) {
     MDEC_out_sync();
     *d_pcr |= 0x88;

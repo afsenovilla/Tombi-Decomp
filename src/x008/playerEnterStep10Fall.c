@@ -1,6 +1,7 @@
 // FUNC 80107590 72 X008
 // MATCHING 80107590 72
 #include "TOBJ.H"
+/* Makes the player start falling and clears their speed. */
 void playerEnterStep10Fall(TObj *o)
 {
     o->b9c = 1;

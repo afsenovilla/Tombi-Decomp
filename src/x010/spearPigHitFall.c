@@ -23,6 +23,7 @@ extern short TileCollideAt(TObj *, short, short);
     o->anim = SPEAR_PIG_ANIMS[k]; \
     AnimLoadDuration(o); }
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short wall(TObj *o)
 {
     unsigned short f = o->w7a;
@@ -33,6 +34,7 @@ static __inline__ short wall(TObj *o)
 }
 #define WALL() wall(o)
 
+/* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -46,6 +48,7 @@ static __inline__ short land(TObj *o)
     return 0;
 }
 
+/* The spear pig is hit: loses its shield, jumps back and falls. */
 void spearPigHitFall(TObj *o)
 {
     switch (o->state) {

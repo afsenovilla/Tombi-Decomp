@@ -6,6 +6,7 @@
 extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Checks if the defeated Evil Pig hits a wall or an edge of its room. */
 int evilPigBossDefeatedCheckWall(TObj *o)
 {
     short d;

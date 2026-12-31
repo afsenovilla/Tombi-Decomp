@@ -1,6 +1,6 @@
 // FUNC 8007557c 136 MAIN0
 // MATCHING 8007557c 136
-// Portado de psx_tomba (psyq/libspu/spu.c, _spu_write); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/spu.c, _spu_write); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/stdarg.h"
@@ -52,6 +52,7 @@ void _spu_r_(s32 arg0, u16 arg1, s32 arg2);
 
 int _spu_t(int arg0, ...);
 
+/* Psy-Q libspu: writes to sound memory. */
 s32 _spu_write(u8* arg0, u32 size) {
 
     if (_spu_transMode != 0) {

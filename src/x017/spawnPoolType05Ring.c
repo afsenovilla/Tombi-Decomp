@@ -1,9 +1,10 @@
 // FUNC 800ea544 312 X017
 // MATCHING 800ea544 312
 #include "TOBJ.H"
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern signed char POOL_TYPE05_RING_DEFS[];
 
+/* Creates six pieces of eggshell around a position. */
 void spawnPoolType05Ring(TObj *a, short x, short y, short z)
 {
     TObj *o;

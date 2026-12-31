@@ -1,6 +1,6 @@
 // FUNC 800725e4 620 MAIN0
 // MATCHING 800725e4 620
-// Portado de psx_tomba (psyq/libsnd/vm_aloc1.c, _SsVmAlloc); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_aloc1.c, _SsVmAlloc); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -94,6 +94,7 @@ typedef struct VagAtr {
 } VagAtr;
 extern VagAtr* _svm_tn;
 
+/* Psy-Q libsnd voice manager: chooses a voice for a new note by priority and age. */
 char _SsVmAlloc(short voice) {
     u8 alloc;
     u16 lowestKeyStat;

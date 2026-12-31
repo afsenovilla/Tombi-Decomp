@@ -8,12 +8,13 @@
 
 extern unsigned char D_8009D11D[];
 extern void *D_8012E04C;
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void deathFruitCollected(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a death fruit: hangs, falls, is caught and counted. */
 void updateDeathFruit(TObj *o)
 {
     int t = o->b04;

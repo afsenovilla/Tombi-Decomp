@@ -3,6 +3,7 @@
 // FLAGS -O2 -G0 -fno-strength-reduce
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
+/* Creates the child who looks for flower seeds, while the event is not over. */
 void func_80135A20(TObj *o)
 {
     o->b04 = 3;

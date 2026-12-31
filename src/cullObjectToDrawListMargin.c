@@ -10,6 +10,7 @@ void ObjListPush_1F800228(TObj *o);
 void ObjListPush_1F80022C(TObj *o);
 void ObjListPush_1F800230(TObj *o);
 
+/* Like cullObjectToDrawList, but only checks the horizontal axis. */
 int cullObjectToDrawListMargin(TObj *o, int x)
 {
     if (o->active == 0) return 0;

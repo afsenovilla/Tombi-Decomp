@@ -10,6 +10,7 @@ extern void func_80064E84_slps01144(void);
 extern void func_80064F14(int, int *);
 extern void func_80064F04(int, int *);
 
+/* Pick-up reward: the Animal Dash. */
 int func_80064D64(void)
 {
     int *q = &D_8009DDBC;

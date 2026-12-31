@@ -2,6 +2,7 @@
 // MATCHING 8011fae8 52
 extern short pushObjectOutOfObjectX();
 
+/* Collision of an enemy with a blocking wall. */
 void blockingWallEnemyCollision(void)
 {
     if (pushObjectOutOfObjectX() != 0)

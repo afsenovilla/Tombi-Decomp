@@ -20,6 +20,7 @@ extern int AnimAdvanceWithBox(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern int komaPigCheckLanded(TObj *);
 
+/* Start of the first kind of Koma pig: stands in a fixed pose. */
 void komaPigSubtype0Step(TObj *o)
 {
     unsigned char *p;

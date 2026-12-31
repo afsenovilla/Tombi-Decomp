@@ -3,10 +3,11 @@
 typedef struct P { char pad0[0xa]; unsigned char b0a; char pad1[0x20 - 0xb]; unsigned short w20, w22; } P;
 extern volatile unsigned short PAD_PRESSED[];
 extern P *PLAYER_EXT;
-extern int FUN_8003facc(char *);
+extern int FUN_8003facc(char *); /* ObjCheckHeadCollision */
 #define I32(p, o) (*(int *)((p) + (o)))
 #define S16(p, o) (*(short *)((p) + (o)))
 
+/* Lets the player climb up or down the rope while they swing. */
 void playerRopeAdjustLength(char *o)
 {
     P *q;

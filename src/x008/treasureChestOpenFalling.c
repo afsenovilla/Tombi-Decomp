@@ -8,13 +8,14 @@ extern void **TREASURE_CHEST_A3S9_ANIM_SETS[];
 extern void **TREASURE_CHEST_ANIM_SETS[];
 extern int GAME[];
 extern unsigned short DAT_8009c960h[];
-extern int FUN_800202b4(TObj *o);
-extern int FUN_80040278(TObj *o, int x, int y);
+extern int FUN_800202b4(TObj *o); /* ObjCullRegister */
+extern int FUN_80040278(TObj *o, int x, int y); /* TileCollideAt */
 extern void spawnItemFromEntry(char *d, Fix16 *pos, int a, int b, TObj *o);
-extern void FUN_8001fe6c(TObj *o);
+extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
 extern void despawnObjectOffscreen(TObj *o);
 extern void spawnBreakPieces(TObj *o, int x, int y, int z);
 
+/* A falling treasure chest opens and gives its items. */
 void treasureChestOpenFalling(TObj *o)
 {
     void **p;

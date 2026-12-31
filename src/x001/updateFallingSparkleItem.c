@@ -19,6 +19,7 @@ extern int Rand(void);
 extern void setSectionFlagBit(int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of an item that falls leaving sparkles behind, with the camera on it. */
 void func_80123B30(TObj *o)
 {
     TObj *n;
@@ -99,6 +100,7 @@ extern int Rand(void);
 extern void setSectionFlagBit(int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of an item that falls leaving sparkles behind, with the camera on it. */
 void updateFallingSparkleItem(TObj *o)
 {
     TObj *n;

@@ -2,8 +2,9 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: SCUS_94236 C of src/func_80069E4C_scus94236.c (func_80069E4C_scus94236, twin score 1.000) [-O2 -G0] (tools/demo_sweep.py)
-// Portado de psx_tomba (psyq/libpad/padcmd.c, func_80069E4C); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padcmd.c, func_80069E4C); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: notes each part of the information that the controller sends about its modes and motors. */
 int func_80069E4C_scus94236(padPort *inPort) {
     register padPort *port = inPort;
     switch (port->sequenceStep) {

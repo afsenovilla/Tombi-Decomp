@@ -1,6 +1,6 @@
 // FUNC 80064d44 16 MAIN0
 // MATCHING 80064d44 16
-// Portado de psx_tomba (psyq/libcd/sys.c, CdLastCom); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdLastCom); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -20,6 +20,7 @@ int CdStatus(void);
 
 int CdMode(void);
 
+/* Psy-Q libcd: returns the last command sent to the CD-ROM. */
 int CdLastCom(void)
 {
     return CD_COM;
@@ -45,6 +46,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;

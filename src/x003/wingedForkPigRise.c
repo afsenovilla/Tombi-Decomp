@@ -9,10 +9,11 @@ static short D_80135E40[16] = {
 };
 extern void *D_8013A708;
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
-extern int FUN_8001f9e0(void);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern int FUN_8001f9e0(void); /* Rand */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* The winged pig appears after a wait, rising. */
 void wingedForkPigRise(TObj *o)
 {
     switch (o->state) {

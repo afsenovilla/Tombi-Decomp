@@ -2,6 +2,8 @@
 // FLAGS -O2 -G0
 #if defined(VERSION_SLPS_01144)
 extern int *D_8009BFEC;
+
+/* Psy-Q libpad: checks if the serial port interrupt is pending. */
 int func_80064E84_slps01144(void)
 {
     int *p = D_8009BFEC;

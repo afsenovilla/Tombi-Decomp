@@ -1,6 +1,6 @@
 // FUNC 8005ec3c 388 MAIN0
 // MATCHING 8005ec3c 388
-// Portado de psx_tomba (psyq/libgpu/sys.c, ResetGraph); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, ResetGraph); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 _gpucb;
-extern GPU* D_80091930;
+extern GPU* D_80091930; /* gpu */
 extern DEBUG GPU_INFO;
 static s32 D_800919B8[5] = {
     1024, 1024, 1024, 1024, 1024,

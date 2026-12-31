@@ -6,6 +6,7 @@
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int, int);
 
+/* The player touches a hopping plant and is hurt. */
 void swayingHopPlantContact(TObj *o, TObj *p)
 {
     int v;

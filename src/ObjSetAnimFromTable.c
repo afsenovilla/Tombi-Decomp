@@ -10,6 +10,8 @@ typedef struct P { char p[0x2c]; unsigned short f; } P;
 extern P *PLAYER_EXT;
 typedef struct { int a[56]; } AnimTable;
 extern AnimTable PLAYER_ANIM_TABLE; /* shared with FUN_800fe13c (one table in the retail .rodata) */
+
+/* Points the player at the animation script of the current animation number. */
 void ObjSetAnimFromTable(O *o)
 {
     AnimTable t = PLAYER_ANIM_TABLE;
@@ -21,6 +23,8 @@ typedef struct P { char p[0x2c]; unsigned short f; } P;
 extern P *PLAYER_EXT;
 typedef struct { int a[74]; } AnimTable;
 extern AnimTable PLAYER_ANIM_TABLE; /* shared with playerStepHazardRespawn (one table in the retail .rodata) */
+
+/* Points the player at the animation script of the current animation number. */
 void ObjSetAnimFromTable(O *o)
 {
     AnimTable t = PLAYER_ANIM_TABLE;
@@ -33,6 +37,8 @@ typedef struct P { char p[0x2c]; unsigned short f; } P;
 extern P *PLAYER_EXT;
 typedef struct { int a[74]; } AnimTable;
 extern AnimTable PLAYER_ANIM_TABLE; /* shared with playerStepHazardRespawn (one table in the retail .rodata) */
+
+/* Points the player at the animation script of the current animation number. */
 void ObjSetAnimFromTable(O *o)
 {
     AnimTable t = PLAYER_ANIM_TABLE;
@@ -44,6 +50,8 @@ typedef struct P { char p[0x2c]; unsigned short f; } P;
 extern P *PLAYER_EXT;
 typedef struct { int a[90]; } AnimTable;
 extern AnimTable PLAYER_ANIM_TABLE; /* shared with playerStepHazardRespawn (one table in the retail .rodata) */
+
+/* Points the player at the animation script of the current animation number. */
 void ObjSetAnimFromTable(O *o)
 {
     AnimTable t = PLAYER_ANIM_TABLE;

@@ -12,6 +12,7 @@ extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* Conversation about the Clock Tower, which works again, and its dangerous gears room. */
 void clockTowerRestoredTalk(TObj *o)
 {
     V6 v;

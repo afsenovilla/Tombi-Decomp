@@ -62,6 +62,7 @@ extern int func_80132964(TObj *);
     o->d84 = o->d88; \
     MOVE();
 
+/* The segmented crawler moves along the ground, turning at the walls. */
 void func_80132B64(TObj *o)
 {
     TObj *p;
@@ -282,6 +283,7 @@ extern int segmentedCrawlerCheckWall(TObj *);
     o->d84 = o->d88; \
     MOVE();
 
+/* The segmented crawler moves along the ground, turning at the walls. */
 void segmentedCrawlerMove(TObj *o)
 {
     TObj *p;

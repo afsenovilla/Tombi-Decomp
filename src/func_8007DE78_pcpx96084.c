@@ -12,6 +12,7 @@ extern void AnimLoadDuration(TObj *);
 extern int func_80018550(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of an animated prop. What it is is not certain. */
 void func_8007DE78_pcpx96084(TObj *o)
 {
     switch (o->b04) {

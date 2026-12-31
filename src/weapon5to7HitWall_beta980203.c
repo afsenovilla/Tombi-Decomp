@@ -16,6 +16,7 @@ extern unsigned char DAT_800a60d5[];
 extern unsigned char *PLAYER_EXT;
 extern short DAT_8007a074[];
 
+/* Body of the function, written as an inline copy. */
 static __inline__ void f(TObj *q)
 {
     q->waa = DAT_8007a074[(short)(q->animFrame + q->animFrame * 2)];
@@ -24,6 +25,7 @@ static __inline__ void f(TObj *q)
     playerSelectGroundAnim(q);
 }
 
+/* Moves weapons 5 to 7 and makes them hit the terrain, with an impact effect and a sound. */
 int weapon5to7HitWall(TObj *o)
 {
     int r;

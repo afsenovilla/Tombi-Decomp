@@ -97,6 +97,7 @@ extern void FUN_8001e5f4(int, int);
         o->state = 0; \
     }
 
+/* Step 3 of the player: throws the weapon from the ground, in the held direction. */
 void playerStepWeaponAttack(TObj *o)
 {
     volatile unsigned short *k;

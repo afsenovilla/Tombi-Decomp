@@ -2,6 +2,8 @@
 // AS.SLPM_80165 gnu
 #if defined(VERSION_SLPM_80165)
 // Demo version: JP C of src/FGO_01_OBJ_64_slps01144.c (FGO_01_OBJ_64) [-O2 -G0] (tools/demo_sweep.py)
+/* Hand-written GTE library fragment (an unnamed piece of an object file). Its exact role is not
+ * identified. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl FGO_01_OBJ_64\n.type FGO_01_OBJ_64,@function\nFGO_01_OBJ_64:\n"
 "	lh	$15,2($4)\n"

@@ -6,9 +6,10 @@
 
 extern void *D_8013FACC[], *D_8013FAB8[];
 extern TObj *showMessageBoxDirect(int, int, Fix16 *);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Conversation with the keeper of the flower tower. */
 void flowerTowerKeeperTalk(TObj *o)
 {
     TObj *p;

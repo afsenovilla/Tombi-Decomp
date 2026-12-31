@@ -6,6 +6,7 @@
 extern short D_1F80017A[];
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the shot of the Evil Pig of the mansion. */
 int spawnHauntedMansionPigShot(TObj *o)
 {
     TObj *n = allocObjectLayer2();

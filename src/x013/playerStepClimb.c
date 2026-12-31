@@ -22,6 +22,7 @@ extern void playerCheckPerchLanding(TObj *);
 
 #define DIR(o, a, b) (o->h->p.whole + ((o->animFrame & 1) ? (a) : (b)))
 
+/* Step 13 of the player: climbs a wall up and down. */
 void playerStepClimb(TObj *o)
 {
     volatile unsigned short *k;
@@ -160,6 +161,7 @@ extern void playerCheckPerchLanding(TObj *);
 
 #define DIR(o, a, b) (o->h->p.whole + ((o->animFrame & 1) ? (a) : (b)))
 
+/* Step 13 of the player: climbs a wall up and down. */
 void playerStepClimb(TObj *o)
 {
     volatile unsigned short *k;

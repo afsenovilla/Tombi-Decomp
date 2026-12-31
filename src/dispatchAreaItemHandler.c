@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Loads the section's height and runs the current area's scroll adjustment. */
 void dispatchAreaItemHandler(s32 arg0)
 {
     loadSectionHeight();

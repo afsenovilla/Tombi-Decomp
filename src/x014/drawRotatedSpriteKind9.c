@@ -33,6 +33,7 @@ int insertPrimWithBias(void *a, int b, int c, int d, unsigned e);
 #define a0 (ang & 0xff)
 #define CS(i) NEG_SIN_TABLE[i]
 
+/* Draws an object with its sprite turned and scaled. */
 void drawRotatedSpriteKind9(TObj *o)
 {
     short *e;

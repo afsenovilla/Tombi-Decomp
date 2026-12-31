@@ -1,9 +1,10 @@
 // FUNC 800ed380 336 I0NFO2
 // MATCHING 800ed380 336
 extern void topdownBuildMapStrip(int i, int p);
-extern void func_800174C0(int p, int x, int y, int w, int h);
+extern void func_800174C0(int p, int x, int y, int w, int h); /* loadImageRect */
 extern unsigned short GAME[];
 
+/* Prepares a strip of the map picture and copies it to video memory. */
 void topdownUploadMapStrip(unsigned char i, int p)
 {
     int x, y, w, h;

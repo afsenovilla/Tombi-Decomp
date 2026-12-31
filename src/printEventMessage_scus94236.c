@@ -6,6 +6,7 @@ extern TObj *ObjAlloc(void);
 typedef struct { short a, b; } Pair;
 extern Pair D_80077720[];
 
+/* Shows the points an event gives, choosing the box size from the number of digits. */
 void printEventMessage(int k, int b)
 {
     int d[8];

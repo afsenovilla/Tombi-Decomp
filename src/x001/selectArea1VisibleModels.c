@@ -7,6 +7,7 @@ typedef struct { char p[3]; unsigned char n; int e[1]; } Q;
 
 extern int getScrollOffsetX(void);
 
+/* Chooses the pieces of scenery of areas 1 and 7 to draw, by the section and the camera position. */
 void selectArea1VisibleModels(Q *q, unsigned char *base)
 {
     short lo, hi, a, b, i, t;

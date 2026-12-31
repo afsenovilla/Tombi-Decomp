@@ -22,6 +22,7 @@ extern unsigned char PLAYER[];
 extern void waypointRideAdvanceSegment(TObj *);
 extern void waypointRidePlace(TObj *);
 
+/* Turns an angle little by little to the target angle. Returns the new angle. */
 static __inline__ int turn(unsigned short tgt, int cur)
 {
     int t = (tgt - cur) & 0xfff;
@@ -70,6 +71,7 @@ static __inline__ int turn(unsigned short tgt, int cur)
     }                                                    \
     waypointRidePlace(o);
 
+/* Moves the ride along its path, turning little by little, until the end. */
 void waypointRideStep(TObj *o)
 {
     CameraScroll *c = &CAMERA_SCROLL;

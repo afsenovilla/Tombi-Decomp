@@ -10,6 +10,7 @@ extern short COS_TABLE[], NEG_SIN_TABLE[];
 extern void func_80026BFC(int, int);
 extern void playSFX(int);
 
+/* The player holds the segmented crawler, and its segments hang. */
 void func_8013294C(TObj *o)
 {
     TObj *p, *e;
@@ -92,6 +93,7 @@ extern short COS_TABLE[], NEG_SIN_TABLE[];
 extern void func_80026BFC(int, int);
 extern void playSFX(int);
 
+/* The player holds the segmented crawler, and its segments hang. */
 void segmentedCrawlerGrabbed(TObj *o)
 {
     TObj *p, *e;

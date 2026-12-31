@@ -9,11 +9,14 @@
 #include "TOBJ.H"
 short probeCollisionAtDepthA(TObj *o, short a, short b);
 
+/* Checks if the object's head touches something, a little to one side. */
 static __inline__ short chk(TObj *o, int dx)
 {
     return probeCollisionAtDepthA(o, o->h->p.whole + dx, o->y.p.whole - 0x15);
 }
 
+/* Stops the object at the camera's upper limit and tests for a ceiling 4 units to each side, 0x15 units
+ * above it. Returns 0 when there is nothing. */
 int ObjCheckHeadCollision(TObj *o)
 {
     short r;
@@ -32,11 +35,14 @@ int ObjCheckHeadCollision(TObj *o)
 #include "TOBJ.H"
 short probeCollisionAtDepthA(TObj *o, short a, short b);
 
+/* Checks if the object's head touches something, a little to one side. */
 static __inline__ short chk(TObj *o, int dx)
 {
     return probeCollisionAtDepthA(o, o->h->p.whole + dx, o->y.p.whole - 0x15);
 }
 
+/* Stops the object at the camera's upper limit and tests for a ceiling 4 units to each side, 0x15 units
+ * above it. Returns 0 when there is nothing. */
 int ObjCheckHeadCollision(TObj *o)
 {
     short r;

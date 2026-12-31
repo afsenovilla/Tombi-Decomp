@@ -6,6 +6,7 @@
 extern void ObjListPush_1F800224(void);
 extern void ObjFreeDup(void);
 
+/* Handler of a model of area 0 that changes when a story event is complete. */
 void updateA00FlagGatedModel(TObj *o)
 {
     switch (o->b04) {

@@ -7,6 +7,7 @@ extern unsigned short GAME[];
 extern unsigned char *TAB[];
 extern unsigned short GAME_SECTION; /* GAME[1] */
 
+/* Marks the current section as visited in the save data. */
 void markSectionVisited(void)
 {
     unsigned short *g = GAME;

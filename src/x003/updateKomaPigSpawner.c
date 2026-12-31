@@ -7,12 +7,13 @@ extern XY D_80135F10;
 extern XY D_80135F14[];
 extern XY D_80135F24[];
 extern unsigned short D_80135F34[];
-extern int FUN_8001f9e0(void);
+extern int FUN_8001f9e0(void); /* Rand */
 extern TObj *allocObjectLayer2(void);
-extern void FUN_80018980(TObj *);
+extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
 
 #define W1C(o) (*(unsigned short *)((char *)(o) + 0x1c))
 
+/* Handler of an invisible point that creates Koma pigs from time to time while the player is near. */
 void updateKomaPigSpawner(TObj *o)
 {
     TObj *pl = &PLAYER;

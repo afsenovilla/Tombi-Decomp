@@ -9,6 +9,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
 
+/* Step of the roaming flyer: flies in a wave and stops when it is touched. */
 void a00RoamingFlyerBob(TObj *o)
 {
     switch (o->step) {

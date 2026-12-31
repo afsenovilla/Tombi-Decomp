@@ -5,14 +5,15 @@ typedef struct T12 { void **p; int a, b; } T12;
 extern T12 WEAPON_TRAIL_DEFS_ANIMS[];
 extern unsigned char PLAYER_VISIBLE[];
 extern unsigned char PLAYER_DRAW_DEPTH;
-extern volatile unsigned short DAT_800a6066[];
+extern volatile unsigned short DAT_800a6066[]; /* PLAYER_ANIM_FRAME */
 extern unsigned short PLAYER_ANIM_FRAME;
 extern Fix16 *PLAYER_H;
 extern Fix16 *PLAYER_D;
 extern unsigned short PLAYER_Y[];
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Keeps a trail object at the weapon. */
 void weaponTrailFollowStep(TObj *o)
 {
     int dx;

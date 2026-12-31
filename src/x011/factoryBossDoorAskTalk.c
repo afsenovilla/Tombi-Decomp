@@ -11,6 +11,7 @@ extern short DRAW_FROZEN;
 extern void AnimLoadDuration(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* The boss of the factory asks if the player could blow up the door. */
 void factoryBossDoorAskTalk(TObj *o)
 {
     V6 v;

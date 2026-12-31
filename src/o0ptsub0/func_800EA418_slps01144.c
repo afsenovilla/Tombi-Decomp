@@ -22,6 +22,7 @@ extern unsigned long *OT_;
 /* the cursor rects {x, y, w, h}: retail names each field */
 extern RECTF D_800EA948[], D_800EA94A[], D_800EA94C[], D_800EA94E[];
 
+/* Draws the cursor on the chosen row of the options. */
 void func_800EA418(int sel)
 {
     TILE *p;

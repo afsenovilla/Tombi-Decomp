@@ -14,9 +14,10 @@ static void *D_8013E6C4[5] = {
 };
 extern TObj *allocObjectLayer4(void);
 extern void insertionSortU32(int, TObj **);
-extern int FUN_800202b4(TObj *);
-extern void FUN_80018838(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of a hanging vine made of 19 linked parts. */
 void updateHangingVine(TObj *o)
 {
     TObj *list[20];

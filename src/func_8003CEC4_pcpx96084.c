@@ -7,6 +7,7 @@
 extern unsigned short D_800F4FDC;
 extern unsigned char D_800F4FDD, D_800F4FDE, D_800F4FDF;
 
+/* Waits for the player to reach a place and then turns the object to its final angle. */
 void func_8003CEC4_pcpx96084(unsigned char *o)
 {
     int v;

@@ -5,6 +5,7 @@ extern char OPTIONS_FONT[];
 extern int OPTIONS_STRINGS[];
 extern void titleDrawString(MenuItem *m, int a, int b, int c);
 
+/* Draws a text of the options screens. */
 void optionsDrawLabel(short x, short y, int i)
 {
     MenuItem m;

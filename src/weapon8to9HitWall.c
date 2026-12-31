@@ -19,6 +19,7 @@ extern short *PLAYER_H;
 extern unsigned short PLAYER_Y;
 extern unsigned short DAT_800a60a8;
 
+/* Checks the grapple against the terrain: it hooks on some surfaces and bounces off the others. */
 int func_80036350(TObj *o)
 {
     short n;
@@ -92,6 +93,7 @@ extern short *PLAYER_H;
 extern unsigned short PLAYER_Y;
 extern unsigned short DAT_800a60a8;
 
+/* Checks the grapple against the terrain: it hooks on some surfaces and bounces off the others. */
 int weapon8to9HitWall(TObj *o)
 {
     short n;
@@ -164,6 +166,7 @@ extern short *PLAYER_H;
 extern unsigned short PLAYER_Y;
 extern unsigned short DAT_800a60a8;
 
+/* Checks the grapple against the terrain: it hooks on some surfaces and bounces off the others. */
 int weapon8to9HitWall(TObj *o)
 {
     short n;

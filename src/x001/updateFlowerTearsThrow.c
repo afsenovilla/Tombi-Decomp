@@ -10,11 +10,12 @@ extern unsigned short PLAYER_D_WHOLE[];
 typedef struct { short x; } SX;
 extern SX PLAYER_H_WHOLE;
 extern short COS_TABLE[];
-extern int FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
-extern void FUN_80026e0c(int, int);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 extern void spawnFlowerTearsSparkle(TObj *);
 
+/* Handler of the flower tear that flies from the player when the item is used on the flower tower. */
 void updateFlowerTearsThrow(TObj *o)
 {
 

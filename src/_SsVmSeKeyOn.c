@@ -112,6 +112,7 @@ s32 _SsVmKeyOn(s16 arg0, s16 vabId, s16 prog, u16 note, u16 voll, u16 volr);
 
 s32 SpuVmKeyOff(s16 arg0, s16 vabId, s16 prog, u16 note);
 
+/* Psy-Q libsnd voice manager: starts a sound effect. */
 void _SsVmSeKeyOn(s16 vabId, s16 prog, u16 note, s32 arg3, u16 voll, u16 volr) {
     u16 var_v1;
     u16 var_a1;

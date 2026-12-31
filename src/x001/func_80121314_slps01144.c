@@ -51,6 +51,7 @@ extern void playerClingJumpRelease(TObj *);
     o->y.p.whole = GRABBED_OBJECT->y.p.whole + (y >> 12); \
 }
 
+/* Player step: clings to an object that turns, and turns with it. */
 void func_8011AA10(TObj *o)
 {
     int v;
@@ -232,6 +233,7 @@ extern void playerSetFallLean(TObj *);
 extern void playerTryAttack(TObj *, int);
 extern void playerClingJumpRelease(TObj *);
 
+/* Places the object on the circle around the one it holds. */
 static __inline__ TObj *orbit2(TObj *o, int a)
 {
     int c, s;
@@ -255,6 +257,7 @@ static __inline__ TObj *orbit2(TObj *o, int a)
     (o)->h->p.whole = (o)->wb8 + (gv->h->p.whole + c_) + gv->d30; \
     (o)->y.p.whole = gv->y.p.whole + (s_ >> 12); }
 
+/* Player step: clings to an object that turns, and turns with it. */
 void func_80121314(TObj *o)
 {
     short t[12] = { 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1 };

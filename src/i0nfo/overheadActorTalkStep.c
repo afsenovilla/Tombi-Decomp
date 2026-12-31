@@ -2,10 +2,11 @@
 // MATCHING 800ece34 228
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern void func_8001FEC0(TObj *o);
-extern int func_8002DCF0(int a, int b, Pos6 *p, int t);
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern int func_8002DCF0(int a, int b, Pos6 *p, int t); /* showMessageBoxDirectTimed */
 extern unsigned char D_8009C93F[];
 
+/* The character shows a message for a time. */
 void overheadActorTalkStep(TObj *o)
 {
     Pos6 p;

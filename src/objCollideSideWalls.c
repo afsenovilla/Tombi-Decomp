@@ -13,6 +13,8 @@ short probeWallAt(TObj *o, short x, short y, int dir);
         if (!DIR) o->ba6 = 2; else o->ba6 = 3; \
     }
 
+/* Tests for walls beside the object, ahead and behind it at several heights, and records which side is
+ * blocked. */
 short objCollideSideWalls(TObj *o)
 {
     short d;

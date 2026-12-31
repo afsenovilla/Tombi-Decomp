@@ -9,6 +9,8 @@ extern int SsSeqOpen(int, short);
 extern void SsSetMVol(int, int);
 extern void SsSeqSetVol(int, int, int);
 extern void SsSeqPlay(int, int, int);
+
+/* Plays a short tune (event cleared, etc.) over the music; tune 1 stops the music too. */
 int playJingle(int p)
 {
     int q;

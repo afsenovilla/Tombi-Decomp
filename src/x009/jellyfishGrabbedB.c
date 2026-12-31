@@ -11,6 +11,7 @@ extern int AnimAdvance(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Moves the object one step of its swing or turn. */
 static __inline__ void mv(TObj *o)
 {
     o->d30 = (COS_TABLE[(*(unsigned char*)&o->d84)] * o->velH) >> 4;
@@ -32,6 +33,7 @@ static __inline__ void mv(TObj *o)
     AnimAdvance(o);
 }
 
+/* The jellyfish floats with the player who hangs from it. */
 void jellyfishGrabbedB(TObj *o)
 {
     switch (o->state) {

@@ -7,6 +7,7 @@ extern char D_800EFE28[], D_800F0A28[], D_800F8E88[], D_800F9598[], D_800F95D0[]
 extern void *D_1F8003A0;
 extern void LoadImage(RECT *r, void *p);
 
+/* Loads the menu's picture and sets its sprite tables. */
 void func_800ED6E0(Menu *m)
 {
     RECT r;

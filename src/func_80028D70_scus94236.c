@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/render/ui.c, func_80028D70); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/render/ui.c, func_80028D70); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -147,6 +147,8 @@ extern const PadAlign D_80010368;
 extern s32 PadSetAct(s32, u8 *, s32);
 // INCLUDE_ASM("nonmatchings/main/render/ui", func_80028D70);
 typedef struct { u16 kind; char p2[6]; u8 x; u8 y; char pA[2]; } PadState;
+
+/* Changes the buttons of one controller in the options screen, and shows them. */
 s16 func_80028D70_scus94236(port)
 s16 port;
 {

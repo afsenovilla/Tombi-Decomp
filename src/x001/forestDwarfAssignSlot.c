@@ -5,6 +5,7 @@
 
 extern int Rand(void);
 
+/* Gives a caught dwarf a free place to stay later. The exact meaning of the numbers is not certain. */
 void forestDwarfAssignSlot(TObj *o)
 {
     short i;

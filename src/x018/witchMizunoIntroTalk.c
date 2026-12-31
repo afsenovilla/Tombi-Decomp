@@ -16,6 +16,7 @@ extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (((TX *)o)->wd2 != n) {
@@ -25,6 +26,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* First conversation with the Witch Mizuno, who introduces herself and tells about the magic candy. */
 void witchMizunoIntroTalk(TObj *o)
 {
     V6 v;

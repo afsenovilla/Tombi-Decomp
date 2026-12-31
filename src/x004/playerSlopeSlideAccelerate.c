@@ -29,6 +29,7 @@ static __inline__ void l38(unsigned char *p, int u)
         WB2(p) = -TB.f2;
 }
 
+/* Slows down from the left, by steps from the table. */
 static __inline__ void r42(unsigned char *p, int u)
 {
     if (WB2(p) < -TB.f2)
@@ -49,6 +50,7 @@ static __inline__ void r42(unsigned char *p, int u)
     }
 }
 
+/* Slows down from the right, by steps from the table. */
 static __inline__ void l42(unsigned char *p, int u)
 {
     if (TB.f2 < WB2(p))
@@ -69,6 +71,7 @@ static __inline__ void l42(unsigned char *p, int u)
     }
 }
 
+/* Speeds up to the right, by steps from the table. */
 static __inline__ void r38(unsigned char *p, int u)
 {
     if (WB2(p) < -TB.f2)
@@ -85,6 +88,7 @@ static __inline__ void r38(unsigned char *p, int u)
         WB2(p) = TB.f2;
 }
 
+/* Speeds up or slows down to the side that the player holds. */
 static __inline__ void mid(unsigned char *p, int u)
 {
     switch (p[0xbe] & 1) {
@@ -103,6 +107,7 @@ static __inline__ void mid(unsigned char *p, int u)
     }
 }
 
+/* Speeds the player up on a steep slope, by outfit and floor. */
 void playerSlopeSlideAccelerate(unsigned char *p)
 {
     int u;

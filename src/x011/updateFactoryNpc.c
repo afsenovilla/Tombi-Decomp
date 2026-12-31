@@ -2,10 +2,11 @@
 // MATCHING 80119940 168
 #include "TOBJ.H"
 extern void initFactoryNpc(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void stepFactoryNpcTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the characters of the factory. */
 void updateFactoryNpc(TObj *o)
 {
     switch (o->b04) {

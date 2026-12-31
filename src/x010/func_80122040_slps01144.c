@@ -23,6 +23,7 @@ void leafButterflyEventStart(TObj *o);
 void leafButterflyReleased(TObj *o);
 void leafButterflyRoam(TObj *o);
 
+/* Handler of a leaf butterfly: flies, is caught as an item, is let go and roams. */
 void func_80122040(TObj *o)
 {
     switch (o->b04) {

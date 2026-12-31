@@ -14,6 +14,7 @@ extern int SPR_DATA[];
 
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character who looks for the flower tears. */
 void initFlowerTearsSeeker(TObj *o)
 {
     o->box0 = FLOWER_TEARS_SEEKER_DEFS[o->subtype].b0;

@@ -8,6 +8,7 @@ extern unsigned char D_8009A830;
 extern void func_800480A8(O *, int, int, int);
 extern void func_80047FFC(int, int);
 
+/* Queues a "set texture page" primitive into entry n of the current ordering table. */
 void func_80047628(O *o, short x, int y)
 {
     func_800480A8(o, x, (short)y, *o->frames[D_8009A830 - 1]);

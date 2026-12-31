@@ -14,6 +14,7 @@ extern DISPENV *SetDefDispEnv(DISPENV *, int, int, int, int);
 extern DISPENV *PutDispEnv(DISPENV *);
 extern DRAWENV *PutDrawEnv(DRAWENV *);
 
+/* Sets up the 640-pixel-wide display used by the logo and full-size pictures. */
 void initWideDisplayEnv(unsigned char r, unsigned char g, unsigned char b, unsigned char y)
 {
     SetDefDrawEnv(&DISPLAY_BUFFERS[0].draw, 0x180, 0, 0x280, 0x200);

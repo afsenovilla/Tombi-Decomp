@@ -16,6 +16,8 @@ extern void updateCameraFollow(void);
 extern int cameraEventScrollStep(TObj *);
 extern void func_80020C00(int);
 
+/* Camera controller for events: stops the music and scrolls the view back to the player; if the player is
+ * hurt it follows as usual. */
 void cameraEventScrollHandler(TObj *o)
 {
     TObj *s = &PLAYER;
@@ -222,6 +224,8 @@ extern void updateCameraFollow(void);
 extern int cameraEventScrollStep(TObj *);
 extern void FUN_8001f110(int);
 
+/* Camera controller for events: stops the music and scrolls the view back to the player; if the player is
+ * hurt it follows as usual. */
 void cameraEventScrollHandler(TObj *o)
 {
     TObj *s = &PLAYER;

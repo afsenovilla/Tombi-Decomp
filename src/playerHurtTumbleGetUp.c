@@ -11,12 +11,13 @@ typedef struct {
 
 extern P800FA35C *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern short FUN_8003fd78(TObj *, int, int);
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerHandleHazardContact(TObj *, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short x)
 {
     P800FA35C *p = PLAYER_EXT;
@@ -45,6 +46,7 @@ static __inline__ void setanim(TObj *o, unsigned short x)
         else o->d8c = o->d8c - 1; \
     }
 
+/* The hurt player tumbles, lands and gets up, second version. No caller found. */
 void playerHurtTumbleGetUp(TObj *o)
 {
     int t;

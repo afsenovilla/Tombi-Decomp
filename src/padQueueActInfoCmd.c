@@ -6,6 +6,7 @@ extern void padSetCmdQueryAct(S *, int);
 extern void padSetCmdQueryComb(S *, int);
 extern void padSetCmd4B(S *);
 
+/* Psy-Q libpad: queues the query that belongs to the current stage of reading the actuator tables. */
 void padQueueActInfoCmd(S *s)
 {
     switch (s->a) {

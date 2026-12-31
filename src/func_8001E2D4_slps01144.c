@@ -6,6 +6,7 @@ extern unsigned short VOICE_SFX_ID[];
 extern unsigned char VOICE_KEY_STATUS[];
 extern short D_800A583E[];
 
+/* Looks for a free voice among those of the sound effects. Returns -1 if there is none. */
 static inline int findVoice(void)
 {
     int i = 0x17;
@@ -19,6 +20,7 @@ static inline int findVoice(void)
     return -1;
 }
 
+/* Plays a sound effect on a free voice. Returns the voice, or -1. */
 int playSFX(unsigned a)
 {
     int v = findVoice();

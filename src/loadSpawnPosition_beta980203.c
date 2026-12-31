@@ -25,6 +25,7 @@ extern VEC3 D_8009C61C;
 
 void func_80024BD4(u8* self);
 
+/* Reads the current spawn point into the player's restart position, with a few fixes per room. */
 void loadSpawnPosition(u8* self)
 {
     s16* row = (s16*)((u8*)SPAWN_TABLES[GAME.selectedArea][GAME.selectedSection] + (u16)GAME_SELECTED_SPAWN_POINT * 8);

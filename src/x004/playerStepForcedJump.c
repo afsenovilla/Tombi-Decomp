@@ -20,6 +20,7 @@ int ObjCheckHeadCollision(TObj *o);
 short ObjTileCollide(TObj *o, int a, int b);
 void AnimLoadDuration(TObj *o);
 
+/* Forced step of the player: jumps without the pad and lands. */
 void playerStepForcedJump(TObj *o)
 {
     switch (o->state) {

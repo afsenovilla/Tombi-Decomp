@@ -9,13 +9,14 @@ typedef struct { short v[6]; } V6;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT WITCH_MIZUNO_DEFS_ANIMS[];
 extern short DRAW_FROZEN;
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
 #define WD2(o) (*(unsigned short *)((char *)(o) + 0xd2))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (WD2(o) != n) {
@@ -25,6 +26,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* The Witch Mizuno has a cold and sneezes. */
 void witchMizunoSneezeTalk(TObj *o)
 {
     V6 v;

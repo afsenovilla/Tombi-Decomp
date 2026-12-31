@@ -16,6 +16,7 @@ extern void AnimLoadDuration(TObj *);
 extern void ObjSetFacingToPlayer(TObj *);
 extern TObj *showMessageBoxDirect(int, int, V6 *);
 
+/* Sets an animation of the object. */
 static __inline__ void SetAnim(TObj *o, short n)
 {
     unsigned char *p;
@@ -30,6 +31,7 @@ static __inline__ void SetAnim(TObj *o, short n)
     AnimLoadDuration(o);
 }
 
+/* The Evil Pig speaks before the fight. */
 void evilPigBossIntroTalk(TObj *o)
 {
     V6 v;

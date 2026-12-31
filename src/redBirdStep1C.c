@@ -9,6 +9,7 @@ extern void FUN_8001fe6c(TObj *);
 extern void *DAT_8013ad40[];
 extern void *DAT_8013ad44[];
 
+/* Sets the collision box of the object. */
 static __inline__ void set_box(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -17,6 +18,7 @@ static __inline__ void set_box(TObj *o, short a, short b, short c, short d)
     o->box3 = d;
 }
 
+/* Red bird: bitten by the player, plays the animation of being held. */
 void redBirdStep1C(TObj *o)
 {
     switch (o->state) {
@@ -49,6 +51,7 @@ extern void FUN_8001fe6c(TObj *);
 extern void *DAT_8013ad40[];
 extern void *DAT_8013ad44[];
 
+/* Sets the collision box of the object. */
 static __inline__ void set_box(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -57,6 +60,7 @@ static __inline__ void set_box(TObj *o, short a, short b, short c, short d)
     o->box3 = d;
 }
 
+/* Red bird: bitten by the player, plays the animation of being held. */
 void redBirdStep1C(TObj *o)
 {
     switch (o->state) {

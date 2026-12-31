@@ -12,6 +12,7 @@ extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, void *);
 extern void setEventStarted(int, int, int);
 
+/* The parrot says that the tree is healthy again and gives the message from the tree of knowledge. */
 void nobleTreeRestoredTalk(TObj *o)
 {
     TObj *q;

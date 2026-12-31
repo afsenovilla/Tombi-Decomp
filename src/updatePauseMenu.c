@@ -1,10 +1,12 @@
 // FUNC 8001ca58 1892 MAIN0
 // MATCHING 8001ca58 1892
-// Portado de psx_tomba (gamestate.c, updatePauseMenu); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, updatePauseMenu); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
+/* Handles the pause: opens it with Start (or when the controller is missing), silences the sounds and
+ * closes it again. */
 void updatePauseMenu(void) {
     if (*(u8*)0x1F8003CE | *(u8*)0x1F8001CC) {
         return;

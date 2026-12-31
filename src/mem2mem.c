@@ -1,6 +1,6 @@
 // FUNC 80067fe8 52 MAIN0
 // MATCHING 80067fe8 52
-// Portado de psx_tomba (psyq/libcd/c_011.c, mem2mem); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_011.c, mem2mem); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -37,6 +37,7 @@ extern s32 D_800A3340;
 
 void StCdInterrupt(void);
 
+/* Psy-Q libcd streaming: copies a number of words of memory. */
 void mem2mem(s32* dst, s32* src, u32 num) {
     u32 i;
     for (i = 0; i < num; i++) {

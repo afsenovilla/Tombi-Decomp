@@ -2,10 +2,10 @@
 // MATCHING 800ed2d0 1248
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern void func_80018C68(TObj *o);
-extern void func_8001FEC0(TObj *o);
-extern void func_800202B4(TObj *o);
-extern TObj *func_8002DCF0(int a, int b, Pos6 *p, int c);
+extern void func_80018C68(TObj *o); /* ObjListPush_1F80021C */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
+extern TObj *func_8002DCF0(int a, int b, Pos6 *p, int c); /* showMessageBoxDirectTimed */
 extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 extern void overheadActorWalkStep(TObj *o);
 extern void overheadActorWalkStepB(TObj *o);
@@ -17,6 +17,7 @@ extern unsigned char PLAYER_STEP;
 extern unsigned char D_800A60A3;
 extern unsigned char D_800A60E4[];
 
+/* Updates what is drawn: only a part of it while the player talks. */
 static __inline__ void upd(TObj *o)
 {
     if (GAME_PLAYER_MODE == 3) {
@@ -29,6 +30,7 @@ static __inline__ void upd(TObj *o)
     }
 }
 
+/* Runs the current action of a character: stand, wait, walk, talk or hide. */
 void overheadActorStep(TObj *o)
 {
     Pos6 p;

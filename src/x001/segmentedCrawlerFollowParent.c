@@ -2,6 +2,7 @@
 // MATCHING 80133a24 384
 #include "TOBJ.H"
 
+/* A segment of the crawler follows the one in front of it. */
 void segmentedCrawlerFollowParent(TObj *o)
 {
     unsigned char d;

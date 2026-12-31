@@ -4,14 +4,15 @@
 
 extern void *D_8012EE80[], *D_8012EE84[];
 extern char D_80077D00[];
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern short probeWallAt(TObj *, short, short, short);
 
 #define LINK(o) (*(TObj **)((char *)(o) + 0xa8))
 
+/* The jellyfish goes up or down to the height of another one. */
 void jellyfishSink(TObj *o)
 {
     unsigned char t = o->state;

@@ -18,6 +18,8 @@ extern void PlayerSetAnimIfChanged(S *, int);
 extern void startPadVibration(int, int, int, int);
 extern void playerBiteHoldType02(S *), playerBiteHoldType03(S *), playerBiteHoldType04(S *), playerBiteHoldGeneric(S *), playerBiteHoldType0B(S *);
 extern void playerBiteHoldType0E(S *), playerBiteHoldType15(S *), playerBiteHoldType18(S *);
+
+/* Step 14 of the player: holds on to a bitten object, by its kind. */
 void playerStepBitten(S *o)
 {
     if (o->state == 0) {

@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* Psy-Q libgte: scales a matrix by a vector. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ScaleMatrix\n.type ScaleMatrix,@function\nScaleMatrix:\n"
 "	lw	$8,0($4)\n"

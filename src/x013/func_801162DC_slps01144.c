@@ -53,6 +53,7 @@ extern void func_80020E38(O *);
 extern int func_80059270(char *, char *, ...);
 extern void func_80021E5C(int, int, int, char *);
 
+/* Handler of a character that follows a script: messages, movements and start or end of events. */
 void func_801162DC_slps01144(O *o)
 {
     CMD *c;

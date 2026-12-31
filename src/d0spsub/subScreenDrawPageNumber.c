@@ -8,6 +8,7 @@ extern Text SUBSCREEN_DRAW_PARAMS;
 extern unsigned short *SUBSCREEN_DRAW_FRAME;
 extern void subScreenDrawSprite(int n);
 
+/* Draws the page number and the number of pages. */
 void subScreenDrawPageNumber(Menu *m, int n)
 {
     Slot *s;

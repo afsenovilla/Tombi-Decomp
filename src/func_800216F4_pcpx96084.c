@@ -8,6 +8,7 @@ extern unsigned char D_800DE21C[];
 extern int D_800DE0D8;
 extern void func_800217F0(int i);
 
+/* Adds to a counter of the game state, probably the adventure points. */
 unsigned char func_800216F4_pcpx96084(int i)
 {
     switch (D_800DE21C[i]) {

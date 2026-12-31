@@ -14,6 +14,7 @@ extern int SPR_DATA[];
 
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up a character of Baccus Village. */
 void initBacoTownNpc(TObj *o)
 {
     o->box0 = BACO_TOWN_NPC_DEFS[o->subtype].b0;

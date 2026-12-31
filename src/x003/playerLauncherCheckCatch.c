@@ -9,6 +9,7 @@ extern unsigned char D_800A60E4;
 extern int SquareRoot0(int);
 extern int angleFromDelta(int, int);
 
+/* Checks if the launcher can catch the player: distance and direction. */
 int playerLauncherCheckCatch(TObj *o)
 {
     int dx, dy;

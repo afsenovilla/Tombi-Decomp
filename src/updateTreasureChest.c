@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 typedef void (*ObjFn)(TObj *);
 typedef union { int w; struct { unsigned short a, b; } h; } Stage;
-extern Stage DAT_8009c960;
+extern Stage DAT_8009c960; /* GAME */
 extern Stage GAME; /* debt: second name; with one name CSE (follow-jumps) shares one la between .w and the else .h.a in the anim block, the game reloads; tried casts, switch, goto, ptr temp, inverted if */
 extern unsigned char DAT_8009cf9d;
 extern int DAT_1f8002e0[];
@@ -38,9 +38,10 @@ static ObjFn DAT_80115dc8[7] = {
     (ObjFn)treasureChestOpenLocked, (ObjFn)treasureChestOpenCarried, (ObjFn)treasureChestOpenLockedStatic, (ObjFn)treasureChestOpenAnimOnly,
     (ObjFn)treasureChestOpenFalling, (ObjFn)treasureChestOpenLockedStatic, (ObjFn)treasureChestOpenLocked,
 };
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a treasure chest: still, falling or carried, and the ways of opening it. */
 void updateTreasureChest(TObj *o)
 {
     int ok;

@@ -6,14 +6,15 @@
 extern char MOVE_TABLE_3[];
 extern void *D_8012EA44[0];
 extern void *D_8012EA24[0];
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void applyFrameVelocityX(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern short probeWallAt(TObj *, short, short, short);
-extern int FUN_8001f9e0(void);
-extern void FUN_8001e4f0(int);
+extern int FUN_8001f9e0(void); /* Rand */
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -27,6 +28,7 @@ static __inline__ short land(TObj *o)
     return 0;
 }
 
+/* The red flower is thrown: flies, bounces and falls. */
 void redFlowerGrabbed(TObj *o)
 {
     short *e = &o->wb4;

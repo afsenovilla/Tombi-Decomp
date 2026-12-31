@@ -26,12 +26,14 @@ extern void AnimAdvance(TObj *);
 extern short FUN_80040278(TObj *, int, int);
 extern void setEventStarted(int, int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* Conversation with the boss whose right-hand man has lost his treasure. */
 void func_8012B994(TObj *o)
 {
     TObj *p;
@@ -138,12 +140,14 @@ extern void AnimAdvance(TObj *);
 extern short FUN_80040278(TObj *, int, int);
 extern void setEventStarted(int, int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* Conversation with the boss whose right-hand man has lost his treasure. */
 void lostTreasureBossTalk(TObj *o)
 {
     TObj *p;

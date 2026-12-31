@@ -3,10 +3,11 @@
 #include "TOBJ.H"
 extern char MOVE_TABLE_2[];
 extern void *D_8013FC94[];
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void applyFrameVelocityX(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
+/* The defeated purple crawler flies off the screen. */
 void purpleCrawlerDefeated(TObj *o)
 {
     switch (o->state) {

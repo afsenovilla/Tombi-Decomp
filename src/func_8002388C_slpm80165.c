@@ -28,6 +28,7 @@ extern unsigned long *CURRENT_OT;
 #define gte_strgb(r0) __asm__ volatile ("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the flat triangles of a model, with light and a colour change. */
 char *func_8002388C(unsigned char *ctx, char *f, unsigned long *ot)
 {
     long otz;

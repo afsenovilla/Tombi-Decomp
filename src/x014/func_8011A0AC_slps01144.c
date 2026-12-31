@@ -9,6 +9,7 @@ extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 typedef struct { char pad[0xac]; short wac; } X;
 
+/* The shot of the Evil Pig of the mansion hurts the player. */
 void func_8011A0AC_slps01144(TObj *o, TObj *p)
 {
     if (o->active & 2) return;

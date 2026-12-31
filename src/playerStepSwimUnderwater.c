@@ -12,6 +12,8 @@ extern void PlayerSetAnimIfChanged(TObj *, int);
 extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern short f1(int, int), f2(int, int);
 extern void f3(TObj *), f4(TObj *, int, int), f5(TObj *, int, int, int);
+
+/* Moves the player who swims, with the current of the water. */
 static __inline__ void swimMove(TObj *o)
 {
     if (o->wb2 > 0x400) o->wb2 = 0x400;
@@ -27,6 +29,7 @@ static __inline__ void swimMove(TObj *o)
     f5(o, o->h->p.whole, o->y.p.whole, (short)o->animFrame);
 }
 
+/* Step 0x3E of the player: swims under water in eight directions. */
 void func_8010D2D0(TObj *o)
 {
     unsigned short d;
@@ -102,6 +105,7 @@ extern int AnimAdvance(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerSwimMove(TObj *);
 
+/* Step 0x3E of the player: swims under water in eight directions. */
 void playerStepSwimUnderwater(TObj *o)
 {
     unsigned short d;

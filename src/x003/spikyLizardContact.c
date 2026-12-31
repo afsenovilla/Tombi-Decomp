@@ -10,6 +10,8 @@ extern short objectBoxOverlapSideFacing(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Contact of the player with the spiky lizard: hurts, or lets the player land on it when it is on its
+ * back. */
 void func_8011E5F0(unsigned char *a, unsigned char *b)
 {
     short r = objectBoxOverlapSideFacing(a, b);
@@ -71,6 +73,8 @@ extern void decreaseObjectTimer(unsigned char *, int);
 extern void spawnImpactEffect(int, int, int, int);
 extern unsigned char DEBUG_INVINCIBLE;
 
+/* Contact of the player with the spiky lizard: hurts, or lets the player land on it when it is on its
+ * back. */
 void spikyLizardContact(unsigned char *a, unsigned char *b)
 {
     short r = objectBoxOverlapSideFacing(a, b);

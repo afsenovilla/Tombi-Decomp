@@ -26,6 +26,7 @@ extern short COS_TABLE[], D_8007A1F0[];
 extern unsigned short TICK_COUNT;
 extern int UPDATE_OBJECT_INDEX;
 
+/* The shot of the Evil Pig of the flower forest breaks into pieces that fly off. */
 void flowerForestPigShotScatter(TObj *o)
 {
     TObj *e;

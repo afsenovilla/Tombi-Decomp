@@ -3,11 +3,12 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern int topdownA17ActorDialogueBank3(TObj *o);
 extern unsigned char D_8009CE05[], D_8009CE06, D_8009CE07;
 extern unsigned char D_8009CFA5;
 
+/* Opens the message that fits the state of the events. */
 static __inline__ int inl_800F3EA0(TObj *o)
 {
     Pos6 p;
@@ -32,6 +33,8 @@ static __inline__ int inl_800F3EA0(TObj *o)
 
 #define CALL(a, b) { o->d90 = func_8002DCC8(a, b, &p); r++; }
 
+/* Opens the conversation of a character of Iron Town, by who it is and the state of the story. Returns 1
+ * if there was one. */
 short topdownA17ActorOpenDialogue(TObj *arg)
 {
     register TObj *o asm("$16") = arg;

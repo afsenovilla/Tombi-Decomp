@@ -6,6 +6,7 @@ extern short CAT3_OBJECT_COUNT_SAVED, CAT3_OBJECT_COUNT;
 extern char LOAD_BUFFER[];
 extern void initSpriteSlots(void);
 
+/* Empties the list of visible category 3 objects, the message slots and the sprite cache. */
 void initMainDrawList(void)
 {
     int i = 7;

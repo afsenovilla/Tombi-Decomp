@@ -7,6 +7,7 @@ extern void ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the character who digs a tunnel. */
 void updateTunnelDigger(TObj *o)
 {
     switch (o->b04) {

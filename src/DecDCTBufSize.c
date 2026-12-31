@@ -1,6 +1,6 @@
 // FUNC 8005d6f0 12 MAIN0
 // MATCHING 8005d6f0 12
-// Portado de psx_tomba (psyq/libpress/libpress.c, DecDCTBufSize); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, DecDCTBufSize); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -44,6 +44,7 @@ DECDCTENV* DecDCTGetEnv(DECDCTENV* env);
 
 DECDCTENV* DecDCTPutEnv(DECDCTENV* env);
 
+/* Psy-Q libpress: returns the size of the decoded run-level data of a movie frame. */
 int DecDCTBufSize(u_long* bs) { return *(u_short*)bs; }
 
 void DecDCTin(u_long* buf, int mode);

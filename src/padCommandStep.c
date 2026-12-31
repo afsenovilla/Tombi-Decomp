@@ -5,6 +5,7 @@
 /* one command step of the pad driver (US func_800694FC, libpad/padmain.c, with the PAL stop-condition). Crutches: `index`/`count` register pins and the $a0 clobber only steer register allocation. */
 #include "padlocal.h"
 
+/* Psy-Q libpad: runs the next step of the exchange with a controller and handles its errors. */
 void padCommandStep(padPort* port)
 {
     int* index = &D_800981F0;

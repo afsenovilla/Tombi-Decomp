@@ -14,6 +14,7 @@ extern void func_801174B8(TObj *);
 extern void func_8011767C(TObj *);
 extern void FUN_80018980(TObj *);
 
+/* Controller of the broken stone gears. */
 void func_801179A4(TObj *o)
 {
     switch (o->b04) {
@@ -67,6 +68,7 @@ extern void brokenStoneGearsTalk(TObj *);
 extern void brokenStoneGearsRepair(TObj *);
 extern void FUN_80018980(TObj *);
 
+/* Controller of the broken stone gears. */
 void updateBrokenStoneGearsNpc(TObj *o)
 {
     switch (o->b04) {

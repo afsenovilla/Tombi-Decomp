@@ -8,11 +8,12 @@
 
 extern void *FLOWER_TOWER_KEEPER_ANIMS[];
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void freeObjectLayer2(TObj *);
 extern void brokenFountainScene(TObj *);
 extern void flowerTowerKeeperTalk(TObj *);
 
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -21,6 +22,7 @@ static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
     o->box3 = d;
 }
 
+/* Handler of the keeper of the flower tower: conversation and broken fountain scene. */
 void updateFlowerTowerKeeper(TObj *o)
 {
     switch (o->b04) {

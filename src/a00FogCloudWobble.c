@@ -16,6 +16,7 @@ typedef struct S {
     P e[4];
 } S;
 
+/* Body of the function, written as an inline copy. */
 static __inline__ void f(S *o)
 {
     short w;
@@ -53,6 +54,7 @@ static __inline__ void f(S *o)
     }
 }
 
+/* Moves the corners of the fog cloud a little each frame. */
 void a00FogCloudWobble(S *o)
 {
     f(o);

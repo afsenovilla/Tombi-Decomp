@@ -11,6 +11,7 @@ extern void AnimLoadDuration(TObj *o);
 extern int AnimAdvance(TObj *o);
 extern short TileCollideAt(TObj *o, short x, short y);
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o, int w)
 {
     Fix16 *d = o->d;
@@ -20,12 +21,14 @@ static __inline__ int near(TObj *o, int w)
     return (unsigned short)((*(unsigned short*)((char*)&SPAD.i16c + 2)) - o->y.p.whole + 0x60) <= w;
 }
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *p, void *a)
 {
     p->anim = a;
     AnimLoadDuration(p);
 }
 
+/* The spear pig watches the player. */
 void spearPigWatch(TObj *o)
 {
     switch (o->state) {

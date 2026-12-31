@@ -2,12 +2,13 @@
 // MATCHING 800f698c 448
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 extern unsigned char D_8009CE56[];
 extern int SPR_DATA[];
 typedef struct { unsigned char b0, b1, b2, b3; unsigned short w1e; short spad; void **anims; } EntFF4;
 extern EntFF4 TOPDOWN_A19_ACTOR_DEFS[];
 
+/* Sets up a character of the Hidden Village: box, graphics and animation. */
 void topdownA19ActorInit(TObj *o)
 {
     o->box0 = TOPDOWN_A19_ACTOR_DEFS[o->subtype].b0;

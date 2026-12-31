@@ -27,18 +27,19 @@ extern TObj *GRABBED_OBJECT;
 extern char D_80011108[];
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[][2];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e5f4(int, int);
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern int FUN_8001fe3c(int, int); /* MulCosDup */
+extern int FUN_8001fe0c(int, int); /* MulNegSin */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern short playerSwingUpdatePivot(TObj *);
 extern void playerSwingPlaceOnCircle(TObj *, int);
 extern void playerSwingHandlePad(TObj *);
 extern void playerCheckPerchLanding(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     PL705C *p = PLAYER_EXT;
@@ -51,6 +52,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL705C *p = PLAYER_EXT;
@@ -61,6 +63,7 @@ static __inline__ void rot(TObj *o)
     if ((unsigned short)(o->wb6 + 0xfff) < 0x800) PLAYER_EXT->b8 = 1;
 }
 
+/* Works out the player's angle while they swing. */
 static __inline__ void swing(TObj *o, int p)
 {
     int s;
@@ -116,6 +119,7 @@ static __inline__ void swing(TObj *o, int p)
     if (r) { o->step = 2; o->state = 3; o->substep = 0; } \
     else { o->step = 0; o->state = 0; o->substep = 0; } }
 
+/* Player step: swings below a grabbed object, then jumps up or lets go. */
 void playerStepSwingFromObject(TObj *o)
 {
     PL705C *q;

@@ -63,6 +63,8 @@ extern void playerEnterGrabStep(TObj *, int);
 extern unsigned char D_8009EAAEA[], D_8009EA09;
 extern void func_8001E458(int, int);
 extern void func_8001C988(int, int);
+
+/* The player lands from a jump: sound, and the horizontal speed gets a little lower. */
 static __inline__ void landFromJump(TObj *o)
 {
     short v;
@@ -91,6 +93,7 @@ static __inline__ void landFromJump(TObj *o)
     }
 }
 
+/* Step 2 of the player: jump, higher while the button is held, and fall. */
 void func_800F27AC(TObj *o)
 {
     T800F2B98 tab;
@@ -407,6 +410,7 @@ extern short FUN_8003fd78(TObj *, int, int);
 extern int playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 
+/* Step 2 of the player: jump, higher while the button is held, and fall. */
 void playerStepJump(TObj *o)
 {
     T800F2B98 tab;

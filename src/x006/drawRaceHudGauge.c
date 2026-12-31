@@ -13,6 +13,7 @@ extern void drawSpriteFrameParts(TObj *, short, short, unsigned short);
 extern void AddDrawMode(int, int);
 extern void addTilePrim(RECT *, int, int, int);
 
+/* Draws the gauge of the race with its blinking icon. */
 void drawRaceHudGauge(TObj *a, int b, short x, short y)
 {
     G *g = (*(G **)&GVARS.p4c);

@@ -13,6 +13,7 @@ extern void ObjFree(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern unsigned short GetClut(int, int);
 
+/* Handler of a background sprite fixed to the camera. */
 void updateBackdropSpriteSet(TObj *o)
 {
     unsigned char *f;

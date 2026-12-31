@@ -3,6 +3,7 @@
 #include "gcd.h"
 #include "TOBJ.H"
 
+/* Starts the prize of the painting when its five pieces are in place. */
 void checkBigKeyPaintingPanels(TObj *o)
 {
     short i;

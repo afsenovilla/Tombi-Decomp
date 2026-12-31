@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/game/inventory2.c, func_8002DEC4); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/inventory2.c, func_8002DEC4); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -62,6 +62,7 @@ typedef struct {
 }
  PopupIcon;
 // INCLUDE_ASM("nonmatchings/main/game/inventory2", func_8002DEC4);
+/* Handler of a letter of the event title, which starts the event when it ends. */
 void func_8002DEC4_scus94236(PopupIcon *o)
 {
     s32 done;

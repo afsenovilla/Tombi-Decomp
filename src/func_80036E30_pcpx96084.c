@@ -5,6 +5,8 @@
 #include "raw7.h"
 extern char *alloc();
 extern int rnd();
+
+/* Creates three falling leaves when the player shakes a plant. */
 void spawnLeafShakeLeaves(short x, short y, short z)
 {
     int i;

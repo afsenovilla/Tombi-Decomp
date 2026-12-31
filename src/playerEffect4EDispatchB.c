@@ -19,6 +19,7 @@ extern unsigned char PLAYER_DRAW_DEPTH;
 extern unsigned char DAT_8009c990;
 extern unsigned short TICK_COUNT;
 
+/* Second dispatcher of the type 0x4E effect, with its closing animation. */
 void func_80030D78_slps01144(TObj *o)
 {
     char c;
@@ -86,6 +87,7 @@ extern unsigned char PLAYER_DRAW_DEPTH;
 extern unsigned char DAT_8009c990;
 extern unsigned short TICK_COUNT;
 
+/* Second dispatcher of the type 0x4E effect, with its closing animation. */
 void func_80030D78_slps01144(TObj *o)
 {
     char c;
@@ -151,6 +153,7 @@ extern unsigned char PLAYER_DRAW_DEPTH;
 extern unsigned char DAT_8009c990;
 extern unsigned short TICK_COUNT;
 
+/* Second dispatcher of the type 0x4E effect, with its closing animation. */
 void playerEffect4EDispatchB(TObj *o)
 {
     char c;

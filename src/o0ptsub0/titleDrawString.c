@@ -24,6 +24,7 @@ extern char *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 extern void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws a text of the title screens with a font and a palette. */
 void titleDrawString(MenuItem *m, int pri, int wrap, int pal)
 {
     unsigned char pad[0x60];

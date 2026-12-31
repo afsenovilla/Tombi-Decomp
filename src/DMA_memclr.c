@@ -1,6 +1,6 @@
 // FUNC 80068f50 44 MAIN0
 // MATCHING 80068f50 44
-// Portado de psx_tomba (psyq/libetc/intr_dma.c, DMA_memclr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr_dma.c, DMA_memclr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -22,6 +22,7 @@ void trapIntrDMA(void);
 
 Callback setIntrDMA(int index, Callback callback);
 
+/* Psy-Q libetc: clears the table of DMA callbacks. */
 void DMA_memclr(int* ptr, int size) {
     while (size--) {
         *ptr++ = 0;

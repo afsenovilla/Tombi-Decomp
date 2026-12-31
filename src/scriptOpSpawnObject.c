@@ -8,6 +8,7 @@ extern TObj *allocObjectLayer4(void);
 extern TObj *ObjAlloc(void);
 extern void func_800EDFB8(TObj *o, int n);
 
+/* Script opcode: creates a scene object at a position and stores it in the script's object list. */
 void scriptOpSpawnObject(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

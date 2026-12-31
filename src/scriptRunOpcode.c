@@ -9,6 +9,7 @@ extern u8 D_8009C120;
 extern u8 D_8009C121;
 extern u8 D_8009C245;
 
+/* Runs the opcode at the script's current position. */
 void scriptRunOpcode(void)
 {
     ScriptContext* p = SCRIPT_CTX;

@@ -3,12 +3,13 @@
 #include "TOBJ.H"
 extern TObj *BITTEN_OBJECT;
 extern void setFacingFromPad(TObj *);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_80040278(TObj *, int, int);
-extern int FUN_8003facc(TObj *);
+extern void FUN_8010f0f4(TObj *); /* ObjGravityStep */
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
 
+/* Moves the player and the object they hold through the air. No caller found. */
 void playerBittenCarryAirStep(TObj *o)
 {
     TObj *p = BITTEN_OBJECT;

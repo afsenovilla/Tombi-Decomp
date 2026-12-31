@@ -4,6 +4,7 @@
 extern int SquareRoot0(int);
 extern int resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of a weapon or thrown object with a turning wheel. */
 void rotatingWheelObjectCollision(TObj *o, TObj *p)
 {
     short dx, dy;

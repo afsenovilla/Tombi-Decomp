@@ -4,9 +4,11 @@
 extern unsigned char LOAD_COMPLETE_SYM;
 extern unsigned short DAT_801fd8e0;
 extern void queueLoadList(int);
-extern void FUN_8004eb08(void);
+extern void FUN_8004eb08(void); /* cdLoadTask */
 extern void ThreadCreate(int, void (*)(void));
 extern void ThreadWaitFrames(int);
+
+/* Queues one of the system file lists (menus, title, screens) and starts the loading task if asked to. */
 void queueSystemLoadList(int a, int b)
 {
     if (LOADED_LIST_FILE_SYM != 0) {

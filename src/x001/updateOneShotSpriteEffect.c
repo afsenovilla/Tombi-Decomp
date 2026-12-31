@@ -8,6 +8,7 @@ extern int AnimAdvance(char *);
 extern void AnimLoadDuration(char *);
 extern void ObjFree(char *);
 
+/* Handler of a large effect that plays its animation once and disappears. */
 void updateOneShotSpriteEffect(char *o)
 {
     unsigned char s = o[4];

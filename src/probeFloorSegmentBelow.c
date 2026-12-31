@@ -12,6 +12,7 @@
 extern short *getCollisionPlaneAt(int a, int b);
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Checks one segment of the ground's shape at a given height. */
 static __inline__ int check(TObj *o, short a, short b)
 {
     short *q;
@@ -65,6 +66,7 @@ take:
     return 0;
 }
 
+/* Tells whether there is a floor segment at or below a height. No caller found. */
 int probeFloorSegmentBelow(TObj *o, short a, int b)
 {
     char pad[0x18];
@@ -80,6 +82,7 @@ int probeFloorSegmentBelow(TObj *o, short a, int b)
 extern short *getCollisionPlaneAt(int a, int b);
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Checks one segment of the ground's shape at a given height. */
 static __inline__ int check(TObj *o, short a, short b)
 {
     short *q;
@@ -132,6 +135,7 @@ take:
     return 0;
 }
 
+/* Tells whether there is a floor segment at or below a height. No caller found. */
 int probeFloorSegmentBelow(TObj *o, short a, int b)
 {
     char pad[0x18];

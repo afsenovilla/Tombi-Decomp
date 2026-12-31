@@ -10,6 +10,7 @@ extern PX *D_800893C8;
 extern void func_800F64C4(TObj *), func_800EDA04(TObj *), func_80020554(TObj *), func_800205A8(TObj *);
 extern void func_80105FD4(TObj *), func_80106544(TObj *), func_800F4A54(TObj *);
 
+/* Changes the player's animation only if it is not the one already playing. */
 void func_80109CB4(TObj *o)
 {
     switch (o->step) {

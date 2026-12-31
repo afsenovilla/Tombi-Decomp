@@ -15,6 +15,7 @@ extern void spawnPuppyRumorNpcs(TObj *);
 extern void puppyRumorTalk(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Checks if the condition to go on is met. */
 static __inline__ short check(TObj *o)
 {
     int r = 0;
@@ -33,6 +34,7 @@ static __inline__ short check(TObj *o)
     return r;
 }
 
+/* Controller of the conversation about the puppies. */
 void func_8013A0AC(TObj *o)
 {
     switch (o->b04) {
@@ -64,6 +66,7 @@ extern void spawnPuppyRumorNpcs(TObj *);
 extern void puppyRumorTalk(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Checks if the condition to go on is met. */
 static __inline__ short check(TObj *o)
 {
     int r = 0;
@@ -82,6 +85,7 @@ static __inline__ short check(TObj *o)
     return r;
 }
 
+/* Controller of the conversation about the puppies. */
 void updatePuppyRumorNpc(TObj *o)
 {
     switch (o->b04) {

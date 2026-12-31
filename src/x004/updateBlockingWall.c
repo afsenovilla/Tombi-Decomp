@@ -4,10 +4,11 @@
 #include "gcd.h"
 #include "TOBJ.H"
 
-extern TObj *FUN_80018448(void);
-extern void FUN_80018838(TObj *);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 extern int ObjCullRegister(TObj *);
 
+/* Handler of a wall that blocks the way until it is broken. */
 void updateBlockingWall(TObj *o)
 {
     TObj *e;

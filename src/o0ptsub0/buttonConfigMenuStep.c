@@ -10,6 +10,7 @@ extern void playSFXAndSetNote(int a, int b);
 extern void updateSound(void);
 extern void buttonConfigMenuDraw(void);
 
+/* Step of the button settings screen: changes between the six settings, or goes back. */
 int buttonConfigMenuStep(void)
 {
     unsigned short b;

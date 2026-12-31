@@ -14,6 +14,7 @@ extern unsigned char D_80125D80[];
 extern void AnimAdvance(T2 *);
 extern int Rand(void);
 
+/* Checks if the condition to go on is met. */
 static __inline__ int check(T2 *o)
 {
     if (GAME.selectedSection != 7) return 0;
@@ -25,6 +26,7 @@ static __inline__ int check(T2 *o)
     return 1;
 }
 
+/* The Evil Pig waits for a time given by the point where it is. */
 void evilPigBossWait(T2 *o)
 {
     E8 *t;

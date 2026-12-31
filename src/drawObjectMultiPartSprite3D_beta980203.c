@@ -44,6 +44,7 @@ extern void SetSemiTrans(void *, int);
 
 #define WC6(o) (*(unsigned short *)((char *)(o) + 0xc6))
 
+/* Projects a point of the scene to the screen. */
 static __inline__ int proj(void)
 {
     gte_ldv0(((short*)&SPAD.s60));
@@ -53,6 +54,7 @@ static __inline__ int proj(void)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned long e)
 {
     d = ((signed char)d + c) << 2;
@@ -67,6 +69,8 @@ static __inline__ int otadd(unsigned long *a, char *b, int c, int d, unsigned lo
     return 0;
 }
 
+/* Draws an object made of up to 7 textured quads at its position in the room, each part with its own
+ * frame. */
 void drawObjectMultiPartSprite3D(TObj *o)
 {
     PolyFT4 *p;

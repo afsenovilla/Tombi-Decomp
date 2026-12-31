@@ -4,8 +4,9 @@
 
 extern short probeWallAt(TObj *, short, short, int);
 extern short probeCollisionAtDepthA(TObj *, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* Checks if the flying bug has a wall, a ceiling or the ground in front. */
 int flyingBugProbeBlocked(TObj *o, unsigned char dir)
 {
     int r = 0;

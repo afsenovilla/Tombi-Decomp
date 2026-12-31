@@ -22,13 +22,15 @@ extern unsigned char D_800A60A1_[];
 extern unsigned char D_8009CEBF;
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern short FUN_8001fdac(int, int);
+extern short FUN_8001fdac(int, int); /* MulNegSinScaled */
 extern void setEventStarted(int, int, int);
 
 #define BOB() \
     o->d88 += 4; \
     o->y.p.whole = o->velX + FUN_8001fdac(o->d88 & 0xff, 4);
 
+/* Step of the area 0 object of layer 4 type 0x18: carries the player sideways to its end point, and starts
+ * an event. */
 void a00L4Type18Active(TObj *o)
 {
     TObj *p;

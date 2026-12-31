@@ -10,6 +10,8 @@ extern unsigned char D_8009E4EA, D_8009EE58, D_800A7B7C, D_800A7B7D, D_800A7B7E;
 extern unsigned short D_800A7C2A;
 extern short DRAW_FROZEN;
 
+/* The worker thanks the player because the power plant works again, and tells about the elevator near the
+ * Watch Tower. */
 void func_80117AFC_slps01144(TObj *o)
 {
     TObj *p;

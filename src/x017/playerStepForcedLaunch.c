@@ -17,6 +17,8 @@ short TileCollideAt(TObj *, short, short);
 int ObjCheckHeadCollision(TObj *o);
 short ObjTileCollide(TObj *, int, int);
 void AnimLoadDuration(TObj *o);
+
+/* Forced step of the player: is launched at a speed set by another object, and lands. */
 void playerStepForcedLaunch(TObj *o)
 {
     switch (o->state) {

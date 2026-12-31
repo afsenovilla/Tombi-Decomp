@@ -5,6 +5,8 @@
 extern short D_1F800382;
 extern short D_1F800386;
 
+/* Sets the tilt and the speed of an object by the movement of the camera or the wind. The source is not
+ * certain. */
 void func_80070AA4_pcpx96084(char *o)
 {
     char pad[0];

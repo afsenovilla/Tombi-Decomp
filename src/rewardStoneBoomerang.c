@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: the stone boomerang. */
 void rewardStoneBoomerang(GameObject* arg0)
 {
     addItemToInventory(ITEM_STONEBOOMERANG, 1, true);

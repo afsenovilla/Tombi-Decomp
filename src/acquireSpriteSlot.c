@@ -39,6 +39,8 @@ extern s8** D_800F00BC;
 extern s8** D_8011E3A0;
 extern s8** D_80102000;
 
+/* Gives a sprite one of the 48 cached slots, queueing its upload to video memory, or adds a reference if
+ * it already has one. Returns the slot, or -1 when all are taken. */
 short func_8001CE50(int id)
 {
     RECT rect;
@@ -133,6 +135,8 @@ extern s8** D_800F00BC;
 extern s8** D_8011E3A0;
 extern s8** D_80102000;
 
+/* Gives a sprite one of the 48 cached slots, queueing its upload to video memory, or adds a reference if
+ * it already has one. Returns the slot, or -1 when all are taken. */
 short acquireSpriteSlot(int id)
 {
     RECT rect;

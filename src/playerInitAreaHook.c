@@ -9,6 +9,7 @@ extern int GRABBED_OBJECT;
 extern void spawnFrog(int, int, int);
 extern void spawnA00Tornado(int, int, int, int);
 
+/* Prepares the player on entering area 0: drawing depth, frog, tornado and landing. */
 void playerInitAreaHook(TObj *o)
 {
     unsigned short *p = &GAME_SELECTED_SECTION;

@@ -8,6 +8,7 @@
 #include "game.h"
 
 
+/* Creates an unlayered object of the given type. */
 void spawnUnlayeredObject(u8 arg0)
 {
     u8* p = allocObjectUnlayered();

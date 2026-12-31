@@ -24,6 +24,7 @@ extern VEC3 D_8009D2B4;
 
 void func_80024BD4(u8* self);
 
+/* Creates the player at the spawn point chosen for the current area and section. */
 void initPlayerAtSpawn(void)
 {
     u8* p = PLAYER;

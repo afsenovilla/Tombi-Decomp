@@ -10,6 +10,7 @@ extern void spawnImpactEffect(int, int, int, int);
 extern void spawnRollingBarrelDebris(int, int, int);
 extern void spawnPoolType32At(int, int, int, int);
 
+/* Handles a weapon hitting a rolling barrel, which breaks. */
 void rollingBarrelWeaponHit(TObj *o, TObj *e)
 {
     int r;

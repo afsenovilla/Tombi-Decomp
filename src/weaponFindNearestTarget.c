@@ -17,6 +17,7 @@ extern unsigned char WEAPON_TARGET_BY_TYPE[];
 extern int angleBetweenPoints(P, P);
 
 
+/* Looks for the nearest object that can be hit inside a window around the weapon. */
 int weaponFindNearestTarget(TObj *o)
 {
     P b, a;

@@ -14,6 +14,7 @@ extern unsigned char D_800A60F8;
 extern void AnimLoadDuration(TObj *o);
 extern TObj *showMessageBox(int, int, int, int);
 
+/* Conversation with the character who heard a hurt puppy barking near the spores. */
 void puppyRumorTalk(TObj *o)
 {
     TObj *p = *(TObj **)&o->category;

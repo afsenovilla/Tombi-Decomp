@@ -10,6 +10,7 @@ extern short D_800FE860[][12];
 extern Text D_800FF57C;
 extern void func_800EC920(int n);
 
+/* Draws the menu's tabs. */
 void func_800EB590(Menu *m)
 {
     Slot *s;

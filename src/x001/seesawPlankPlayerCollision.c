@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern void collidePlayerWithTiltedBar(TObj *, TObj *, int, int);
 
+/* Collision of the player with the seesaw plank. */
 void seesawPlankPlayerCollision(TObj *a, TObj *b)
 {
     if (b->subtype == 0) {

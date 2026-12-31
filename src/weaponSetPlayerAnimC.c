@@ -9,6 +9,7 @@ static char DAT_80010f98[36] = {
 };
 extern char *PLAYER_ANIM;
 
+/* Chooses the player's throwing animation by weapon step and direction, third set. */
 void weaponSetPlayerAnimC(unsigned char *o)
 {
     switch (o[5]) {

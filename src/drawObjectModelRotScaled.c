@@ -13,16 +13,17 @@ extern MATRIX VIEW_CAMERA;
 extern unsigned short SPAWN_AXIS_SWAP;
 extern char *CURRENT_OT;
 extern void getBaseMatrix(MATRIX *);
-extern void FUN_8006481c(long, MATRIX *);
-extern void FUN_800644dc(long, MATRIX *);
-extern void FUN_8006467c(long, MATRIX *);
-extern void FUN_8006395c(MATRIX *, MATRIX *, MATRIX *);
-extern void FUN_80063bcc(SVECTOR *, long *);
-extern void FUN_80063cac(MATRIX *, VECTOR *);
-extern void FUN_80063ddc(MATRIX *);
-extern void FUN_80063e6c(MATRIX *);
+extern void FUN_8006481c(long, MATRIX *); /* RotMatrixZ */
+extern void FUN_800644dc(long, MATRIX *); /* RotMatrixX */
+extern void FUN_8006467c(long, MATRIX *); /* RotMatrixY */
+extern void FUN_8006395c(MATRIX *, MATRIX *, MATRIX *); /* MulMatrix0 */
+extern void FUN_80063bcc(SVECTOR *, long *); /* ApplyRotMatrix */
+extern void FUN_80063cac(MATRIX *, VECTOR *); /* ScaleMatrix */
+extern void FUN_80063ddc(MATRIX *); /* SetRotMatrix */
+extern void FUN_80063e6c(MATRIX *); /* SetTransMatrix */
 extern void drawModel(int, char *, TObj *, int);
 
+/* Draws the object's model rotated by its three angles and scaled in each axis. */
 void drawObjectModelRotScaled(TObj *o)
 {
     getBaseMatrix(&OBJECT_MATRIX);

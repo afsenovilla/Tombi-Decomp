@@ -1,6 +1,6 @@
 // FUNC 8005e65c 40 MAIN0
 // MATCHING 8005e65c 40
-// Portado de psx_tomba (psyq/libgpu/prim.c, SetShadeTex); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/prim.c, SetShadeTex); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

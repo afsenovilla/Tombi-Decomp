@@ -6,10 +6,11 @@
 extern TObj *PLAYER_EXT;
 extern int BITTEN_OBJECT;
 extern void PlayerSetAnimIfChanged(TObj *, int);
-extern short FUN_8001fe3c(int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern short FUN_8001fe3c(int, int); /* MulCosDup */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern void playerSetAnim(TObj *, int, int);
 
+/* Player step: spins under the water to attack. */
 void playerStepSwimSpin(TObj *o)
 {
     short r, w;

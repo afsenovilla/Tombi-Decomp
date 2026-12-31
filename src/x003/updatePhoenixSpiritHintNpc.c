@@ -3,10 +3,11 @@
 #include "TOBJ.H"
 extern void initPhoenixSpiritHintNpc(TObj *);
 extern void stepPhoenixSpiritHintTalk(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the characters who talk about the evil spirit of Phoenix Mountain. */
 void updatePhoenixSpiritHintNpc(TObj *o)
 {
     unsigned char b = o->b04;

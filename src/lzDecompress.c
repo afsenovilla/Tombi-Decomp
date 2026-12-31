@@ -3,14 +3,17 @@
 #include "globals.h"
 extern int LZ_FILE_CTRL;
 extern int D_1f800074;
-extern void FUN_8005bd24(unsigned char *, unsigned char *, int);
+extern void FUN_8005bd24(unsigned char *, unsigned char *, int); /* bcopy */
 
+/* Goes to the next bit of the compressed data. Returns 1 when a new word is needed. */
 static __inline__ short step(void)
 {
     if (++LZ_CURRENT_BIT < 16) return 0;
     return 1;
 }
 
+/* Decompresses the game's LZ data: a flag bit per item, either a literal byte or a copy from earlier
+ * output. */
 void lzDecompress(unsigned char *p, unsigned char *dst)
 {
     unsigned char n;

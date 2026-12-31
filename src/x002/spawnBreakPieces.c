@@ -17,8 +17,9 @@ typedef struct N {
 static short DAT_80114c08[12] = {
     -6, -0x10, -0xc, -8, 0, 0, -0x10, 8, 0x10, 8, 0x93,
 };
-extern N *FUN_80018448(void);
+extern N *FUN_80018448(void); /* ObjAlloc */
 
+/* Creates the pieces of a broken object. */
 void spawnBreakPieces(N *o, short x, short y, short z)
 {
     short *p;

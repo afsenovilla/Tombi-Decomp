@@ -10,6 +10,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, void *);
 
+/* The parrot tells again where the five golden items are. */
 void nobleTreeGoldenItemsHint(TObj *o)
 {
     TObj *q;

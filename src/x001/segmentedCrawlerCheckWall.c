@@ -7,6 +7,7 @@
 extern short probeWallAt(TObj *, short, short, short);
 extern short FUN_80040278(TObj *, short, short);
 
+/* Turns the segmented crawler back when there is a wall in front. */
 short func_80131240(TObj *o)
 {
     int d = o->d88;
@@ -37,6 +38,7 @@ zero:
 extern short probeWallAt(TObj *, short, short, short);
 extern short FUN_80040278(TObj *, short, short);
 
+/* Turns the segmented crawler back when there is a wall in front. */
 short segmentedCrawlerCheckWall(TObj *o)
 {
     int d = o->d88;

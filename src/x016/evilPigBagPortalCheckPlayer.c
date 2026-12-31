@@ -5,6 +5,7 @@
 
 extern TObj PLAYER;
 
+/* Checks if the player is at an Evil Pig bag portal and can go in. */
 int evilPigBagPortalCheckPlayer(TObj *o)
 {
     if (GVARS.playerLanded == 0) goto ret0;

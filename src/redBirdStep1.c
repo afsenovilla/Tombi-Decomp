@@ -1,15 +1,16 @@
 // FUNC 801308d8 352 X000
 // MATCHING 801308d8 352
 #include "TOBJ.H"
-extern void FUN_8001fe6c(TObj *o);
-extern void FUN_8001fec0(TObj *o);
-extern unsigned FUN_8001f9e0(void);
+extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *o); /* AnimAdvance */
+extern unsigned FUN_8001f9e0(void); /* Rand */
 extern void *PTR_8013ad48[];
 extern unsigned short RED_BIRD_RAND_STATE_TABLE[];
 extern Fix16 *PLAYER_D;
 extern Fix16 *PLAYER_H;
 extern unsigned short PLAYER_Y;
 
+/* Red bird: longer rest with another animation, then chooses its next action. */
 void redBirdStep1(TObj *o)
 {
     switch (o->substep) {

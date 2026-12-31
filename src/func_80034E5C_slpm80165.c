@@ -6,6 +6,7 @@
 extern unsigned char *D_800893D0;
 extern void func_800331E8(void);
 
+/* Updates the player object by its kind: the side-view one or one of the overlays' own. */
 void func_80034E5C(unsigned char *o)
 {
     switch (o[5]) {

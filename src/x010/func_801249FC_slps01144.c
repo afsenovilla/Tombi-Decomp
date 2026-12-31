@@ -35,6 +35,7 @@ extern void addItemToInventory(int, int, int);
     D_8009E4E7 = 1; \
     D_8009E4EA = 1
 
+/* Conversation with the character who digs a tunnel, which starts and completes his event. */
 void func_801249FC_slps01144(TObj *o)
 {
     V v;

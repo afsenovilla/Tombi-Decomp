@@ -6,6 +6,7 @@
 /* func_8006ABB4 (US psx_tomba libpad/padportd.c). */
 #include "padlocal.h"
 
+/* Psy-Q libpad: stores the result of a port and starts the exchange with the next one. */
 int padDirNextPort(int result) {
     register int callbackResult asm("$5") = result;
     padPort *objects;

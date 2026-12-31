@@ -13,18 +13,19 @@ typedef struct {
 extern G330 *PLAYER_EXT;
 extern short GVARS_PLAYER_DRIFT_H[2];
 extern int GRABBED_OBJECT;
-extern void FUN_8001e560(int, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void spawnPlayerSplashEffect(int, int, int, int);
-extern void FUN_800ee680(TObj *);
+extern void FUN_800ee680(TObj *); /* ObjMotionStep */
 extern void playerAirSpinToFall(TObj *);
-extern void FUN_8003facc(TObj *);
+extern void FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
 extern void playerSetAnim(TObj *, int, int);
 extern int playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 extern void spawnPlayerFootstepEffect(void);
 
+/* Player step: jumps out of the water. */
 void playerStepWaterJumpOut(TObj *o)
 {
     switch (o->state) {

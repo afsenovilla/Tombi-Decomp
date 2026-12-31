@@ -15,6 +15,7 @@ extern void spawnDeepJunglePigShot(TObj *, int, unsigned char);
 extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
+/* Attack of the Evil Pig of the jungle: throws shots that jump. */
 void func_8011D498(TObj *o)
 {
     unsigned short *q = (unsigned short *)&o->wb4;
@@ -81,6 +82,7 @@ extern void spawnDeepJunglePigShot(TObj *, int, unsigned char);
 extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
+/* Attack of the Evil Pig of the jungle: throws shots that jump. */
 void evilPigAttackDeepJungle(TObj *o)
 {
     unsigned short *q = (unsigned short *)&o->wb4;

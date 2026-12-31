@@ -35,6 +35,8 @@ extern int D_800C8230, D_800C8234;
 extern u_long StGetNext(u_long **addr, u_long **header);
 extern void CdMix(void *vol);
 
+/* Fetches the next movie frame from the CD stream, expands it and frees its ring buffer slot. Returns -1
+ * if none arrives in 2000 tries. */
 u_long *func_80022670_pcpx96084(DECENV *dec_)
 {
     u_long *addr;

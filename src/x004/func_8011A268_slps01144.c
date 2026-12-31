@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern unsigned char D_800A609D;
 
+/* Opens and closes the doors of the area as the player comes and goes. */
 void func_8011A268_slps01144(TObj *o)
 {
     switch (o->step) {

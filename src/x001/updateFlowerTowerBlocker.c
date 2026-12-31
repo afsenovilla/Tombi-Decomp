@@ -10,6 +10,7 @@ extern unsigned short FLOWER_TOWER_BLOCKER_BOX[], D_8013C486[], D_8013C488[], D_
 extern void cullObjectToDrawList(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the object that blocks the flower tower until the tower grows. */
 void func_8011C158(TObj *o)
 {
 
@@ -51,6 +52,7 @@ extern unsigned short FLOWER_TOWER_BLOCKER_BOX[], D_8013C486[], D_8013C488[], D_
 extern void cullObjectToDrawList(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the object that blocks the flower tower until the tower grows. */
 void updateFlowerTowerBlocker(TObj *o)
 {
 

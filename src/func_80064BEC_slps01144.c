@@ -8,6 +8,8 @@ extern void func_80059C6C(int);
 extern void func_80064D64(void);
 extern void func_80064EF4(int, int, int, int);
 extern int D_8009BFE4;
+
+/* Psy-Q libetc: starts the BIOS controller driver with the two buffers. */
 void func_80064BEC(int a, int b, int c, int d)
 {
     func_800584CC();

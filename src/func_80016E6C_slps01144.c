@@ -49,6 +49,7 @@ extern unsigned char D_8009D1B1;
 extern void *memset(void *, int, int);
 extern void getBaseMatrix(void *);
 
+/* Puts the state of a new game at its start values: game variables, camera and screen. */
 void func_80016E6C_slps01144(void)
 {
     register unsigned short cfg asm("$3");

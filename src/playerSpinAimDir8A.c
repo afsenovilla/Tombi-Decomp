@@ -10,6 +10,7 @@ typedef struct { short v[9]; } T9;
 extern T9 PLAYER_SPIN_AIM_ANGLES_A;
 extern unsigned char *PLAYER_EXT;
 
+/* Reads the direction held while spinning on an object (first table of angles). */
 void func_8010A168(TObj *o)
 {
     T9 t = PLAYER_SPIN_AIM_ANGLES_A;
@@ -65,6 +66,7 @@ typedef struct { short v[9]; } T9;
 extern T9 PLAYER_SPIN_AIM_ANGLES_A;
 extern unsigned char *PLAYER_EXT;
 
+/* Reads the direction held while spinning on an object (first table of angles). */
 void func_80109C5C(TObj *o)
 {
     T9 t = PLAYER_SPIN_AIM_ANGLES_A;
@@ -119,6 +121,7 @@ typedef struct { short v[9]; } T9;
 extern T9 PLAYER_SPIN_AIM_ANGLES_A;
 extern unsigned char *PLAYER_EXT;
 
+/* Reads the direction held while spinning on an object (first table of angles). */
 void playerSpinAimDir8A(TObj *o)
 {
     T9 t = PLAYER_SPIN_AIM_ANGLES_A;

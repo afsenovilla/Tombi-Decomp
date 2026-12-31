@@ -7,6 +7,7 @@
 extern int AnimAdvance(TObj *o);
 extern void townHallWorkerTalk(TObj *o);
 
+/* Runs the conversation of the town hall worker. */
 void stepTownHallWorkerTalk(TObj *o)
 {
     AnimAdvance(o);

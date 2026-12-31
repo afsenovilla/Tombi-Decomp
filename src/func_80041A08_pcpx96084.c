@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern unsigned short D_800DE760;
 
+/* Turns the player with the left and right buttons. */
 void func_80041A08_pcpx96084(char *o)
 {
     unsigned short f = *(unsigned short *)(o + 46) & 1;

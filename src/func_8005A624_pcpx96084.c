@@ -8,6 +8,7 @@ extern unsigned short D_800F4FE2;
 extern void func_8005A68C(void *);
 extern void func_8005B3F8(void *);
 
+/* Runs the player's object, by its mode. */
 void func_8005A624_pcpx96084(void)
 {
     char *p = D_800F4FD8;

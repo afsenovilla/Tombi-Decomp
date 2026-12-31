@@ -15,6 +15,7 @@ extern void ObjApplyVelocity(TObj *);
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of layer 5 type 0xA: an item that can start with a jump and falls to the ground. */
 void func_8003EDB0(TObj *o)
 {
     char pad;
@@ -90,6 +91,7 @@ extern void ObjApplyVelocity(TObj *);
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of layer 5 type 0xA: an item that can start with a jump and falls to the ground. */
 void updateL5Type0AItem(TObj *o)
 {
     char pad;

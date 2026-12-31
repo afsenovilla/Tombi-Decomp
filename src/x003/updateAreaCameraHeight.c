@@ -6,6 +6,7 @@ typedef struct { unsigned short frac; short whole; } FP;
 typedef struct { char pad[0x32]; short y; FP *p; } S;
 
 
+/* Sets the height of the camera of the area by the position on the path. */
 void updateAreaCameraHeight(S *o)
 {
     short x = o->p->whole;

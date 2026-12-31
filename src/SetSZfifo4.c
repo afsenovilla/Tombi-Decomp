@@ -1,6 +1,6 @@
 // FUNC 80063f24 24 MAIN0
 // MATCHING 80063f24 24
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetSZfifo4); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetSZfifo4); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -57,6 +57,7 @@ void SetIR0(int r0);
 
 void SetSZfifo3(int r0, int r1, int r2);
 
+/* Psy-Q libgte: loads the queue of depths with 4 values. */
 void SetSZfifo4(int r0, int r1, int r2, int r3)
 {
     gte_ldsz4(r0,r1,r2,r3);

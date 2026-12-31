@@ -1,6 +1,6 @@
 // FUNC 800768fc 1232 MAIN0
 // MATCHING 800768fc 1232
-// Portado de psx_tomba (psyq/libspu/s_srmp.c, _spu_setReverbAttr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_srmp.c, _spu_setReverbAttr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
@@ -40,6 +40,8 @@
 
 extern struct rev_param_entry D_80097D00[];
 void _spu_setReverbAttr(struct rev_param_entry* arg0);
+
+/* Copies bytes from one place to another. */
 static inline void _memcpy(char* dst, char* src, size_t size) {
     while (size--) {
         *dst++ = *src++;
@@ -48,6 +50,7 @@ static inline void _memcpy(char* dst, char* src, size_t size) {
 
 long SpuSetReverbModeParam(SpuReverbAttr* attr);
 
+/* Psy-Q libspu: writes the reverb registers selected by a mask. */
 void _spu_setReverbAttr(struct rev_param_entry* attr) {
     u32 mask = attr->flags;
     int setAll = attr->flags == 0;

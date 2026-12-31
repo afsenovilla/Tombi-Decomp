@@ -2,6 +2,7 @@
 // MATCHING 8006c15c 104
 // FLAGS -O2 -G0
 // AS gnu
+/* Compiler runtime: runs the C++ global destructors. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl __do_global_dtors\n.type __do_global_dtors,@function\n__do_global_dtors:\n"
 "	lui	$8,%hi(D_80098254)\n"

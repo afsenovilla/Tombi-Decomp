@@ -1,6 +1,6 @@
 // FUNC 8006842c 48 MAIN0
 // MATCHING 8006842c 48
-// Portado de psx_tomba (psyq/libetc/intr.c, DMACallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr.c, DMACallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -44,6 +44,7 @@ int ResetCallback(void);
 
 void InterruptCallback(int arg0, void (*cb)(void));
 
+/* Psy-Q libetc: sets the function called when a DMA channel ends its transfer. */
 void DMACallback(void) { intr_table_ptr->cb(); }
 
 int VSyncCallback(void (*func)());

@@ -10,6 +10,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 
+/* The player has caught a forest dwarf: counts it and plays its animation. */
 void forestDwarfCaught(TObj *o)
 {
     switch (o->state) {

@@ -3,9 +3,10 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern short boxesOverlapSigned(TObj *, TObj *);
-extern int func_80042B98(TObj *, TObj *);
+extern int func_80042B98(TObj *, TObj *); /* resolveHitResultD */
 extern void awardAPByArea(int, int, int, int);
 
+/* Handles a weapon hitting the winged pig: hit, points or defeat. */
 void wingedForkPigWeaponHit(TObj *p, TObj *o)
 {
     int r;

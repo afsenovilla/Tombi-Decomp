@@ -19,22 +19,22 @@ typedef struct {
 extern P800FD358 *PLAYER_EXT;
 extern TObj *BITTEN_OBJECT;
 extern TObj *GRABBED_OBJECT;
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001f110(int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001f110(int); /* stopBgm */
 extern void playJingle(int);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern void startPadVibration(int, int, int, int);
 extern int AnimAdvance(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern short playerHurtCheckFastFall(TObj *);
 extern void playerHurtLandRecover(TObj *);
 
 extern char MOVE_TABLE_3[];
 extern void spawnPlayerEffect4E(int, int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void applyAnimVelocityX(TObj *, int);
 
 #define SETANIM_IF(n) \
@@ -50,6 +50,7 @@ extern void applyAnimVelocityX(TObj *, int);
     if (U8(o, 0xd1) == 0 && PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Player step: hurt, the player is thrown back, or loses if there is no vitality left. */
 void playerStepHurtKnockback(TObj *o)
 {
     TObj *q;

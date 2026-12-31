@@ -35,6 +35,7 @@ extern void removeItemFromInventory(int, int);
         AnimJump(o, 0); \
     }
 
+/* Sets an animation of a character of the area by its number. */
 void func_8012453C_slps01144(TObj *o)
 {
     TObj *q;

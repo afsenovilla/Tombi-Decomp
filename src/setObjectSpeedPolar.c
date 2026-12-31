@@ -4,6 +4,7 @@
 extern short MulCosDup(short a, short b);
 extern short MulNegSin(short a, short b);
 
+/* Sets the object's horizontal and vertical velocity from an angle and a speed. */
 void setObjectSpeedPolar(TObj *o, short a, short b)
 {
     short c, s;

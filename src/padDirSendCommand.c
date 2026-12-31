@@ -6,6 +6,7 @@
 /* func_8006A44C (US psx_tomba libpad/padif.c). */
 #include "padlocal.h"
 
+/* Psy-Q libpad: sends the command byte, preparing the first command of the frame when needed. */
 void padDirSendCommand(padPort *obj) {
     if (D_800981EC == D_800981FC && D_800981E8 != 0) {
         D_800981DC();

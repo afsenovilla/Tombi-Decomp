@@ -5,6 +5,7 @@
 // PrePre 8 version of PAL x000 80118D8C (src/spawnMushroomClusterDebris.c): +0xA is a halfword here.
 extern char *func_8001A464_pcpx96084(void);
 
+/* Creates the pieces of a broken cluster of mushrooms. */
 void func_80030FA0_pcpx96084(char *o, short b, short c, int d)
 {
     int i = 0;

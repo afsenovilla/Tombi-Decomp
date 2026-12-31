@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* Compiler runtime: runs the C++ global constructors. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl __main\n.type __main,@function\n__main:\n"
 "	lui	$8,%hi(D_800975B8)\n"

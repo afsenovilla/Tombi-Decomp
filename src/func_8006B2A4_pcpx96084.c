@@ -5,6 +5,7 @@
 // PrePre 8 form of PAL x001 801251B0 (bendingBranchPlayerCollision.c): no 0x10 height offset, fields +0x98/+0xA8/+0xB6.
 #include "TOBJ.H"
 
+/* Collision between the two objects. */
 static __inline__ void coll(TObj *a, TObj *b)
 {
     short s, dx, ax, w, off, d0, sy;
@@ -51,6 +52,7 @@ static __inline__ void coll(TObj *a, TObj *b)
     if (a->velY < 0) a->velY = 0;
 }
 
+/* Collision of the player with the solid part of a bending branch. */
 void func_8006B2A4_pcpx96084(TObj *o, TObj *e)
 {
     if (o->active != 3 && e->subtype == 6) coll(o, e);

@@ -6,6 +6,7 @@
 #include "common.h"
 #include "libspu_internal.h"
 
+/* Psy-Q libspu: marks whether a transfer is in progress. */
 void _spu_setInTransfer(s32 arg0) {
     if (arg0 == 1) {
         _spu_inTransfer = 0;

@@ -7,6 +7,8 @@
 extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 extern void spawnImpactEffect(int, short, short, short);
+
+/* Contact of the player with the winged pig: the player lands on it or gets hurt. */
 void func_8011ED78(TObj *o, TObj *e)
 {
     short r;
@@ -60,6 +62,7 @@ extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 extern void spawnImpactEffect(int, short, short, short);
 
+/* Contact of the player with the winged pig: the player lands on it or gets hurt. */
 void wingedForkPigContact(TObj *o, TObj *e)
 {
     short r;

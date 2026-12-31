@@ -16,6 +16,7 @@ extern void applyAnimVelocityX(TObj *, int);
 extern void FUN_800202b4(TObj *);
 extern void FUN_800187e4(TObj *);
 
+/* Handler of a piece of a broken object, which flies off and disappears. */
 void FUN_800eb6ac(TObj *o)
 {
     unsigned short *p;
@@ -73,6 +74,7 @@ extern void applyAnimVelocityX(TObj *, int);
 extern void FUN_800202b4(TObj *);
 extern void FUN_800187e4(TObj *);
 
+/* Handler of a piece of a broken object, which flies off and disappears. */
 void updateBreakPiece(TObj *o)
 {
     unsigned short *p;

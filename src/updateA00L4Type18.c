@@ -9,9 +9,10 @@ typedef struct O {
 } O;
 extern int G_1f8002d4;
 extern int D_8013b150;
-extern O *FUN_80018448(void);
+extern O *FUN_80018448(void); /* ObjAlloc */
 extern void FUN_8001fe6c(O *), FUN_800202b4(O *), a00L4Type18Step(O *), FUN_80018838(O *);
 
+/* Handler of an object of area 0 that carries the player, with a second part drawn in front. */
 void updateA00L4Type18(O *o)
 {
     O *c;

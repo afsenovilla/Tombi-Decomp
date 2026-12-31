@@ -1,10 +1,10 @@
 // FUNC 80021858 572 MAIN0
 // MATCHING 80021858 572
 // VERSION SLPS_01144 slps01144 8002222C 572
-// Portado de psx_tomba (camera.c, initPlayerAtSpawn); licencia MIT del proyecto original.
+// Ported from psx_tomba (camera.c, initPlayerAtSpawn); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
 // Japanese version of PAL main0 80021858 (initPlayerAtSpawn.c): 238 -> 222.
-// Portado de psx_tomba (camera.c, initPlayerAtSpawn); licencia MIT del proyecto original.
+// Ported from psx_tomba (camera.c, initPlayerAtSpawn); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -28,6 +28,7 @@ extern VEC3 D_8009D2B4;
 
 void func_80024BD4(u8* self);
 
+/* Creates the player at the spawn point chosen for the current area and section. */
 void initPlayerAtSpawn(void)
 {
     u8* p = PLAYER;
@@ -98,6 +99,7 @@ extern VEC3 D_8009D2B4;
 
 void func_80024BD4(u8* self);
 
+/* Creates the player at the spawn point chosen for the current area and section. */
 void initPlayerAtSpawn(void)
 {
     u8* p = PLAYER;

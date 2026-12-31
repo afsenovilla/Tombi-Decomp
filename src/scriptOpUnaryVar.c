@@ -3,6 +3,7 @@
 #include "scriptctx.h"
 extern unsigned char *SCRIPT_CODE;
 
+/* Script opcodes 0x18 to 0x1B: increment, decrement, bitwise not and negate a variable. */
 void scriptOpUnaryVar(unsigned char op)
 {
     ScriptCtx *b = SCRIPT_CTX;

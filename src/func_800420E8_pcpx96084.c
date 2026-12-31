@@ -10,6 +10,7 @@ extern void *D_80010C28, *D_80010C2C, *D_80010C30, *D_80010C34, *D_80010C38;
 extern TObj *D_800CCCCC;
 extern unsigned short D_800DE760;
 
+/* Sets the animation of the player walking, running or standing. */
 void func_800420E8_pcpx96084(TObj *o)
 {
     if (D_800DE760 & 0x80) {

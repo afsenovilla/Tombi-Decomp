@@ -20,9 +20,10 @@ extern void loadImageRect(unsigned long *, short, short, short, short);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void waypointRideStep(TObj *);
-extern void FUN_80018ca4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the ride that carries the hidden player along a path in the air. */
 void updateWaypointRide(TObj *o)
 {
     switch (o->b04) {

@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 #define B(o, n) (((unsigned char *)(o))[n])
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *o, TObj *e)
 {
     if ((unsigned short)(o->d->p.whole - e->d->p.whole + 45) > 90)
@@ -17,6 +18,7 @@ static __inline__ short hit(TObj *o, TObj *e)
     return 1;
 }
 
+/* Gives the first object reaction 3 when it touches the second one, and marks the contact. */
 void func_8006C588_pcpx96084(TObj *o, TObj *e)
 {
     if (e->b04 == 0) {

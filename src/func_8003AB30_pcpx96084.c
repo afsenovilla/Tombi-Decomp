@@ -5,6 +5,7 @@
 extern void func_8003AB88(void *);
 extern void func_8003ACD0(void *);
 
+/* Runs an enemy made of two linked objects: the first one, then its child, which copies its step. */
 void func_8003AB30_pcpx96084(unsigned char *o)
 {
     if (o[12] == 0) {

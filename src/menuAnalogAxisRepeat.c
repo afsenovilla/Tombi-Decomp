@@ -1,6 +1,7 @@
 // FUNC 80025cc4 204 MAIN0
 // MATCHING 80025cc4 204
 
+/* Turns an analogue axis value into a menu direction, with three speeds. No caller found. */
 short menuAnalogAxisRepeat(unsigned char *p, short mode)
 {
     unsigned char v = *p;

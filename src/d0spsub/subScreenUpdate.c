@@ -20,6 +20,7 @@ extern int subScreenItemListStep(Menu *m);
 extern int subScreenEventListStep(Menu *m);
 extern int subScreenMapStep(Menu *m);
 
+/* Runs the inventory menu each frame: start, pad repeat and current page (main, items, events or map). */
 int subScreenUpdate(void)
 {
     Menu *m = &MENU_STATE;

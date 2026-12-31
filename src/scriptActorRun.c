@@ -22,6 +22,8 @@ extern P *D_800A57F8; /* PLAYER.obj.h */
 void TileCollideAt(S *, int, int);
 extern void scriptActorWalk(S *), scriptActorJump(S *), scriptActorLaneJump(S *);
 extern S *showMessageBoxDirectTimed(int, int, V *, int);
+
+/* Runs the current action of a scene script's actor: stand, walk, jump or leave. */
 void scriptActorRun(S *o)
 {
     V v;
@@ -132,6 +134,8 @@ extern int AnimAdvance(S *);
 extern void TileCollideAt(S *, int, int);
 extern void scriptActorWalk(S *), scriptActorJump(S *), scriptActorLaneJump(S *);
 extern S *showMessageBoxDirectTimed(int, int, V *, int);
+
+/* Runs the current action of a scene script's actor: stand, walk, jump or leave. */
 void scriptActorRun(S *o)
 {
     V v;

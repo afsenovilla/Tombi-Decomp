@@ -2,12 +2,13 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/system/boot.c, bootPlayIntroMovie); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/system/boot.c, bootPlayIntroMovie); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
 // INCLUDE_ASM("nonmatchings/main/system/boot", bootPlayIntroMovie);
+/* Boot step: clears the screen, plays the intro movie on its own thread and waits for it to end. */
 void bootPlayIntroMovie(void)
 {
     u8 temp_v0;

@@ -9,6 +9,7 @@ extern int resolveHitResultD(TObj *, TObj *);
 extern int resolveHitResultF(TObj *, TObj *);
 extern void func_800EB894(int, int, int, int);
 
+/* Handles a weapon hitting the enemy, by the weapon and the enemy's state. */
 void func_8011EEBC_slps01144(TObj *a, TObj *o)
 {
     int r;

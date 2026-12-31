@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 
+/* Starts the player's recoil after an attack in the air. */
 void playerEnterRecoilStep4(TObj *o)
 {
     PLAYER_EXT[8] = 1;

@@ -31,6 +31,7 @@ extern short TileCollideAt(TObj *, short, short);
 extern void applyCollisionTileResponse(TObj *);
 extern void SfxPlay2(int, int);
 
+/* Player step: goes down through a platform to the ground below. */
 void func_80122044(TObj *o)
 {
     switch (o->state) {
@@ -91,6 +92,7 @@ extern short TileCollideAt(TObj *, short, short);
 extern void applyCollisionTileResponse(TObj *);
 extern void SfxPlay2(int, int);
 
+/* Player step: goes down through a platform to the ground below. */
 void playerStepSinkToGround(TObj *o)
 {
     switch (o->state) {

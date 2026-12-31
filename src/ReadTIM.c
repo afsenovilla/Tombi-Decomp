@@ -1,6 +1,6 @@
 // FUNC 80061cf0 104 MAIN0
 // MATCHING 80061cf0 104
-// Portado de psx_tomba (psyq/libgpu/tmd.c, ReadTIM); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/tmd.c, ReadTIM); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -37,6 +37,7 @@ extern s32 D_8009B2A0;
 
 int OpenTIM(u_long* addr);
 
+/* Psy-Q libgpu: reads the header of the next TIM picture. */
 TIM_IMAGE* ReadTIM(TIM_IMAGE* timimg)
 {
     s32 addr;

@@ -7,6 +7,8 @@ typedef struct S {
     unsigned short wx; short rx; unsigned short wz; short rz; char p4[0x7e - 0x74]; short velY;
     char p5[0x9c - 0x80]; unsigned char b9c; char p6[0xa6 - 0x9d]; unsigned char ba6; char p7[0xb0 - 0xa7]; short wb0;
 } S;
+
+/* Pushes the first object out of the second one's box along the shallower axis. Returns the side. */
 int pushObjectOutOfObjectBoxA(S *a, S *b)
 {
     short dx, dz, adx, px, pz, ex, ez;

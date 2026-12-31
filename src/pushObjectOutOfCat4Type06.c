@@ -8,6 +8,8 @@
 short pushObjectOutOfObjectFacingB(TObj *o, TObj *e);
 
 extern short LIST_COUNTER;
+
+/* Pushes an object out of a category 4 type 6 object, or puts it on top. */
 void pushObjectOutOfCat4Type06(TObj *o, TObj *e)
 {
     short sx, dx, w, a, t; int dy; int d; unsigned short u;
@@ -61,6 +63,7 @@ void pushObjectOutOfCat4Type06(TObj *o, TObj *e)
 #define B(o, n) (((unsigned char *)(o))[n])
 void pushObjectOutOfObjectFacingB(TObj *o, TObj *e);
 
+/* Pushes an object out of a category 4 type 6 object, or puts it on top. */
 void pushObjectOutOfCat4Type06(TObj *o, TObj *e)
 {
     short sx, dx, w, a, t; int dy; int d; unsigned short u;

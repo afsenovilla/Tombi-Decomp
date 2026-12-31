@@ -6,6 +6,7 @@
 extern TObj PLAYER;
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 
+/* Scene in which the player walks into the background by themselves. The exact place is not certain. */
 void stepPlayerWalkInScene(TObj *o)
 {
     switch (o->step) {

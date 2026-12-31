@@ -1,6 +1,6 @@
 // FUNC 80063f84 12 MAIN0
 // MATCHING 80063f84 12
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetDQA); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetDQA); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -67,6 +67,7 @@ void SetMAC123(int r0, int r1, int r2);
 
 void SetData32(int r0);
 
+/* Psy-Q libgte: sets the depth cueing coefficient. */
 void SetDQA(int r0)
 {
     gte_ldDQA(r0);

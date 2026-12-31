@@ -9,10 +9,11 @@ extern unsigned char DAT_8009ceaf;
 extern unsigned char DAT_8009d0b4;
 extern unsigned char DAT_8009cf0a;
 extern unsigned char DAT_8009c959;
-extern TObj *FUN_80018448(void);
-extern unsigned short FUN_8001f9e0(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern unsigned short FUN_8001f9e0(void); /* Rand */
 extern void spawnGroundDebrisPiece(TObj *, int, int, int, int);
 
+/* Creates the dust of the ground in some areas, and now and then a flying piece. */
 void spawnGroundDebris(short x, short y, short z, unsigned char f)
 {
     TObj *o;

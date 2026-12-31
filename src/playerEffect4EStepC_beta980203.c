@@ -15,6 +15,7 @@ extern void startPadVibration(int, int, int, int);
 extern short MulCos(int, int);
 extern int MulNegSinScaled(int, int);
 
+/* Type 0x4E effect, second variant: pieces that turn around the player from fixed angles. */
 void playerEffect4EStepC(TObj *o)
 {
     unsigned char v;

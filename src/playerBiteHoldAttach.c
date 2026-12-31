@@ -4,6 +4,7 @@
 extern char *BITTEN_OBJECT;
 extern void FUN_800eeb5c(TObj *, int);
 
+/* Puts the player on top of the object they have just bitten. */
 void playerBiteHoldAttach(TObj *o)
 {
     char *p = BITTEN_OBJECT, *q, *r, k;

@@ -8,6 +8,7 @@ extern short *PLAYER_H, *PLAYER_D[];
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Type 0x4E effect, last variant: lasts 60 frames, fading in and out. */
 void playerEffect4EStepB(TObj *o)
 {
     unsigned char t;

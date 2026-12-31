@@ -1,7 +1,7 @@
 // FUNC 8006faec 452 MAIN0
 // MATCHING 8006faec 452
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/midiread.c, _SsSeqGetEof); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/midiread.c, _SsSeqGetEof); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -23,6 +23,7 @@ extern _SsFCALL SsFCALL;
 
 void _SsSeqPlay(s16 arg0, s16 arg1);
 
+/* Psy-Q libsnd: handles the end of a sequence: repeat, next one or stop. */
 void _SsSeqGetEof(access_num, seq_num)
 short access_num;
 short seq_num;

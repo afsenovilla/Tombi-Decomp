@@ -22,6 +22,7 @@ extern unsigned char D_800EBBE4[];
 extern unsigned char D_800F7750[];
 extern void memset(void *, int, int);
 
+/* Clears the 10 layer 7 objects (screen overlays) and puts them on their free list. */
 void func_80019E74_pcpx96084(void)
 {
     int i;

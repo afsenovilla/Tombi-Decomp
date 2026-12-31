@@ -399,6 +399,8 @@ asm(".globl D_8007E86E\nD_8007E86E = D_8007E868 + 6");
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
 extern unsigned char D_8006DFB8[];
+
+/* Pick-up reward: the wooden boomerang. */
 void rewardWoodBoomerang(GameObject* arg0)
 {
     unsigned char item = D_8006DFB8[((u_char *)arg0)[3]];

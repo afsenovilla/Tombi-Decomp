@@ -8,6 +8,7 @@ extern T74 PLAYER_DECEL_PARAMS[];
 #define TS(i, o) (*(short *)(PLAYER_DECEL_PARAMS_BYTES + (i) + (o)))
 #define WB2(p) (*(short *)((p) + 0xb2))
 
+/* Lowers a speed towards zero, by steps from the table. */
 static __inline__ void dec(unsigned char *p, short u, int g)
 {
     unsigned short s;
@@ -37,6 +38,7 @@ static __inline__ void dec(unsigned char *p, short u, int g)
         WB2(p) = s + TS(i, g + 6);
 }
 
+/* Changes the speed by the slope, by steps from the table. */
 static __inline__ void acc(unsigned char *p, short u)
 {
     short s;
@@ -61,6 +63,7 @@ static __inline__ void acc(unsigned char *p, short u)
         WB2(p) = s - TS(i, 0x64);
 }
 
+/* Keeps a value inside its limits. */
 static __inline__ void clamp(unsigned char *p, short u)
 {
     if (WB2(p) < -PLAYER_DECEL_PARAMS[u].f6)
@@ -69,6 +72,7 @@ static __inline__ void clamp(unsigned char *p, short u)
         WB2(p) = PLAYER_DECEL_PARAMS[u].f6;
 }
 
+/* Speeds up or slows down to the side that the player holds. */
 static __inline__ void mid(unsigned char *p, short u)
 {
     int m;
@@ -92,6 +96,7 @@ static __inline__ void mid(unsigned char *p, short u)
     clamp(p, u);
 }
 
+/* Slows the player down by the friction of the current outfit and floor, second version. No caller found. */
 void playerDecelerateSpeedB(unsigned char *p)
 {
     int u;

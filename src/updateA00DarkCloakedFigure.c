@@ -13,6 +13,8 @@ void ObjCullRegister(TObj *o);
 short GetClut(int, int);
 void a00DarkCloakedFigureIdle(TObj *o);
 void freeObjectLayer2(TObj *o);
+
+/* Handler of the dark cloaked figure of area 0. */
 void func_80134404(TObj *o)
 {
     int t;
@@ -99,6 +101,8 @@ void ObjCullRegister(TObj *o);
 short GetClut(int, int);
 void a00DarkCloakedFigureIdle(TObj *o);
 void freeObjectLayer2(TObj *o);
+
+/* Handler of the dark cloaked figure of area 0. */
 void updateA00DarkCloakedFigure(TObj *o)
 {
     int t;

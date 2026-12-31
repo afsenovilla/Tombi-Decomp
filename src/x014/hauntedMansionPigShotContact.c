@@ -7,6 +7,7 @@ extern short probeCollisionAtDepthB(TObj *, short, short);
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* The shot of the Evil Pig of the mansion hurts the player. */
 void hauntedMansionPigShotContact(TObj *o, TObj *e)
 {
     if (*(unsigned char *)&o->wac == 2) return;

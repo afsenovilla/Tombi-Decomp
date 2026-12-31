@@ -1,13 +1,14 @@
 // FUNC 800fc050 368 I0NFO2
 // MATCHING 800fc050 368
 #include "TOBJ.H"
-extern void func_80018980(TObj *o);
+extern void func_80018980(TObj *o); /* PoolFree_1F800210 */
 extern void spawnNpcSet0E(TObj *o);
 extern void npcSet0ESceneStep1(TObj *o);
 extern void npcSet0ESceneStep2(TObj *o);
 extern void npcSet0ESceneStep3(TObj *o);
 extern unsigned char D_8009CFA7, D_8009CFA8, D_8009CFAA;
 
+/* Handler of the controller of Stonetown: creates its characters and runs its scenes. */
 void updateNpcSet0E(TObj *o)
 {
     switch (o->b04) {

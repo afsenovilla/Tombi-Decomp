@@ -11,9 +11,10 @@ typedef struct O {
 } O;
 extern G *PLAYER_EXT;
 extern G *DAT_8009c330b[];
-extern int FUN_8001fddc(int, int);
-extern int FUN_8001fdac(int, int);
+extern int FUN_8001fddc(int, int); /* MulCos */
+extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
 
+/* Places the player on the circle around the grabbed object and speeds up or slows down the spin. */
 void playerSpinPlaceAndAccelerate(O *o, short a, int b)
 {
     int d;

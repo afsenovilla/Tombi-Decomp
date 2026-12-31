@@ -4,9 +4,10 @@
 #include "player.h"
 #include "TOBJ.H"
 #include "gamestate.h"
-extern void FUN_80018cf0(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018cf0(TObj *); /* ObjListPush_1F800224 */
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of a scenery model that does not move. */
 void updateSceneryModel(TObj *o)
 {
     switch (o->b04) {

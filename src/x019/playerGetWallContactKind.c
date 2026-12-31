@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 
+/* Returns the kind of surface that the player is touching: slide, wall and others. */
 int playerGetWallContactKind(TObj *o)
 {
     int r = 0;

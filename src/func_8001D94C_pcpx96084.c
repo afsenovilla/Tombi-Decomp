@@ -6,6 +6,7 @@
 extern short *func_8001B480(int a, int b);
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Identical copy of probeFlaggedSegmentA, with other callers. */
 int func_8001D94C_pcpx96084(short a, int y, short b)
 {
     short n;

@@ -17,6 +17,7 @@ typedef struct {
 
 extern unsigned char D_8011EFDC[];
 
+/* Chooses the pieces of scenery of the motocross course to draw, by the distance covered. */
 void area6ScriptOp(L801167A0 *l, unsigned char *bank)
 {
     int *offs = (int *)(bank + 4);
@@ -79,6 +80,7 @@ typedef struct {
 
 extern unsigned char D_8011EFDC[];
 
+/* Chooses the pieces of scenery of the motocross course to draw, by the distance covered. */
 void area6ScriptOp(L801167A0 *l, unsigned char *bank)
 {
     int *offs = (int *)(bank + 4);

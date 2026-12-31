@@ -24,6 +24,7 @@ extern void setEventComplete(int, int);
 extern void addItemToInventory(int, int, int);
 extern void applyGoldenBowl(void);
 
+/* The character turns to the player, talks and starts or completes its event. */
 void topdownA19ActorTalkStep(TObj *o)
 {
     B12 v;

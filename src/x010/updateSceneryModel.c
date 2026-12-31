@@ -8,6 +8,7 @@ extern void cullObjectToDrawList(TObj *);
 extern unsigned char D_8009EE6B; /* GV2.bc3 */
 extern void FUN_80018838(TObj *);
 
+/* Handler of a scenery model that does not move. */
 void updateSceneryModel(TObj *o)
 {
     switch (o->b04) {
@@ -34,6 +35,7 @@ void updateSceneryModel(TObj *o)
 extern void cullObjectToDrawList(TObj *, int);
 extern void FUN_80018838(TObj *);
 
+/* Handler of a scenery model that does not move. */
 void updateSceneryModel(TObj *o)
 {
     switch (o->b04) {

@@ -24,6 +24,7 @@ extern void SetDrawMode(DR_MODE *, int, int, int, RECT *);
 extern void addTilePrim(RECT *, int, int, int);
 typedef struct { char pad[0xc90]; int a[1]; } OTB;
 
+/* Draws an overlay made of sprites with a black bar at the top and the bottom of the screen. */
 void drawLetterboxOverlay(TObj *o)
 {
     ENT *e;

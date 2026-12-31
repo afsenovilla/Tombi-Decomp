@@ -12,6 +12,7 @@ extern void AnimLoadDuration(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
+/* Conversation with the researcher of the Mushroom Forest about the flower tears and the yellow Bonsugee. */
 void bonsugeeResearcherTalk(TObj *o)
 {
     V6 v;

@@ -13,6 +13,7 @@ extern void func_80018254(char *);
 extern void ThreadCreate(int, void (*)(void));
 extern void func_8001D1D8(void);
 
+/* Sets up both frame buffers with a background colour. */
 void func_80018EC8(void)
 {
     short *s = D_1F8001D4;

@@ -1,7 +1,7 @@
 // FUNC 801129d0 528 X000
 // MATCHING 801129d0 528
 #include "TOBJ.H"
-extern unsigned short DAT_8009c960[];
+extern unsigned short DAT_8009c960[]; /* GAME */
 extern unsigned short GAME_B;
 extern int GAME[];
 extern unsigned char DAT_8009d0aa;
@@ -9,9 +9,9 @@ extern unsigned char DAT_8009d0c8;
 extern unsigned char DAT_8009c93b;
 extern void **TREASURE_CHEST_A3S9_ANIM_SETS[];
 extern void **TREASURE_CHEST_ANIM_SETS[];
-extern void FUN_8001fe6c(TObj *);
-extern short FUN_80040278(TObj *, short, short);
-extern void FUN_800202b4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
 
 #define SETANIM(o) \
     o->wac = 1; \
@@ -19,6 +19,7 @@ extern void FUN_800202b4(TObj *);
     else o->anim = TREASURE_CHEST_ANIM_SETS[GAME_B * 4 + (o->b0c & 0x7f)][1]; \
     FUN_8001fe6c(o);
 
+/* Treasure chest: waits until its story event makes it available. */
 void treasureChestWaitForFlag(TObj *o)
 {
     switch (o->step) {

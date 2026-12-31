@@ -33,6 +33,7 @@ extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern void *D_80138E28[];
 extern void *D_80138E24[];
 
+/* Creates the tornado of area 0, with its orbiting pieces. */
 void func_80119278(int x, int y, int z, unsigned char sub)
 {
     OX *o;
@@ -126,6 +127,7 @@ extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern void *PTR_DAT_8013b1b8[];
 extern void *A00_TORNADO_ANIMS;
 
+/* Creates the tornado of area 0, with its orbiting pieces. */
 void spawnA00Tornado(int x, int y, int z, unsigned char sub)
 {
     OX *o;

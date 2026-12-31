@@ -14,6 +14,7 @@ extern T80126F48 TEN_THOUSAND_YEAR_ELDER_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the 10000 Year Old Man. */
 void initTenThousandYearElder(TObj *o)
 {
     o->box0 = TEN_THOUSAND_YEAR_ELDER_DEFS[o->subtype].b0;

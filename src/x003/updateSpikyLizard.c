@@ -18,7 +18,7 @@ static Fn D_80135D6C[4] = {
 extern unsigned short D_80135D3C[];
 extern int ObjCullRegister(TObj *);
 extern int Rand(void);
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 extern int spikyLizardCheckWall(TObj *, int);
 extern void spikyLizardLand(TObj *);
 extern void spikyLizardIdle(TObj *);
@@ -32,6 +32,7 @@ extern void despawnObjectOffscreen(TObj *);
 extern void freeObjectLayer2(TObj *);
 extern int isObjectInView(TObj *);
 
+/* Handler of the spiky lizard: rest, walk, run, hit, held and defeated. */
 void updateSpikyLizard(TObj *o)
 {
     Q *q = (Q *)&o->wb4;

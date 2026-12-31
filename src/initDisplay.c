@@ -13,6 +13,7 @@ extern char D_800A0C12, D_800A0C13, D_800A0C14, D_8009FF02, D_8009FF03, D_8009FF
 extern unsigned short DAT_8009e350, DAT_8009e352, DAT_8009f060, DAT_8009f062, SCREEN_OFFSET_X, SCREEN_OFFSET_Y;
 extern char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B, DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
 
+/* Sets up both frame buffers with a background colour. */
 void func_800163C8(char a, char b, char c)
 {
     FUN_8005e244(DAT_8009e35c, 0x180, 0, 0x280, 0x1e0);
@@ -54,6 +55,7 @@ extern char DAT_8009f084, DAT_8009e374, DAT_8009f082, DAT_8009e372, DAT_8009f083
 extern unsigned short DAT_8009e350, DAT_8009e352, DAT_8009f060, DAT_8009f062, SCREEN_OFFSET_X, SCREEN_OFFSET_Y;
 extern char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B, DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
 
+/* Sets up both frame buffers with a background colour. */
 void initDisplay(char a, char b, char c)
 {
     FUN_8005e244(DAT_8009e35c, 0x180, 0x100, 0x140, 0x100);

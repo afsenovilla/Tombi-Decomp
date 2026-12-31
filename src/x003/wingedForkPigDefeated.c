@@ -6,6 +6,7 @@ extern void AnimLoadDuration(TObj *);
 extern char MOVE_TABLE_2[];
 extern void *WINGED_FORK_PIG_ANIMS[];
 
+/* The defeated winged pig falls off the screen. */
 void wingedForkPigDefeated(TObj *o)
 {
     int x;

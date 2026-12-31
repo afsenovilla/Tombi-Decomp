@@ -5,6 +5,8 @@
 // Demo version of PAL main0 80018DE0 (initSpriteSlots.c):  4 message slots of 6 bytes, only the first word reset.
 extern char GLYPH_CACHE[];
 extern char MESSAGE_SLOTS[];
+
+/* Resets the cache of 60 message characters and their places in video memory. */
 void initSpriteSlots(void)
 {
     int iVar1, iVar2, iVar3;
@@ -40,6 +42,8 @@ void initSpriteSlots(void)
 #else
 extern char GLYPH_CACHE[];
 extern char MESSAGE_SLOTS[];
+
+/* Resets the cache of 60 message characters and their places in video memory. */
 void initSpriteSlots(void)
 {
     int iVar1, iVar2, iVar3;

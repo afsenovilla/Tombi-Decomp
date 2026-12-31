@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: starts a screen fade with a mode and an amount. */
 void scriptOpSetFadeEffect(void)
 {
     ScriptContext* p = SCRIPT_CTX;

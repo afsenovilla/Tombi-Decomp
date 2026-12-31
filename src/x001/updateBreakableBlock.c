@@ -20,6 +20,7 @@ void applyItemEffect(char *, V3 *, int, int, int);
 void setAreaFlagBit(int a);
 void ObjFreeDup(TObj *o);
 
+/* Handler of a block that breaks when hit and gives points. */
 void updateBreakableBlock(TObj *o)
 {
     V3 v;

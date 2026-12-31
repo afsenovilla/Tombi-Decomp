@@ -2,6 +2,7 @@
 // MATCHING 8011b0b8 440
 #include "TOBJ.H"
 
+/* Makes the object wobble less and less after a hit. */
 void hitWobbleObjectStep(TObj *o)
 {
     unsigned char s = o->step;

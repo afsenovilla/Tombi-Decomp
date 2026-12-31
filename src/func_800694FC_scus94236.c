@@ -2,8 +2,9 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (psyq/libpad/padmain.c, func_800694FC); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padmain.c, func_800694FC); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: next step of the transfer with a controller, or of the next controller. */
 void func_800694FC_scus94236(padPort* port)
 {
     register int* index asm("$5") = &_padSioState;

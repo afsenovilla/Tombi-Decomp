@@ -9,6 +9,7 @@ extern char DAT_800a45d9[];
 extern short DAT_800a45ea[];
 extern short DAT_800a45ee[];
 
+/* Leaves play for menu screen x (inventory, map or save), remembering where to return. */
 void openMenuScreen(short x)
 {
     S *s = TASK_C;

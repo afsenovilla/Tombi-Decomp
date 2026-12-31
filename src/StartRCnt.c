@@ -11,6 +11,7 @@ typedef struct {
 extern volatile S8006F07C *_interruptReg;
 extern int _interruptMasks[];
 
+/* Psy-Q libapi: enables a root counter's interrupt. */
 int func_80058660(int a)
 {
     _interruptReg->f4 |= _interruptMasks[a &= 0xffff];
@@ -26,6 +27,7 @@ typedef struct {
 extern S8006F07C *_interruptReg;
 extern int _interruptMasks[];
 
+/* Psy-Q libapi: enables a root counter's interrupt. */
 int StartRCnt(int a)
 {
     _interruptReg->f4 |= _interruptMasks[a &= 0xffff];

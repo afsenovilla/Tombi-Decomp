@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Looks for the nearest target and returns 1 if there is one to follow. No caller found. */
 s32 weaponCheckNearestTarget(u8* self)
 {
     s32 r = 0;

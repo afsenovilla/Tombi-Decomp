@@ -46,6 +46,7 @@ extern void playerHurtLandRecover(TObj *);
     if (PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Moves the player who is hurt, with the wind or the current. */
 static __inline__ void move(TObj *o)
 {
     o->h->raw += GVARS.driftH << 8;
@@ -73,6 +74,7 @@ static __inline__ void move(TObj *o)
     o->state = c3; \
     o->substep = 0; }
 
+/* Hurt step of the player: is thrown sideways spinning, loses vitality and lands. */
 void playerStepHurtSpin(TObj *o)
 {
     short vx;

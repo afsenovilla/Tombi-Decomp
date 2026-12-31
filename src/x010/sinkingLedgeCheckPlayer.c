@@ -7,6 +7,7 @@
 
 extern void playSFX(int);
 
+/* Makes a ledge sink when the player stands on it. */
 void sinkingLedgeCheckPlayer(TObj *o)
 {
     unsigned char *p;

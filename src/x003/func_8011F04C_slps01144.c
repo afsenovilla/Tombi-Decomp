@@ -11,6 +11,7 @@ extern void decreaseObjectTimer(unsigned char *, int);
 extern void spawnImpactEffect(int, int, int, int);
 extern unsigned char DEBUG_INVINCIBLE;
 
+/* Contact of the player with the black crow: the player lands on it or gets hurt. */
 void func_8011F04C(unsigned char *a, unsigned char *b)
 {
     short r = objectBoxOverlapSideFacing(a, b);

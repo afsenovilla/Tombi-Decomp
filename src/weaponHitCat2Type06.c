@@ -1,9 +1,10 @@
 // FUNC 80125da4 396 X000
 // MATCHING 80125da4 396
-extern short FUN_8004461c(void *, void *);
+extern short FUN_8004461c(void *, void *); /* boxesOverlapSigned */
 extern void spawnImpactEffect(int, int, int, int);
 extern short LIST_COUNTER;
 
+/* Handles a weapon hitting a category 2 type 6 object: the weapon bounces with an impact effect. */
 void weaponHitCat2Type06(unsigned char *o, unsigned char *p)
 {
     unsigned t;

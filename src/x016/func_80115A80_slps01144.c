@@ -18,6 +18,7 @@ extern unsigned char DISPLAY_BUFFER_0_BG_R[], DISPLAY_BUFFER_0_BG_G[], DISPLAY_B
 extern unsigned char DISPLAY_BUFFER_1_BG_R[], DISPLAY_BUFFER_1_BG_G[], DISPLAY_BUFFER_1_BG_B[];  /* D_800A0C15..17 */
 extern int func_801157DC_slps01144(TObj *);               /* the JP evilPigBagPortalCheckPlayer */
 
+/* The player enters the Evil Pig bag: they are held, sucked in and moved to the pig's area. */
 void func_80115A80_slps01144(TObj *o)
 {
     short t;

@@ -2,6 +2,7 @@
 // MATCHING 8006421c 44
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: rotates, translates and projects one vertex to the screen. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotTransPers\n.type RotTransPers,@function\nRotTransPers:\n"
 "	lwc2	$0,0($4)\n"

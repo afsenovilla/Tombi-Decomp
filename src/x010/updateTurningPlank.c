@@ -4,12 +4,13 @@
 #include "TOBJ.H"
 
 extern void cullObjectToDrawList(TObj *, int);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 extern void turningPlankPurifiedStep(TObj *);
 extern void turningPlankTurnStep(TObj *);
 
 #define SET(a, b, c, k, v) r[0] = a; r[1] = b; o->d38 = c; o->subtype = k; o->d34 = 0; o->d30 = (o->d38 >> 8) & 0xfff; o->d8c = (v - o->d30) & 0xfff; break;
 
+/* Handler of a long plank that turns by a quarter when it is touched, or by itself. */
 void updateTurningPlank(TObj *o)
 {
     int *r = (int *)&o->wb4;

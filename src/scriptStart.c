@@ -1,5 +1,7 @@
 // FUNC 80037fbc 104 MAIN0
 // MATCHING 80037fbc 104
+/* Starts routine i of a script and clears its variables. Returns 0 when it started, 1 if one is running, 2
+ * if there is no such routine. */
 int scriptStart(char *o, int i)
 {
     unsigned short *p;

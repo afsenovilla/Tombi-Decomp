@@ -5,6 +5,7 @@
 #define PTR(o, k) (*(char **)((char *)(o) + (k)))
 extern void spawnImpactEffect(int, int, int, int);
 
+/* The player hits or touches the monkey, with an impact effect. */
 void windblownMonkeyContact(char *a, char *b)
 {
     if ((unsigned short)(U16(PTR(a, 0x44), 2) - U16(PTR(b, 0x44), 2) + 0x2d) >= 0x5b)

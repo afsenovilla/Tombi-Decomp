@@ -10,6 +10,7 @@ extern void playSFX(int);
 extern int rcos(int);
 extern int rsin(int);
 
+/* Raises or lowers the ends of the rope, with its sounds. */
 void ropeChainsRaiseLower(TObj *o)
 {
     D22 *e;

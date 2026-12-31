@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern void setEventComplete(int, int);
 
+/* Completes event 0xAB, with a pause in which the player is held. */
 void phoenixFavoriteCompleteScene(TObj *o)
 {
     switch (o->state) {

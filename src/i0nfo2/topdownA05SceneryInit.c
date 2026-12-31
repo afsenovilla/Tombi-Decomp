@@ -10,8 +10,9 @@ typedef struct {
 } ObjInit3;
 extern ObjInit3 TOPDOWN_A05_SCENERY_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 
+/* Sets up a scenery sprite of Baccus Village. No caller found: its code is repeated inside the handler. */
 void topdownA05SceneryInit(TObj *o)
 {
     o->w1e = TOPDOWN_A05_SCENERY_DEFS[o->subtype].w1e;

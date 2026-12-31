@@ -14,6 +14,7 @@ typedef struct {
 extern short objectBoxOverlapSideFacing(P *, TObj *);
 extern void spawnImpactEffect(int, short, short, short);
 
+/* The player grabs an object that they touch, with an impact effect. */
 void grabObjectContact(P *a, TObj *b)
 {
     short r = objectBoxOverlapSideFacing(a, b);
@@ -41,6 +42,7 @@ typedef struct {
 extern short objectBoxOverlapSideFacing(P *, TObj *);
 extern void spawnImpactEffect(int, short, short, short);
 
+/* The player grabs an object that they touch, with an impact effect. */
 void grabObjectContact(P *a, TObj *b)
 {
     short r = objectBoxOverlapSideFacing(a, b);

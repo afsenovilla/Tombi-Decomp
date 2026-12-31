@@ -14,6 +14,8 @@ extern unsigned char D_8006DDEF[];
 extern Fix16 PLAYER_Y_FIX[];
 extern Fix16 *PLAYER_D[];
 
+/* Creates a layer 5 object of the given type and subtype at a position with an initial velocity. Type 5 is
+ * aimed to reach the player in 60 frames. */
 void ObjSpawn(int type, short sub, short flag, Fix16 *pos, short vx, short vy)
 {
     TObj *o = allocObjectLayer5();
@@ -95,6 +97,8 @@ extern Fix16 *PLAYER_H[];
 extern Fix16 PLAYER_Y_FIX[];
 extern Fix16 *PLAYER_D[];
 
+/* Creates a layer 5 object of the given type and subtype at a position with an initial velocity. Type 5 is
+ * aimed to reach the player in 60 frames. */
 void ObjSpawn(int type, short sub, short flag, Fix16 *pos, short vx, short vy)
 {
     TObj *o = allocObjectLayer5();

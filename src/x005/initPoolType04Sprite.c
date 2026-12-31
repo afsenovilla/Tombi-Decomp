@@ -3,8 +3,9 @@
 #include "TOBJ.H"
 extern int DAT_1f8002d4;
 extern void *POOL_TYPE04_ANIMS[];
-extern void func_8001fe6c(TObj *o);
+extern void func_8001fe6c(TObj *o); /* AnimLoadDuration */
 
+/* Sets the sprite and the depth of a type 4 effect. */
 void initPoolType04Sprite(TObj *o)
 {
     int v;

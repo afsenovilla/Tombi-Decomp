@@ -41,6 +41,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: the Golden Bowl, which raises the maximum vitality. */
 void func_8003E008(GameObject* arg0)
 {
     u_char health;
@@ -103,6 +104,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: the Golden Bowl, which raises the maximum vitality. */
 void rewardGoldenBowl(GameObject* arg0)
 {
     u_char health;

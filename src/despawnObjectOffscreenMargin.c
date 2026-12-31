@@ -12,6 +12,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 
+/* Like despawnObjectOffscreen, with the margin around the screen given by the caller. */
 void despawnObjectOffscreenMargin(TObj *o, int a)
 {
     short y;
@@ -30,6 +31,7 @@ void despawnObjectOffscreenMargin(TObj *o, int a)
 #include "spad.h"
 #include "TOBJ.H"
 
+/* Like despawnObjectOffscreen, with the margin around the screen given by the caller. */
 void func_8002052C(TObj *o, int a)
 {
     short y;
@@ -47,6 +49,7 @@ void func_8002052C(TObj *o, int a)
 #include "spad.h"
 #include "TOBJ.H"
 
+/* Like despawnObjectOffscreen, with the margin around the screen given by the caller. */
 void despawnObjectOffscreenMargin(TObj *o, int a)
 {
     short y;
@@ -68,6 +71,7 @@ void despawnObjectOffscreenMargin(TObj *o, int a)
 #include "spad.h"
 #include "TOBJ.H"
 
+/* Like despawnObjectOffscreen, with the margin around the screen given by the caller. */
 void despawnObjectOffscreenMargin(TObj *o, int a)
 {
     short y;
@@ -86,6 +90,7 @@ void despawnObjectOffscreenMargin(TObj *o, int a)
 #include "spad.h"
 #include "TOBJ.H"
 
+/* Like despawnObjectOffscreen, with the margin around the screen given by the caller. */
 void func_8002052C(TObj *o, int a)
 {
     short y;
@@ -103,6 +108,7 @@ void func_8002052C(TObj *o, int a)
 #include "spad.h"
 #include "TOBJ.H"
 
+/* Like despawnObjectOffscreen, with the margin around the screen given by the caller. */
 void despawnObjectOffscreenMargin(TObj *o, int a)
 {
     short y;

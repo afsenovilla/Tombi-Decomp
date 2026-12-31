@@ -1,6 +1,6 @@
 // FUNC 8005f324 156 MAIN0
 // MATCHING 8005f324 156
-// Portado de psx_tomba (psyq/libgpu/sys.c, ClearImage2); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, ClearImage2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930;
+extern GPU* D_80091930; /* gpu */
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];

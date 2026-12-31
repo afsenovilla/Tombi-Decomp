@@ -30,6 +30,7 @@ extern void FUN_8001e5f4(int, int);
 extern void FUN_8001fe94(TObj *, int);
 extern void setEventStarted(int, int, int);
 
+/* Event step of the player: jumps back to the path they were on. */
 void func_80108F78(TObj *o)
 {
     switch (o->state) {
@@ -156,6 +157,7 @@ extern void FUN_8001e5f4(int, int);
 extern void FUN_8001fe94(TObj *, int);
 extern void setEventStarted(int, int, int);
 
+/* Event step of the player: jumps back to the path they were on. */
 void playerEventStepLaneJumpBack(TObj *o)
 {
     switch (o->state) {
@@ -274,6 +276,7 @@ extern void FUN_8001e5f4(int, int);
 extern void FUN_8001fe94(TObj *, int);
 extern void setEventStarted(int, int, int);
 
+/* Event step of the player: jumps back to the path they were on. */
 void playerEventStepLaneJumpBack(TObj *o)
 {
     switch (o->state) {

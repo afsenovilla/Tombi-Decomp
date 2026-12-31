@@ -14,6 +14,7 @@ extern T80129A2C PHOENIX_SPIRIT_HINT_NPC_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the characters who talk about the Phoenix. */
 void initPhoenixSpiritHintNpc(TObj *o)
 {
     o->box0 = PHOENIX_SPIRIT_HINT_NPC_DEFS[o->subtype].b0;

@@ -24,8 +24,10 @@ typedef struct {
     char pc0; unsigned char bc1;
 } P;
 #define T PLAYER_DECEL_PARAMS[u]
+/* Gets the entry of the speed table. */
 static __inline__ T74 *TB(short u) { return &PLAYER_DECEL_PARAMS[u]; }
 
+/* Notes the speed to the right when it passes the limit. */
 static __inline__ void chkr(P *o, short u)
 {
     if (o->wb2 >= T.f2) {
@@ -33,6 +35,8 @@ static __inline__ void chkr(P *o, short u)
         o->wbc = o->wb2;
     }
 }
+
+/* Notes the speed to the left when it passes the limit. */
 static __inline__ void chkl(P *o, short u)
 {
     if (o->wb2 <= -T.f2) {
@@ -40,6 +44,8 @@ static __inline__ void chkl(P *o, short u)
         o->wbc = o->wb2;
     }
 }
+
+/* Sets the speed to the right by the button's state. */
 static __inline__ void setr(P *o, short u, short b)
 {
     short w;
@@ -65,6 +71,7 @@ zero:
     o->wb2 = 0;
 }
 
+/* Sets the speed to the left by the button's state. */
 static __inline__ void setl(P *o, short u, short b)
 {
     short w;
@@ -90,6 +97,7 @@ zero:
     o->wb2 = 0;
 }
 
+/* Speeds up the turn to the right. */
 static __inline__ void accr(P *o, short u)
 {
     int s;
@@ -105,6 +113,7 @@ static __inline__ void accr(P *o, short u)
     else o->wb2 = T.f4;
 }
 
+/* Speeds up the turn to the left. */
 static __inline__ void accl(P *o, short u)
 {
     int s;
@@ -120,6 +129,7 @@ static __inline__ void accl(P *o, short u)
     else o->wb2 = -T.f4;
 }
 
+/* Lowers a speed towards zero, by steps from the table. */
 static __inline__ void dec(P *o, short u, int g)
 {
     unsigned short s;
@@ -140,6 +150,7 @@ static __inline__ void dec(P *o, short u, int g)
     else if (n < 0) o->wb2 = s + *(unsigned short *)((char *)&T + g + 6);
 }
 
+/* Speeds up or slows down to the side that the player holds. */
 static __inline__ void mid(P *o, short u)
 {
     if (PAD_INFO == 7) {
@@ -175,6 +186,7 @@ static __inline__ void mid(P *o, short u)
     }
 }
 
+/* Changes the player's speed on the ground from the pad, by outfit and floor. */
 void playerUpdateSpeedFromPad(P *o)
 {
     int u;

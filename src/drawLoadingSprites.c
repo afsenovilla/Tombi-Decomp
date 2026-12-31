@@ -22,6 +22,7 @@ extern void func_80024008(int a, int b, int c, int d, int e);
 extern void drawUiSprite(short x, short y, short c);
 extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws the loading screen's turning sprite over a chequered background. */
 void drawLoadingSprites(int c, short s)
 {
     int i, j;
@@ -61,6 +62,7 @@ extern void FUN_80021478(int a, int b, int c, int d, int e);
 extern void drawUiSprite(short x, short y, short c);
 extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws the loading screen's turning sprite over a chequered background. */
 void drawLoadingSprites(int c, short s)
 {
     int i, j;
@@ -103,6 +105,7 @@ extern void func_80024008(int a, int b, int c, int d, int e);
 extern void drawUiSprite(short x, short y, short c);
 extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws the loading screen's turning sprite over a chequered background. */
 void drawLoadingSprites(int c, short s)
 {
     int i, j;
@@ -142,6 +145,7 @@ extern void FUN_80021478(int a, int b, int c, int d, int e);
 extern void drawUiSprite(short x, short y, short c);
 extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws the loading screen's turning sprite over a chequered background. */
 void drawLoadingSprites(int c, short s)
 {
     int i, j;

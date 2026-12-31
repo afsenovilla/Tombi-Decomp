@@ -6,13 +6,14 @@ extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern TObj *PLAYER_EXT;
 extern char PLAYER_FALL_ANIM[];
 extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void setVelXFromPadLR(TObj *);
 extern void adjustVelYFromPadDown(TObj *);
-extern void FUN_8001fd94(TObj *);
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
 extern void playerFloatDirFromPad(TObj *);
 
+/* Moves the player in the rooms of area 3 where the wind carries them, and in a normal fall elsewhere. */
 void playerJumpArea3Float(TObj *o)
 {
     TObj *p;

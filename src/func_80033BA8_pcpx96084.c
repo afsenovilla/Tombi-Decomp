@@ -21,6 +21,8 @@ extern void func_8001A87C_pcpx96084(TObj *);
 extern unsigned short D_800DE0D8;
 extern int D_1F800160;
 extern void func_80022F5C_pcpx96084(int, int);
+
+/* Handler of type 0xF: plays the impact's animation and sound, then removes it. */
 void func_80033BA8_pcpx96084(TObj *o)
 {
     unsigned char s = o->b04;

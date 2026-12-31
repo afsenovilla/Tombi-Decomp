@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: moves the player to a position. */
 void scriptOpSetPlayerPosition(void)
 {
     PLAYER_H[1] = *(s32*)((u8*)SCRIPT_CTX + 0x1190);

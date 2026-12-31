@@ -9,9 +9,12 @@ extern unsigned char D_8009D08E, D_8009D08F, D_8009D090, D_8009D096, GAME_EQUIPP
 extern char D_800A603B;
 extern unsigned short D_800A6040, D_800A60FC;
 
+/* Gets the entry of a table. */
 static inline Pair *gp(int i) { return &D_8007A024[i]; }
 typedef struct { char p[3]; char b3; char p4[4]; unsigned short w8; } Obj;
 extern Obj PLAYER;
+
+/* Puts back the time left of the magic items and the outfit that were saved before a temporary change. */
 void subScreenApplyPendingGauges(void)
 {
     if (D_8009CFFB == 1) {

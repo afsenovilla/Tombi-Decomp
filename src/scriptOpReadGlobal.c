@@ -4,6 +4,7 @@
 #include "scriptctx.h"
 
 
+/* Script opcode: reads a global script variable. */
 void scriptOpReadGlobal(void)
 {
     ScriptCtx *p = SCRIPT_CTX;

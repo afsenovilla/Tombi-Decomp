@@ -16,6 +16,7 @@ extern unsigned char GVARS_PLAYER_LANDED;
 extern char PLAYER_IDLE_ANIM[];
 extern void FUN_8001fe94(O *, int);
 
+/* Leaves the player standing still after landing during an event. */
 void FUN_8010186c(O *o)
 {
     P *p;
@@ -59,6 +60,7 @@ extern unsigned char GVARS_PLAYER_LANDED;
 extern char PLAYER_IDLE_ANIM[];
 extern void FUN_8001fe94(O *, int);
 
+/* Leaves the player standing still after landing during an event. */
 void func_80100D88(O *o)
 {
     P *p;
@@ -109,6 +111,7 @@ extern unsigned char GVARS_PLAYER_LANDED;
 extern char PLAYER_IDLE_ANIM[];
 extern void FUN_8001fe94(O *, int);
 
+/* Leaves the player standing still after landing during an event. */
 void playerEventLandReset(O *o)
 {
     P *p;

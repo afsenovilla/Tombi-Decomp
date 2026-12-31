@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: puts the player in a given state and step, with parameters. */
 void scriptOpSetPlayerState(void)
 {
     ScriptContext* p = SCRIPT_CTX;

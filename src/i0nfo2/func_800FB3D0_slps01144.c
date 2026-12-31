@@ -16,6 +16,7 @@ extern U8S D_800A7B7D;
 extern U8S D_800A7B7E;
 extern U8S D_800A7C24;
 
+/* Baccus Village scene: message of a character that turns to the player. */
 void func_800FB3D0(TObj *o)
 {
     TObj *n = D_800A0E94;

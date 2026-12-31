@@ -11,6 +11,7 @@ extern int D_80108378, D_8010838C, D_80108390;
 extern Text SUBSCREEN_DRAW_PARAMS;
 extern void subScreenDrawString(int a, int b);
 
+/* Draws the notes on the player's state at the bottom of the menu. */
 void subScreenDrawStatusNotes(Menu *m)
 {
     int n;

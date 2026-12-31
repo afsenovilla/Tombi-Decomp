@@ -27,6 +27,7 @@ extern struct DIRENTRY *psyq_8005ba74(char *name, struct DIRENTRY *d);
 extern struct DIRENTRY *nextfile(struct DIRENTRY *d);
 extern void memCardReadFile(char *name, void *MEMCARD_DIR_PATH, int ofs, int len);
 
+/* Reads the list of the game's saves and the free blocks of a memory card. */
 int memCardReadDirectory(Card *c, int card)
 {
     struct DIRENTRY d;

@@ -21,6 +21,8 @@ extern void func_80020554(void *);
 typedef struct O { char p0[0x12]; short x; char p1[2]; short y; char p2[2]; short z; char p3[4]; short t; } O;
 extern char *BITTEN_OBJECT;
 extern void FUN_8001f96c(int, int, int, int);
+
+/* Starts holding a bitten object with an impact effect, and marks it as bitten. No caller found. */
 void playerBiteEntryImpactMark(O *o)
 {
     o->t = 0;
@@ -34,6 +36,8 @@ typedef struct O { char p0[0x12]; short x; char p1[2]; short y; char p2[2]; shor
 extern char *BITTEN_OBJECT;
 extern void FUN_800eeb5c(O *, int);
 extern void spawnImpactEffect(int, int, int, int);
+
+/* Starts holding a bitten object with an impact effect, and marks it as bitten. No caller found. */
 void playerBiteEntryImpactMark(O *o)
 {
     o->t = 0;

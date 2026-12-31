@@ -25,6 +25,7 @@ extern void func_800EED18(O *, int);
 
 #define SPAD16(x) (*(unsigned short *)(0x1F800000 + (x)))
 
+/* Player step of area 14: bites the Evil Pig in the air, spins with it and throws it. */
 void func_801189B4_slps01144(O *o)
 {
     short flag;

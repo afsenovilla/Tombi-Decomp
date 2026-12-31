@@ -21,6 +21,7 @@ extern Part MEMCARD_FILE_CURSOR_PARTS[];
 extern unsigned short GetClut(int x, int y);
 extern void AddDrawMode(int a, int b);
 
+/* Draws the highlight around the selected save. */
 void memCardDrawFileCursor(int pri, short x, short y)
 {
     SPRT *S = (SPRT *)0x1F800000;

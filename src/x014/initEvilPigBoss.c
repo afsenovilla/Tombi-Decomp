@@ -17,6 +17,7 @@ extern unsigned char SCRIPT_FLAGS[];
 #define S32(o, x) (*(int *)((char *)(o) + (x)))
 #define U8(o, x) (*(unsigned char *)((char *)(o) + (x)))
 
+/* Sets the strength of the Evil Pig by how many events are complete. */
 static __inline__ void setRank(SB *s)
 {
     int i, n;
@@ -36,6 +37,7 @@ static __inline__ void setRank(SB *s)
     s->wc4 = i;
 }
 
+/* Sets up an Evil Pig, with the tables of its kind. */
 void initEvilPigBoss(TObj *t)
 {
     S16(t, 0xc0) = 0;

@@ -43,6 +43,7 @@ extern int func_8011D61C_slps01144(TObj *, TObj *);
     s0 = s2 + NTR(rsin, s1); } \
 }
 
+/* Player step: hangs from or stands on the tilted seesaw plank. */
 void func_8011B4F8_slps01144(TObj *o)
 {
     TObj *g;

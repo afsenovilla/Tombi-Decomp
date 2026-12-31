@@ -25,6 +25,7 @@ extern void startAreaBgm(void);
 extern void areaMode4Tick(void);
 extern unsigned char *allocObjectLayer7(void);
 
+/* Area task, mode 4: sets the area up on its first call, then runs areaMode4Tick every frame. */
 void func_8001B51C(void)
 {
     unsigned char *q;

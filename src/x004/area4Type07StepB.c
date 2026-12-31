@@ -5,6 +5,7 @@
 
 extern void playSFX(int);
 
+/* A part of the hanging chain copies the movement of the previous one, with its sounds. */
 void area4Type07StepB(TObj *o)
 {
     o->y.raw = ((TObj *)o->d90)->y.raw;

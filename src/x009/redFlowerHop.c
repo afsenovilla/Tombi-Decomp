@@ -5,12 +5,13 @@
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void applyFrameVelocityY(TObj *);
-extern int FUN_8001f9e0(void);
+extern int FUN_8001f9e0(void); /* Rand */
 extern short TileCollideAt(TObj *, short, short);
 extern char MOVE_TABLE_1[];
 extern void *D_8012EA40[];
 extern unsigned char RED_FLOWER_RAND_TABLE[];
 
+/* Checks if the object has reached the ground. */
 static __inline__ short ground(TObj *o)
 {
     if (o->b69 == 1) {
@@ -24,6 +25,7 @@ static __inline__ short ground(TObj *o)
     return 0;
 }
 
+/* The red flower opens and hops. */
 void redFlowerHop(TObj *o)
 {
     switch (o->state) {

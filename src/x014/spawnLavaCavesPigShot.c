@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the shot of the Evil Pig of the Lava Caves. */
 void spawnLavaCavesPigShot(TObj *o)
 {
     TObj *e = allocObjectLayer2();

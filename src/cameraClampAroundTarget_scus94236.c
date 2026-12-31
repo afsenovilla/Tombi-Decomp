@@ -8,6 +8,7 @@ typedef struct { char p0[0x30]; short w30; short w32; P *d34; } O;
 extern S PLAYER;
 extern P *PLAYER_H;
 
+/* Keeps the player within 0x90 units of the camera's target and below its upper limit. No caller found. */
 void cameraClampAroundTarget(O *o)
 {
     S *s = &PLAYER;

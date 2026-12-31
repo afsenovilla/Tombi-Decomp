@@ -7,6 +7,7 @@ extern void objSetAnimFromSubtypeTable(o);
 extern void func_800ECBBC(o);
 extern void func_800E8348(o);
 
+/* Script opcode: sets the animation set and number of an object and restarts it. */
 void scriptOpSetObjField74(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

@@ -4,6 +4,7 @@
 extern char PLAYER[];
 extern void memset();
 
+/* Clears the draw list of the area's models. */
 void clearOtBuffer(void)
 {
     memset(PLAYER, 0, 0x6c);

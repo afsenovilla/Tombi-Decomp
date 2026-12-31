@@ -2,9 +2,10 @@
 // MATCHING 80112918 184
 #include "TOBJ.H"
 extern short COLLISION_HIT_HEIGHT;
-extern short FUN_80040278(TObj *, int, int);
-extern void FUN_800202b4(TObj *);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
 
+/* Puts the treasure chest on the ground, following the slope. */
 void treasureChestSettleOnGround(TObj *o)
 {
     short yy;

@@ -17,6 +17,7 @@ extern void playerSetFallLean(TObj *);
 extern void playerStepEntrySfxAnim4State5(TObj *);
 extern short tileCollideColumnAtX(TObj *, short, short, int);
 
+/* Player step of area 9: leaps from a moving flower platform. */
 void playerStep27Area9(TObj *o)
 {
     TObj *p;

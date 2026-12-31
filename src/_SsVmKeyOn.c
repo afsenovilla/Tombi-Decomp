@@ -1,7 +1,7 @@
 // FUNC 80071e20 1360 MAIN0
 // MATCHING 80071e20 1360
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/vm_key.c, _SsVmKeyOn); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/vm_key.c, _SsVmKeyOn); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -20,6 +20,7 @@ extern void vmNoiseOn(u8 voice);
 extern u16 note2pitch(void);
 extern void _SsVmKeyOnNow(u8 count, u16 pitch);
 
+/* Psy-Q libsnd voice manager: starts a note on every tone that covers it. */
 int _SsVmKeyOn(unsigned short seq_sep_no, short vabId, short prog, unsigned short note,
                 unsigned short voll, unsigned short pan)
 {

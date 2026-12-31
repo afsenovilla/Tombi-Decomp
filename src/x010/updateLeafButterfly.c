@@ -17,6 +17,7 @@ void leafButterflyEventStart(TObj *o);
 void leafButterflyReleased(TObj *o);
 void leafButterflyRoam(TObj *o);
 
+/* Handler of a leaf butterfly: flies, is caught as an item, is let go and roams. */
 void updateLeafButterfly(TObj *o)
 {
     switch (o->b04) {

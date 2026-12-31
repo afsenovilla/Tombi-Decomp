@@ -7,6 +7,7 @@ extern char *FREE_OBJECTS;
 extern short FREE_OBJECT_COUNT;
 extern void memset(void *, int, int);
 
+/* Clears the 200 common objects and puts them on the free list. */
 void initObjectPool(void)
 {
     int i;

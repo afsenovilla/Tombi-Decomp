@@ -17,6 +17,7 @@ extern void witchMizunoCuredTalk(TObj *);
 extern void witchMizunoHuntPigsTalk(TObj *);
 extern void witchMizunoCandyRecipeTalk(TObj *);
 
+/* Handler of the Witch Mizuno. */
 void updateWitchMizuno(TObj *o)
 {
     switch (o->b04) {

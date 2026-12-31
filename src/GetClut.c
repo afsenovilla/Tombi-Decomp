@@ -1,6 +1,6 @@
 // FUNC 8005e420 24 MAIN0
 // MATCHING 8005e420 24
-// Portado de psx_tomba (psyq/libgpu/prim.c, GetClut); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/prim.c, GetClut); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -10,6 +10,7 @@
 
 u_short GetTPage(int tp, int abr, int x, int y);
 
+/* Psy-Q libgpu: returns the identifier of a palette from its position in video memory. */
 u_short GetClut(int x, int y)
 {
     return getClut(x,y);

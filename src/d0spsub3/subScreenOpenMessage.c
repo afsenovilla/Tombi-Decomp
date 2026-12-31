@@ -12,6 +12,7 @@ extern short D_80100B54, D_80100B58, D_80100B5A, D_80100B5C, D_80100B5E, D_80100
 extern short MESSAGE_SLOTS[][4];
 extern Bank *WFM3_DATA[];
 
+/* Opens the box that explains an item. */
 unsigned char *subScreenOpenMessage(int kind, int add, int bank)
 {
     int i;

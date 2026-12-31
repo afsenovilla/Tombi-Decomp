@@ -10,6 +10,7 @@ extern short D_800DE744;
 extern short D_1F8002A6;
 extern char *D_800E2450;
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ int hit(char *a, char *b)
 {
     if ((unsigned short)(U16(PTR(a, 0x44), 2) - U16(PTR(b, 0x44), 2) + 45) >= 91)
@@ -25,6 +26,7 @@ static __inline__ int hit(char *a, char *b)
     return 1;
 }
 
+/* Tells whether the collision boxes of two objects overlap. */
 void func_80082080_pcpx96084(char *a, char *b)
 {
     char pad[0];

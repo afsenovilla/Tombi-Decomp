@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 extern void decreaseObjectTimer(TObj *, int);
 
+/* The player is hurt by a shot of the winged pig. */
 void func_8011E4E0(TObj *o, TObj *e)
 {
     if (o->active & 2) return;
@@ -30,6 +31,7 @@ void func_8011E4E0(TObj *o, TObj *e)
 #include "TOBJ.H"
 extern void decreaseObjectTimer(TObj *, int);
 
+/* The player is hurt by a shot of the winged pig. */
 void wingedForkPigShotContact(TObj *o, TObj *e)
 {
     if (o->active & 2) return;

@@ -8,6 +8,7 @@ extern unsigned char *SCRIPT_CTX;
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP, PLAYER, DAT_800a60d6;
 extern short DAT_800a60ea, PLAYER_ANIM_FRAME, DAT_800a6058;
 
+/* Script opcode: like scriptOpSetPlayerState, only once the player has landed, with extra steps. */
 void func_8003B688(void)
 {
     unsigned char *o = SCRIPT_CTX;
@@ -67,6 +68,7 @@ extern short DAT_800a60ea, PLAYER_ANIM_FRAME, DAT_800a6058;
 extern unsigned short GAME;
 extern short DAT_800a6118;
 
+/* Script opcode: like scriptOpSetPlayerState, only once the player has landed, with extra steps. */
 void scriptOpSetPlayerStateEx(void)
 {
     unsigned char *o = SCRIPT_CTX;

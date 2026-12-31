@@ -10,6 +10,7 @@ extern O *TASK_C;
 extern int FUN_800efaa4(void), FUN_800e9888(void), FUN_800edd28(void);
 extern void FUN_800efd6c(void), FUN_800ea37c(void), FUN_800edf08(void), FUN_8005f060(int), FUN_8001dbdc(void);
 
+/* One frame of the inventory, memory card or map screen. Closes it when the screen says so. */
 void inventoryScreenTick(void)
 {
     int r;

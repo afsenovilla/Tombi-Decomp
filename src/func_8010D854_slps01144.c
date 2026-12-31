@@ -12,6 +12,7 @@ extern short MulCosDup(int, int);
 extern short func_80040940(TObj *, int, int);
 extern void playerSetAnim(TObj *, int, int);
 
+/* Step 0x44 of the player: spins under water to attack. */
 void func_8010D854(TObj *o)
 {
     short r, w;

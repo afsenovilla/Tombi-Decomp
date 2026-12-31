@@ -1,6 +1,7 @@
 // VERSION BETA_980203 beta980203 80028014 196
 #if defined(VERSION_BETA_980203)
 // Beta version: dead zone 0x50..0xb0 inclusive, falls through to the common return of 0
+/* Turns an analogue axis value into a menu direction, with three speeds. No caller found. */
 short menuAnalogAxisRepeat(unsigned char *p, short mode)
 {
     unsigned char v = *p;

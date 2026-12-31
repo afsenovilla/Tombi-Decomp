@@ -1,6 +1,6 @@
 // FUNC 800670d8 204 MAIN0
 // MATCHING 800670d8 204
-// Portado de psx_tomba (psyq/libcd/cdread.c, CdReadSync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/cdread.c, CdReadSync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -34,6 +34,7 @@ void CdReadBreak(void);
 
 int CdRead(int sectors, u_long* buf, int mode);
 
+/* Psy-Q libcd: waits for, or checks, the end of a read. */
 int CdReadSync(int mode, u_char* result) {
     int var_s0;
 

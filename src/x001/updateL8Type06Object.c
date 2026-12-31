@@ -8,6 +8,7 @@
 extern void cullObjectToDrawList(TObj *, int);
 extern void freeObjectLayer8(TObj *);
 
+/* Handler of a scenery model that can rise when its event says so. What it is is not certain. */
 void func_80117DE0(TObj *o)
 {
     TObj *p;
@@ -60,6 +61,7 @@ void func_80117DE0(TObj *o)
 extern void cullObjectToDrawList(TObj *, int);
 extern void freeObjectLayer8(TObj *);
 
+/* Handler of a scenery model that can rise when its event says so. What it is is not certain. */
 void updateL8Type06Object(TObj *o)
 {
     TObj *p;

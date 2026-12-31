@@ -3,6 +3,7 @@
 #include "tobj.h"
 extern void playSFX(int);
 #define P ((TObj *)o->d90)
+/* A part of the hanging vine copies the movement of the previous one, with its sounds. */
 void area10Type07StepBPart(TObj *o)
 {
     unsigned int u;

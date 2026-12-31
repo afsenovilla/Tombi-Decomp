@@ -3,6 +3,8 @@
 // AS gnu
 #if defined(VERSION_PCPX_96084)
 // PrePre 8 twin of the JP patch routine src/func_80064F4C_slps01144.c (other data addresses).
+/* Psy-Q libpad: takes from the BIOS tables the addresses of two controller functions and changes the BIOS
+ * code. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_8009425C_pcpx96084\n.type func_8009425C_pcpx96084,@function\nfunc_8009425C_pcpx96084:\n"
 "	lui	$1,%hi(D_800C80B0)\n"

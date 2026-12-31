@@ -12,6 +12,7 @@ extern unsigned short GAME_SELECTED_SECTION;
 extern unsigned short SCREEN_ORIGIN_X;
 extern int getScrollOffsetX(void);
 
+/* Chooses the scenery blocks of area 0 to draw, by section and camera position. */
 void func_801168D0(L *o, unsigned char *base)
 {
     unsigned char cnt = base[0];
@@ -104,6 +105,7 @@ extern unsigned short GAME_SELECTED_SECTION;
 extern unsigned short SCREEN_ORIGIN_X;
 extern int getScrollOffsetX(void);
 
+/* Chooses the scenery blocks of area 0 to draw, by section and camera position. */
 void a00LinkAreaModelBlocks(L *o, unsigned char *base)
 {
     unsigned char cnt = base[0];

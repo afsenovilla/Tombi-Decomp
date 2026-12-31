@@ -12,6 +12,7 @@ extern short D_1F80017A[];
 extern unsigned char D_800A7BE3;
 extern void *D_800FFDF8;
 
+/* Unpacks a strip of the map and uploads it to VRAM. */
 static __inline__ void ld(int n, int x, int y, int w, int h)
 {
     void *p = D_800FFDF8;
@@ -19,6 +20,7 @@ static __inline__ void ld(int n, int x, int y, int w, int h)
     func_80016B94(p, x, y, w, h);
 }
 
+/* Scrolls the map and uploads its visible part to video memory. */
 void func_800EEDD4(TObj *o)
 {
     void *p;

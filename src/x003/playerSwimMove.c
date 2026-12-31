@@ -4,6 +4,8 @@
 extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern short f1(int, int), f2(int, int);
 extern void f3(TObj *), f4(TObj *, int, int), f5(TObj *, int, int, int);
+
+/* Moves the swimming player with the current of the water and checks the collisions. */
 void playerSwimMove(TObj *o)
 {
     if (o->wb2 > 0x400) o->wb2 = 0x400;

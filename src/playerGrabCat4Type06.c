@@ -13,6 +13,7 @@ typedef struct {
     unsigned short ea;
 } P80126A64;
 
+/* Makes the player grab the edge of a category 4 type 6 object if their hands reach it. */
 void playerGrabCat4Type06(P80126A64 *o, TObj *p)
 {
     if (p->b0c == 0 && p->subtype != 2
@@ -39,6 +40,7 @@ typedef struct {
     unsigned short ea;
 } P80126A64;
 
+/* Makes the player grab the edge of a category 4 type 6 object if their hands reach it. */
 void playerGrabCat4Type06(P80126A64 *o, TObj *p)
 {
     if (p->b0c == 0 && p->subtype != 2
@@ -66,6 +68,7 @@ typedef struct {
     unsigned short ea;
 } P80126A64;
 
+/* Makes the player grab the edge of a category 4 type 6 object if their hands reach it. */
 void playerGrabCat4Type06(P80126A64 *o, TObj *p)
 {
     if (p->b0c == 0 && p->subtype != 2
@@ -92,6 +95,7 @@ typedef struct {
     unsigned short ea;
 } P80126A64;
 
+/* Makes the player grab the edge of a category 4 type 6 object if their hands reach it. */
 void playerGrabCat4Type06(P80126A64 *o, TObj *p)
 {
     if (p->b0c == 0 && p->subtype != 2

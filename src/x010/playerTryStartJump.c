@@ -6,6 +6,7 @@
 #include "gamestate.h"
 extern void playerReleaseClingObject();
 
+/* Starts a jump if the button was pressed. Returns 1 if so. */
 short playerTryStartJump(TObj *o)
 {
     short r = 0;

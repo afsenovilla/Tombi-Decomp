@@ -1,6 +1,6 @@
 // FUNC 8005da78 152 MAIN0
 // MATCHING 8005da78 152
-// Portado de psx_tomba (psyq/libpress/libpress.c, MDEC_in_sync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, MDEC_in_sync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -64,6 +64,7 @@ void MDEC_in(u_long* buf, int size);
 
 void MDEC_out(u_long* buf, int size);
 
+/* Psy-Q libpress: waits until the decoder has taken its input. */
 int MDEC_in_sync(void) {
     volatile int retries = 0x100000;
 

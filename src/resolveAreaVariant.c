@@ -1,10 +1,12 @@
 // FUNC 8001beec 812 MAIN0
 // MATCHING 8001beec 812
-// Portado de psx_tomba (gamestate.c, resolveAreaVariant); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, resolveAreaVariant); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
+/* Turns the "purified" area numbers into their normal area plus a variant and notes them as purified.
+ * Returns 1 when the variant changes. */
 s32 resolveAreaVariant(void)
 {
     s32 var_a1;

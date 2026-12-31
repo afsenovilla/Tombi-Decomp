@@ -19,16 +19,16 @@ typedef struct {
 extern P800FDB7C *PLAYER_EXT;
 extern TObj *BITTEN_OBJECT;
 extern TObj *GRABBED_OBJECT;
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001f110(int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001f110(int); /* stopBgm */
 extern void playJingle(int);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern void startPadVibration(int, int, int, int);
 extern int AnimAdvance(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern short playerHurtCheckFastFall(TObj *);
 extern void playerHurtLandRecover(TObj *);
 
@@ -45,6 +45,7 @@ extern void playerHurtLandRecover(TObj *);
     if (PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Player step: hurt and stunned until something else lets them go. */
 void playerStepHurtStun(TObj *o)
 {
     TObj *q;

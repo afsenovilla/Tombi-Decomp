@@ -2,6 +2,7 @@
 // MATCHING 80117490 32
 extern void updateAreaScroll(void);
 
+/* Calls updateAreaScroll. */
 void callAreaScroll(void)
 {
     updateAreaScroll();

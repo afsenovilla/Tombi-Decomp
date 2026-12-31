@@ -10,11 +10,12 @@ typedef struct { void **anims; int a; int b; } AT;
 extern AT WATERFALL_HINT_NPC_DEFS_ANIMS[];
 extern unsigned char D_8009D13F;
 extern short DRAW_FROZEN;
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern int showMessageBoxDirect(int, int, V12 *);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 
+/* Conversation about the 10000 Year Old Man above the waterfall, who has the key of the old pond. */
 void waterfallElderHintTalk(TObj *o)
 {
     V12 b;

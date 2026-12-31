@@ -15,6 +15,7 @@ extern E *D_8011A558;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the Witch Mizuno and the rest of the characters of her room. */
 void spawnNpcSet38(TObj *o)
 {
     E *tbl = D_8011A558;

@@ -5,6 +5,7 @@ extern int COLLISION_SEG_PTR;
 extern int g1(int a, int b);
 extern short g2(TO *o, int a, int b);
 
+/* Finds the collision segment under (a, b) in the object's room and tests the object against it. */
 short TileCollideAt(TO *o, short a, short b)
 {
     COLLISION_SEG_PTR = g1(a, o->q[1]);

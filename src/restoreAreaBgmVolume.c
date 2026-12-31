@@ -1,11 +1,12 @@
 // FUNC 8001f1c0 300 MAIN0
 // MATCHING 8001f1c0 300
 #include "globals.h"
-extern unsigned short DAT_8009c960;
+extern unsigned short DAT_8009c960; /* GAME */
 extern unsigned short GAME;
 extern unsigned short GAME_SELECTED_SECTION;
 extern void SsSeqSetVol(short, short, short);
 
+/* Gives the music back the volume that belongs to the current area and section. */
 void restoreAreaBgmVolume(void)
 {
     int v;

@@ -34,6 +34,7 @@ void FUN_801189ec(TObj *o);
 void FUN_80118ddc(TObj *o);
 void drawObjectModelRotated(TObj *o);
 
+/* Draws the visible category 3 objects (effects and message boxes), each with the renderer of its kind. */
 void func_80048540(void)
 {
     int n;
@@ -140,6 +141,7 @@ void FUN_801189ec(TObj *o);
 void FUN_80118ddc(TObj *o);
 void drawObjectModelRotated(TObj *o);
 
+/* Draws the visible category 3 objects (effects and message boxes), each with the renderer of its kind. */
 void drawCategory3Objects(void)
 {
     int n;

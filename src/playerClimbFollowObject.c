@@ -10,6 +10,7 @@ extern TObj *GRABBED_OBJECT;
 extern TObj *probeClimbGrabObject(TObj *, TObj *);
 extern void playerSetFallLean(TObj *);
 
+/* Keeps the player holding on to the object they climb, and lets go if it is not there any more. */
 void func_8010C244(TObj *o)
 {
     TObj *n;
@@ -69,6 +70,7 @@ extern TObj *GRABBED_OBJECT;
 extern TObj *probeClimbGrabObject(TObj *, TObj *);
 extern void playerSetFallLean(TObj *);
 
+/* Keeps the player holding on to the object they climb, and lets go if it is not there any more. */
 void playerClimbFollowObject(TObj *o)
 {
     TObj *n;
@@ -122,6 +124,7 @@ extern TObj *GRABBED_OBJECT;
 extern TObj *probeClimbGrabObject(TObj *, TObj *);
 extern void playerSetFallLean(TObj *);
 
+/* Keeps the player holding on to the object they climb, and lets go if it is not there any more. */
 void playerClimbFollowObject(TObj *o)
 {
     TObj *n;

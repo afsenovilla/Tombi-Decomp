@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern unsigned short D_800C826C[], D_800C826E[], D_800C8270[], D_800C8272[], D_800C8274[], D_800C8276[];
 
+/* Copies three pairs of values of a table entry to two vectors. */
 void func_8003E068_pcpx96084(int i, short *a, short *b)
 {
     a[1] = D_800C826C[i * 16];

@@ -38,6 +38,7 @@ extern void AddPrim(void *, void *);
 
 #define gte_avsz3() __asm__ volatile ("nop;nop;.word 0x4b58002d")
 
+/* Draws an effect of the Evil Pigs made of a triangle. */
 void drawEvilPigEffectKind20(TObj *o)
 {
     int m;
@@ -185,6 +186,7 @@ extern void AddPrim(void *, void *);
 
 #define gte_avsz3() __asm__ volatile ("nop;nop;.word 0x4b58002d")
 
+/* Draws an effect of the Evil Pigs made of a triangle. */
 void drawEvilPigEffectKind20(TObj *o)
 {
     int m;

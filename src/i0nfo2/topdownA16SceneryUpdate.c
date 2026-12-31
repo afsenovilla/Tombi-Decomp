@@ -1,9 +1,10 @@
 // FUNC 800f0b10 252 I0NFO2
 // MATCHING 800f0b10 252
 #include "TOBJ.H"
-extern void func_80018CA4(TObj *o);
+extern void func_80018CA4(TObj *o); /* ObjListPush_1F800220 */
 extern unsigned char D_8009CFA8, D_800A60A3;
 
+/* Shows a scenery sprite of Stonetown, dark if it is in a room other than the one the player is in. */
 void topdownA16SceneryUpdate(TObj *o)
 {
     if ((unsigned short)o->wb8 == 5) {

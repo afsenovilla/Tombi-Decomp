@@ -35,6 +35,7 @@ extern TObj *ObjAlloc(void);
         e->b.p.whole = o->b.p.whole; \
     } }
 
+/* The Koma pig falls, bounces and raises dust. */
 void komaPigFall(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

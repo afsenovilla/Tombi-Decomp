@@ -1,7 +1,7 @@
 // FUNC 800745a8 16 MAIN0
 // MATCHING 800745a8 16
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/vm_vsu.c, SsSetAutoKeyOffMode); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/vm_vsu.c, SsSetAutoKeyOffMode); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -98,6 +98,7 @@ int _SsVmVSetUp(short vabId, short prog);
 
 extern char _svm_auto_kof_mode;
 
+/* Psy-Q libsnd: chooses whether finished voices are released automatically. */
 void SsSetAutoKeyOffMode(short mode) {
     _svm_auto_kof_mode = mode;
 }

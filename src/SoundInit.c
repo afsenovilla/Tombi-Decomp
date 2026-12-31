@@ -22,6 +22,8 @@ extern int DAT_8009bcf8;
 extern short VOICE_SFX_ID[];
 extern short VAB_IDS[];
 
+/* Starts the sound library, reserves the voices and resets the command queue, the music and the effect
+ * state. */
 void SoundInit(void)
 {
     int i;
@@ -84,6 +86,8 @@ extern int DAT_8009bcf8;
 extern short VOICE_SFX_ID[];
 extern short VAB_IDS[];
 
+/* Starts the sound library, reserves the voices and resets the command queue, the music and the effect
+ * state. */
 void func_8001F3E0(void)
 {
     int i;
@@ -147,6 +151,8 @@ extern int DAT_8009bcf8;
 extern short VOICE_SFX_ID[];
 extern short VAB_IDS[];
 
+/* Starts the sound library, reserves the voices and resets the command queue, the music and the effect
+ * state. */
 void SoundInit(void)
 {
     int i;

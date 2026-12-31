@@ -3,6 +3,7 @@
 #include "gv2.h"
 #include "scriptctx.h"
 
+/* Script opcode: returns the current value of GV2.bb1. */
 void scriptOpGetAreaId(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

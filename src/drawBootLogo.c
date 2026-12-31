@@ -31,6 +31,7 @@ extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
 #define addPrim(ot, p) (((PTAG *)(p))->addr = ((PTAG *)(ot))->addr, ((PTAG *)(ot))->addr = (unsigned)(p))
 
+/* Draws the parts of the boot logo with brightness c. */
 void drawBootLogo(unsigned char c, int dfe)
 {
     ENT *e = BOOT_LOGO_PARTS;

@@ -4,6 +4,8 @@ typedef struct O {
     char p0[6]; unsigned char state; char p1[0x19]; short timer; char p2[0x5a];
     short velX; unsigned short velY; short velH; char p3[0xa]; int d8c;
 } O;
+
+/* Body of the function, kept as an inline function so that the compiled code matches. */
 static __inline__ void body(O *o)
 {
     short s;
@@ -48,4 +50,6 @@ static __inline__ void body(O *o)
         break;
     }
 }
+
+/* Head of the biting plant swaying like a pendulum. */
 void bitingPlantSwayStep(O *o) { body(o); }

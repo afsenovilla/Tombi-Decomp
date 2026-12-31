@@ -17,6 +17,7 @@ extern void villagerRewardTalk(TObj *o);
 extern void lostBossItemNpcTalk(TObj *o);
 extern void lostTreasureBossTalk(TObj *o);
 
+/* Handler of the villagers freed from the mansion, each one with their conversation. */
 void updateFreedVillager(TObj *o)
 {
     switch (o->b04) {

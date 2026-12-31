@@ -4,10 +4,11 @@
 #include "gcd.h"
 #include "TOBJ.H"
 
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void collapsingBridgePlankFall(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of a plank of the bridge that falls when the player walks on it. */
 void updateCollapsingBridge(TObj *o)
 {
     switch (o->b04) {

@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern unsigned char D_8009CDE1;
 extern unsigned char D_8009CDE2;
 extern unsigned char D_8009CE0B;
@@ -12,6 +12,8 @@ extern unsigned char D_8009CFA7[];
 extern unsigned char D_8009CFAA;
 extern unsigned char TOPDOWN_A16_ACTOR_DIALOGUE_IDS[][4];
 
+/* Opens the conversation of a character of Stonetown, by who it is and the state of the story. Returns 1
+ * if there was one. */
 short topdownA16ActorOpenDialogue(TObj *o)
 {
     Pos6 p;

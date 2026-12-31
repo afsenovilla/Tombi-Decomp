@@ -14,6 +14,7 @@ extern T80118388 RAFT_RETURN_NPC_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character who takes the player back on the raft. */
 void initRaftReturnNpc(TObj *o)
 {
     o->box0 = RAFT_RETURN_NPC_DEFS[o->subtype].b0;

@@ -11,6 +11,7 @@
 #include "TOBJ.H"
 typedef struct { short s0, s2; } S2;
 
+/* Checks if the player is at the broken gears and looks at them or uses the item. */
 void func_801177B0(TObj *o)
 {
     if (GCD.bce05 == 0xff) return;
@@ -34,6 +35,7 @@ void func_801177B0(TObj *o)
 #include "TOBJ.H"
 typedef struct { short s0, s2; } S2;
 
+/* Checks if the player is at the broken gears and looks at them or uses the item. */
 void checkStoneGearsTrigger(TObj *o)
 {
     if (GCD.bce05 == 0xff) return;

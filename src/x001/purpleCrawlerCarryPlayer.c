@@ -15,6 +15,7 @@ extern void applyFrameVelocityX(TObj *);
 extern int probeCollisionAtDepthA(TObj *, int, int);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* The purple crawler holds the player and drags them, taking vitality. */
 void purpleCrawlerCarryPlayer(TObj *o)
 {
     switch (o->state) {

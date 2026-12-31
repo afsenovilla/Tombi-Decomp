@@ -2,6 +2,7 @@
 // MATCHING 8002dc50 56
 extern void openMessageBox(int a, int b, short *c, int d, int e);
 
+/* Opens a message box at screen coordinates. */
 void showMessageBox(int a, int b, short c, short d)
 {
     short s[6];

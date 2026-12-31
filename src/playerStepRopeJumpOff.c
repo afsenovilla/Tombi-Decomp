@@ -16,6 +16,8 @@ extern S *PLAYER_EXT;
 extern void ObjSetAnimFromTable(S *);
 extern void AnimJump(S *, int);
 extern void SfxPlay2(int, int);
+
+/* Step 0x37 of the player: jumps off the rope, by the angle of the swing. */
 void playerStepRopeJumpOff(S *o)
 {
     int a;
@@ -93,6 +95,8 @@ extern S *PLAYER_EXT;
 extern void ObjSetAnimFromTable(S *);
 extern void AnimJump(S *, int);
 extern void SfxPlay2(int, int);
+
+/* Step 0x37 of the player: jumps off the rope, by the angle of the swing. */
 void playerStepRopeJumpOff(S *o)
 {
     int a;

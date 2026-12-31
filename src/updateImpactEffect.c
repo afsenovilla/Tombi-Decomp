@@ -18,6 +18,7 @@ extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of type 0xF: plays the impact's animation and sound, then removes it. */
 void func_8002BE80(TObj *o)
 {
     unsigned char s = o->b04;
@@ -88,6 +89,7 @@ extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of type 0xF: plays the impact's animation and sound, then removes it. */
 void func_8002CA7C_slps01144(TObj *o)
 {
     unsigned char s = o->b04;
@@ -158,6 +160,7 @@ extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of type 0xF: plays the impact's animation and sound, then removes it. */
 void updateImpactEffect(TObj *o)
 {
     unsigned char s = o->b04;

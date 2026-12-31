@@ -9,6 +9,7 @@ extern int func_800180D8_pcpx96084(TObj *);
 extern void func_80022FC8_pcpx96084(int, int, int);
 extern void func_8001A87C_pcpx96084(TObj *);
 
+/* Handler of a large flash of light, by its kind. */
 void updateFlashEffect(TObj *o)
 {
     switch (o->b04) {

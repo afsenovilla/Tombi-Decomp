@@ -2,6 +2,7 @@
 // MATCHING 800fc18c 180
 #include "gcd.h"
 #include "gv2.h"
+/* Keeps the player below the top of what they climb. Returns 1 at the top, and 2 when they may go past it. */
 int playerClampClimbTop(unsigned char *o)
 {
     int r = 0;

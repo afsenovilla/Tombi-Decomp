@@ -21,6 +21,7 @@ void func_800346A8(u8* self);
 
 #endif
 
+/* Runs the current area's handler of the evil pig bag's portal. */
 void dispatchAreaEffectB(void)
 {
     switch (GAME.selectedArea) {

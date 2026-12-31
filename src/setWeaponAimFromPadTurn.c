@@ -7,6 +7,7 @@
 #include "gv6.h"
 #include "TOBJ.H"
 
+/* Sets the aim of the weapon from the pad, turning the player. */
 void setWeaponAimFromPadTurn(TObj *o)
 {
     volatile unsigned short *k = ((unsigned short*)&GV6.s70);
@@ -29,6 +30,7 @@ void setWeaponAimFromPadTurn(TObj *o)
 #include "gv6.h"
 #include "TOBJ.H"
 
+/* Sets the aim of the weapon from the pad, turning the player. */
 void setWeaponAimFromPadTurn(TObj *o)
 {
     volatile unsigned short *k = ((unsigned short*)&GV6.s70);
@@ -50,6 +52,7 @@ void setWeaponAimFromPadTurn(TObj *o)
 #include "gv6.h"
 #include "TOBJ.H"
 
+/* Sets the aim of the weapon from the pad, turning the player. */
 void setWeaponAimFromPadTurn(TObj *o)
 {
     volatile unsigned short *k = ((unsigned short*)&GV6.s70);

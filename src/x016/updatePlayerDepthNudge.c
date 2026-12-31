@@ -4,6 +4,7 @@
 extern void playerDepthNudgeStep(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that moves the player a little in depth. */
 void updatePlayerDepthNudge(TObj *o)
 {
     switch (o->b04) {

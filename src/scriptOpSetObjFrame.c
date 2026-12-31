@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: sets the facing / frame of an object. */
 void scriptOpSetObjFrame(void)
 {
     ScriptContext* p = SCRIPT_CTX;

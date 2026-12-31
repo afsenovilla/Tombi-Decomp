@@ -3,13 +3,14 @@
 // HEADERS tomba26
 #if defined(VERSION_BETA_980203)
 // Beta version of USA func_80055BA0 (src/func_80054608_beta980203.c) without the D_8009C618 != 3 test (fall-off-the-map check).
-// Portado de psx_tomba (main/game/actor1.c, func_80055BA0); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/actor1.c, func_80055BA0); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 #include "game/area_module.h"
 
 // INCLUDE_ASM("nonmatchings/main/game/actor1", func_80055BA0);
+/* Updates the player: sets the collision box and runs the handler of the current mode. */
 void func_80054608_beta980203(void)
 {
     s16 *p;

@@ -16,18 +16,19 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern short PLAYER_ROPE_SWING_AMPLITUDES[][2];
 extern volatile unsigned short PAD_PRESSED[];
 extern unsigned short JOYPAD_STATE;
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern short playerRopeGetSwingSpeed(void);
 extern void objCollideSideWalls(TObj *);
-extern int FUN_8003facc(TObj *);
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
 extern void playerRopeAdjustLength(TObj *);
 extern void playerRopeCheckRelease(TObj *);
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern int FUN_8001fe3c(int, int); /* MulCosDup */
+extern int FUN_8001fe0c(int, int); /* MulNegSin */
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short x)
 {
     P *p = PLAYER_EXT;
@@ -40,8 +41,13 @@ static __inline__ void setanim(TObj *o, unsigned short x)
     }
 }
 
+/* Adds one to a value, up to 3. */
 static __inline__ short inc3(int q) { if (q < 3) return q + 1; return q; }
+
+/* Takes one from a value, down to 0. */
 static __inline__ short dec0(int q) { return (q > 0) ? q - 1 : q; }
+
+/* Sets the animation of the player who swings, by the angle of the rope. */
 static __inline__ void anim31(TObj *o)
 {
     if (o->wb4 > 0x28) {
@@ -58,6 +64,7 @@ static __inline__ void anim31(TObj *o)
     }
 }
 
+/* Player step: swings on a rope, gaining speed with left and right. */
 void playerStepRopeSwing(TObj *o)
 {
     P *p;

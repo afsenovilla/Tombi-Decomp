@@ -5,6 +5,7 @@
 // PrePre 8 variant of PAL pushObjectOutOfObjectBoxC (func_80069E5C_pcpx96084 without the type-5 contact reaction).
 #include "TOBJ.H"
 
+/* Another box push-out, used by two area handlers. */
 int func_8006A0DC_pcpx96084(TObj *a, TObj *b)
 {
     short s, dx, ax, w, off, d0, sy;

@@ -9,8 +9,9 @@ typedef struct {
 } ObjInit;
 extern ObjInit TOPDOWN_A16_ACTOR_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE94(TObj *o, int n);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
 
+/* Sets up a character of Stonetown: box, graphics and animation. */
 void topdownA16ActorInit(TObj *o)
 {
     o->box0 = TOPDOWN_A16_ACTOR_DEFS[o->subtype].box[0];

@@ -18,13 +18,14 @@ static void *D_8012E004[7] = {
     D_8012E6E0, D_8012E6E8, D_8012E6F0, D_8012E6F8,
     D_8012E740, D_8012E834, D_8012E83C,
 };
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void followParentRotation(TObj *);
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 extern void redPlusBlueObjectRespawn(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the object made of a red flower and the blue powder. One kind of it completes event 0xBD. */
 void updateRedPlusBlueObject(TObj *o)
 {
     unsigned char s;

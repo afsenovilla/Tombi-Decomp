@@ -11,6 +11,7 @@ extern void decreaseObjectTimer(TObj *, int);
 extern void FUN_8001e4f0(int);
 extern void awardAPByArea(int, int, int, int);
 
+/* Contact of the player with a Koma pig in area 0: the player jumps on it and bites it, or is hurt. */
 void func_80122C30(TObj *o, TObj *e)
 {
     short r;

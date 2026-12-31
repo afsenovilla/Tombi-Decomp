@@ -8,6 +8,8 @@ extern void unpackSpriteFrame(int, int, char *, int);
 extern void loadTIM(char *, int, int, int, int);
 extern int DAT_1f800350;
 extern char SPRITE_UNPACK_BUFFER[];
+
+/* Decompresses a frame of a thrown object and copies it to video memory. */
 void uploadThrownObjectFrame(int a, int b)
 {
     short r[4];
@@ -25,6 +27,8 @@ extern void unpackSpriteFrame(int, int, char *, int);
 extern void loadTIM(char *, int, int, int, int);
 extern int DAT_1f800350;
 extern char SPRITE_UNPACK_BUFFER[];
+
+/* Decompresses a frame of a thrown object and copies it to video memory. */
 void uploadThrownObjectFrame(int a, int b)
 {
     short r[4];

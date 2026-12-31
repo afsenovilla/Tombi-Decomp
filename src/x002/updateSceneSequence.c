@@ -54,6 +54,8 @@ extern void func_80027A5C(int, int, int);
 extern int ObjCullRegister(TObj *);
 extern void AnimAdvance(TObj *);
 extern void func_80017D64(TObj *);
+
+/* Handler of a character that follows a script: messages, movements and start or end of events. */
 void func_8011794C(TObj *o)
 {
     short *e;
@@ -367,6 +369,7 @@ extern int FUN_800202b4(TObj *);
 extern void FUN_8001fec0(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a character that follows a script: messages, movements and start or end of events. */
 void updateSceneSequence(TObj *o)
 {
     short *e;

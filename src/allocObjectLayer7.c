@@ -4,6 +4,7 @@ extern short FREE_OBJECT_COUNT_LAYER7;
 extern int *FREE_OBJECTS_LAYER7;
 extern unsigned short SPAWN_AXIS_SWAP;
 
+/* Takes an object from the layer 7 pool. Returns 0 when it is empty. */
 int allocObjectLayer7(void)
 {
     int r;

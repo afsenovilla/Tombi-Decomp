@@ -14,6 +14,7 @@ extern short func_800482EC(void *, void *);
 extern void func_80121934(void *);
 extern void func_801217F8(void *);
 
+/* Tests the category 2 objects against each other and pushes them out of the solid ones. */
 void func_80048E68(void)
 {
     short n;
@@ -78,6 +79,7 @@ extern short pushObjectOutOfObjectBoxB(void *, void *);
 extern void func_80121934(void *);
 extern void func_801217F8(void *);
 
+/* Tests the category 2 objects against each other and pushes them out of the solid ones. */
 void collideCat2ObjectsPairwise(void)
 {
     short n;

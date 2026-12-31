@@ -5,6 +5,8 @@ extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern int OpenTh(int, int, int);
 extern void ChangeTh(int);
+
+/* Runs every ready task of the thread table in turn, opening the threads that are still to be started. */
 void ThreadTableRun(void)
 {
     unsigned short *p;

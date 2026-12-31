@@ -19,6 +19,7 @@ extern void AnimLoadDuration(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of an animated scenery sprite. */
 void updateAnimScenerySprite(TObj *o)
 {
     unsigned char h;

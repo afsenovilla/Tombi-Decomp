@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Starts animation number arg1 of the object's animation table. */
 void setAnimation(u8* self, s16 arg1)
 {
     *(s16*)(self + 0xAC) = arg1;

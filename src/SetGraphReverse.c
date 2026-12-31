@@ -1,6 +1,6 @@
 // FUNC 8005edc0 276 MAIN0
 // MATCHING 8005edc0 276
-// Portado de psx_tomba (psyq/libgpu/sys.c, SetGraphReverse); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, SetGraphReverse); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930;
+extern GPU* D_80091930; /* gpu */
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -129,6 +129,7 @@ const char D_80015BA8[] = "$Id: sys.c,v 1.129 1996/12/25 03:36:20 noda Exp $";
  */
 int ResetGraph(int mode);
 
+/* Psy-Q libgpu: turns the horizontal mirror of the picture on or off. */
 int SetGraphReverse(int mode) {
     u_char prev = GPU_INFO.reverse;
     if (GPU_INFO.level >= 2) {

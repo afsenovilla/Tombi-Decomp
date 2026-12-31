@@ -2,9 +2,10 @@
 // MATCHING 800f0374 220
 #include "TOBJ.H"
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
-extern void FUN_8003fd78(TObj *, int, int);
+extern void FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern TObj *PLAYER_EXT;
 
+/* Makes the player fall when nothing holds them. Returns 1 once the fall is fast. */
 int playerFallIfUnsupported(TObj *o)
 {
     B(o, 0xad) = 0;

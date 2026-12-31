@@ -1,6 +1,6 @@
 // FUNC 80060970 604 MAIN0
 // MATCHING 80060970 604
-// Portado de psx_tomba (psyq/libgpu/sys.c, _clr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _clr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -446,6 +446,7 @@ int _status(void);
 
 int _otc(OT_TYPE ot, s32 n);
 
+/* Psy-Q libgpu: fills a rectangle of video memory. */
 s32 _clr(RECT* rect, u32 color)
 {
     s32* ptr;

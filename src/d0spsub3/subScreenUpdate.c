@@ -22,6 +22,7 @@ extern int SUBSCREEN_PAD_LAST, SUBSCREEN_PAD_REPEAT_TIMER;
 extern void LoadImage(RECT *r, void *p);
 extern int subScreenItemListStep(Menu *m);
 
+/* Sets the start values and the pictures of the menu. */
 static inline void menuInit(Menu *m)
 {
     RECT r;
@@ -43,6 +44,7 @@ static inline void menuInit(Menu *m)
     m->sel = -1;
 }
 
+/* Runs the item menu each frame: start, pad repeat and current page. */
 int subScreenUpdate(int arg)
 {
     Menu *m = &MENU_STATE;

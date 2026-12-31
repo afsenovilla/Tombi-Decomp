@@ -8,6 +8,7 @@ extern int ObjCullRegister(TObj *);
 extern void func_80119788_slps01144(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a plank of the bridge that falls when the player walks on it. */
 void func_8011996C_slps01144(TObj *o)
 {
     switch (o->b04) {

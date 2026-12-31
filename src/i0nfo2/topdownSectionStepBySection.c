@@ -1,15 +1,16 @@
 // FUNC 800e9174 396 I0NFO2
 // MATCHING 800e9174 396
 #include "TOBJ.H"
-extern void func_8002A4D0(TObj *o);
-extern void func_80027810(TObj *o);
-extern void func_800270A0(TObj *o, int a, int b);
+extern void func_8002A4D0(TObj *o); /* cameraEventScrollHandler */
+extern void func_80027810(TObj *o); /* cameraModeHandler6B */
+extern void func_800270A0(TObj *o, int a, int b); /* tryStartItemInteraction */
 extern void (*D_80079AD0[])(TObj *o);
 extern unsigned char GVARS_PLAYER_LANDED;
 extern unsigned short GAME_SELECTED_SECTION;
 extern short PLAYER_X;
 extern short PLAYER_Y;
 
+/* Controller of the rooms seen from above: camera, scenes and the exits of each section. */
 void topdownSectionStepBySection(TObj *o)
 {
     unsigned char s = o->step;

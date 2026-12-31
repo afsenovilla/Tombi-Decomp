@@ -1,6 +1,6 @@
 // FUNC 8005d798 60 MAIN0
 // MATCHING 8005d798 60
-// Portado de psx_tomba (psyq/libpress/libpress.c, DecDCTinSync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, DecDCTinSync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -50,6 +50,7 @@ void DecDCTin(u_long* buf, int mode);
 
 void DecDCTout(u_long* buf, int size);
 
+/* Psy-Q libpress: waits for, or checks, the end of the decoder's input. */
 int DecDCTinSync(int mode) {
     int result;
     if (mode == 0)

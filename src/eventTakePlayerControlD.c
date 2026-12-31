@@ -20,6 +20,7 @@ extern void FUN_800e940c(void *, int, int);
     case 2: FUN_800e940c(PLAYER, a, b); break; \
     }
 
+/* Sets an animation of the object. */
 static __inline__ void SetAnim(TObj *self, short n)
 {
     self->wac = n;
@@ -27,6 +28,8 @@ static __inline__ void SetAnim(TObj *self, short n)
     AnimLoadDuration(self);
 }
 
+/* Event object that takes control of the player and lowers them together with itself until it reaches the
+ * bottom. */
 void eventTakePlayerControlD(TObj *o)
 {
     TObj *p = &((BigObj *)PLAYER)->o;
@@ -126,6 +129,7 @@ extern void FUN_800e940c(void *, int, int);
     case 2: FUN_800e940c(PLAYER, a, b); break; \
     }
 
+/* Sets an animation of the object. */
 static __inline__ void SetAnim(TObj *self, short n)
 {
     self->wac = n;
@@ -133,6 +137,8 @@ static __inline__ void SetAnim(TObj *self, short n)
     AnimLoadDuration(self);
 }
 
+/* Event object that takes control of the player and lowers them together with itself until it reaches the
+ * bottom. */
 void eventTakePlayerControlD(TObj *o)
 {
     TObj *p = &((BigObj *)PLAYER)->o;
@@ -231,6 +237,7 @@ extern void FUN_800e940c(void *, int, int);
     case 2: FUN_800e940c(PLAYER, a, b); break; \
     }
 
+/* Sets an animation of the object. */
 static __inline__ void SetAnim(TObj *self, short n)
 {
     self->wac = n;
@@ -238,6 +245,8 @@ static __inline__ void SetAnim(TObj *self, short n)
     AnimLoadDuration(self);
 }
 
+/* Event object that takes control of the player and lowers them together with itself until it reaches the
+ * bottom. */
 void eventTakePlayerControlD(TObj *o)
 {
     TObj *p = &((BigObj *)PLAYER)->o;

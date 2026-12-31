@@ -47,6 +47,7 @@ typedef struct msgBox {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/message", drawInfoMessageText);
 
+/* Starts a message box with the first opening animation. */
 void initMsgBoxA(u8* self)
 {
     *(void**)(self + 0x24) = &D_80014C94;

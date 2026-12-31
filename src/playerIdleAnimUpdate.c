@@ -37,6 +37,7 @@ extern void AnimJump(TObj *, int);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Chooses the animation of the player standing still. */
 short func_800F0FAC(TObj *o)
 {
     short r = 0;
@@ -146,6 +147,7 @@ extern void AnimJump(TObj *, int);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Chooses the animation of the player standing still. */
 short playerIdleAnimUpdate(TObj *o)
 {
     short r = 0;

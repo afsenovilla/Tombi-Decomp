@@ -36,6 +36,7 @@ extern void FUN_8005f290(short *, int, int, int);
 extern void unpackSpriteFrame(int, int, char *, int);
 extern void loadTIM(char *, int, int, int, int);
 
+/* Unpacks a frame of the bird and uploads it to VRAM. */
 static __inline__ void draw(int a, int b)
 {
     short r[4];
@@ -48,6 +49,7 @@ static __inline__ void draw(int a, int b)
     loadTIM(SPRITE_UNPACK_BUFFER, (short)(b * 0x20 + 0x1c1), 0xa0, 0xe0, 0x1f0);
 }
 
+/* Handler of the red bird, which rests, attacks the player and can be bitten. */
 void updateRedBird(TObj *o)
 {
     int d;
@@ -278,6 +280,7 @@ extern void FUN_8005f290(short *, int, int, int);
 extern void unpackSpriteFrame(int, int, char *, int);
 extern void loadTIM(char *, int, int, int, int);
 
+/* Unpacks a frame of the bird and uploads it to VRAM. */
 static __inline__ void draw(int a, int b)
 {
     short r[4];
@@ -290,6 +293,7 @@ static __inline__ void draw(int a, int b)
     loadTIM(SPRITE_UNPACK_BUFFER, (short)(b * 0x20 + 0x1c1), 0xa0, 0xe0, 0x1f0);
 }
 
+/* Handler of the red bird, which rests, attacks the player and can be bitten. */
 void updateRedBird(TObj *o)
 {
     int d;
@@ -519,6 +523,7 @@ extern void FUN_8005f290(short *, int, int, int);
 extern void unpackSpriteFrame(int, int, char *, int);
 extern void loadTIM(char *, int, int, int, int);
 
+/* Unpacks a frame of the bird and uploads it to VRAM. */
 static __inline__ void draw(int a, int b)
 {
     short r[4];
@@ -531,6 +536,7 @@ static __inline__ void draw(int a, int b)
     loadTIM(SPRITE_UNPACK_BUFFER, (short)(b * 0x20 + 0x1c1), 0xa0, 0xe0, 0x1f0);
 }
 
+/* Handler of the red bird, which rests, attacks the player and can be bitten. */
 void updateRedBird(TObj *o)
 {
     int d;

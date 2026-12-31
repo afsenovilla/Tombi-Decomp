@@ -3,11 +3,13 @@
 #include "TOBJ.H"
 #include "spad.h"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o, int a);
-extern void func_800202B4(TObj *o);
+extern void func_8001FE6C(TObj *o, int a); /* AnimLoadDuration */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern void overheadTalkSpotStep(TObj *o);
-extern void func_80018790(TObj *o);
+extern void func_80018790(TObj *o); /* freeObjectLayer2 */
 extern void *D_8001219C;
+
+/* Handler of an invisible spot that can be read or talked to. */
 void overheadTalkSpotHandler(TObj *o)
 {
     TObj *p;

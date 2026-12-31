@@ -26,6 +26,7 @@ extern TILE *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 extern void subScreenDrawString(int a, int b);
 
+/* Draws the names of the events of the page and the cursor. Unknown events show question marks. */
 void subScreenDrawEventList(Menu *m)
 {
     TILE *S = (TILE *)0x1F800000;

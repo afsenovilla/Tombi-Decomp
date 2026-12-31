@@ -7,7 +7,7 @@ typedef struct {
     unsigned char _p1f[0xf];
     unsigned short w2e;
 } PL;
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern char DAT_80010de0[];
 extern PL *PLAYER_EXT;
 extern unsigned char GAME_BITTEN_JUMP_KIND;
@@ -19,6 +19,7 @@ extern unsigned char DAT_8009d2c3;
 extern unsigned char DAT_8009cdc8;
 extern unsigned char DAT_8009cdc5;
 
+/* Chooses the fidget animation by what the player holds and by area. */
 int playerIdlePickFidgetAnim(TObj *o)
 {
     int r = 0;

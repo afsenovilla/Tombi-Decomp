@@ -2,6 +2,7 @@
 // MATCHING 80064098 36
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: interpolates a vector towards the far colour with the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl Intpl\n.type Intpl,@function\nIntpl:\n"
 "	lwc2	$9,0($4)\n"

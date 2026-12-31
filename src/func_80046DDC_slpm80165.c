@@ -14,6 +14,8 @@ extern unsigned short D_1F800240;
 extern O **D_1F800270, **D_1F80022C;
 extern void func_800438CC(O *), func_80046FB0(O *), func_800472B8(O *), func_800EA120(O *);
 
+/* Draws the visible category 1 objects (the player's weapons). While the picture is frozen it repeats the
+ * last list. */
 void FUN_80050ea4(void)
 {
     int n;

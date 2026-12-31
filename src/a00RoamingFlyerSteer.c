@@ -7,6 +7,7 @@ extern int angleBetweenPoints(P a, P b);
 extern short COS_TABLE[];
 extern short NEG_SIN_TABLE[];
 
+/* Step of the roaming flyer: turns towards a point near the camera and flies there. */
 void a00RoamingFlyerSteer(TObj *o)
 {
     P a, b;

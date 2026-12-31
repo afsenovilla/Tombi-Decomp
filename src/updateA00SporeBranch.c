@@ -58,6 +58,7 @@ extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
 extern void FUN_800202b4(E *);
 extern void FUN_80018838(E *);
 
+/* Handler of a branch made of linked parts that shakes and lets out a spore cloud. */
 void func_8011BF68(E *o)
 {
     E *e;
@@ -342,6 +343,7 @@ extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
 extern void FUN_800202b4(E *);
 extern void FUN_80018838(E *);
 
+/* Handler of a branch made of linked parts that shakes and lets out a spore cloud. */
 void func_8011AF70(E *o)
 {
     E *e;
@@ -626,6 +628,7 @@ extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
 extern void FUN_800202b4(E *);
 extern void FUN_80018838(E *);
 
+/* Handler of a branch made of linked parts that shakes and lets out a spore cloud. */
 void updateA00SporeBranch(E *o)
 {
     E *e;

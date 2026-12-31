@@ -1,10 +1,11 @@
 // FUNC 80070104 360 MAIN0
 // MATCHING 80070104 360
-// Portado de psx_tomba (psyq/libsnd/ssstop.c, _SsSndStop); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ssstop.c, _SsSndStop); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: stops a sequence and resets its channels. */
 void _SsSndStop(s16 arg0, s16 arg1) {
     struct SeqStruct* score = &_ss_score[arg0][arg1];
     int i;

@@ -5,6 +5,7 @@ typedef struct { char pad[4]; unsigned char b4, b5, b6; } E;
 extern E *BITTEN_OBJECT;
 typedef struct { char pad[0xac]; unsigned char bac; } O;
 
+/* Makes the player let go of the bitten object. */
 void playerReleaseBitten(O *o)
 {
     if (o->bac >= 2) {

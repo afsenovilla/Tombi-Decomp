@@ -3,13 +3,14 @@
 #include "TOBJ.H"
 #include "spad.h"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 extern void topdownItemSpotUpdate(TObj *o);
-extern void func_80018790(TObj *o);
+extern void func_80018790(TObj *o); /* freeObjectLayer2 */
 extern unsigned char D_8009D064[];
 extern short TOPDOWN_ITEM_SPOT_KINDS[];
 extern void *TOPDOWN_ITEM_SPOT_ANIMS[][8];
 
+/* Handler of the spot that needs an item. */
 void topdownItemSpotHandler(TObj *o)
 {
     switch (o->b04) {

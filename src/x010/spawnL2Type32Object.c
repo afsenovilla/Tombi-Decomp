@@ -7,6 +7,7 @@ extern SP D_8012F598;
 extern TObj *allocObjectLayer2(void);
 extern void PoolFree_1F800210(TObj *);
 
+/* Creates a character of the jungle at its place. */
 void spawnL2Type32Object(TObj *o)
 {
     TObj *e;

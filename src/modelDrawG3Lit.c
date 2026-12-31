@@ -31,6 +31,7 @@ extern unsigned long *CURRENT_OT;
 #define gte_ncct() __asm__ volatile ("nop;nop;.word 0x4b18043f")
 #define gte_strgb3_g3(r0) __asm__ volatile ("swc2 $20, 4( %0 );swc2 $21, 12( %0 );swc2 $22, 20( %0 )" : : "r"(r0) : "memory")
 
+/* Model group renderer: gradient triangles with lighting. */
 char *modelDrawG3Lit(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -106,6 +107,7 @@ extern unsigned long *CURRENT_OT;
 #define gte_ncct() __asm__ volatile ("nop;nop;.word 0x4b18043f")
 #define gte_strgb3_g3(r0) __asm__ volatile ("swc2 $20, 4( %0 );swc2 $21, 12( %0 );swc2 $22, 20( %0 )" : : "r"(r0) : "memory")
 
+/* Model group renderer: gradient triangles with lighting. */
 char *modelDrawG3Lit(long *f, char *vtx, unsigned long *ot)
 {
     long otz;

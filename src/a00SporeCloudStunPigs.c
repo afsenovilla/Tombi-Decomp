@@ -6,6 +6,7 @@ extern short SWAP_INDEX;
 typedef struct { unsigned int w; } W;
 extern unsigned char **CAT2_OBJECT_LIST_SAVED;
 
+/* Makes a spore cloud stun the Koma pigs that are inside it. */
 void a00SporeCloudStunPigs(unsigned char *o)
 {
     unsigned char **pp;

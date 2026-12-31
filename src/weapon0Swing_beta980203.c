@@ -92,6 +92,8 @@ extern void FUN_800efc04(TObj *);
 
 #define PADOK() ((*(volatile unsigned short *)&GV6.s70 & SPAD.s3c8) && PLAYER.b04 == 1 && PLAYER.ba4 == 0)
 
+/* State machine of weapon type 0: launches the head, extends and pulls back the chain, moves the player's
+ * animation with it and checks walls. */
 void weapon0Swing(TObj *o)
 {
     XY t, c;

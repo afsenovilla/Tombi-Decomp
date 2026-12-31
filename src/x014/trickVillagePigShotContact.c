@@ -7,6 +7,8 @@
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 extern void playerSetAnim(TObj *, int, int);
+
+/* The large shot of the Evil Pig of Trick Village catches or hurts the player. */
 void func_8011A460(TObj *o, TObj *e)
 {
     if (o->active & 2) return;
@@ -38,6 +40,7 @@ extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 extern void playerSetAnim(TObj *, int, int);
 
+/* The large shot of the Evil Pig of Trick Village catches or hurts the player. */
 void trickVillagePigShotContact(TObj *o, TObj *e)
 {
     if (SPAD.b1a4 != 0) return;

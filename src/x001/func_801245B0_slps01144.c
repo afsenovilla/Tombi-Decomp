@@ -10,6 +10,7 @@ extern int resolveHitResultE(TObj *, TObj *);
 extern int resolveHitResultD(TObj *, TObj *);
 extern void func_800EB894(int, int, int, int);
 
+/* Handles a weapon hitting a segment of the crawler: points, item and defeat. */
 void func_801245B0_slps01144(TObj *o, TObj *e)
 {
     TObj *q;

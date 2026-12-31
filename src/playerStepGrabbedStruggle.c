@@ -20,6 +20,7 @@ extern void AnimAdvance(TObj *);
 extern void SfxPlay2(int, int);
 extern void startPadVibration(int, int, int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -32,6 +33,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Step 0x40 of the player: held by an enemy, breaks free by pressing buttons more than 10 times. */
 void func_800FA5A4(TObj *o)
 {
     int k;
@@ -157,6 +159,7 @@ extern void AnimAdvance(TObj *);
 extern void SfxPlay2(int, int);
 extern void startPadVibration(int, int, int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -169,6 +172,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Step 0x40 of the player: held by an enemy, breaks free by pressing buttons more than 10 times. */
 void playerStepGrabbedStruggle(TObj *o)
 {
     int k;
@@ -293,6 +297,7 @@ extern void AnimAdvance(TObj *);
 extern void SfxPlay2(int, int);
 extern void startPadVibration(int, int, int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -305,6 +310,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Step 0x40 of the player: held by an enemy, breaks free by pressing buttons more than 10 times. */
 void playerStepGrabbedStruggle(TObj *o)
 {
     int k;

@@ -49,6 +49,7 @@ extern void queueSfxKeyOff(int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void setEventComplete(int, int);
 
+/* Moves the object along its path, with sounds and a change of shape, and completes its event. */
 void villagerNpcWalkPath(S *o)
 {
     E *e;
@@ -224,6 +225,7 @@ extern void queueSfxKeyOff(int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void setEventComplete(int, int);
 
+/* Moves the object along its path, with sounds and a change of shape, and completes its event. */
 void func_800ED484(S *o)
 {
     E *e;
@@ -403,6 +405,7 @@ extern void queueSfxKeyOff(int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void setEventComplete(int, int);
 
+/* Moves the object along its path, with sounds and a change of shape, and completes its event. */
 void villagerNpcWalkPath(S *o)
 {
     E *e;

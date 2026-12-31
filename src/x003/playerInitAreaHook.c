@@ -8,6 +8,7 @@
 
 extern int GRABBED_OBJECT;
 
+/* Prepares the player on entering area 0: drawing depth, frog, tornado and landing. */
 void playerInitAreaHook(TObj *o)
 {
     unsigned char *p;

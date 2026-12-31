@@ -2,6 +2,7 @@
 // MATCHING 80063bfc 80
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: multiplies a short vector by a matrix with the GTE; the result is a long vector. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ApplyMatrix\n.type ApplyMatrix,@function\nApplyMatrix:\n"
 "	lw	$8,0($4)\n"

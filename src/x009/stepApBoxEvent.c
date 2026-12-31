@@ -9,6 +9,7 @@
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Starts or completes the event of the points box, by the adventure points the player has. */
 void stepApBoxEvent(TObj *o)
 {
     switch (o->step) {

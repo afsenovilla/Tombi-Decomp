@@ -13,6 +13,9 @@ extern void *PLAYER_H, *PLAYER_D;
 extern S1 OBJECT_POOL_LAYER1[];
 extern S2 OBJECT_POOL[];
 extern S3 OBJECT_POOL_LAYER7[];
+
+/* Points the horizontal and depth axes of the player, the camera and the weapons at X and Z, or Z and X,
+ * by the room's orientation. No caller found. */
 void setPlayerAxisPointers(void)
 {
     S2 *e2;

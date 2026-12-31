@@ -1,10 +1,11 @@
 // FUNC 8001d36c 324 MAIN0
 // MATCHING 8001d36c 324
-// Portado de psx_tomba (gamestate.c, updateMainObjects); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, updateMainObjects); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
+/* Updates the 200 common objects with the handler of their layer and type. */
 void updateMainObjects(void)
 {
     u8* s0 = (u8*)&OBJECT_POOL;

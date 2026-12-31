@@ -10,7 +10,7 @@ extern unsigned char DAT_8009cebeA[];
 extern unsigned char DAT_8009cebeR;
 extern unsigned char DAT_8009c93e, DAT_8009c93f, DAT_8009c942;
 extern unsigned char GAME_PLAYER_MODE;
-extern int DAT_8009c984;
+extern int DAT_8009c984; /* GAME_AREA00_EVENT_CONTROL */
 extern int GAME_AREA00_EVENT_CONTROL[];
 extern char PLAYER_IDLE_ANIM[];
 extern void AnimLoadDuration(TObj *);
@@ -20,6 +20,8 @@ extern void setEventComplete(int, int);
 
 #define W1C(o) (*(short *)&(o)->category)
 
+/* Conversation with the dark cloaked figure: holds the player, shows the messages and starts or completes
+ * the event. */
 void a00DarkCloakedFigureScene(TObj *o)
 {
     TObj *t = *(TObj **)&o->timer;

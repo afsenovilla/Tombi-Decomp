@@ -3,7 +3,7 @@
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
 // HEADERS.BETA_980203 tomba26
-// Beta version: screen rectangle (0, 0, 256, 240) set at once. // Portado de psx_tomba (main/main.c, func_8001745C_pcpx96084); licencia MIT del proyecto original.
+// Beta version: screen rectangle (0, 0, 256, 240) set at once. // Ported from psx_tomba (main/main.c, func_8001745C_pcpx96084); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -12,6 +12,8 @@
 #include "psyq/libcd.h"
 extern u_long _ramsize;
 extern u_long _stacksize;
+
+/* Sets up the display and the drawing for the 640 x 480 screen, with a background colour. */
 void func_8001745C_pcpx96084(u_char r0, u_char g0, u_char b0)
 {
     DISPENV* dispenv1;

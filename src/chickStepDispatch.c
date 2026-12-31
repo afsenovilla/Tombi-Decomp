@@ -6,6 +6,7 @@
 extern void chickDropToGround(TObj *);
 extern void chickWander(TObj *);
 
+/* Runs the current step of a chick: falling or wandering. */
 void chickStepDispatch(TObj *o)
 {
     switch (o->step) {

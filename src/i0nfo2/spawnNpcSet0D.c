@@ -8,8 +8,8 @@ typedef struct {
 typedef struct {
     short type, w2, w4, w6, x, y, sub, bc;
 } SpawnB;
-extern TObj *func_800183B8();
-extern TObj *func_80018448();
+extern TObj *func_800183B8(); /* allocObjectLayer2 */
+extern TObj *func_80018448(); /* ObjAlloc */
 extern unsigned char D_8009CDF1;
 extern unsigned char D_8009CE0A;
 extern unsigned char D_8009CFA1;
@@ -18,6 +18,7 @@ extern TObj *SCRIPT_OBJECTS[];
 extern SpawnB NPC_SET_0D_EXTRA_RECORDS[];
 extern SpawnA *NPC_SET_0D_RECORDS;
 
+/* Creates the characters and the scenery of Lumberjack Town, by the state of the story. */
 void spawnNpcSet0D(TObj *parent0)
 {
     register TObj *parent asm("s1") = parent0;

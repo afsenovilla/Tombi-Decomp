@@ -16,6 +16,7 @@ extern void despawnObjectOffscreen(TObj *);
 extern int Rand(void);
 extern void spawnBreakPieces(TObj *, int, int, int);
 
+/* Checks if the event that unlocks the chest has happened. */
 static __inline__ short chk(TObj *o)
 {
     unsigned char f;
@@ -42,6 +43,7 @@ static __inline__ short chk(TObj *o)
     return 0;
 }
 
+/* Opens a locked treasure chest that is not on the ground, if the player has the right key. */
 void treasureChestOpenLockedStatic(TObj *o)
 {
     ObjCullRegister(o);

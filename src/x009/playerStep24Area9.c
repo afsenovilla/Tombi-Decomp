@@ -34,6 +34,7 @@ extern void playerSetAnimPairB(TObj *);
 extern void playerStep24PlaceOnCircle(TObj *, short, short);
 extern void columnProbeB(TObj *, short, short, int);
 
+/* Moves a position to the side the player looks at. */
 static __inline__ short adj(TObj *o, short k)
 {
     int v = o->h->p.whole;
@@ -62,6 +63,7 @@ static __inline__ short adj(TObj *o, short k)
         if ((unsigned short)x < e->box1) columnProbeB(o, x, y, e->subtype); \
     }
 
+/* Player step of area 9: spins around a flower platform's edge while it moves. */
 void playerStep24Area9(TObj *o)
 {
     PL *p;
@@ -218,6 +220,7 @@ extern void playerSetAnimPairB(TObj *);
 extern void playerStep24PlaceOnCircle(TObj *, short, short);
 extern void columnProbeB(TObj *, short, short, int);
 
+/* Moves a position to the side the player looks at. */
 static __inline__ short adj(TObj *o, short k)
 {
     int v = o->h->p.whole;
@@ -246,6 +249,7 @@ static __inline__ short adj(TObj *o, short k)
         if ((unsigned short)x < e->box1) columnProbeB(o, x, y, e->subtype); \
     }
 
+/* Player step of area 9: spins around a flower platform's edge while it moves. */
 void playerStep24Area9(TObj *o)
 {
     PL *p;

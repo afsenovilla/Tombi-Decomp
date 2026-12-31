@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Counts one frame of a waiting script and wakes it when the time is up. */
 void scriptTickWait(void)
 {
     ScriptContext* p = SCRIPT_CTX;

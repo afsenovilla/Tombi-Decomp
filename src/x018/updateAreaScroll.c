@@ -17,6 +17,7 @@ extern void tryStartItemInteraction(TObj *, int, int);
 extern void stepPlayerXToward(int);
 extern void cameraEventScrollHandler(TObj *);
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void updateAreaScroll(TObj *o)
 {
     TObj *pl = &PLAYER;

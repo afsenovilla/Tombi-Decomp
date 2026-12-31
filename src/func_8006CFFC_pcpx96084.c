@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 short func_80069924(TObj *o, TObj *e);
 
+/* Makes an object the one the player holds when they fall on it from above while biting. */
 void tryAttachObjectOnResult3(TObj *o, TObj *e)
 {
     short r = func_80069924(o, e);

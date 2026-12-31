@@ -25,6 +25,7 @@ extern unsigned long *CURRENT_OT;
 extern unsigned short GetClut(int x, int y);
 extern void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws one sprite of the title screens. */
 void titleDrawSprite(SprDef *d, short tpage, unsigned char pri)
 {
     SPRT *p;

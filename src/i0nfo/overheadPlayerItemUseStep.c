@@ -16,6 +16,7 @@ extern unsigned char D_8009CF13;
 extern unsigned char GAME_PLAYER_MODE[];
 extern unsigned char GAME_BITTEN_JUMP_KIND;
 
+/* The player uses an item in a room seen from above. */
 void overheadPlayerItemUseStep(TObj *o)
 {
     switch (o->state) {
@@ -137,6 +138,7 @@ extern unsigned char D_8009CF13;
 extern unsigned char GAME_PLAYER_MODE[];
 extern unsigned char GAME_BITTEN_JUMP_KIND;
 
+/* The player uses an item in a room seen from above. */
 void overheadPlayerItemUseStep(TObj *o)
 {
     switch (o->state) {

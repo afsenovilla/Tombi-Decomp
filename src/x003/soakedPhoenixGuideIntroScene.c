@@ -11,6 +11,7 @@ extern int SCRIPT_OBJECTS;
 extern int D_8009F2DC;
 void npcSetAnim(int a, int b, int c);
 
+/* Start of the Phoenix guide's event: the player is stopped and meets the soaked character. */
 void soakedPhoenixGuideIntroScene(TObj *o)
 {
     int a = SCRIPT_OBJECTS;

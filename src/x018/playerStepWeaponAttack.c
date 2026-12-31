@@ -27,17 +27,17 @@ extern unsigned char GAME_EQUIPPED_WEAPON;
 extern short D_8007A038[];
 extern char D_80010E80[], D_80010EA0[], D_80010EC0[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern TObj *allocObjectLayer1(void);
 extern void playerAttackDecelerate(TObj *);
 extern void setObjectSpeedPolar2(TObj *, int, int);
-extern void FUN_8001fce4(TObj *);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
+extern void FUN_8001fce4(TObj *); /* ObjApplyVelocity */
+extern void FUN_8010f0f4(TObj *); /* ObjGravityStep */
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
 extern void playerSelectGroundAnim(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
 
 #define YADJ() \
     if ((*(unsigned char*)((char*)&o->wac + 1)) == 0) { \
@@ -96,6 +96,7 @@ extern void FUN_8001e5f4(int, int);
         o->state = 0; \
     }
 
+/* Player step: attacks with the weapon on the ground, aiming with the pad. */
 void playerStepWeaponAttack(TObj *o)
 {
     volatile unsigned short *k;

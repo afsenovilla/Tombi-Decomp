@@ -7,6 +7,8 @@ extern O **ONSCREEN_OBJECT_LIST;
 extern unsigned char **CAT5_OBJECT_LIST;
 extern void weaponHitCat5Object(O *, unsigned char *);
 
+/* Tests the player's weapons against the category 5 objects. Weapons 5 to 7 can hit all of them, the
+ * others only two subtypes. */
 void collideWeaponsWithCat5Objects(void)
 {
     short n = ONSCREEN_OBJECT_COUNT;

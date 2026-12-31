@@ -3,6 +3,8 @@
 // Demo version of PAL main0 80018790 (freeObjectLayer2.c): does not clear +0x9e/+0x9f.
 extern int *g208;
 extern unsigned short g238;
+
+/* Clears an object and returns it to the common pool. */
 void freeObjectLayer2(volatile int *o)
 {
     o[0] = 0;

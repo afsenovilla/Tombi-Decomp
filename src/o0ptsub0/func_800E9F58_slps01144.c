@@ -13,6 +13,7 @@ extern void func_8001E910(int a, int b); /* playSFXAndSetNote */
 extern void func_8001DAF0(void); /* updateSound */
 extern void buttonConfigMenuDraw(void);
 
+/* Step of the button settings screen: changes between the six settings, or goes back. */
 int func_800E9F58(void)
 {
     unsigned short b;

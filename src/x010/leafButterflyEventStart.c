@@ -10,6 +10,7 @@ void AnimLoadDuration(TObj *o);
 void playerSetAnim(TObj *o, short a, short c);
 void setEventStarted(int a, int b, int c);
 
+/* The leaf butterfly waits for the player and starts its event. */
 void leafButterflyEventStart(TObj *o)
 {
     switch (o->state) {

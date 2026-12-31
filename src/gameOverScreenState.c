@@ -13,6 +13,7 @@ extern void FUN_800e897c(void);
 extern void setTask(void *);
 extern char LAB_8004dd8c[];
 
+/* Game state 3: stops music and vibration, loads the game over screen and shows it. */
 void gameOverScreenState(void)
 {
     Th *t = TASK_C;

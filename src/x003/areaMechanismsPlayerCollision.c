@@ -2,6 +2,7 @@
 // MATCHING 8011fbb8 204
 #include "TOBJ.H"
 
+/* Marks the switch or mechanism of the area that the player is touching. */
 void areaMechanismsPlayerCollision(TObj *o, TObj *p)
 {
     unsigned char v;

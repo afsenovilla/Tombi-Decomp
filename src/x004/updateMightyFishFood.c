@@ -6,13 +6,15 @@
 #include "TOBJ.H"
 extern unsigned char D_800B146D, D_800B1475, D_800B1471;
 extern void *D_80134D84;
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern int rcos(int);
 extern void setEventComplete(int, int);
 extern void printInfoMessage(int, int);
 extern void freeObjectLayer5(TObj *);
+
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *q, short a, short b, short c, short d)
 {
     q->box0 = a;
@@ -21,6 +23,7 @@ static __inline__ void setbox(TObj *q, short a, short b, short c, short d)
     q->box3 = d;
 }
 
+/* Handler of the fish food after it is used: floats in the water and completes its event. */
 void updateMightyFishFood(TObj *o)
 {
     unsigned char *p;

@@ -1,9 +1,10 @@
 // FUNC 801137bc 204 X017
 // MATCHING 801137bc 204
 #include "TOBJ.H"
-extern void func_8001fec0(TObj *o);
-extern void func_80040278(TObj *o, int a, int b);
+extern void func_8001fec0(TObj *o); /* AnimAdvance */
+extern void func_80040278(TObj *o, int a, int b); /* TileCollideAt */
 
+/* Event step of the player: sinks into the ground for a time. No caller found. */
 void playerEventSinkStep(TObj *o)
 {
     switch (o->state) {

@@ -11,6 +11,7 @@ extern int D_801113E8;
 extern Text D_80111408;
 extern void func_800ED0DC(int pri);
 
+/* Draws the name of the chosen area on the map. */
 void func_800F24DC(Menu *m, int i)
 {
     D_80111408.x = 0x38;

@@ -10,6 +10,8 @@ static char DAT_80010f30[32] = {
     -0x61, 0, 0, 0, 0, 0, 6, 0, -0x62, 0, 0, 0, 0, 0, 6, -0x80,
 };
 extern char *PLAYER_ANIM;
+
+/* Chooses the player's throwing animation by weapon step and direction, first set. */
 void weaponSetPlayerAnimA(char *o)
 {
     int s = (unsigned char)o[5];

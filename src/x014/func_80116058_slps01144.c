@@ -9,6 +9,8 @@ extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
+
+/* Handler of a sprite that the shot of the mansion's Evil Pig leaves behind, sliding for a moment. */
 void func_80116058_slps01144(TObj *o)
 {
     switch (o->b04) {

@@ -2,6 +2,7 @@
 // MATCHING 8005ba54 12
 // FLAGS -O2 -G0
 // AS gnu
+/* BIOS call: deletes a file. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl erase\n.type erase,@function\nerase:\n"
 "	addiu	$10,$0,176\n"

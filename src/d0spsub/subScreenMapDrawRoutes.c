@@ -28,6 +28,7 @@ extern POLY_F4 *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 extern void subScreenMapDrawNode(int pos, int pri);
 
+/* Draws the paths and places of the map that the player has discovered. */
 void subScreenMapDrawRoutes(void)
 {
     SVec v;

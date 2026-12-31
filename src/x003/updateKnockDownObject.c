@@ -7,6 +7,7 @@ extern int ObjCullRegister(TObj *);
 extern void knockDownObjectStep(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of an object that can be knocked down. */
 void updateKnockDownObject(TObj *o)
 {
     switch (o->b04) {

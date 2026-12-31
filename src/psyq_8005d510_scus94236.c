@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* Library function without a known name, called by StopCARD to restore the patched kernel state. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl psyq_8005d510\n.type psyq_8005d510,@function\npsyq_8005d510:\n"
 "	lui	$1,%hi(D_8009AFC0)\n"

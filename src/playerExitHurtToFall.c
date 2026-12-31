@@ -12,6 +12,8 @@ typedef struct {
 } O;
 typedef struct { char p[8]; unsigned char b; } G;
 extern G *PLAYER_EXT;
+
+/* Makes the player fall, safe from damage for a while. No caller found. */
 void func_800FDFA0(O *o)
 {
     int x;
@@ -42,6 +44,8 @@ typedef struct {
 } O;
 typedef struct { char p[8]; unsigned char b; } G;
 extern G *PLAYER_EXT;
+
+/* Makes the player fall, safe from damage for a while. No caller found. */
 void playerExitHurtToFall(O *o)
 {
     int x;
@@ -71,6 +75,8 @@ typedef struct {
 } O;
 typedef struct { char p[8]; unsigned char b; } G;
 extern G *PLAYER_EXT;
+
+/* Makes the player fall, safe from damage for a while. No caller found. */
 void playerExitHurtToFall(O *o)
 {
     int x;

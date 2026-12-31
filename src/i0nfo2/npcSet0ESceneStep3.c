@@ -3,9 +3,9 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern void topdownA16ActorSetDirAnim(TObj *o, int i, short n);
-extern void func_8005A8A8(int e, int a, int b);
+extern void func_8005A8A8(int e, int a, int b); /* setEventStarted */
 extern unsigned char D_8009C93E;
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
@@ -14,6 +14,7 @@ extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_STEP;
 extern unsigned char D_800A60E4;
 
+/* Stonetown scene: message of a character that starts an event. */
 void npcSet0ESceneStep3(TObj *o)
 {
     TObj *n;

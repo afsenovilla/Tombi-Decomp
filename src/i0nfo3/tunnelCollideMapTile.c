@@ -5,6 +5,8 @@ extern void tunnelResolveCornerTile(TObj *o, int x, int y, int f);
 extern unsigned short D_800A4670[];
 extern unsigned char *TUNNEL_MAP_TILES;
 
+/* Checks a map tile and pushes the object out of straight walls, diagonal walls and corners. Returns 1 on
+ * a wall. */
 int tunnelCollideMapTile(TObj *o, short x, short y, short f)
 {
     unsigned char c;

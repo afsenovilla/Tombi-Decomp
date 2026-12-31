@@ -9,6 +9,7 @@ extern int PadSetAct(int, unsigned char *, int);
 extern int PadGetState(int);
 extern void PadSetActAlign(int, signed char *);
 
+/* Stops the vibration and restores the motor mapping. */
 void stopPadVibration(void)
 {
     signed char align[6] = {0, 1, 0xff, 0xff, 0xff, 0xff};

@@ -14,6 +14,8 @@ extern short WORK_VEC_A[3];
 extern short WORK_VEC_B[3];
 extern void f0(void *), RotMatrix(void *, void *), MulMatrix0(void *, void *, void *), SetRotMatrix(void *), ApplyRotMatrix(void *, void *), SetTransMatrix(void *), f1(int, int, char *);
 extern char *CURRENT_OT;
+
+/* Draws the object's rotated model at a fixed distance from the eye, ignoring the camera. */
 void FUN_800579a8(char *o)
 {
     f0(&OBJECT_MATRIX);
@@ -46,6 +48,8 @@ extern short WORK_VEC_A[3];
 extern short WORK_VEC_B[3];
 extern void f0(void *), RotMatrix(void *, void *), MulMatrix0(void *, void *, void *), SetRotMatrix(void *), ApplyRotMatrix(void *, void *), SetTransMatrix(void *), f1(int, int, char *);
 extern char *CURRENT_OT;
+
+/* Draws the object's rotated model at a fixed distance from the eye, ignoring the camera. */
 void FUN_800579a8(char *o)
 {
     f0(&OBJECT_MATRIX);
@@ -78,6 +82,8 @@ extern short WORK_VEC_A[3];
 extern short WORK_VEC_B[3];
 extern void f0(void *), RotMatrix(void *, void *), MulMatrix0(void *, void *, void *), SetRotMatrix(void *), ApplyRotMatrix(void *, void *), SetTransMatrix(void *), f1(int, int, char *);
 extern char *CURRENT_OT;
+
+/* Draws the object's rotated model at a fixed distance from the eye, ignoring the camera. */
 void FUN_800579a8(char *o)
 {
     f0(&OBJECT_MATRIX);
@@ -108,6 +114,8 @@ extern short WORK_VEC_A[3];
 extern short WORK_VEC_B[3];
 extern void f0(void *), RotMatrix(void *, void *), MulMatrix0(void *, void *, void *), SetRotMatrix(void *), ApplyRotMatrix(void *, void *), SetTransMatrix(void *), f1(int, int, char *);
 extern char *CURRENT_OT;
+
+/* Draws the object's rotated model at a fixed distance from the eye, ignoring the camera. */
 void drawObjectModelCameraFixed(char *o)
 {
     f0(&OBJECT_MATRIX);

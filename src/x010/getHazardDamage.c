@@ -4,6 +4,7 @@
 #include "gamestate.h"
 
 
+/* Returns how much vitality a hazard takes, by the state of the player and the area. */
 short getHazardDamage(TObj *o, short r)
 {
     switch (GAME.displayExpBar & 3) {

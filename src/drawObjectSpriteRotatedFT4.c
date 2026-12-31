@@ -38,6 +38,8 @@ int insertPrimWithBias(void *a, int b, int c, int d, unsigned e);
 
 extern void func_8003F160(TObj *, int);
 extern int D_1F800070;
+
+/* Draws an object as a sprite that turns by its angle (+0x8C). */
 void drawObjectSpriteRotatedFT4(TObj *o)
 {
     short *e;
@@ -157,6 +159,7 @@ int insertPrimWithBias(void *a, int b, int c, int d, unsigned e);
 #define a0 (ang & 0xff)
 #define CS(i) NEG_SIN_TABLE[i]
 
+/* Draws an object as a sprite that turns by its angle (+0x8C). */
 void func_80122D70_slps01144(TObj *o)
 {
     short *e;
@@ -275,6 +278,7 @@ int insertPrimWithBias(void *a, int b, int c, int d, unsigned e);
 #define a0 (ang & 0xff)
 #define CS(i) NEG_SIN_TABLE[i]
 
+/* Draws an object as a sprite that turns by its angle (+0x8C). */
 void drawObjectSpriteRotatedFT4(TObj *o)
 {
     short *e;

@@ -14,6 +14,7 @@ extern void SetSemiTrans(SP8 *, int);
 extern unsigned short GetClut(int, int);
 extern void AddPrim(void *, void *);
 
+/* Adds an 8x8 sprite of the race display to the drawing list. */
 void addSprt8(short x, short y, unsigned char u, unsigned char v, short c)
 {
     SP8 *p = NEXT_PRIM;

@@ -20,6 +20,7 @@ extern void FUN_80010dac();
 extern void FUN_8001fe94();
 extern void FUN_8001e560(int, int);
 
+/* Starts spinning around the object the player has grabbed. No caller found. */
 void func_8010BA44(O *o)
 {
     P *p; short v;
@@ -52,6 +53,7 @@ extern void FUN_80010dac();
 extern void FUN_8001fe94();
 extern void FUN_8001e560(int, int);
 
+/* Starts spinning around the object the player has grabbed. No caller found. */
 void playerGrabSpinEntry(O *o)
 {
     P *p; short v;

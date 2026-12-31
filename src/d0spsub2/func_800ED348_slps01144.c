@@ -25,6 +25,7 @@ extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
 extern unsigned short func_8005AC9C(int tp, int abr, int x, int y); /* GetTPage */
 extern void func_8005C954(DR_MODE *p, int dfe, int dtd, int tpage, void *tw); /* SetDrawMode */
 
+/* Draws a number of up to eight digits with its sign. */
 void func_800ED348(int n, short x, short y, int bright)
 {
     SPRT *S = (SPRT *)0x1F800000;

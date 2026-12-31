@@ -9,6 +9,7 @@ extern void playSFX(int);
 extern void sinkingLedgeCheckPlayer(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a ledge that sinks with the player's weight. */
 void updateSinkingLedge(TObj *o)
 {
     unsigned char t = o->b04;

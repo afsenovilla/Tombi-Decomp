@@ -7,6 +7,7 @@
 
 extern u_char D_8008070D[];
 
+/* C library: converts a letter to upper case. */
 char toupper(char c) {
     if (D_8008070D[(u_char)c] & 2) {
         c -= 0x20;

@@ -1,14 +1,15 @@
 // FUNC 800ea538 356 I0NFO2
 // MATCHING 800ea538 356
 #include "TOBJ.H"
-extern void func_8001FBAC(TObj *o, int a, int b);
-extern void func_8001FCE4(TObj *o);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FBAC(TObj *o, int a, int b); /* setObjectSpeedPolar */
+extern void func_8001FCE4(TObj *o); /* ObjApplyVelocity */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void topdownPlayerSetMoveAnim(TObj *o);
 extern void topdownCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char GVARS_PLAYER_LANDED;
 extern volatile unsigned short PAD_PRESSED[];
 
+/* The player walks or runs, and stops at walls. */
 void topdownPlayerWalkStep(TObj *o)
 {
     if (GVARS_PLAYER_LANDED != 0) {

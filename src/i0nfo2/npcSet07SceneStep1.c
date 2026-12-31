@@ -24,6 +24,8 @@ extern void addItemToInventory(int, int, int);
 extern void increaseMaxHealth(void);
 extern void printInfoMessage(int, int);
 
+/* Baccus Village scene: conversation of two characters with the player, which gives an item and more
+ * vitality when its event is complete. */
 void npcSet07SceneStep1(TObj *o)
 {
     B12 v;

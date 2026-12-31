@@ -3,9 +3,11 @@
 // VERSION PCPX_96084 tomba 80040148 320
 // ASPSX.PCPX_96084 2.34
 extern void a00L4Type18Idle(unsigned char *), a00L4Type18Active(unsigned char *), FUN_8001fe6c(unsigned char *), FUN_8001fec0(unsigned char *);
-extern short FUN_8001fdac(int, int);
+extern short FUN_8001fdac(int, int); /* MulNegSinScaled */
 extern unsigned char *A00_L4_TYPE18_ANIMS;
 
+/* Runs the current step of the area 0 object of layer 4 type 0x18: waiting, carrying the player, or
+ * leaving. */
 void a00L4Type18Step(unsigned char *o)
 {
     unsigned v;

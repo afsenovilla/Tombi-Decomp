@@ -10,6 +10,7 @@ typedef struct TObj {
     short velV;
 } TObj;
 
+/* Adds the horizontal and vertical velocities to the object's position. */
 void ObjApplyVelocity(TObj *o)
 {
     *o->h += o->velH << 8;

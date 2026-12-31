@@ -6,6 +6,7 @@ extern void raceOfferRematch(void);
 extern void raceStartRematch(void);
 extern void raceResult(void);
 
+/* Runs the current scene of the race event. */
 void stepRaceEvent(void)
 {
     switch (GCD.bce59) {

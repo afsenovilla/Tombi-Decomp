@@ -9,6 +9,7 @@ extern void playSFX(int id);
 extern void SfxPlay2(int a, int b);
 extern int format(char *fs);
 
+/* Step that asks whether to format the memory card and formats it. */
 int memCardFormatStep(Menu *m, Card *c)
 {
     int i;

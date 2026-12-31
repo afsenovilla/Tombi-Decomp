@@ -13,11 +13,12 @@ static char D_8012A1B0[72] = {
     0x37, 0, 0, 0, 0, 0, 4, 0, 0x38, 0, 0, 0, 0, 0, 3, 0,
     0x39, 0, 0, 0, 0, 0, 2, -0x80,
 };
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern int AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the flash of the Evil Pig's attack. */
 void updateEvilPigAttackFlash(TObj *o)
 {
     unsigned char t = o->b04;

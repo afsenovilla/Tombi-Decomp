@@ -25,10 +25,11 @@ static void *D_80139880[14] = {
     D_80139998, D_801399A0,
 };
 extern short D_8007A1F0[], COS_TABLE[];
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_80018ca4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the second part of the launcher, which follows the first one. */
 void updatePlayerLauncherPart(TObj *o)
 {
     TObj *p;

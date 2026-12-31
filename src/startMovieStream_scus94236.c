@@ -2,13 +2,14 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/video/movie.c, startMovieStream); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/video/movie.c, startMovieStream); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 #include "psyq/libcd.h"
 
 // INCLUDE_ASM("nonmatchings/main/video/movie", startMovieStream);
+/* Prepares the streaming of a movie and starts reading it from the disc. */
 void startMovieStream(s32 arg0)
 {
     int mode;

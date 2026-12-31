@@ -20,6 +20,7 @@ extern void gameOverLetterFlyIn(TObj *o);
 extern void SetBackColor(int r, int g, int b);
 extern void SetColorMatrix(MATRIX *m);
 
+/* Moves a letter of GAME OVER: flies in, waits, falls and tumbles away while the light fades. */
 void gameOverLetterStep(TObj *o, int hold)
 {
     unsigned char s = o->b04;

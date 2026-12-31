@@ -6,6 +6,8 @@
 #include "TOBJ.H"
 typedef struct AE { char p0[4]; unsigned short m; unsigned short v; } AE;
 
+/* Counts down the current animation frame and steps the script when it ends (flags in the top bits: 0
+ * next, 0x4000 jump, 0x8000 hold, 0xC000 loop). Returns 1 when the script finished or looped. */
 int func_800182F4_pcpx96084(TObj *o)
 {
     AE *e, *n; unsigned short v, w; int k;

@@ -30,6 +30,7 @@ extern O *BITTEN_OBJECT;
 extern void FUN_800eeb5c();
 extern void spawnImpactEffect();
 
+/* Starts holding a bitten object with an impact effect, at the height of its box. No caller found. */
 void playerBiteEntryImpactBoxY(O *o)
 {
     O *p;

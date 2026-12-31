@@ -32,6 +32,7 @@ extern void ObjSetAnimFromTable(O *);
 extern void playerAirSpinToFall(O *);
 extern void playerAnimateTalkPose(O *);
 
+/* Changes the player's state between the ground and the air. */
 static __inline__ void land(O *o)
 {
     PLAYER_EXT->b8 = 0;
@@ -51,6 +52,7 @@ static __inline__ void land(O *o)
     PLAYER_EXT->h2a = 0xffff;
 }
 
+/* Event step of the player: falls to the ground and stands there. */
 void playerEventStepLandIdle(O *o)
 {
     P *p;

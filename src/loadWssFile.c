@@ -11,6 +11,7 @@ extern void func_800200C4(int);
 extern void func_8001F574(void);
 extern void ThreadCreate(int, void (*)(void));
 
+/* Queues the loading of scene script file b. */
 void func_8001FF98(int a, int b)
 {
     func_800200C4(D_800855EC[a][b]);
@@ -21,6 +22,8 @@ void func_8001FF98(int a, int b)
 #else
 #include "globals.h"
 extern void queueLoadList(int);
+
+/* Queues the loading of scene script file b. */
 void loadWssFile(int a, int b)
 {
     queueLoadList(WSS_LOAD_LISTS[b]);

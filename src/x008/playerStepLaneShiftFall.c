@@ -9,6 +9,8 @@ extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void AnimAdvance(TObj *);
 extern void playerSetFallLean(TObj *);
 extern short probeFlaggedSegmentB(int, int, int);
+
+/* Player step: moves in depth to the next plane and falls onto it. */
 void playerStepLaneShiftFall(TObj *o)
 {
     unsigned short f;

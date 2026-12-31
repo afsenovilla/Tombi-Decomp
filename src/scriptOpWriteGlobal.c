@@ -2,6 +2,7 @@
 // MATCHING 8003a5a0 52
 #include "globals.h"
 #include "scriptctx.h"
+/* Script opcode: writes a global script variable. */
 void scriptOpWriteGlobal(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

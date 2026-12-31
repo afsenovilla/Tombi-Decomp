@@ -14,6 +14,8 @@ extern int Rand(void);
 extern void AnimLoadDuration(TObj *);
 extern int func_80018550(TObj *);
 extern void func_8001A87C_pcpx96084(TObj *);
+
+/* Handler of a falling leaf in area 0. */
 void func_80032D60_pcpx96084(TObj *o)
 {
     short f;

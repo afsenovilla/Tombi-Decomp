@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: tells whether an object is in main state 2. */
 void scriptOpIsObjInState2(void)
 {
     ScriptContext* p = SCRIPT_CTX;

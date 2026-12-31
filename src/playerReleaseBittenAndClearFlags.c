@@ -12,6 +12,7 @@ extern R *BITTEN_OBJECT;
 extern int G934;
 extern char *PLAYER_EXT;
 
+/* Makes the player let go of the bitten object and clears the flags of their action. */
 void playerReleaseBittenAndClearFlags(TO *o)
 {
     if (o->bac > 1) {
@@ -35,6 +36,7 @@ extern R *BITTEN_OBJECT;
 extern int G934;
 extern char *PLAYER_EXT;
 
+/* Makes the player let go of the bitten object and clears the flags of their action. */
 void playerReleaseBittenAndClearFlags(TO *o)
 {
     if (o->bac > 1) {
@@ -60,6 +62,7 @@ extern R *BITTEN_OBJECT;
 extern int G934;
 extern char *PLAYER_EXT;
 
+/* Makes the player let go of the bitten object and clears the flags of their action. */
 void playerReleaseBittenAndClearFlags(TO *o)
 {
     if (o->bac > 1) {
@@ -84,6 +87,7 @@ extern R *BITTEN_OBJECT;
 extern int G934;
 extern char *PLAYER_EXT;
 
+/* Makes the player let go of the bitten object and clears the flags of their action. */
 void playerReleaseBittenAndClearFlags(TO *o)
 {
     if (o->bac > 1) {

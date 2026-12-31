@@ -19,6 +19,7 @@ extern void powerPlantThanksTalk(TObj *o);
 extern void powerPlantElevatorHintTalk(TObj *o);
 extern void gratefulHelperTalk(TObj *o);
 
+/* Chooses the conversation of each character of the factory, by who they are and by the events. */
 void stepFactoryNpcTalk(TObj *o)
 {
     switch (o->subtype) {

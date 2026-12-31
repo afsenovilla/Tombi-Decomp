@@ -2,14 +2,15 @@
 // MATCHING 800e9e68 424
 #include "TOBJ.H"
 #include "raw7.h"
-extern int func_8001FEC0(TObj *o);
+extern int func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void tunnelPlayerSetMoveAnim(TObj *o);
-extern void func_8001E4F0(int s);
-extern void func_8001F110(int a);
+extern void func_8001E4F0(int s); /* playSFX */
+extern void func_8001F110(int a); /* stopBgm */
 extern TObj *PLAYER_EXT;
 extern unsigned char GAME_FADE_SCREEN_CONTROL[];
 extern unsigned char GAME_PLAYER_MODE;
 
+/* The player leaves the room: moves out of the screen, fade out and change of place. */
 void tunnelPlayerDropExitStep(TObj *o)
 {
     void *p;

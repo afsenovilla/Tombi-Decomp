@@ -1,15 +1,16 @@
 // FUNC 80026e0c 320 MAIN0
 // MATCHING 80026e0c 320
 // VERSION SLPM_80165 slpm80165 80026940 296
-// Portado de psx_tomba (inventory.c, removeItemFromInventory); licencia MIT del proyecto original.
+// Ported from psx_tomba (inventory.c, removeItemFromInventory); MIT licence of the original project.
 #if defined(VERSION_SLPM_80165)
 // Demo version of PAL main0 80026E0C (removeItemFromInventory.c): does not clear the item count when removing the slot.
-// Portado de psx_tomba (inventory.c, removeItemFromInventory); licencia MIT del proyecto original.
+// Ported from psx_tomba (inventory.c, removeItemFromInventory); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Takes an amount of an item away (-1 for all) and drops it from the inventory when none is left. */
 int removeItemFromInventory(ITEM id, int qty)
 {
     int i;
@@ -43,6 +44,7 @@ int removeItemFromInventory(ITEM id, int qty)
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Takes an amount of an item away (-1 for all) and drops it from the inventory when none is left. */
 int removeItemFromInventory(ITEM id, int qty)
 {
     int i;

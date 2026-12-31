@@ -7,6 +7,7 @@ extern E BIG_KEY_PAINTING_PIECE_DEFS[];
 extern unsigned short PLAYER_Y[];
 extern TObj *allocObjectLayer2(void);
 
+/* Creates a piece of the painting, in its place or flying from the player. */
 void spawnBigKeyPiece(short i, short flag)
 {
     E *p = &BIG_KEY_PAINTING_PIECE_DEFS[i];

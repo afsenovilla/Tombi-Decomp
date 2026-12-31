@@ -7,6 +7,7 @@ extern unsigned char D_8009BC9B, D_8009BCA7, D_8009BCAA, GAME_PLAYER_MODE, D_800
 extern TObj *showMessageBox(int, int, int, int);
 extern void PoolFree_1F800210(TObj *);
 
+/* Shows a message box once and holds the player until it closes. */
 void a00UnlayeredType0DShowMessage(TObj *o)
 {
     TObj *q;

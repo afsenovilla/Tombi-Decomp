@@ -2,9 +2,11 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: USA C of src/_padSioRW_scus94236.c with the root counter read as lui/lhu (D_1F801120).
-// Portado de psx_tomba (psyq/libpad/padmain.c, _padSioRW); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padmain.c, _padSioRW); MIT licence of the original project.
 #include "padlocal_scus94236.h"
 extern unsigned short D_1F801120; /* root counter 2 count */
+
+/* Psy-Q libpad: exchanges one byte with the controller and stores the reply in the port. */
 int _padSioRW(padPort* inObj, int inByte)
 {
     register padPort* port = inObj;

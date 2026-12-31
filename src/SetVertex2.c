@@ -1,6 +1,6 @@
 // FUNC 80063eac 16 MAIN0
 // MATCHING 80063eac 16
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetVertex2); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetVertex2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -45,6 +45,7 @@ void SetVertex0(SVECTOR* r0);
 
 void SetVertex1(SVECTOR* r0);
 
+/* Psy-Q libgte: loads vertex 2. */
 void SetVertex2(SVECTOR* r0)
 {
     gte_ldv2(r0);

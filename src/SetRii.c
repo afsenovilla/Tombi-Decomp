@@ -1,6 +1,6 @@
 // FUNC 80063f50 20 MAIN0
 // MATCHING 80063f50 20
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetRii); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetRii); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -61,6 +61,7 @@ void SetSZfifo4(int r0, int r1, int r2, int r3);
 
 void SetSXSYfifo(int r0, int r1, int r2);
 
+/* Psy-Q libgte: sets the diagonal of the rotation matrix used by the outer product. */
 void SetRii(int r0, int r1, int r2)
 {
     gte_SetRii(r0, r1, r2);

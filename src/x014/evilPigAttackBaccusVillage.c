@@ -15,6 +15,8 @@ extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
 extern unsigned char D_8009E500;
+
+/* Attack of the Evil Pig of Baccus Village: its shots fall from above. */
 void evilPigAttackBaccusVillage(TObj *o)
 {
     switch (o->substep) {
@@ -71,6 +73,7 @@ extern void spawnBaccusVillagePigShot(TObj *);
 extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
+/* Attack of the Evil Pig of Baccus Village: its shots fall from above. */
 void evilPigAttackBaccusVillage(TObj *o)
 {
     switch (o->substep) {

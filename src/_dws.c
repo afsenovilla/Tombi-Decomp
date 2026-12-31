@@ -1,6 +1,6 @@
 // FUNC 80060bcc 572 MAIN0
 // MATCHING 80060bcc 572
-// Portado de psx_tomba (psyq/libgpu/sys.c, _dws); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _dws); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -448,6 +448,7 @@ int _otc(OT_TYPE ot, s32 n);
 
 s32 _clr(RECT* rect, u32 color);
 
+/* Psy-Q libgpu: writes a rectangle of video memory. */
 s32 _dws(RECT* arg0, s32* arg1) {
     s32 temp_a0;
     s32 size;

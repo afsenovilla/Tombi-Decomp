@@ -6,6 +6,7 @@ extern void buttonConfigDrawCursor(void);
 extern void buttonConfigDrawText(int a);
 extern void optionsDrawFrame(void);
 
+/* Draws the button settings screen. */
 void buttonConfigMenuDraw(void)
 {
     D_1F8001CF = 1;

@@ -40,6 +40,8 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Handler of the 14 kinds of thrown objects: spins them, moves them, and makes them hit things like a
+ * weapon. */
 void updateThrownObject(u8* self)
 {
     u8 state;

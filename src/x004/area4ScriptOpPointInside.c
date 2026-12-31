@@ -6,6 +6,7 @@ extern VEC D_80133B1C[4];
 
 #define XAT(i) (D_80133ADC[i].vx + (D_80133ADC[i].vx - D_80133B1C[i].vx) * (p->vz - D_80133ADC[i].vz) / (D_80133ADC[i].vz - D_80133B1C[i].vz))
 
+/* Checks if a point is inside the area that the camera sees. */
 int area4ScriptOpPointInside(VEC *p)
 {
     VEC v;

@@ -1,13 +1,14 @@
 // FUNC 800eb9f0 344 X002
 // MATCHING 800eb9f0 344
 #include "TOBJ.H"
-extern void FUN_800202b4(TObj *o);
-extern void FUN_8001fe6c(TObj *o);
-extern void FUN_800187e4(TObj *o);
+extern void FUN_800202b4(TObj *o); /* ObjCullRegister */
+extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
+extern void FUN_800187e4(TObj *o); /* ObjFree */
 extern void *TBL_80012150[];
 extern int D_1f8002d8[];
 extern unsigned short TICK_COUNT;
 
+/* Handler of a floating digit. */
 void updateDigitSprite(TObj *o)
 {
     switch (o->b04) {

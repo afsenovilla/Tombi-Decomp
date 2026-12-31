@@ -8,6 +8,7 @@
 extern unsigned char D_800A4553[];
 extern int CAMERA_TARGET_Y_FIX;
 
+/* Scene where an Evil Pig bag opens, with the camera on it. */
 void evilPigBagPortalOpen(TObj *o)
 {
     switch (o->state) {

@@ -7,6 +7,8 @@ extern TObj *PLAYER_EXT;
 extern unsigned short SPAWN_AXIS_SWAP;
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void AnimAdvance(TObj *);
+
+/* Step 0x20 of the player: walks towards or away from the screen to another path. */
 void playerStepDepthShift(TObj *o)
 {
     unsigned short f;

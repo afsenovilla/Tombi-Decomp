@@ -9,6 +9,7 @@ typedef struct { TObj b; char pad[0xd4 - 0xc0]; short d4, d6; } OX;
 extern TObj *GRABBED_OBJECT;
 extern int func_8004E29C(TObj *, TObj *);
 
+/* Keeps the player holding on to the object they climb, and lets go if it is not there any more. */
 void func_800FAC3C(TObj *o)
 {
     Fix16 *p;

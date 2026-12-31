@@ -5,12 +5,13 @@ typedef struct { short vx, vy, vz, pad; } SVECTOR;
 typedef struct { long vx, vy, vz, pad; } VECTOR;
 typedef struct { short m[3][3]; long t[3]; } MATRIX;
 
-extern unsigned int FUN_8001f9e0(void);
-extern short FUN_8001fe0c(unsigned char, int);
-extern void FUN_8006424c(SVECTOR *, MATRIX *);
-extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
-extern void FUN_800202b4(TObj *);
+extern unsigned int FUN_8001f9e0(void); /* Rand */
+extern short FUN_8001fe0c(unsigned char, int); /* MulNegSin */
+extern void FUN_8006424c(SVECTOR *, MATRIX *); /* RotMatrix */
+extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *); /* ApplyMatrixLV */
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
 
+/* Swings a link of a chain and places it at the end of the previous one. */
 void chainSwingStep(TObj *o)
 {
     TObj *p;

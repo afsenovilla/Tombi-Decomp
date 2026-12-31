@@ -10,6 +10,7 @@ extern void func_8001e5f4(int a, int b);
 extern void func_8001fe94(TObj *o, int n);
 extern char PLAYER_VERTICAL_JUMP_ANIM[];
 
+/* Start of a player step with a vertical jump animation. No caller found. */
 void playerStepEntryAnim80010CA0(TObj *o)
 {
     unsigned char b;
@@ -31,6 +32,7 @@ extern void func_8001e5f4(int a, int b);
 extern void func_8001fe94(TObj *o, int n);
 extern char PLAYER_VERTICAL_JUMP_ANIM[];
 
+/* Start of a player step with a vertical jump animation. No caller found. */
 void playerStepEntryAnim80010CA0(TObj *o)
 {
     unsigned char b;

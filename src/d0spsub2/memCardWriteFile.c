@@ -4,6 +4,7 @@ extern int open(char *name, int mode);
 extern int write(int fd, void *buf, int n);
 extern int close(int fd);
 
+/* Creates or opens a file of the memory card and writes it, with three attempts. */
 int memCardWriteFile(char *name, void *buf, int len, int blocks)
 {
     int retry = 3;

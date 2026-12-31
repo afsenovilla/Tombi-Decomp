@@ -5,8 +5,9 @@ extern signed char A00_AP_BOX_SPARKLE_OFFSETS[];
 extern int UPDATE_OBJECT_INDEX;
 extern unsigned char TICK_COUNT;
 extern void FUN_8012127c(TObj *);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 
+/* Makes the 50,000 AP box give off sparkles. */
 void a00ApBox50kSparkle(TObj *o)
 {
     unsigned short u;

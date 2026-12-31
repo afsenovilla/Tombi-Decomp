@@ -4,11 +4,12 @@
 extern void playerSetAngleFromSlope(TObj *);
 extern void playerStickToGround(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void SfxPlay2(int, int);
 extern unsigned char SLOPE_TILT_TABLE[];
 
+/* Step 0x2B of the player: reaction to using item 0x82, second case. Is pushed back. */
 void playerStepItemReactionB(TObj *o)
 {
     unsigned short t, f;

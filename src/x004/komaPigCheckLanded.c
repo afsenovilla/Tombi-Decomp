@@ -13,8 +13,9 @@ typedef struct O {
 } O;
 extern short COLLISION_HIT_HEIGHT;
 extern unsigned short COLLISION_HIT_FLAGS, COLLISION_HIT_SURFACE;
-extern short FUN_80040278(O *, int, int);
+extern short FUN_80040278(O *, int, int); /* TileCollideAt */
 
+/* Checks if the Koma pig has reached the ground, and turns it to the slope. */
 int komaPigCheckLanded(O *o)
 {
     short v;

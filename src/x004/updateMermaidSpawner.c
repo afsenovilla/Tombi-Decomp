@@ -8,6 +8,7 @@ extern T D_8013143C;
 extern TObj *allocObjectLayer2(void);
 extern void PoolFree_1F800210(TObj *);
 
+/* Creates the mermaid once her event is open. */
 void updateMermaidSpawner(TObj *o)
 {
     TObj *n;

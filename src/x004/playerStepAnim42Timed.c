@@ -8,6 +8,7 @@ extern void playSFX(int);
 extern int AnimAdvance(TObj *);
 extern void playerSetAngleFromSlope(TObj *);
 
+/* Player step: a gesture with sound in which the player cannot move for some seconds. */
 void playerStepAnim42Timed(TObj *o)
 {
     unsigned char one;

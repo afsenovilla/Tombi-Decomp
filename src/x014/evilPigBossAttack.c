@@ -16,6 +16,7 @@ extern int Rand(void);
 extern int AnimAdvance(TObj *);
 extern int angleFromDelta(int, int);
 
+/* The Evil Pig turns to the player and makes the attack of its room, or none, by the time of the fight. */
 void evilPigBossAttack(TObj *o)
 {
     unsigned char *t;

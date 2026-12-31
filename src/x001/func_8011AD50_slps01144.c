@@ -10,6 +10,7 @@ extern void ObjFreeDup(unsigned char *);
 extern unsigned char D_8009E95D, D_8009E94A;
 extern unsigned short D_8009E93E, GAME_SELECTED_SECTION;
 
+/* Handler of a piece of scenery that turns or moves when the camera comes near. */
 void func_8011AD50_slps01144(unsigned char *o)
 {
     switch (o[4]) {

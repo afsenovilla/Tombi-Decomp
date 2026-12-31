@@ -5,6 +5,7 @@
 extern void weapon8to9Swing(TObj *);
 extern void weapon8to9FollowTarget(TObj *);
 
+/* Updates a grapple by its step: swinging, or hooked to an object. */
 void weapon8to9Update(TObj *o)
 {
     switch (o->step) {

@@ -7,19 +7,21 @@
 
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
 extern void setEventComplete(int, int);
 
 #define ANIMS(o) (*(void ***)((char *)(o) + 0xa8))
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* The monkey tells the player to jump into the river for the lesson. */
 void swimTeacherJumpInTalk(TObj *o)
 {
     unsigned char *k;

@@ -10,6 +10,7 @@ extern short MulNegSin(int a, int b);
 extern void addTilePrim(RECT *r, int a, int b, int c);
 extern void titleDrawSpriteRecs(void *list, int x, short y, int dfe);
 
+/* Draws the title logo, which bounces until it stops. */
 void titleLogoDraw(int *paused)
 {
     RECT r;

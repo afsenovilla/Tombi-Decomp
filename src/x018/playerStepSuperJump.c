@@ -18,6 +18,7 @@ extern void ObjTileCollide(TObj *, int, int);
 extern void playerAirSpinToFall(TObj *);
 extern int ObjCheckHeadCollision(TObj *);
 
+/* Player step: high jump, with its own effect. */
 void playerStepSuperJump(TObj *o)
 {
     int v;

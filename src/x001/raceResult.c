@@ -23,6 +23,7 @@ extern TObj *showMessageBox(int, int, int, int);
 extern void FUN_80026c50(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Race event: conversation at the goal, with the prize if the player won or a new offer if they lost. */
 void func_80138FD8(O *o)
 {
     TObj *p = o->p1c;
@@ -177,6 +178,7 @@ extern TObj *showMessageBox(int, int, int, int);
 extern void FUN_80026c50(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Race event: conversation at the goal, with the prize if the player won or a new offer if they lost. */
 void raceResult(O *o)
 {
     TObj *p = o->p1c;

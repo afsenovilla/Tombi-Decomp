@@ -9,6 +9,7 @@ extern u8 D_8009C120;
 extern u8 D_8009C121;
 extern u8 D_8009C245;
 
+/* Makes a script context the current one and runs it like runScript. */
 u_char runScriptContext(ScriptContext* ctx)
 {
     ScriptContext* p;

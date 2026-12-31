@@ -15,6 +15,7 @@ extern char SUBSCREEN_FONT[];
 extern void subScreenDrawString(int a, int b);
 extern void subScreenDrawSprite(int n);
 
+/* Draws the names of the items of the page and how many there are of each one. */
 void subScreenDrawItemNames(Menu *m)
 {
     Slot *s;

@@ -7,6 +7,7 @@ extern unsigned char VOICE_KEY_STATUS[];
 extern short VOICE_SFX_ID[];
 extern int queueSoundCommand(int, int);
 
+/* Plays a sound effect with a given note and volume. Returns the voice, or -1. */
 int func_8001E5D0(unsigned a, unsigned b, unsigned d)
 {
     int i = 0x17;

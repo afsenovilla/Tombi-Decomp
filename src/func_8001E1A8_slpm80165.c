@@ -8,6 +8,7 @@ extern short BGM_FADE_ACTIVE;
 extern void SsSeqStop(short);
 extern void SsSeqClose(short);
 
+/* Stops the music, fading it out or at once. */
 void func_8001E1A8(int cmd)
 {
     switch (cmd & 0xf00) {

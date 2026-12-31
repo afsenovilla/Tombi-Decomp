@@ -89,6 +89,7 @@ extern int FUN_800202b4(TObj *);
 extern void FUN_8001fec0(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the old man with white hair, who talks to the player and starts and completes his event. */
 void func_80133618(TObj *o)
 {
     short *e;
@@ -526,6 +527,7 @@ extern int FUN_800202b4(TObj *);
 extern void FUN_8001fec0(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the old man with white hair, who talks to the player and starts and completes his event. */
 void updateHoodedOldMan(TObj *o)
 {
     short *e;

@@ -1,6 +1,6 @@
 // FUNC 80066ff8 224 MAIN0
 // MATCHING 80066ff8 224
-// Portado de psx_tomba (psyq/libcd/cdread.c, CdRead); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/cdread.c, CdRead); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -32,6 +32,7 @@ int cd_read_retry(int retry);
 
 void CdReadBreak(void);
 
+/* Psy-Q libcd: starts reading a number of sectors in the background. */
 int CdRead(int sectors, u_long* buf, int mode) {
     CD_READ_ATTR.mode = mode;
     switch (CD_READ_ATTR.mode & (CdlModeSize0 | CdlModeSize1)) {

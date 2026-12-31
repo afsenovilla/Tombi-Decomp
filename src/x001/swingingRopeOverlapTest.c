@@ -4,6 +4,7 @@
 
 extern unsigned short *SWINGING_ROPE_HEIGHT_PROFILES[];
 
+/* Checks if an object touches the swinging rope at its height. */
 int swingingRopeOverlapTest(TObj *a, TObj *b)
 {
     short dx, off, n, k;

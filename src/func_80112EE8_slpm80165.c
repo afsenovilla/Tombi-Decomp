@@ -18,6 +18,7 @@ static void *DAT_8013b214[4] = {
     D_8013BA48, D_8013BA80, D_8013BA88, D_8013BA90,
 };
 
+/* Step of an object of area 0 that throws out a Koma pig when the player comes near. */
 void a00KomaPigSpawnerStep(TObj *o)
 {
     TObj *n;

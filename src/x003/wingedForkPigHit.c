@@ -16,6 +16,7 @@ extern short probeCollisionAtDepthA(TObj *, short, short);
 extern short FUN_80040278(TObj *, short, short);
 extern void cloneItemPickupObject(TObj *);
 
+/* Checks if the object has reached the ground. */
 static __inline__ int hit(TObj *o)
 {
     if (o->b69 == 1) {
@@ -29,6 +30,7 @@ static __inline__ int hit(TObj *o)
     return 0;
 }
 
+/* The winged pig is hit: is pushed back and drops its item. */
 void func_8012DD08(TObj *o)
 {
     int t;
@@ -131,6 +133,7 @@ extern short probeCollisionAtDepthA(TObj *, short, short);
 extern short FUN_80040278(TObj *, short, short);
 extern void cloneItemPickupObject(TObj *);
 
+/* Checks if the object has reached the ground. */
 static __inline__ int hit(TObj *o)
 {
     if (o->b69 == 1) {
@@ -144,6 +147,7 @@ static __inline__ int hit(TObj *o)
     return 0;
 }
 
+/* The winged pig is hit: is pushed back and drops its item. */
 void wingedForkPigHit(TObj *o)
 {
     int k;

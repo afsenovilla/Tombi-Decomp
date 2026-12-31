@@ -6,6 +6,7 @@
 extern void *D_8011FB60[];
 extern void AnimLoadDuration(TObj *);
 
+/* One of the seven friends waits until the gate is open. No caller found. */
 void sevenFriendsWaitGateOpen(TObj *o)
 {
     switch (o->state) {

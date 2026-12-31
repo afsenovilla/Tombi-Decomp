@@ -26,6 +26,7 @@ extern unsigned char D_800A7BE3;
 extern unsigned char D_800A7C3A[];
 extern unsigned short D_800A7C3C[];
 
+/* Sets up the player on entering a room seen from above, with their shadow and companion. */
 void func_800EA03C(TObj *o)
 {
     TObj *p;

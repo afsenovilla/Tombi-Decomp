@@ -11,6 +11,7 @@ extern void FUN_8001fe6c(TObj *);
 extern int FUN_8001fec0(TObj *);
 extern short FUN_80040278(TObj *, int, int);
 
+/* First step of the frog: falls to the ground and starts moving. */
 void func_80131EF4(TObj *o)
 {
     short f;

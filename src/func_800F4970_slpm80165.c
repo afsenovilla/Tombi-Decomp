@@ -21,6 +21,7 @@ extern char DAT_80010c50[];
 extern void FUN_8001e5f4();
 extern void FUN_8001fe94();
 
+/* Start of a player step with a landing in the hurt animation, stopped. No caller found. */
 void playerStepEntrySfxAnim4State5(O *o)
 {
     FUN_8001e5f4(0x1c, 0x7f);

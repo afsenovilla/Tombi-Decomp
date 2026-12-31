@@ -40,6 +40,7 @@ extern int ObjCheckHeadCollision(P800F3F3C *);
 extern void ObjSetAnimFromTable(P800F3F3C *);
 extern void AnimJump(P800F3F3C *, int);
 
+/* Player step: jumps, higher while the button is held, and bites what they touch. */
 void playerStepAttackJump(P800F3F3C *o)
 {
     switch (o->t.state) {

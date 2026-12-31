@@ -48,6 +48,7 @@ extern void FUN_80026e0c(int, int);
         }                                           \
     }
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *p, void *a)
 {
     p->anim = a;
@@ -70,6 +71,7 @@ static __inline__ void setAnim(TObj *p, void *a)
         PLAYER.obj.state = 0;             \
     }
 
+/* Captures the defeated Evil Pig: pulls it in, spins around the screen and ends the fight. */
 void func_801170C4(TObj *o)
 {
     S8 *s = (*(S8 **)&GVARS.p48);
@@ -274,6 +276,7 @@ extern void FUN_80026e0c(int, int);
         }                                           \
     }
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *p, void *a)
 {
     p->anim = a;
@@ -296,6 +299,7 @@ static __inline__ void setAnim(TObj *p, void *a)
         PLAYER.obj.state = 0;             \
     }
 
+/* Captures the defeated Evil Pig: pulls it in, spins around the screen and ends the fight. */
 void bossRoomPlatformCaptureBoss(TObj *o)
 {
     S8 *s = (*(S8 **)&GVARS.p48);

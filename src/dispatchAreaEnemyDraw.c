@@ -8,6 +8,7 @@ extern void func_8012EFC4(void);
 extern void func_80124B78(void);
 extern void func_80123750(void);
 
+/* Handler of layer 2 type 2: runs the koma pig update of the current area. */
 void dispatchAreaEnemyDraw(void)
 {
     switch (GAME.selectedArea) {

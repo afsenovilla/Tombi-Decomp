@@ -9,6 +9,7 @@ extern short LIST_COUNTER;
 #define U(p, o) (*(unsigned short *)((p) + (o)))
 #define S(p, o) (*(short *)((p) + (o)))
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short HIT(unsigned char *a, unsigned char *b)
 {
     if ((unsigned short)(U(*(unsigned char **)(a + 0x44), 2) - U(*(unsigned char **)(b + 0x44), 2) + 0x2d) >= 0x5b)
@@ -20,6 +21,8 @@ static __inline__ short HIT(unsigned char *a, unsigned char *b)
     return 1;
 }
 
+/* Player contact with category 2 type 0xE (chest): pushes the player out, or opens it with an impact when
+ * they are striking it. */
 void playerTouchCat2Type0E(unsigned char *a, unsigned char *b)
 {
     short r;

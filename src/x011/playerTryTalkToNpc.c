@@ -13,6 +13,8 @@ extern unsigned short LIST_COUNTER;
 extern short LIST_COUNTER_S;
 extern P *PLAYER_D;
 extern P *PLAYER_H;
+
+/* If the button is pressed, looks for a character near who can talk and starts the conversation. */
 int playerTryTalkToNpc(void)
 {
     S **list = (*(S ***)&SPAD.p260);

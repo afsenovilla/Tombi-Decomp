@@ -13,6 +13,7 @@ extern void FUN_80117928(TObj *);
 extern void FUN_80115f24(TObj *);
 extern void FUN_8011658c(TObj *);
 
+/* Runs the handler of the points number of the current area. */
 void updatePoolType00ByArea(TObj *o)
 {
     switch (GAME) {

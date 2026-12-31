@@ -3,6 +3,7 @@
 extern unsigned short PAD_INFO, PAD_PRESSED;
 extern unsigned char DAT_8009d618;
 
+/* Sets the horizontal speed from Left and Right. */
 void setVelXFromPadLR(char *o)
 {
     short s;

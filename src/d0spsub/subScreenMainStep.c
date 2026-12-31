@@ -14,6 +14,7 @@ extern int subScreenMoveTabCursor(Menu *m, int n);
 extern void SfxPlay2(int a, int b);
 extern void playSFXAndSetNote(int a, int b);
 
+/* Step of the menu's main page: chooses the page to open or leaves. */
 int subScreenMainStep(Menu *m)
 {
     switch (m->state) {

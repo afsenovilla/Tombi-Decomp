@@ -2,6 +2,7 @@
 // MATCHING 8012418c 484
 #include "TOBJ.H"
 
+/* Changes the speed of the flying bug, by its kind. */
 void flyingBugAccelerate(TObj *o)
 {
     switch (o->subtype) {

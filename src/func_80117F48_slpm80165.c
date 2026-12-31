@@ -14,6 +14,7 @@ extern int ObjCullRegister(TObj *o);
 extern void AnimAdvance(TObj *o);
 extern void ObjFreeDup(TObj *o);
 
+/* Handler of an animated sprite of area 0. */
 void func_80117F48_slpm80165(TObj *o)
 {
     switch (o->b04) {

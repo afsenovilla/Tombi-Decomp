@@ -23,10 +23,11 @@ static void **D_8013C3C4[16] = {
     (void **)D_8013E768, (void **)D_8013E76C, (void **)D_8013E770, (void **)D_8013E774,
     (void **)D_8013E778, (void **)D_8013E77C, (void **)D_8013E780, (void **)D_8013E784,
 };
-extern short FUN_8005e420(int, int);
+extern short FUN_8005e420(int, int); /* GetClut */
 extern int cullObjectToDrawList(TObj *, int);
 extern void ObjFree(TObj *);
 
+/* Handler of a scenery sprite, with its scale and rotation. */
 void updateScenerySprite(TObj *o)
 {
     unsigned char v;

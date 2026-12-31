@@ -34,6 +34,7 @@ extern short AREA_SECTION_COUNTS[];
 extern int testAreaFlagBit(int);
 extern void spawnObjectFromRecord(R *, int);
 
+/* Like spawnSectionObjects, also creating the objects shared with the previous section. */
 void spawnSectionObjectsWithPrevious(signed char *o)
 {
     R ***tbl;

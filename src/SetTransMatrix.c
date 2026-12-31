@@ -1,6 +1,6 @@
 // FUNC 80063e6c 32 MAIN0
 // MATCHING 80063e6c 32
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetTransMatrix); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetTransMatrix); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -39,6 +39,7 @@
 #define gte_ldDQA(r0) __asm__ volatile("ctc2	%0, $27" : : "r"(r0))
 #define gte_ldDQB(r0) __asm__ volatile("ctc2	%0, $28" : : "r"(r0))
 
+/* Psy-Q libgte: sets the translation of the coordinate transformation. */
 void SetTransMatrix(MATRIX* m)
 {
     gte_SetTransMatrix(m);

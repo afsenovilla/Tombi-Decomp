@@ -45,6 +45,7 @@ extern void weapon5to7UpdatePlayerStep(TObj *);
 extern void startPadVibration(int, int, int, int);
 extern void weaponCalcBentOffset(D600 *, int, short *, short *);
 
+/* Gets the angle towards the player. */
 static __inline__ short dir(TObj *o)
 {
     V2 b, a;
@@ -56,6 +57,7 @@ static __inline__ short dir(TObj *o)
 }
 #define DIR dir
 
+/* Checks if the player is near enough to the object. */
 static __inline__ short near(TObj *o, int d, int w)
 {
     if ((unsigned short)(PLAYER.h->p.whole - o->h->p.whole + d) > w) return 0;
@@ -74,6 +76,7 @@ static __inline__ short near(TObj *o, int d, int w)
     case 6: case 7: idx += 4; break; \
     }
 
+/* State machine of weapon types 5 to 7: throw, flight towards the nearest target and return. */
 void func_80034AA8(TObj *o)
 {
     V2 vb, va;
@@ -452,6 +455,7 @@ extern void weapon5to7UpdatePlayerStep(TObj *);
 extern void startPadVibration(int, int, int, int);
 extern void weaponCalcBentOffset(D600 *, int, short *, short *);
 
+/* Gets the angle towards the player. */
 static __inline__ short dir(TObj *o)
 {
     V2 b, a;
@@ -463,6 +467,7 @@ static __inline__ short dir(TObj *o)
 }
 #define DIR dir
 
+/* Checks if the player is near enough to the object. */
 static __inline__ short near(TObj *o, int d, int w)
 {
     if ((unsigned short)(PLAYER.h->p.whole - o->h->p.whole + d) > w) return 0;
@@ -481,6 +486,7 @@ static __inline__ short near(TObj *o, int d, int w)
     case 6: case 7: idx += 4; break; \
     }
 
+/* State machine of weapon types 5 to 7: throw, flight towards the nearest target and return. */
 void weapon5to7Swing(TObj *o)
 {
     V2 vb, va;
@@ -854,6 +860,7 @@ extern void weapon5to7UpdatePlayerStep(TObj *);
 extern void startPadVibration(int, int, int, int);
 extern void weaponCalcBentOffset(D600 *, int, short *, short *);
 
+/* Gets the angle towards the player. */
 static __inline__ short dir(TObj *o)
 {
     V2 b, a;
@@ -865,6 +872,7 @@ static __inline__ short dir(TObj *o)
 }
 #define DIR dir
 
+/* Checks if the player is near enough to the object. */
 static __inline__ short near(TObj *o, int d, int w)
 {
     if ((unsigned short)(PLAYER.h->p.whole - o->h->p.whole + d) > w) return 0;
@@ -883,6 +891,7 @@ static __inline__ short near(TObj *o, int d, int w)
     case 6: case 7: idx += 4; break; \
     }
 
+/* State machine of weapon types 5 to 7: throw, flight towards the nearest target and return. */
 void weapon5to7Swing(TObj *o)
 {
     V2 vb, va;

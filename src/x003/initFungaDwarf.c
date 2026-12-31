@@ -15,6 +15,7 @@ extern int SPR_DATA[];
 extern void AnimJump(TObj *, int);
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the "Funga" dwarf. */
 void initFungaDwarf(TObj *o)
 {
     o->box0 = FUNGA_DWARF_DEFS[o->subtype].b0;

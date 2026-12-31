@@ -8,10 +8,11 @@ extern void *D_8012E9F8[];
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern void applyFrameVelocityY(TObj *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short coll(TObj *o)
 {
     short v;
@@ -25,6 +26,7 @@ static __inline__ short coll(TObj *o)
 }
 #define COLL() coll(o)
 
+/* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -38,6 +40,7 @@ static __inline__ short land(TObj *o)
     return 0;
 }
 
+/* The red flower is hit: jumps back and falls to the ground. */
 void redFlowerHit(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

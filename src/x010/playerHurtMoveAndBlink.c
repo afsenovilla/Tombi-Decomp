@@ -5,6 +5,7 @@
 typedef struct { char pad[8]; unsigned char b8; } P;
 extern P *PLAYER_EXT;
 
+/* Moves the hurt player and makes them blink. */
 void playerHurtMoveAndBlink(TObj *o)
 {
     o->h->raw += GVARS.driftH << 8;

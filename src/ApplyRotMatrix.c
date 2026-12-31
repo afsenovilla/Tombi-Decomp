@@ -2,6 +2,7 @@
 // MATCHING 80063bcc 48
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: multiplies a short vector by the rotation matrix already loaded in the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ApplyRotMatrix\n.type ApplyRotMatrix,@function\nApplyRotMatrix:\n"
 "	lw	$8,0($4)\n"

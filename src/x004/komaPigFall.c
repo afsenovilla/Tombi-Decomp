@@ -5,8 +5,8 @@ typedef struct { unsigned char _p[0xa]; unsigned char ba, bb; short wc, we; } EX
 extern void applyFrameVelocityX(TObj *);
 extern void komaPigCheckWall(TObj *);
 extern int komaPigCheckLanded(TObj *);
-extern void func_8011FB1C(TObj *);
-extern TObj *FUN_80018448(void);
+extern void func_8011FB1C(TObj *); /* AnimAdvanceWithBox */
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern char MOVE_TABLE_1[], MOVE_TABLE_0[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short *D_80133BD4[], *D_80133BD0[], *D_80133BD8[], *D_80133BB8[];
@@ -31,6 +31,7 @@ extern unsigned short *D_80133BD4[], *D_80133BD0[], *D_80133BD8[], *D_80133BB8[]
     if (o->velV > 0x500) o->velV = 0x500;               \
     o->y.raw += o->velV << 8;
 
+/* The Koma pig falls, bounces and raises dust. */
 void komaPigFall(TObj *o)
 {
     EX *x = (EX *)((char *)o + 0xb4);

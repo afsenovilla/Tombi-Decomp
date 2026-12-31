@@ -17,6 +17,7 @@ extern void playerBittenJumpType0E(TObj *);
 extern void func_8011D3EC(TObj *);
 extern void func_801213D0(TObj *);
 
+/* Step 15 of the player: jumps to throw the bitten object, by its kind. */
 void playerStepBittenJump(TObj *o)
 {
     TObj *q;

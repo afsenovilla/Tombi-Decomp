@@ -6,8 +6,9 @@
 typedef struct { unsigned char b0, b1, b2, b3; unsigned short w; short idx; void **ptrs; } E;
 extern E TOWN_HALL_WORKER_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* Sets up the character of the town hall in the mansion. */
 void initTownHallWorker(TObj *o)
 {
     if (GCD.bcf2d == 0) {

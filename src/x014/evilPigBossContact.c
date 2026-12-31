@@ -9,6 +9,7 @@ extern short objectBoxOverlapSideFacing(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Contact of the player with the Evil Pig: the player lands on it or gets hurt. */
 void evilPigBossContact(unsigned char *a, unsigned char *b)
 {
     short r = objectBoxOverlapSideFacing(a, b);

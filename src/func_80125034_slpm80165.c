@@ -11,6 +11,7 @@ extern void *D_8013B230[];
 extern void *BITING_PLANT_ANIMS[];
 extern void FUN_8001e4f0(int);
 
+/* Checks if the object is near the player or the camera. */
 static __inline__ int nearCam(TObj *o)
 {
     if ((unsigned short)(o->d->p.whole - *(unsigned short *)0x1F800172 + 45) >= 91) return 0;
@@ -18,6 +19,7 @@ static __inline__ int nearCam(TObj *o)
     return (unsigned short)(o->h->p.whole - *(unsigned short *)0x1F80016A + 16) < 33;
 }
 
+/* Head of the biting plant lunging: springs up, bites with a sound and goes back. */
 void func_80125034(TObj *o)
 {
     V8012F3F4 *a = (V8012F3F4 *)&o->wb4;

@@ -9,6 +9,8 @@ extern int f1(TObj *);
 extern unsigned char c4553;
 extern unsigned char REWARD_HANDLER_BY_SUBTYPE[];
 extern void (*REWARD_HANDLERS[])(TObj *);
+
+/* Handler of an item of area 0 that only exists at certain points of the story. */
 void FUN_80123a1c(TObj *o)
 {
     int s;
@@ -48,6 +50,8 @@ extern int f1(TObj *);
 extern unsigned char c4553;
 extern unsigned char REWARD_HANDLER_BY_SUBTYPE[];
 extern void (*REWARD_HANDLERS[])(TObj *);
+
+/* Handler of an item of area 0 that only exists at certain points of the story. */
 void updateA00L5Type0C(TObj *o)
 {
     int s;

@@ -6,6 +6,7 @@ extern unsigned char D_8009D12F;
 extern void juiceSellerTalk(TObj *);
 extern void juiceSellerSqueezeTalk(TObj *);
 
+/* Runs the juice seller: talks and squeezes the bananas. */
 void stepJuiceSellerTalk(TObj *o)
 {
     switch (o->step) {

@@ -1,7 +1,7 @@
 // FUNC 80072edc 68 MAIN0
 // MATCHING 80072edc 68
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/vm_noff.c, vmNoiseOff); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/vm_noff.c, vmNoiseOff); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -73,6 +73,7 @@ typedef struct tagSpuControl {
 extern SPU_RXX* _svm_sreg;
 extern struct SpuVoice _svm_voice[24];
 
+/* Psy-Q libsnd voice manager: stops the noise voice. */
 void vmNoiseOff(char voice) {
     _svm_voice[voice].unk1b = 0;
     _svm_voice[voice].unk04 = 0;

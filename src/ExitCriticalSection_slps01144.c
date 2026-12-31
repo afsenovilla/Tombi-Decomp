@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* BIOS call: enables interrupts again. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ExitCriticalSection\n.type ExitCriticalSection,@function\nExitCriticalSection:\n"
 "	addiu	$4,$0,2\n"

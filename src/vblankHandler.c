@@ -14,6 +14,7 @@ extern unsigned short FRAME_COUNT;
 extern unsigned short D_1F8001FA;
 extern int func_80064B74(int);
 
+/* Vertical blank interrupt: counts the frames. */
 void vblankHandler(void)
 {
     D_800A1384 = *(volatile unsigned short *)D_800A1380;
@@ -38,6 +39,7 @@ void vblankHandler(void)
 #include "game.h"
 
 
+/* Vertical blank interrupt: counts the frames. */
 void vblankHandler(void)
 {
     scratchpad* scratch = PSX_SCRATCH;

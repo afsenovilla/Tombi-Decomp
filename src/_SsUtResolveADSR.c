@@ -1,10 +1,11 @@
 // FUNC 8006d7f4 92 MAIN0
 // MATCHING 8006d7f4 92
-// Portado de psx_tomba (psyq/libsnd/ccadsr.c, _SsUtResolveADSR); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ccadsr.c, _SsUtResolveADSR); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: unpacks the envelope of a tone from the format of the sound chip. */
 void _SsUtResolveADSR(u16 arg0, u16 arg1, struct Unk* arg2) {
     arg2->unkA = arg0 & 0x8000;
     arg2->unkC = arg1 & 0x8000;

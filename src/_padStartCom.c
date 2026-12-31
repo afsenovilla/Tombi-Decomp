@@ -5,6 +5,7 @@
 /* _padStartCom (US psx_tomba libpad/padmain.c). The `frames` asm keeps the idle-frame array base in a register for both stores. */
 #include "padlocal.h"
 
+/* Psy-Q libpad: installs the vertical blank handler and starts polling the controllers. */
 void _padStartCom(void)
 {
     D_800981E4 = 0;

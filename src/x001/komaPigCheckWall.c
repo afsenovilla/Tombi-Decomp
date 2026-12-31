@@ -13,6 +13,7 @@ typedef struct O {
 extern short D_8007A1F0[], COS_TABLE[];
 extern short probeSlopeWallSideAt(O *, short, short);
 
+/* Checks if the Koma pig has a wall in front. */
 int komaPigCheckWall(O *o)
 {
     unsigned short a, b;

@@ -1,10 +1,11 @@
 // FUNC 8007595c 84 MAIN0
 // MATCHING 8007595c 84
-// Portado de psx_tomba (psyq/libspu/s_m_init.c, SpuInitMalloc); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_m_init.c, SpuInitMalloc); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
 
+/* Psy-Q libspu: starts the sound memory manager. */
 s32 SpuInitMalloc(s32 num, s8* top) {
     if (num > 0) {
         _spu_memList = top;

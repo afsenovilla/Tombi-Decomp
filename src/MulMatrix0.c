@@ -2,6 +2,7 @@
 // MATCHING 8006395c 268
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: multiplies two matrices into a third one. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl MulMatrix0\n.type MulMatrix0,@function\nMulMatrix0:\n"
 "	lw	$8,0($4)\n"

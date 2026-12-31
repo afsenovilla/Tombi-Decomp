@@ -14,14 +14,15 @@ extern unsigned char PLAYER_STATE[], PLAYER_SUBSTATE[], PLAYER_STEP[];
 extern short D_800A60EA[];
 extern short DRAW_FROZEN;
 extern int AnimAdvance(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_80026e0c(int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 
 #define WD2(o) (((E *)(o))->wd2)
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (WD2(o) != n) {
@@ -31,6 +32,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* The Witch Mizuno makes the magic candy, or tells which ingredients are missing. */
 void witchMizunoCandyRecipeTalk(TObj *o)
 {
     V6 v;

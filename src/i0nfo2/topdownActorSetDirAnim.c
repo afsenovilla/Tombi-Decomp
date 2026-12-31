@@ -2,9 +2,10 @@
 // MATCHING 800eec3c 136
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
 extern void **TOPDOWN_ACTOR_ANIMS[][3];
 
+/* Sets an animation of the character by the side it faces. */
 void topdownActorSetDirAnim(TObj *o, int i, short n)
 {
     short f = o->animFrame + i;

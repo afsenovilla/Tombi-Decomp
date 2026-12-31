@@ -14,6 +14,7 @@ extern int SPR_DATA[];
 
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character with the cable. */
 void initUnbendingCableNpc(TObj *o)
 {
     o->box0 = UNBENDING_CABLE_NPC_DEFS[o->subtype].b0;

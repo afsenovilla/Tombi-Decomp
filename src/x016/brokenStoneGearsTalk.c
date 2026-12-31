@@ -9,6 +9,7 @@ extern unsigned char DAT_8009ce06;
 extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void setEventStarted(int, int, int);
 
+/* Message that the stone gears are broken, which starts their event. */
 void brokenStoneGearsTalk(TObj *o)
 {
     B12 v;

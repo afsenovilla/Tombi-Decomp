@@ -41,6 +41,7 @@ extern void func_8002AAC4(O *);
 #define XU (*(unsigned short *)&(*(short*)((char*)&SPAD.i168 + 2)))
 #define ZU (*(unsigned short *)&(*(short*)((char*)&SPAD.i16c + 2)))
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void func_80116748_slps01144(O *o)
 {
     switch (o->step) {

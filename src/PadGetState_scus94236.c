@@ -2,8 +2,10 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (psyq/libpad/padentry.c, PadGetState); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padentry.c, PadGetState); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: returns the connection state of a controller, mapping the internal states to the public
+ * ones. */
 int PadGetState(int channel) {
     padPort *obj;
 

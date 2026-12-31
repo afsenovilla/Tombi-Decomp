@@ -30,6 +30,7 @@ static int DAT_8013b1bc[4] = {
 };
 #endif
 
+/* Creates the pieces that turn around the tornado of area 0. */
 void spawnA00TornadoOrbiters(P *s, unsigned char t)
 {
     int i, a, b, c;

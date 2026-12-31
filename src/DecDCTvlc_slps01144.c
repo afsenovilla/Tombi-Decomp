@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libpress: expands a Huffman-coded movie frame into the run-length data the MDEC takes. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl DecDCTvlc\n.type DecDCTvlc,@function\nDecDCTvlc:\n"
 "	lui	$8,%hi(func_8005A63C)\n"

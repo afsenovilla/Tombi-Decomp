@@ -17,6 +17,7 @@ extern int Rand(void);
 extern TObj *allocObjectLayer2(void);
 extern void PoolFree_1F800210(O *);
 
+/* Handler of an invisible point that creates Koma pigs from time to time while the player is near. */
 void updateKomaPigSpawner(O *o)
 {
     unsigned short t;

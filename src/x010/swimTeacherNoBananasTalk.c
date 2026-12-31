@@ -8,19 +8,21 @@
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern short PLAYER_H_WHOLE;
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_80026e0c(int, int);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 
 #define ANIMS(o) (*(void ***)((char *)(o) + 0xa8))
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* The monkey says that they do not want more bananas, or takes what they asked for. */
 void swimTeacherNoBananasTalk(TObj *o)
 {
     short t = o->state;

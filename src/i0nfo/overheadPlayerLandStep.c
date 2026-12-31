@@ -23,6 +23,7 @@ extern signed char GVARS_PLAYER_LANDED, D_8009C93F, D_8009C942;
 extern unsigned char D_8009CFF9;
 extern signed char GAME_PLAYER_MODE;
 
+/* The player arrives in the room falling from above. */
 void overheadPlayerLandStep(TObj *o)
 {
     TObj *n;
@@ -121,6 +122,7 @@ extern signed char GVARS_PLAYER_LANDED, D_8009C93F, D_8009C942;
 extern unsigned char D_8009CFF9;
 extern signed char GAME_PLAYER_MODE;
 
+/* The player arrives in the room falling from above. */
 void overheadPlayerLandStep(TObj *o)
 {
     TObj *n;

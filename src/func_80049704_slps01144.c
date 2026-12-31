@@ -22,6 +22,7 @@ extern int GetGraphType_slps01144(void);
 extern void SetDrawMode(void *, int, int, int, void *);
 extern void func_800498AC(L *, int, int);
 
+/* Draws a message balloon with its letters and the small sign that asks for a button. */
 void func_80049704_slps01144(O *o)
 {
     char pad[0x60];

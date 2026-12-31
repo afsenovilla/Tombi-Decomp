@@ -3,13 +3,13 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern void func_8001FE94(TObj *o, int n);
-extern void func_8001FEC0(TObj *o);
-extern void func_80026F4C(TObj *o);
-extern int func_8002DCC8(int a, int b, Pos6 *p);
-extern void func_8004D620(int a, int b);
-extern void func_8005A8A8(int e, int a, int b);
-extern void func_8005A9A4(int a, int b);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void func_80026F4C(TObj *o); /* increaseMaxHealth */
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern void func_8004D620(int a, int b); /* printInfoMessage */
+extern void func_8005A8A8(int e, int a, int b); /* setEventStarted */
+extern void func_8005A9A4(int a, int b); /* setEventComplete */
 extern short tunnelActorOpenDialogue(TObj *o);
 extern unsigned char D_8009C942[];
 extern unsigned char SCRIPT_FLAGS[];
@@ -22,6 +22,8 @@ extern unsigned short PLAYER_ANIM_FRAME[];
 extern unsigned char D_800A60E4[];
 extern void **TUNNEL_ACTOR_ANIMS[][3];
 
+/* The character turns to the player, talks and starts or completes its event; one of them raises the
+ * maximum vitality. */
 void tunnelActorTalkStep(TObj *o)
 {
     Pos6 pos;

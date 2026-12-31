@@ -24,6 +24,7 @@ extern volatile unsigned short VIEW_CAMERA_X, VIEW_CAMERA_Y;
 #define SPX VIEW_CAMERA_X
 #define SPY VIEW_CAMERA_Y
 
+/* Chooses at random a point on the screen where the shot of the mansion's Evil Pig appears. */
 void func_8011FB54(O *o)
 {
     Pt *t;

@@ -2,6 +2,7 @@
 // AS.SLPM_80165 gnu
 #if defined(VERSION_SLPM_80165)
 // Demo version: SLPS_01144 C of src/func_800614F8_slps01144.c (func_800614F8, twin score 0.932) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libcard: patch of the BIOS exception handler, which saves the registers. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_800614F8\n.type func_800614F8,@function\nfunc_800614F8:\n"
 "	addiu	$26,$0,256\n"

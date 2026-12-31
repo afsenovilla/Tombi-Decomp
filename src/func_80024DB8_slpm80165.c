@@ -4,6 +4,7 @@
 #include "common.h"
 #include "game.h"
 
+/* Subtracts a scaled set of vertices from a model, to deform it. */
 void func_80024DB8_slpm80165(u8* dst, u8* src, s32 scale)
 {
     s32 n1;

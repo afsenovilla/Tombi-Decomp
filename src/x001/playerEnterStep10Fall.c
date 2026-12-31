@@ -4,6 +4,7 @@
 #if defined(VERSION_BETA_980203)
 // Beta version of PAL x001 80107590 (playerEnterStep10Fall.c): PAL C of src/x001/playerEnterStep10Fall.c (playerEnterStep10Fall, twin score 0.910), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 #include "TOBJ.H"
+/* Changes the player to the falling part of the attack jump. */
 void playerEnterStep10Fall(TObj *o)
 {
     o->b9c = 1;
@@ -20,6 +21,7 @@ void playerEnterStep10Fall(TObj *o)
 }
 #else
 #include "TOBJ.H"
+/* Changes the player to the falling part of the attack jump. */
 void playerEnterStep10Fall(TObj *o)
 {
     o->b9c = 1;

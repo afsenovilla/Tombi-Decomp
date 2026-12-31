@@ -32,6 +32,7 @@ extern SJ *D_800F28B0[];          /* digit glyphs */
 extern void *func_8005879C(void *p, int c, int n); /* memset */
 extern void memCardStoreChecksum(void *p, int n);
 
+/* Fills the save data of a memory card slot: header, icon, title, game state and checksum. */
 void func_800EBD14(int slot_)
 {
     int slot;

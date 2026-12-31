@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
+/* Clears the collision box of the object. */
 void func_8003C12C_pcpx96084(char *o)
 {
     *(short *)(o + 0x6c) = 0;

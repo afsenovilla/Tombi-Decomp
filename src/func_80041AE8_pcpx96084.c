@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern unsigned short D_800DE760;
 
+/* Sets one of eight directions by the direction buttons. */
 void func_80041AE8_pcpx96084(char *o)
 {
     unsigned short f = *(unsigned short *)(o + 46) & 7;

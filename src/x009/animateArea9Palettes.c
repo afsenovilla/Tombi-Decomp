@@ -19,6 +19,8 @@ extern int MoveImage(RECT *, int, int);
     q->e[q->n] = (int)base + off[i];            \
     q->n++;
 
+/* Changes the colours of area 9 by its state (cursed or purified) and copies the palettes of the visible
+ * pieces. */
 void func_80116108(Q *q, unsigned char *base)
 {
     RECT r;
@@ -136,6 +138,8 @@ extern int MoveImage(RECT *, int, int);
     q->e[q->n] = (int)base + off[i];            \
     q->n++;
 
+/* Changes the colours of area 9 by its state (cursed or purified) and copies the palettes of the visible
+ * pieces. */
 void animateArea9Palettes(Q *q, unsigned char *base)
 {
     RECT r;

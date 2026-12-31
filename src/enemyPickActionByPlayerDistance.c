@@ -7,6 +7,7 @@ extern unsigned short PLAYER_D_WHOLE, PLAYER_Y_WHOLE, PLAYER_H_WHOLE;
 extern unsigned char *ENEMY_DISTANCE_ACTION_TABLES[];
 extern unsigned FUN_8001f9e0(void);
 
+/* Picks the next action of an enemy at random, from a table that depends on the player's distance. */
 unsigned char FUN_80127720(int a)
 {
     short s;
@@ -33,6 +34,7 @@ extern unsigned short PLAYER_D_WHOLE, PLAYER_Y_WHOLE, PLAYER_H_WHOLE;
 extern unsigned char *ENEMY_DISTANCE_ACTION_TABLES[];
 extern unsigned FUN_8001f9e0(void);
 
+/* Picks the next action of an enemy at random, from a table that depends on the player's distance. */
 unsigned char enemyPickActionByPlayerDistance(int a)
 {
     short s;

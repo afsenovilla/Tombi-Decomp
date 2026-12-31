@@ -7,6 +7,7 @@
 extern short D_800F4FEE;
 extern char *D_800F5018;
 
+/* Waits for the player to reach a place and then turns the object to its final angle. */
 void func_8003CFD4_pcpx96084(unsigned char *o)
 {
     int v;

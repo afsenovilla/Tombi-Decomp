@@ -5,6 +5,8 @@
 #include "common.h"
 #include "game.h"
 
+/* Area task, mode 1 (side-view play with collisions and scripts): sets the area up, then runs gameplayTick
+ * every frame. */
 void gameplayMainHandler(void)
 {
     u_short temp_v1;

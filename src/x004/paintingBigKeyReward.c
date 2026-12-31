@@ -7,6 +7,7 @@ extern TObj PLAYER;
 extern void setEventComplete(int, int);
 extern void addItemToInventory(int, int, int);
 
+/* Scene that gives the big key when the painting is complete, and completes event 0x38. */
 void paintingBigKeyReward(TObj *o)
 {
     switch (o->state) {

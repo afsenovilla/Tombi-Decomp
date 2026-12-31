@@ -6,8 +6,9 @@ typedef struct { short n; short p[3]; } C;
 extern C MESSAGE_SLOTS[];
 extern E MESSAGE_GLYPHS[][128];
 extern unsigned char DAT_800a5de6[];
-extern int FUN_8002df70(int, int, int);
+extern int FUN_8002df70(int, int, int); /* loadMessageGlyph */
 
+/* Adds one character to a message, loading its picture and advancing the text position. */
 void drawMessageGlyph(O *o, unsigned short k)
 {
     int n;

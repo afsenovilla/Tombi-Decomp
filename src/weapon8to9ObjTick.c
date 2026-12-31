@@ -9,6 +9,8 @@ void weapon8to9Init(TObj *o);
 void ObjCullRegister(TObj *o);
 void weapon8to9Update(TObj *o);
 void freeObjectLayer1(TObj *o);
+
+/* Handler of weapon types 8 and 9: sets the grapple up, updates it and removes it when it ends. */
 void weapon8to9ObjTick(TObj *o)
 {
     if (PLX.b60ff) o->b04 = 2;

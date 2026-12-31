@@ -7,10 +7,11 @@ extern void *DAT_8013b150;
 extern unsigned short PLAYER_STATE;
 extern unsigned char DAT_800a60a1;
 extern unsigned char DAT_800a60a3;
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fdac(int, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Step of the area 0 object of layer 4 type 0x18: floats in place until the player gets on. */
 void a00L4Type18Idle(TObj *o)
 {
     int t;

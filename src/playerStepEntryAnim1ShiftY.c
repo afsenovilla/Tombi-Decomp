@@ -9,6 +9,7 @@ extern void FUN_8001fe94(void *, int);
 extern char DAT_801152e8[];
 extern char PLAYER_HURT_ANIM[];
 
+/* Start of a player step with a small vertical shift. No caller found. */
 void playerStepEntryAnim1ShiftY(char *o)
 {
     unsigned char b;
@@ -38,6 +39,7 @@ static char DAT_801152e8[36] = {
 };
 extern char PLAYER_HURT_ANIM[];
 
+/* Start of a player step with a small vertical shift. No caller found. */
 void playerStepEntryAnim1ShiftY(char *o)
 {
     unsigned char b;

@@ -4,10 +4,11 @@
 
 typedef struct { void **p; int a, b; } T12;
 extern T12 PHOENIX_SPIRIT_HINT_NPC_DEFS_ANIMS[];
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* A character of the second group runs off to the left. */
 void phoenixSpiritHintLeaveB(TObj *o)
 {
     switch (o->state) {

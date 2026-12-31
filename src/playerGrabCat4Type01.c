@@ -6,6 +6,7 @@ extern short GRAB_POINT_OFFSET;
 extern short LIST_COUNTER;
 extern TObj *TOUCHED_OBJECT;
 
+/* Makes the player grab a category 4 type 1 object if their hands reach it. */
 void playerGrabCat4Type01(TObj *o, TObj *t)
 {
     if (*(int *)((char *)t + 0x94) == 0 && probeGrabPointInBoxB() != 0) {

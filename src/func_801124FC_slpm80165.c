@@ -36,6 +36,8 @@ extern unsigned char PLAYER_STEP[];
 #define D_800A603E PLAYER_STEP[0]
 
 #define o (&e->o)
+/* Moves the tornado of area 0: it rises towards the player, shakes the controller and gives an item during
+ * its event. */
 void func_801124FC_slpm80165(TObjE *e)
 {
     TObj *p;

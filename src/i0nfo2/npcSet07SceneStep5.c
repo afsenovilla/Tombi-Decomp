@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern void topdownActorSetAnim(TObj *o, unsigned short i, short n);
 extern void topdownActorSetDirAnim(TObj *o, int i, short n);
 extern unsigned char D_8009C93E;
@@ -17,6 +17,7 @@ extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_STEP;
 extern short PLAYER_Y;
 
+/* The character starts to walk to the side they were called from. */
 static inline void startWalk(TObj *n)
 {
     n->step = 2;
@@ -25,6 +26,7 @@ static inline void startWalk(TObj *n)
     topdownActorSetDirAnim(n, 8, 0);
 }
 
+/* The character stops. */
 static inline void stopWalk(TObj *n)
 {
     n->b68 = 0;
@@ -35,6 +37,7 @@ static inline void stopWalk(TObj *n)
     topdownActorSetDirAnim(n, 0, 0);
 }
 
+/* Baccus Village scene: message of another character, which depends on the same event. */
 void npcSet07SceneStep5(TObj *o)
 {
     TObj *n = D_8009F2E8;

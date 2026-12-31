@@ -7,6 +7,7 @@ typedef struct TObj {
     short velV;
 } TObj;
 
+/* Adds the object's velocity at +0x7E to its Y position. */
 void ObjAddVelY7E(TObj *o)
 {
     o->y += o->velV << 8;

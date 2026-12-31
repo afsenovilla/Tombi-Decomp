@@ -15,6 +15,7 @@ extern void func_800229FC(TObj *);
 extern int func_800307AC(int, int, V6 *);
 extern void func_8001E220(int, int, int);
 
+/* Conversation with the researcher of the Mushroom Forest about the flower tears and the yellow Bonsugee. */
 void func_80116F84(TObj *o)
 {
     V6 v;

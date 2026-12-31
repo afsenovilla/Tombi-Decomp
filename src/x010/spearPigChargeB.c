@@ -8,10 +8,10 @@ extern void *SPEAR_PIG_ANIMS[];
 extern unsigned char SPEAR_PIG_RAND_TIMERS[], D_8012F47C[], D_8012F484[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void FUN_8001e4f0(int); /* playSFX */
 extern int Rand(void);
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 
 #define SETA(K)                                  \
     {                                            \
@@ -26,6 +26,7 @@ extern short FUN_80040278(TObj *, int, int);
         AnimLoadDuration(o);                     \
     }
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     unsigned short t;
@@ -38,6 +39,7 @@ static __inline__ int near(TObj *o)
     return t <= lim + 0x70;
 }
 
+/* The spear pig turns to the player and charges with a jump. */
 void spearPigChargeB(TObj *o)
 {
     int r;

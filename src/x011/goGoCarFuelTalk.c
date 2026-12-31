@@ -15,6 +15,7 @@ extern short DRAW_FROZEN;
 extern TObj *showMessageBoxDirect(int, int, V *);
 extern void AnimLoadDuration(TObj *);
 
+/* The mechanic of the GoGo car reminds the player of the fuel bar, or takes the wine. */
 void goGoCarFuelTalk(TObj *o)
 {
     TObj *p;

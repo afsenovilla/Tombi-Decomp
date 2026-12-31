@@ -6,6 +6,7 @@ typedef struct O { char p0[4]; unsigned char state; char p1[0x1c-5]; N *n; } O;
 extern unsigned char DAT_8009ce4a, DAT_8009cebd, DAT_8009d00e;
 extern N *allocObjectLayer2(void);
 
+/* Creates Charles as a character of the room, in the place that his event needs. No caller found. */
 void spawnCharlesNpcAlt(O *o)
 {
     N **pp = &o->n;

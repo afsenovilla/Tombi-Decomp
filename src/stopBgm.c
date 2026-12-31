@@ -61,6 +61,7 @@ s32 getSfxVabOffset(u16 id);
 
 extern BgmDef AREA_BGM_DEFS[];
 
+/* Stops the music, fading it out or at once. */
 void stopBgm(s32 fadeOut)
 {
     if (fadeOut != 0) {

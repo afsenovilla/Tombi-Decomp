@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *ObjAlloc(void);
 
+/* Creates an effect at a fixed place of area 9. */
 void spawnArea9OneShotEffect(void)
 {
     TObj *p = ObjAlloc();

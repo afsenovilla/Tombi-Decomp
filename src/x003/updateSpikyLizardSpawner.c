@@ -10,6 +10,7 @@ int Rand(void);
 TObj *allocObjectLayer2(void);
 void PoolFree_1F800210(TObj *o);
 
+/* Creates an object of the kind that this function handles. */
 static __inline__ void spawn(TObj *o, short x, short y)
 {
     TObj *e = allocObjectLayer2();
@@ -27,6 +28,7 @@ static __inline__ void spawn(TObj *o, short x, short y)
     }
 }
 
+/* Creates the second kind of enemy. */
 static __inline__ void spawn2(TObj *o, unsigned short *q)
 {
     TObj *e;
@@ -56,6 +58,7 @@ static __inline__ void spawn2(TObj *o, unsigned short *q)
     o->step++;
 }
 
+/* Handler of an invisible point that creates spiky lizards while the player is near. */
 void updateSpikyLizardSpawner(TObj *o)
 {
     TObj *p = &PLAYER;

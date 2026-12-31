@@ -25,6 +25,7 @@ extern void FUN_8001e5f4(int, int);
 #define ADJ(a, b) { Fix16 *h = o->h; int pv = h->p.whole; short d; if (o->animFrame & 1) d = pv + (a); else d = pv + (b); h->p.whole = d; }
 #define U8F(o, n) (*(unsigned char *)((char *)(o) + (n)))
 
+/* Forced step of the player: is thrown through the air and lands. */
 void FUN_800f8130(TObj *o)
 {
     unsigned char b;
@@ -189,6 +190,7 @@ extern void FUN_8001e5f4(int, int);
 #define ADJ(a, b) { Fix16 *h = o->h; int pv = h->p.whole; short d; if (o->animFrame & 1) d = pv + (a); else d = pv + (b); h->p.whole = d; }
 #define U8F(o, n) (*(unsigned char *)((char *)(o) + (n)))
 
+/* Forced step of the player: is thrown through the air and lands. */
 void playerStepTossed(TObj *o)
 {
     unsigned char b;

@@ -5,6 +5,7 @@ extern void paintingSlotHintTalk(TObj *);
 extern void paintingSlotHintNpcMoveTo(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* Runs the character who talks about the painting. */
 void stepPaintingSlotHintTalk(TObj *o)
 {
     switch (o->subtype) {

@@ -4,9 +4,10 @@
 #include "TOBJ.H"
 extern void *D_801345B4[0];
 extern unsigned short BLACK_CROW_RAND_STATES[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001f9e0(void);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001f9e0(void); /* Rand */
 
+/* The black crow looks around on its perch. */
 void blackCrowPerchLook(TObj *o)
 {
     unsigned short dy;

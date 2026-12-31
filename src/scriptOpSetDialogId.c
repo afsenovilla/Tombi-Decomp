@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: stores the dialogue number to use (D_8009BCAA). */
 void scriptOpSetDialogId(void)
 {
     ScriptContext* q = SCRIPT_CTX;

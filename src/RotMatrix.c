@@ -2,6 +2,7 @@
 // MATCHING 8006424c 100
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: builds a rotation matrix from three angles. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotMatrix\n.type RotMatrix,@function\nRotMatrix:\n"
 "	lh	$15,0($4)\n"

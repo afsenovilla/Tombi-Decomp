@@ -9,6 +9,7 @@ extern unsigned short COLLISION_HIT_FLAGS;
 extern unsigned char *COLLISION_COLUMN_TABLE;
 #define D COLLISION_SEG_PTR
 
+/* Moves an object out of the walls of its collision plane and stores the flags of the wall it hit. */
 int pushOutOfWallSegments(TObj *o, int x_, int y_, int fl_)
 {
     int x = x_;

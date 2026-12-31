@@ -6,6 +6,7 @@ extern void optionsMenuDrawCursor(void);
 extern void optionsMenuDrawText(int a, int b);
 extern void optionsDrawFrame(void);
 
+/* Draws the options screen. */
 void optionsMenuDraw(void)
 {
     D_1F8001CF = 1;

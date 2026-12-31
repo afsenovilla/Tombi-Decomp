@@ -1,6 +1,6 @@
 // FUNC 8005fed8 60 MAIN0
 // MATCHING 8005fed8 60
-// Portado de psx_tomba (psyq/libgpu/sys.c, SetTexWindow); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, SetTexWindow); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

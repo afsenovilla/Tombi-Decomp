@@ -31,6 +31,8 @@ extern char *WFM3_DATA;
 #define SP398 (*(char * volatile *)&WFM3_DATA)
 extern E2d *ObjAlloc(void);
 
+/* Creates a message box at a position, in a free message slot. Returns the object, or 0 when there is
+ * none. */
 E2d *func_8002E480(int k, int dx, short *pos, short anim_, unsigned short w)
 {
     int i;
@@ -128,6 +130,8 @@ extern char *WFM3_DATA;
 #define SP398 (*(char * volatile *)&WFM3_DATA)
 extern E2d *ObjAlloc(void);
 
+/* Creates a message box at a position, in a free message slot. Returns the object, or 0 when there is
+ * none. */
 E2d *openMessageBox(int k, int dx, short *pos, short anim, unsigned short w)
 {
     int i;

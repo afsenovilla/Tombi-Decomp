@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned char D_8009D064[];
 
+/* Pushes the player out of a character and marks it when the player wants to talk to it. */
 void overheadResolveNpcContact(TObj *a, TObj *b)
 {
     short dx, s, dy, t, w, h;

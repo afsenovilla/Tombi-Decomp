@@ -10,6 +10,8 @@ extern void FUN_8001fe6c(TObj *);
 extern void FUN_800187e4(TObj *);
 extern void *A00_KOMA_PIG_SPAWNER_ANIMS[];
 extern int DAT_1f8002d4[];
+
+/* Handler of the object of area 0 that throws out Koma pigs. */
 void FUN_8011a63c(TObj *o)
 {
     switch (o->b04) {
@@ -44,6 +46,8 @@ extern void FUN_8001fe6c(TObj *);
 extern void FUN_800187e4(TObj *);
 extern void *A00_KOMA_PIG_SPAWNER_ANIMS[];
 extern int DAT_1f8002d4[];
+
+/* Handler of the object of area 0 that throws out Koma pigs. */
 void updateA00KomaPigSpawner(TObj *o)
 {
     switch (o->b04) {

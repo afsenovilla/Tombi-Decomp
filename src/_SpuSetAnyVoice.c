@@ -1,6 +1,6 @@
 // FUNC 80076020 520 MAIN0
 // MATCHING 80076020 520
-// Portado de psx_tomba (psyq/libspu/s_sav.c, _SpuSetAnyVoice); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_sav.c, _SpuSetAnyVoice); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -82,6 +82,7 @@ extern volatile u16 _spu_RQ[10];
 extern union SpuUnion* _spu_RXX;
 extern s32 _spu_env;
 
+/* Psy-Q libspu: turns a feature (noise, reverb and so on) on or off for a set of voices. */
 u_long _SpuSetAnyVoice(long on_off, u_long voice_bit, int lo_reg, int hi_reg) {
     u_long ret;
 

@@ -17,6 +17,7 @@ extern void playSFXAndSetNote(int a, int b);
 extern void updateSound(void);
 extern void optionsMenuDraw(int);
 
+/* Step of the options screen: sound, stereo, vibration, buttons and screen position. Returns 1 on leaving. */
 int optionsMenuStep(void)
 {
     unsigned short b;

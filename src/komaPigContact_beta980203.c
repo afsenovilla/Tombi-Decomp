@@ -10,6 +10,7 @@ extern short objectBoxOverlapSideFacing(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 extern unsigned char DEBUG_INVINCIBLE;
 
+/* Contact of the player with a Koma pig in area 0: the player jumps on it and bites it, or is hurt. */
 void komaPigContact(unsigned char *a, unsigned char *b)
 {
     short r = objectBoxOverlapSideFacing(a, b);

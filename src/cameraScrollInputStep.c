@@ -10,6 +10,7 @@ extern unsigned short PAD_PRESSED;
 extern void cameraScrollToPlayerYB(char *, int);
 extern void cameraScrollToPlayerYA(char *, int);
 
+/* Brings an angle back to zero step by step. */
 static __inline__ void decay(void)
 {
     short v = VIEW_CAMERA_ROT_Y;
@@ -25,6 +26,7 @@ static __inline__ void decay(void)
     }
 }
 
+/* Looks up or down while the button is held and lets the view return when it is released. */
 void cameraScrollInputStep(char *o, int a)
 {
     volatile unsigned short *k;
@@ -58,6 +60,7 @@ extern unsigned short PAD_PRESSED;
 extern void cameraScrollToPlayerYB(char *, int);
 extern void cameraScrollToPlayerYA(char *, int);
 
+/* Brings an angle back to zero step by step. */
 static __inline__ void decay(void)
 {
     short v = VIEW_CAMERA_ROT_Y;
@@ -73,6 +76,7 @@ static __inline__ void decay(void)
     }
 }
 
+/* Looks up or down while the button is held and lets the view return when it is released. */
 void cameraScrollInputStep(char *o, int a)
 {
     volatile unsigned short *k;
@@ -105,6 +109,7 @@ extern unsigned short PAD_PRESSED;
 extern void cameraScrollToPlayerYB(char *, int);
 extern void cameraScrollToPlayerYA(char *, int);
 
+/* Brings an angle back to zero step by step. */
 static __inline__ void decay(void)
 {
     short v = VIEW_CAMERA_ROT_Y;
@@ -120,6 +125,7 @@ static __inline__ void decay(void)
     }
 }
 
+/* Looks up or down while the button is held and lets the view return when it is released. */
 void cameraScrollInputStep(char *o, int a)
 {
     volatile unsigned short *k;

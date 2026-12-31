@@ -1,6 +1,6 @@
 // FUNC 80060508 88 MAIN0
 // MATCHING 80060508 88
-// Portado de psx_tomba (psyq/libgpu/sys.c, get_mode); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, get_mode); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -430,6 +430,7 @@ void SetDrawEnv(DR_ENV* dr_env, DRAWENV* env);
 
 int SetDrawEnv2(DR_ENV* dr_env, DRAWENV* env);
 
+/* Psy-Q libgpu: builds the drawing mode command. */
 u_long get_mode(int dfe, int dtd, u_short tpage)
 {
     if (GPU_INFO.version == 1 || GPU_INFO.version == 2) {

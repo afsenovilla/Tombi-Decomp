@@ -5,6 +5,8 @@
 #include "raw7.h"
 extern void *PLAYER_ANIM;
 extern char D_80010F90[], D_80010F98[], D_80010FA0[], D_80011080[], D_80011088[], D_80011090[], D_800114F4[];
+
+/* Chooses the player's throwing animation by weapon step and direction, second set. */
 void func_8003229C(char *o)
 {
     switch (U8(o, 5)) {
@@ -31,6 +33,8 @@ void func_8003229C(char *o)
 #include "raw7.h"
 extern void *PLAYER_ANIM;
 extern char a0[], a1[], a2[], b0[], b1[], b2[];
+
+/* Chooses the player's throwing animation by weapon step and direction, second set. */
 void weaponSetPlayerAnimB(char *o)
 {
     int s = U8(o, 5);

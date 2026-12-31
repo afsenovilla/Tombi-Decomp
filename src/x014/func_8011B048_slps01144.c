@@ -21,12 +21,14 @@ extern unsigned char D_8009E4EA;
     o->box2 = *p; \
     o->box3 = p[1]; }
 
+/* Checks if the player is near enough. */
 static __inline__ int inrange(TObj *o)
 {
     if ((unsigned short)(o->h->p.whole - (*(unsigned short*)((char*)&SPAD.i174 + 2)) + 0x10) >= 0x161) return 0;
     return (unsigned short)(SPAD.s186 - o->y.p.whole + 0x10) < 0x101;
 }
 
+/* The Evil Pig disappears and appears again at another point of the screen. */
 void func_8011B048_slps01144(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

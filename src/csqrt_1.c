@@ -1,12 +1,13 @@
 // FUNC 8006364c 340 MAIN0
 // MATCHING 8006364c 340
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libgte/cor_05.c, csqrt_1); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libgte/cor_05.c, csqrt_1); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
 long Lzc(long a);
 
+/* Psy-Q libgte: helper of csqrt. */
 long csqrt_1(long a)
 {
     long x[8];

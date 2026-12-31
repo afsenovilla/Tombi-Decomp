@@ -3,6 +3,8 @@
 #include "raw7.h"
 extern unsigned short GAME;
 extern void f1(), f2(), f3();
+
+/* Handler of a scenery model that does not move. */
 void updateStaticDecorModel(char *o)
 {
     unsigned char s = U8(o, 4);

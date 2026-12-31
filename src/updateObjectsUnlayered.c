@@ -4,6 +4,7 @@ extern int UPDATE_OBJECT_INDEX;
 extern unsigned char DAT_800a6268[];
 extern void (*PTR_8007bf34[])(unsigned char *);
 
+/* Updates the 10 unlayered objects (section controllers). */
 void updateObjectsUnlayered(void)
 {
     unsigned char *p = DAT_800a6268;

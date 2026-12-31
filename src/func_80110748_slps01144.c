@@ -5,6 +5,7 @@
 extern unsigned short D_8009F200;
 
 
+/* Moves the player down faster while the down button is held, and slower otherwise. */
 void func_80110748_slps01144(TObj *o)
 {
     unsigned short *pad = &D_8009F200;

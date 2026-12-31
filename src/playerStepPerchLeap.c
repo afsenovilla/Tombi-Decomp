@@ -18,6 +18,7 @@ extern void ObjSetAnimFromTable(TObj *);
 
 #define U8F(o, n) (*(unsigned char *)((char *)(o) + (n)))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -30,6 +31,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Step 11 of the player: gets ready on a perch and leaps with a spin. */
 void playerStepPerchLeap(TObj *o)
 {
     unsigned char b;
@@ -209,6 +211,7 @@ extern void ObjSetAnimFromTable(TObj *);
 
 #define U8F(o, n) (*(unsigned char *)((char *)(o) + (n)))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -221,6 +224,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Step 11 of the player: gets ready on a perch and leaps with a spin. */
 void playerStepPerchLeap(TObj *o)
 {
     unsigned char b;
@@ -398,6 +402,7 @@ extern void ObjSetAnimFromTable(TObj *);
 
 #define U8F(o, n) (*(unsigned char *)((char *)(o) + (n)))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -410,6 +415,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Step 11 of the player: gets ready on a perch and leaps with a spin. */
 void playerStepPerchLeap(TObj *o)
 {
     unsigned char b;

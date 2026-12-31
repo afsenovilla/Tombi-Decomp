@@ -2,6 +2,7 @@
 // MATCHING 800fda2c 32
 #include "TOBJ.H"
 
+/* Empty scene step: goes back to choosing the next one (third copy). */
 void resetStepAtState0_800FDA2C(TObj *o)
 {
     if (o->state == 0) {

@@ -9,8 +9,8 @@ typedef struct {
 typedef struct {
     short type, w2, w4, w6, x, y, sub, bc;
 } SpawnB;
-extern TObj *func_800183B8();
-extern TObj *func_80018448();
+extern TObj *func_800183B8(); /* allocObjectLayer2 */
+extern TObj *func_80018448(); /* ObjAlloc */
 extern unsigned char D_8009CDD2;
 extern unsigned char D_8009CDD5;
 extern unsigned char D_8009CDD6;
@@ -34,6 +34,7 @@ extern SpawnB NPC_SET_07_EXTRA_RECORDS[];
 #define PI_TWO 
 #define PI_LP asm("s4")
 #define PI_I1 asm("s1")
+/* Creates the characters and the scenery of Baccus Village, by the state of the story. */
 void spawnNpcSet07(TObj *parent0)
 {
     register TObj *parent PI_PARENT = parent0;

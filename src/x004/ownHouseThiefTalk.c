@@ -9,6 +9,7 @@ extern int showMessageBoxDirect(int, int, void *);
 extern void AnimLoadDuration(TObj *o);
 extern int AnimAdvance(TObj *o);
 
+/* Conversation with a character who jokes about a thief who robs his own house. */
 void ownHouseThiefTalk(TObj *o)
 {
     TObj *e;

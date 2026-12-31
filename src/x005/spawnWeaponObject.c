@@ -3,6 +3,8 @@
 extern unsigned char GAME_EQUIPPED_WEAPON[];
 extern short DAT_8007a038[];
 extern unsigned char *allocObjectLayer1(void);
+
+/* Creates the player's weapon, if there are not too many in play already. */
 void spawnWeaponObject(signed char *o, unsigned char p)
 {
     unsigned char *q;

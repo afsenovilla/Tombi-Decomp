@@ -6,6 +6,7 @@ extern short LIST_COUNTER;
 extern unsigned short CAT2_OBJECT_COUNT_SAVED;
 extern TObj **CAT2_OBJECT_LIST_SAVED;
 
+/* Item condition: the player is near an object of type 0xA. */
 int subScreenCondNearType0A(void)
 {
     TObj **list = CAT2_OBJECT_LIST_SAVED;

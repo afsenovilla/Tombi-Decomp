@@ -6,6 +6,7 @@ extern unsigned short *COLLISION_SEG_PTR;
 // Collision segment slope test (PAL testCollisionSegmentSlopeB shape): the x position mod 8 against the packed
 // span of the segment, the y offset scaled by the slope height over the segment width.
 
+/* Tests a falling slope segment. Returns how far the point is inside it. */
 int func_8001C420_pcpx96084(short u, int a)
 {
     unsigned short x, w, m;

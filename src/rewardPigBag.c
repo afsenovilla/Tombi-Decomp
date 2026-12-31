@@ -41,6 +41,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: an evil pig bag, with the event of its colour. */
 void func_8003E42C(GameObject* arg0)
 {
     int temp;
@@ -147,6 +148,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: an evil pig bag, with the event of its colour. */
 void rewardPigBag(GameObject* arg0)
 {
     int temp;

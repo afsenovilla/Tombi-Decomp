@@ -8,7 +8,7 @@ typedef struct { unsigned char b0, b1; char p2[0xa - 2]; unsigned char b0a, b0b;
 extern char D_80077D3C[];
 extern B KOMA_PIG_ANIM_BOXES[];
 extern A *KOMA_PIG_ANIMS[];
-extern void FUN_8001f8e4(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
 extern void applyFrameVelocityY(TObj *);
 extern int AnimAdvanceWithBox(TObj *);
 extern int komaPigCheckLanded(TObj *);
@@ -23,12 +23,14 @@ extern int komaPigCheckWall(TObj *);
     o->box3 = p[1]; } \
     o->animTimer = ((A *)o->anim)->w6 & 0x3fff;
 
+/* Moves the object that falls and checks the ground. */
 static __inline__ void fall(TObj *q)
 {
     q->y.p.whole += 2;
     komaPigCheckLanded(q);
 }
 
+/* Checks if the player is near enough to the object. */
 static __inline__ short near(TObj *o)
 {
     if (o->animFrame) {
@@ -39,6 +41,7 @@ static __inline__ short near(TObj *o)
     return 0;
 }
 
+/* The Koma pig stands and looks at the player for a while. */
 void komaPigRest(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

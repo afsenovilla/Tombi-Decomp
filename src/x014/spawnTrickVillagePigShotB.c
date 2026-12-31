@@ -4,6 +4,7 @@
 
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the small shot of the Evil Pig of Trick Village, in the given direction. */
 int spawnTrickVillagePigShotB(TObj *o, unsigned char k)
 {
     TObj *n = allocObjectLayer2();

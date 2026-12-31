@@ -8,6 +8,8 @@ extern void *NPC_CHARLES_ANIMS, *D_8013AC44, *D_8013AC2C;
 extern Fix16 *PLAYER_D[];
 void AnimLoadDuration(TObj *o);
 int AnimAdvance(TObj *o);
+
+/* Step of Charles: holds the player when they come near and hops to his place. */
 void npcCharlesHopToSpot(TObj *o)
 {
     switch (o->state) {

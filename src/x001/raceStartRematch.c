@@ -12,6 +12,7 @@ extern void AnimLoadDuration(TObj *);
 extern TObj *showMessageBox(int, int, int, int);
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 
+/* Race event: countdown before another race. */
 void raceStartRematch(TObj *o)
 {
     TObj *e = *(TObj **)&o->category;

@@ -20,6 +20,7 @@ extern void SfxPlay2(int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Conversation with the guard who wants to be an actor and practises faces, and tells where the mayor is. */
 void aspiringActorGuardTalk(TObj *o)
 {
     TObj *p = SCRIPT_OBJECTS;

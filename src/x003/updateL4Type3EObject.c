@@ -2,8 +2,9 @@
 // MATCHING 800ee2a4 304
 #include "TOBJ.H"
 extern void cullObjectToDrawListMargin(TObj *, int);
-extern void FUN_80018838(void);
+extern void FUN_80018838(void); /* ObjFreeDup */
 
+/* Handler of a tall invisible wall. */
 void updateL4Type3EObject(TObj *o)
 {
     switch (o->b04) {

@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 typedef struct { short s0, s2; } S2;
 
+/* Starts the scene of event 0xAA when the player stands at a certain place. */
 void checkWindDiesEventTrigger(TObj *o)
 {
     if ((*(unsigned char*)((char*)&PLAYER.obj.da0 + 2)) != 1) return;

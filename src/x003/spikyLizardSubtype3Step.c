@@ -18,6 +18,7 @@ extern void applyFrameVelocityX(TObj *);
 extern short func_8004065C(TObj *, short, short, short);
 extern short isObjectPastReferenceX(TObj *);
 
+/* Start of the fourth kind of spiky lizard: rolls towards one side with its sound. */
 void func_8012724C(TObj *o)
 {
     unsigned char *b;
@@ -72,6 +73,7 @@ extern void applyFrameVelocityX(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
 extern short isObjectPastReferenceX(TObj *);
 
+/* Start of the fourth kind of spiky lizard: rolls towards one side with its sound. */
 void spikyLizardSubtype3Step(TObj *o)
 {
     unsigned char *b;

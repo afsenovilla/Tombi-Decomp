@@ -2,10 +2,11 @@
 // MATCHING 801171a4 168
 #include "TOBJ.H"
 extern void initBacoTownNpc(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void stepBacoTownNpcTalk(TObj *);   /* 0x80116E78, the jal of case 1 */
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a character of Baccus Village. */
 void updateBacoTownNpc(TObj *o)
 {
     switch (o->b04) {

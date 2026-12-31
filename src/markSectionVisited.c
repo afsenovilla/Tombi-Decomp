@@ -3,6 +3,7 @@
 extern unsigned short GAME[];
 extern unsigned char *TAB[];
 
+/* Marks the current section as visited in the save data. */
 void markSectionVisited(void)
 {
     unsigned char *p = TAB[GAME[0]] + GAME[1] * 2;

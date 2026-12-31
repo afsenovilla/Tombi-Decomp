@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Runs the section controller of the current section: an overlay's one or the area's. */
 void dispatchSectionInit(void)
 {
     switch (GAME.selectedSection) {

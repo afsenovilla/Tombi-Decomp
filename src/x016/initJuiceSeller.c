@@ -14,6 +14,7 @@ extern T80118974 JUICE_SELLER_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the juice seller. */
 void initJuiceSeller(TObj *o)
 {
     o->box0 = JUICE_SELLER_DEFS[o->subtype].b0;

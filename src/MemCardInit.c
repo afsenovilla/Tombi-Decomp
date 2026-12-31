@@ -15,6 +15,7 @@ extern void InitCARD(long);
 extern long StartCARD(void);
 extern void _bu_init(void);
 
+/* Opens and enables the software and hardware memory card events, and starts the card driver. */
 void MemCardInit(void)
 {
     EnterCriticalSection();
@@ -49,6 +50,7 @@ extern void InitCARD(long);
 extern long StartCARD(void);
 extern void _bu_init(void);
 
+/* Opens and enables the software and hardware memory card events, and starts the card driver. */
 void func_80018658(void)
 {
     EnterCriticalSection();
@@ -84,6 +86,7 @@ extern void InitCARD(long);
 extern long StartCARD(void);
 extern void _bu_init(void);
 
+/* Opens and enables the software and hardware memory card events, and starts the card driver. */
 void func_80018658(void)
 {
     EnterCriticalSection();
@@ -118,6 +121,7 @@ extern void InitCARD(long);
 extern long StartCARD(void);
 extern void _bu_init(void);
 
+/* Opens and enables the software and hardware memory card events, and starts the card driver. */
 void MemCardInit(void)
 {
     EnterCriticalSection();

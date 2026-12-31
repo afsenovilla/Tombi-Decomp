@@ -21,6 +21,8 @@ extern void FUN_8001e4f0(int);
 extern void FUN_8001f96c(int a, int b, int c, int d);
 
 extern void func_80026800(int, int);
+
+/* Start of a player step with a bite effect. No caller found. */
 void playerStepEntryImpactSfx9(char *o)
 {
     *(short *)(o + 0x20) = 0;
@@ -35,6 +37,7 @@ extern void FUN_8001e4f0(int);
 extern void PlayerSetAnimIfChanged(void *o, int a);
 extern void spawnImpactEffect(int a, int b, int c, int d);
 
+/* Start of a player step with a bite effect. No caller found. */
 void playerStepEntryImpactSfx9(char *o)
 {
     *(short *)(o + 0x20) = 0;

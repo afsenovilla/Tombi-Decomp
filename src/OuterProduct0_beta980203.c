@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/OuterProduct0_slps01144.c (OuterProduct0) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: cross product of two vectors, without the 12-bit shift. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl OuterProduct0\n.type OuterProduct0,@function\nOuterProduct0:\n"
 "	cfc2	$13,$0\n"

@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (psyq/libapi, func_8005B4CC.c); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libapi, func_8005B4CC.c); MIT licence of the original project.
 typedef int s32;
 typedef unsigned int u32;
 extern int strcmp(const char *, const char *);
@@ -22,6 +22,8 @@ extern char D_8009B110[];
 #define DEV_TABLE (*(DevEntry**)0x150)
 #define DEV_SIZE (*(u32*)0x154)
 
+/* Psy-Q libapi: temporary replacement installed by psyq_8005ba74: fixes the handle, restores the device's
+ * function and calls it. */
 s32 psyq_8005bc10(s32* fd, void* a1, void* a2)
 {
     DevEntry* dev;

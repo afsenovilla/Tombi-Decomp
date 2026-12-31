@@ -5,6 +5,8 @@
 // VERSION PCPX_96084 tomba 800876CC 56
 #if defined(VERSION_SLPS_01144)
 extern volatile short *_rootCounter0;
+
+/* Psy-Q libapi: sets a root counter to 0. */
 int func_800586CC(int a)
 {
     int i = (unsigned short)a;
@@ -16,6 +18,8 @@ int func_800586CC(int a)
 #elif defined(VERSION_SLPM_80165)
 // Demo version of PAL main0 8006F0E0 (ResetRCnt.c): JP C of src/ResetRCnt.c (ResetRCnt) (1.000 masked) [-O2 -G0] (tools/demo_sweep.py)
 extern volatile short *_rootCounter0;
+
+/* Psy-Q libapi: sets a root counter to 0. */
 int func_800586CC(int a)
 {
     int i = (unsigned short)a;
@@ -27,6 +31,8 @@ int func_800586CC(int a)
 #elif defined(VERSION_PCPX_96084)
 // PrePre 8 version of PAL main0 8006F0E0 (ResetRCnt.c): JP C of src/ResetRCnt.c (ResetRCnt) (1.000 masked) [-O2 -G0] (tools/demo_sweep.py)
 extern volatile short *_rootCounter0;
+
+/* Psy-Q libapi: sets a root counter to 0. */
 int func_800586CC(int a)
 {
     int i = (unsigned short)a;
@@ -37,6 +43,8 @@ int func_800586CC(int a)
 }
 #else
 extern short *_rootCounter0;
+
+/* Psy-Q libapi: sets a root counter to 0. */
 int ResetRCnt(int a)
 {
     int i = (unsigned short)a;

@@ -23,6 +23,7 @@ typedef struct {
 
 extern short D_800A160C[];
 
+/* Bends the segments of a plank or branch around the one that carries the weight. */
 void func_8003F1A4_pcpx96084(TObj *o)
 {
     Seg *s;

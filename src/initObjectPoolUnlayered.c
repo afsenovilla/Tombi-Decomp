@@ -9,6 +9,7 @@ extern unsigned char **FREE_OBJECTS_UNLAYERED;
 extern short FREE_OBJECT_COUNT_UNLAYERED;
 extern void *memset(void *, int, int);
 
+/* Clears the 10 unlayered objects and puts them on their free list. */
 void initObjectPoolUnlayered(void)
 {
     int i;

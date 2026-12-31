@@ -47,9 +47,13 @@ extern void computeCameraMatrix(CameraScroll *);
 #define FLAG (*(unsigned short *)0x1F8001C8)
 #define SFLAG (*(short *)0x1F8001C8)
 
+/* Returns the larger of two values. */
 static __inline__ int smax(int a, short b) { short r = a; asm("" : "=r"(r) : "0"(r)); if (a < b) r = b; return r; }
+
+/* Returns the smaller of two values. */
 static __inline__ int smin(int a, short b) { register short r asm("$4") = a; if ((short)a > b) r = b; return r; }
 
+/* Creates the camera for the current section: limits, starting position and matrix. */
 void func_800224F4(void)
 {
     CameraScroll *c;
@@ -169,9 +173,13 @@ extern void computeCameraMatrix(CameraScroll *);
 #define FLAG (*(unsigned short *)0x1F8001C8)
 #define SFLAG (*(short *)0x1F8001C8)
 
+/* Returns the larger of two values. */
 static __inline__ int smax(int a, short b) { short r = a; asm("" : "=r"(r) : "0"(r)); if (a < b) r = b; return r; }
+
+/* Returns the smaller of two values. */
 static __inline__ int smin(int a, short b) { register short r asm("$4") = a; if ((short)a > b) r = b; return r; }
 
+/* Creates the camera for the current section: limits, starting position and matrix. */
 void initSectionCamera(void)
 {
     CameraScroll *c;

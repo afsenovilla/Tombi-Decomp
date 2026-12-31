@@ -20,6 +20,7 @@ typedef struct {
 extern short LIST_COUNTER;
 extern unsigned short *SWINGING_ROPE_HEIGHT_PROFILES[];
 
+/* Checks if the player can grab the swinging rope at their height. */
 void swingingRopeGrabProbe(P *o, TObj *e)
 {
     int t;
@@ -75,6 +76,7 @@ typedef struct {
 extern short LIST_COUNTER;
 extern unsigned short *SWINGING_ROPE_HEIGHT_PROFILES[];
 
+/* Checks if the player can grab the swinging rope at their height. */
 void swingingRopeGrabProbe(P *o, TObj *e)
 {
     int t;

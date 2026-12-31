@@ -1,10 +1,11 @@
 // FUNC 8006e090 184 MAIN0
 // MATCHING 8006e090 184
-// Portado de psx_tomba (psyq/libsnd/midibend.c, _SsSetPitchBend); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/midibend.c, _SsSetPitchBend); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: handles a pitch bend of a sequence. */
 void _SsSetPitchBend(s16 arg0, s16 arg1) {
     struct SeqStruct* score = &_ss_score[arg0][arg1];
     u8 channel = score->channel;

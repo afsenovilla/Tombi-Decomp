@@ -15,6 +15,7 @@ extern void mermaidDivingLesson(TObj *);
 extern void AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the mermaid. */
 void func_80127CAC_slps01144(TObj *o)
 {
     switch (o->b04) {

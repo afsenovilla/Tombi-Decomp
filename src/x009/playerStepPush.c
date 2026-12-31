@@ -5,14 +5,15 @@
 extern unsigned short TICK_COUNT;
 extern volatile unsigned short PAD_PRESSED[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001e560(int, int);
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerSetAngleFromSlope(TObj *);
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
 extern void playerStickToGround(TObj *);
 
+/* Player step: pushes something while the direction is held. */
 void playerStepPush(TObj *o)
 {
     short s;

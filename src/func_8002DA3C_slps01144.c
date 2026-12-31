@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SLPS_01144)
-// Portado de psx_tomba (main/game/effect2.c, updateMessageBox); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/effect2.c, updateMessageBox); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -62,6 +62,8 @@ typedef struct MessageBox {
     /* 0xD0 */ u16 cursorY;
     /* 0xD2 */ s16 closeTimer;
 } MessageBox;
+
+/* Ends the player's talking pose and restores the animation of the player object in use. */
 void func_8002DA3C(MessageBox *o)
 {
     MATRIX *m = &SPAD->objectMatrix;

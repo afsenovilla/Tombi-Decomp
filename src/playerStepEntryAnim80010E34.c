@@ -9,6 +9,8 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_LANE_JUMP_ANIM[];
 extern void FUN_8001e5f4(int, int);
 extern void FUN_8001fe94(char *, int);
+
+/* Start of a player step with the animation of jumping to another path. No caller found. */
 void playerStepEntryAnim80010E34(char *o)
 {
     int t;
@@ -28,6 +30,8 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_LANE_JUMP_ANIM[];
 extern void FUN_8001e5f4(int, int);
 extern void FUN_8001fe94(char *, int);
+
+/* Start of a player step with the animation of jumping to another path. No caller found. */
 void playerStepEntryAnim80010E34(char *o)
 {
     int t;

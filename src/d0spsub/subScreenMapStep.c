@@ -82,6 +82,7 @@ extern void playSFX(int id);
 extern void playSFXAndSetNote(int a, int b);
 extern void SfxPlay2(int a, int b);
 
+/* Step of the map page: places the marker and moves it along the paths. */
 int subScreenMapStep(Menu *m)
 {
     Sprite *s = SUBSCREEN_MAP_OBJECTS;

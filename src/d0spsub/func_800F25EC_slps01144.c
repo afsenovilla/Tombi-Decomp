@@ -13,6 +13,7 @@ typedef struct { short x, y, w; unsigned short attr; int img, pC, str; void *p14
 extern Text D_80111408;
 extern void func_800ED0DC(int pri);
 
+/* Draws the name of the chosen room on the map. */
 void func_800F25EC(Menu *m, int i, int j)
 {
     if (i == 5) D_80111408.x = 0x96;

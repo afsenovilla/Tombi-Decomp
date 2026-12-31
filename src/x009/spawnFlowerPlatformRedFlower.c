@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern void spawnRedFlowerOnPlatform(TObj *, int);
 
+/* Creates the red flower that stands on a flower platform, by its kind. */
 void spawnFlowerPlatformRedFlower(TObj *o)
 {
     switch (o->subtype) {

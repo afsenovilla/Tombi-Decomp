@@ -7,6 +7,7 @@
 extern void *printInfoMessage(int, int);
 extern void forestDwarfAssignSlot(TObj *);
 
+/* Counts a caught dwarf, shows how many there are and notes which one it was. */
 void forestDwarfCountCatch(TObj *o)
 {
     if (o->b0c != 0) {

@@ -8,6 +8,7 @@ extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern void FUN_80127214(TObj *);
 extern int enemyProbeGround(TObj *);
 
+/* Sets the collision box of the object for its animation. */
 static __inline__ void SetBox(TObj *o)
 {
     unsigned char *p;
@@ -19,6 +20,7 @@ static __inline__ void SetBox(TObj *o)
     o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
 }
 
+/* Start of Koma pig variant 5: jumps into view and falls to the ground. */
 void komaPigSubtype05Step(TObj *o)
 {
     unsigned char *p;

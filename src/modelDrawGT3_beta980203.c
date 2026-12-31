@@ -39,6 +39,7 @@ extern unsigned long *CURRENT_OT;
 #define gte_avsz3() __asm__ volatile ("nop;nop;.word 0x4b58002d")
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Model group renderer: textured triangles with a colour per corner. */
 char *modelDrawGT3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;

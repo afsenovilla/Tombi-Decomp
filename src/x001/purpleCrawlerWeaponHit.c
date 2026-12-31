@@ -4,8 +4,9 @@
 #include "TOBJ.H"
 extern TObj PLAYER;
 extern short boxesOverlapSigned(TObj *, TObj *);
-extern int func_80042D5C(TObj *, TObj *);
+extern int func_80042D5C(TObj *, TObj *); /* resolveHitResultF */
 
+/* Handles a weapon hitting the purple crawler, which lets go of the player. */
 void purpleCrawlerWeaponHit(TObj *p, TObj *o)
 {
     if (boxesOverlapSigned(p, o) == -1)

@@ -5,6 +5,7 @@
 typedef struct { unsigned short a, b, c, d; } Q;
 extern Q D_800AE9A4[];
 
+/* Sets the collision box and the duration by the current animation frame. */
 void func_8007078C_pcpx96084(char *o)
 {
     unsigned short *p = &D_800AE9A4[*(unsigned short *)(*(char **)(o + 36) + 2)].a;

@@ -8,6 +8,7 @@ extern void phoenixSpiritHintTalkB(TObj *);
 extern void soakedPhoenixGuideSection1Scene(TObj *);
 extern void flameBlockedNpcTalk(TObj *);
 
+/* Runs the conversation of the Phoenix guide's event, by the section. */
 void stepSoakedPhoenixGuideTalk(TObj *o)
 {
     if (GAME.selectedSection == 0) {

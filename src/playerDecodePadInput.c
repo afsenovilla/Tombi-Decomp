@@ -35,6 +35,8 @@ extern unsigned short JOYPAD_RELEASED;
     }                                                           \
     r; })
 
+/* Turns the pad and the analogue sticks into the direction bits, and works out which buttons were just
+ * pressed or released. */
 void playerDecodePadInput(void)
 {
     unsigned short m;

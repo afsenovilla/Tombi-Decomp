@@ -11,6 +11,7 @@ extern FX VIEW_CAMERA_Y_FIX;
 extern int CAMERA_TARGET_Y_FIX;
 #define VF (*(volatile int *)&VIEW_CAMERA_Y_FIX.i)
 
+/* Body of the function, kept as an inline function so that the compiled code matches. */
 static __inline__ void inl(O *o)
 {
     int d = CAMERA_TARGET_Y_FIX - VF;
@@ -55,6 +56,7 @@ static __inline__ void inl(O *o)
     }
 }
 
+/* Like cameraFollowTargetY with a smaller dead zone and a slower ramp. */
 void FUN_8002809c(O *o)
 {
     inl(o);
@@ -68,6 +70,7 @@ extern FX VIEW_CAMERA_Y_FIX;
 extern int CAMERA_TARGET_Y_FIX;
 #define VF (*(volatile int *)&VIEW_CAMERA_Y_FIX.i)
 
+/* Body of the function, kept as an inline function so that the compiled code matches. */
 static __inline__ void inl(O *o)
 {
     int d = CAMERA_TARGET_Y_FIX - VF;
@@ -115,6 +118,7 @@ static __inline__ void inl(O *o)
     }
 }
 
+/* Like cameraFollowTargetY with a smaller dead zone and a slower ramp. */
 void cameraFollowTargetYB(O *o)
 {
     inl(o);

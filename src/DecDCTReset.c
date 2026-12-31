@@ -1,6 +1,6 @@
 // FUNC 8005d590 56 MAIN0
 // MATCHING 8005d590 56
-// Portado de psx_tomba (psyq/libpress/libpress.c, DecDCTReset); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, DecDCTReset); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -38,6 +38,7 @@ void MDEC_out(u_long* buf, int size);
 int DecDCTinCallback(void (*cb)());
 int MDEC_out_sync(void);
 
+/* Psy-Q libpress: resets the movie decoder. */
 void DecDCTReset(int mode) {
     if (mode == 0)
         ResetCallback();

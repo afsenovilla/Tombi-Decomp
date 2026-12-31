@@ -19,6 +19,7 @@ extern void playerSetAnim(TObj *, short, short);
 extern void FUN_80049ca4(TObj *, int);
 extern void FUN_8001fec0(TObj *);
 
+/* Something flies in, carries the player and leaves them on the ground. */
 void a13CarryPlayerStep(TObj *o)
 {
     PL *p;
@@ -110,6 +111,7 @@ extern void playerSetAnim(TObj *, short, short);
 extern void FUN_80049ca4(TObj *, int);
 extern void FUN_8001fec0(TObj *);
 
+/* Something flies in, carries the player and leaves them on the ground. */
 void a13CarryPlayerStep(TObj *o)
 {
     PL *p;

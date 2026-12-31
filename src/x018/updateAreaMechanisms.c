@@ -6,6 +6,7 @@ extern void ObjCullRegister(TObj *o);
 extern void ObjFreeDup(TObj *o);
 extern void stepAreaSwitch(TObj *o);
 
+/* Handler of the switches, doors and moving parts of the area. */
 void updateAreaMechanisms(TObj *o)
 {
     switch (o->b04) {

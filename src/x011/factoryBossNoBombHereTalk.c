@@ -12,6 +12,7 @@ extern AT3 FACTORY_NPC_DEFS_ANIMS[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void AnimLoadDuration(TObj *);
 
+/* The boss of the factory tells the player not to bring the bomb there. */
 void factoryBossNoBombHereTalk(TObj *o)
 {
     B12 v;

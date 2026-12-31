@@ -1,6 +1,8 @@
 // FUNC 800446dc 228 MAIN0
 // MATCHING 800446dc 228
 #include "TOBJ.H"
+/* Tests whether two objects' boxes overlap, mirroring the second one when it faces the other way. Returns
+ * 1, or -1 for no contact. */
 int boxesOverlapFlipAware(TObj *a, TObj *b)
 {
     short w;

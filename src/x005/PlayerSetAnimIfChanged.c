@@ -3,8 +3,9 @@
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
 extern void ObjSetAnimFromTable(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 
+/* Changes the player's animation only if it is not the one already playing. */
 void PlayerSetAnimIfChanged(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;

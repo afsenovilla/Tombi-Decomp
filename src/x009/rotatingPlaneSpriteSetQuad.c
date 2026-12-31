@@ -12,6 +12,7 @@ typedef struct { short v[8]; } E;
 
 extern E ROTATING_PLANE_SPRITE_QUADS[];
 
+/* Sets the shape of the platform's sprite for its current frame. */
 void rotatingPlaneSpriteSetQuad(P *o)
 {
     o->sv[0].vx = ROTATING_PLANE_SPRITE_QUADS[*o->anim].v[0];

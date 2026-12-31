@@ -91,6 +91,7 @@ extern void drawObjectSpriteScaled(Sprite *o);
 extern int rsin(int a);
 extern void subScreenMapDrawRoutes(void);
 
+/* Draws the main page of the inventory menu: vitality, item gauges, points, lives and status notes. */
 void func_800EFD6C(void)
 {
     Menu *m = &MENU_STATE;

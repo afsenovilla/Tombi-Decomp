@@ -8,6 +8,7 @@ extern F D_801314A4;
 extern E BIG_KEY_PAINTING_PIECE_DEFS[];
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the painting and the pieces that are already in place. */
 void spawnBigKeyPaintingPieces(void)
 {
     TObj *n;

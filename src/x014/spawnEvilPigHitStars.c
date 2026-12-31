@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *ObjAlloc(void);
 
+/* Creates the stars over an Evil Pig that has been hit. */
 void spawnEvilPigHitStars(TObj *o)
 {
     TObj *n = ObjAlloc();

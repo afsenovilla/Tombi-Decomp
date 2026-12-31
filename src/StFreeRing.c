@@ -1,6 +1,6 @@
 // FUNC 800674a0 184 MAIN0
 // MATCHING 800674a0 184
-// Portado de psx_tomba (psyq/libcd/c_007.c, StFreeRing); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_007.c, StFreeRing); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -9,6 +9,7 @@ extern int StRingIdx3;
 extern StHEADER* ST_RING_ADDR;
 extern int ST_RING_SIZE;
 
+/* Psy-Q libcd streaming: frees the frame that has been used. */
 u_long StFreeRing(u_long *base)
 {
     int temp_a1;

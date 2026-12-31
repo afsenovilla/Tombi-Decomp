@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/LightColor_slps01144.c (LightColor) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: multiplies a light vector by the light colour matrix. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl LightColor\n.type LightColor,@function\nLightColor:\n"
 "	lwc2	$9,0($4)\n"

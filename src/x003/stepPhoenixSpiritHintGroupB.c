@@ -6,6 +6,7 @@ extern void phoenixSpiritHintEnterB(TObj *);
 extern int AnimAdvance(TObj *);
 extern void phoenixSpiritHintLeaveB(TObj *);
 
+/* Runs a character of the second group: walks in, stays and leaves. */
 void stepPhoenixSpiritHintGroupB(TObj *o)
 {
     switch (o->step) {

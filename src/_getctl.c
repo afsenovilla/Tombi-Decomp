@@ -1,6 +1,6 @@
 // FUNC 800610b4 20 MAIN0
 // MATCHING 800610b4 20
-// Portado de psx_tomba (psyq/libgpu/sys.c, _getctl); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _getctl); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -454,6 +454,7 @@ s32 _drs(RECT* arg0, s32* arg1);
 
 void _ctl(u32 arg0);
 
+/* Psy-Q libgpu: returns the last value written to a GPU control command. */
 s32 _getctl(s32 arg0)
 {
     return *(&GPU_CTLBUF[arg0]);

@@ -1,6 +1,6 @@
 // FUNC 8006c604 784 MAIN0
 // MATCHING 8006c604 784
-// Portado de psx_tomba (psyq/libsnd/ssopenq.c, SsSeqOpen); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ssopenq.c, SsSeqOpen); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -186,6 +186,7 @@ void _SsSetNrpnVabAttr18(
 void _SsSetNrpnVabAttr19(
     short a0, short a1, short a2, VagAtr a3, short a4, unsigned char a5);
 
+/* Psy-Q libsnd: opens SEQ sequence data. */
 short SsSeqOpen(u_long* addr, short vab_id) {
     short bit;
     short flag;

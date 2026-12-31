@@ -1,6 +1,6 @@
 // FUNC 80068548 28 MAIN0
 // MATCHING 80068548 28
-// Portado de psx_tomba (psyq/libetc/intr.c, SetIntrMask); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr.c, SetIntrMask); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -58,6 +58,7 @@ int CheckCallback();
 
 int GetIntrMask();
 
+/* Psy-Q libetc: sets the interrupt mask. */
 int SetIntrMask(int mask) {
     int prev = *intr_imask;
     *intr_imask = mask;

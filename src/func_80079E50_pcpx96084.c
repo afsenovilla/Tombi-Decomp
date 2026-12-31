@@ -18,6 +18,7 @@ extern int PLAYER_POS, DAT_800a604c, DAT_800a6050;
 
 typedef struct { int a, b, c; } V3;
 
+/* Handler of an egg, which breaks when hit and lets out what it holds. */
 void func_80079E50_pcpx96084(TObj *o)
 {
     TObj *n;

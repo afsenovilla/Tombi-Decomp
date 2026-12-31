@@ -5,6 +5,7 @@
 extern TObj PLAYER;
 extern void *D_8012E024;
 
+/* An image of the player that is thrown up and lands at a fixed place after a given time. */
 void spawnPlayerAfterimage(TObj *o)
 {
     int vy;

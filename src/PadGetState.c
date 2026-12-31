@@ -2,6 +2,9 @@
 // MATCHING 80069050 204
 typedef struct C { char p0[0x10]; struct C *self; char p1[0x1c]; char *q; char p2[3]; unsigned char a, b, c; char p3[15]; unsigned char st; } C;
 extern C *(*_padFuncPort2Info)(void);
+
+/* Psy-Q libpad: returns the connection state of a controller, mapping the internal states to the public
+ * ones. */
 int PadGetState(void)
 {
     C *c = _padFuncPort2Info();

@@ -1,6 +1,6 @@
 // FUNC 8005e6d4 20 MAIN0
 // MATCHING 8005e6d4 20
-// Portado de psx_tomba (psyq/libgpu/prim.c, SetPolyF4); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/prim.c, SetPolyF4); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

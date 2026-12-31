@@ -15,6 +15,7 @@ extern short objectBoxOverlapSideFacing(P *, TObj *);
 extern void spawnImpactEffect(int, short, short, short);
 extern void decreaseObjectTimer(P *, int);
 
+/* Contact of the player with a segment of the crawler: lands on it or gets hurt. */
 void func_80124F38(P *o, TObj *e)
 {
     short r = objectBoxOverlapSideFacing(o, e);
@@ -119,6 +120,7 @@ extern short objectBoxOverlapSideFacing(P *, TObj *);
 extern void spawnImpactEffect(int, short, short, short);
 extern void decreaseObjectTimer(P *, int);
 
+/* Contact of the player with a segment of the crawler: lands on it or gets hurt. */
 void segmentedCrawlerContact(P *o, TObj *e)
 {
     short r = objectBoxOverlapSideFacing(o, e);

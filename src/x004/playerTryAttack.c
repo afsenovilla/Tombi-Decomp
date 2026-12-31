@@ -20,6 +20,7 @@ extern TObj *GRABBED_OBJECT;
 extern void spawnPlayerPowerEffect(int);
 extern short playerTryTalkToNpc(void);
 
+/* If the attack button is pressed, talks to someone near or starts the weapon attack. */
 void playerTryAttack(S *s, short mode)
 {
     P *p;

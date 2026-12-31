@@ -7,6 +7,7 @@ extern short DRAW_FROZEN; extern volatile short D_800A7C2A;
 #include "player.h"
 extern int func_8002E42C(int, int, V6 *);
 
+/* The boss of the factory tells about the bomb like a coconut, hidden in the tallest tree of the jungle. */
 void func_801174C4_slps01144(TObj *o)
 {
     V6 v;

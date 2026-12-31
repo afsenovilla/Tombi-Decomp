@@ -20,6 +20,7 @@ extern void FUN_8001fe6c(TObj *o);
 extern void despawnObjectOffscreen(TObj *o);
 extern void spawnBreakPieces(TObj *o, int x, int y, int z);
 
+/* Falling treasure chest: lands, throws out two items and breaks. */
 void treasureChestOpenFalling(TObj *o)
 {
     void **p;

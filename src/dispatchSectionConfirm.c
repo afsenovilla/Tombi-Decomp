@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", removeItemFromInventory);
 
+/* Runs the overlay's handler for one layer 7 object kind, by section. */
 void dispatchSectionConfirm(void)
 {
     switch (GAME.selectedSection) {                     // irregular

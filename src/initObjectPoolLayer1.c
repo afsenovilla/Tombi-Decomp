@@ -12,6 +12,7 @@ extern short ONSCREEN_OBJECT_COUNT_SAVED;
 extern short ONSCREEN_OBJECT_COUNT;
 extern void *memset(void *, int, int);
 
+/* Clears the 4 layer 1 objects (weapons) and puts them on their free list. */
 void initObjectPoolLayer1(void)
 {
     int i;

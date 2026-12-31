@@ -7,6 +7,7 @@ extern short NEG_SIN_TABLE[];
 extern short COS_TABLE[];
 extern int ObjCullRegister(TObj *);
 
+/* Moves a piece of a broken block in an arc until it leaves the screen or its time ends. */
 void blockDebrisFly(TObj *o)
 {
     int n;

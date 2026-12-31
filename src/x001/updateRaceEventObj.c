@@ -11,6 +11,7 @@ void raceStartRematch(TObj *o);
 void raceResult(TObj *o);
 void PoolFree_1F800210(TObj *o);
 
+/* Controller of the race event: creates the rival and runs its scenes. */
 void updateRaceEventObj(TObj *o)
 {
     switch (o->b04) {

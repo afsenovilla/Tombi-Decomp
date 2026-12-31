@@ -2,8 +2,9 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (psyq/libpad/padmain.c, _padInitSioMode); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padmain.c, _padInitSioMode); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: sets up the serial port for the current controller port and tries to resynchronise it. */
 int _padInitSioMode(padPort* port)
 {
     register padSio* sio = padmain_sio;

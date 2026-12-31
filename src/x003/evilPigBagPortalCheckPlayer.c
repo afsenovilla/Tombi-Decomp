@@ -8,6 +8,7 @@ extern Fix16 *PLAYER_D, *PLAYER_H;
 extern unsigned short PLAYER_Y;
 extern short D_800A60A4, D_800A60A6, D_800A60A8, D_800A60AA;
 
+/* Checks if the player is at an Evil Pig bag portal and can go in. */
 int evilPigBagPortalCheckPlayer(TObj *o)
 {
     if (GVARS.playerLanded == 0) goto ret0;

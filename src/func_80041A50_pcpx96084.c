@@ -6,6 +6,7 @@
 // read once for the facing.
 extern unsigned short D_800DE760;
 
+/* Sets the side that the player faces from the pad, and notes whether Up or Down is held. */
 void func_80041A50_pcpx96084(char *o)
 {
     unsigned short v = *(unsigned short *)(o + 0x2e) & 1;

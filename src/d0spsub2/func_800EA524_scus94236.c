@@ -19,6 +19,7 @@ extern SPRT *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 extern unsigned short GetClut(int x, int y);
 
+/* Draws a list of sprites at a position. */
 void memCardDrawParts(Part *s, short x, short y)
 {
     SPRT *q = (SPRT *)0x1F800000;

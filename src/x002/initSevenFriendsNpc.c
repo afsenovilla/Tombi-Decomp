@@ -5,9 +5,10 @@
 typedef struct { unsigned char b0, b1, b2, b3; unsigned short w4; short idx; void **anims; } T12;
 extern T12 SEVEN_FRIENDS_NPC_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(TObj *);
-extern short FUN_8005e420(int, int);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern short FUN_8005e420(int, int); /* GetClut */
 
+/* Sets up one of the characters of the Seven Friends event. */
 void initSevenFriendsNpc(TObj *o)
 {
     o->box0 = SEVEN_FRIENDS_NPC_DEFS[o->subtype].b0;

@@ -7,6 +7,7 @@
 void largeKeyHoleScene(TObj *o);
 void smallKeyHoleScene(TObj *o);
 
+/* Runs the scenes of the large and the small keyhole. */
 void stepKeyHoles(TObj *o)
 {
     switch (o->step) {

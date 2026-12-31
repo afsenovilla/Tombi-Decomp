@@ -8,6 +8,7 @@
 extern short pushObjectOutOfObjectBoxA(void);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Contact of the player with a category 2 type 0x15 object: pushes them out, or they bite it from above. */
 void playerContactCat2Type15(char *o, char *p)
 {
     short r = pushObjectOutOfObjectBoxA();
@@ -31,6 +32,7 @@ void playerContactCat2Type15(char *o, char *p)
 extern short pushObjectOutOfObjectBoxA(void);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Contact of the player with a category 2 type 0x15 object: pushes them out, or they bite it from above. */
 void playerContactCat2Type15(char *o, char *p)
 {
     short r = pushObjectOutOfObjectBoxA();
@@ -54,6 +56,7 @@ void playerContactCat2Type15(char *o, char *p)
 extern short pushObjectOutOfObjectBoxA(void);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Contact of the player with a category 2 type 0x15 object: pushes them out, or they bite it from above. */
 void playerContactCat2Type15(char *o, char *p)
 {
     short r = pushObjectOutOfObjectBoxA();
@@ -76,6 +79,7 @@ void playerContactCat2Type15(char *o, char *p)
 extern short pushObjectOutOfObjectBoxA(void);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Contact of the player with a category 2 type 0x15 object: pushes them out, or they bite it from above. */
 void playerContactCat2Type15(char *o, char *p)
 {
     short r = pushObjectOutOfObjectBoxA();

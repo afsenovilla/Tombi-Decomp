@@ -1,6 +1,6 @@
 // FUNC 80071524 532 MAIN0
 // MATCHING 80071524 532
-// Portado de psx_tomba (psyq/libsnd/vm_aloc2.c, _SsVmDoAllocate); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_aloc2.c, _SsVmDoAllocate); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -119,6 +119,7 @@ extern VagAtr* _svm_tn;
 extern SPU_VOICE_REG _svm_sreg_buf[24];
 extern char _svm_sreg_dirty[24];
 
+/* Psy-Q libsnd voice manager: writes a new note to the voice that was chosen. */
 void _SsVmDoAllocate(void) {
     int i;
 

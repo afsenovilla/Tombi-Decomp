@@ -4,6 +4,7 @@
 
 extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 
+/* Contact of the player with a forest dwarf, which is then caught. */
 void forestDwarfContact(TObj *a, TObj *b)
 {
     short r;

@@ -9,6 +9,7 @@ extern int AnimAdvance(TObj *o);
 extern void AnimLoadDuration(TObj *o);
 extern short TileCollideAt(TObj *, short, short);
 
+/* A character of the first group runs off to the left. */
 void phoenixSpiritHintLeaveA(TObj *o)
 {
     switch (o->state) {

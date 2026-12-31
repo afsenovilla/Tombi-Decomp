@@ -8,6 +8,7 @@ extern unsigned short BLACK_CROW_RAND_STATES[];
 extern void AnimLoadDuration(TObj *);
 extern int Rand(void);
 
+/* The black crow rests on its perch. */
 void blackCrowPerchIdle(TObj *o)
 {
     unsigned short dy;

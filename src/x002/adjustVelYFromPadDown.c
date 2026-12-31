@@ -5,6 +5,7 @@ extern unsigned short PAD_INFO;
 extern unsigned char DAT_8009d619;
 extern unsigned short PAD_PRESSED;
 
+/* Makes the player fall faster while Down is held, and slower when it is not. */
 void adjustVelYFromPadDown(TObj *o)
 {
     short v;

@@ -2,8 +2,9 @@
 // AS.SCES_01331_R0 gnu
 #if defined(VERSION_SCES_01331_R0)
 // SCES_01331_R0 version: SCUS_94236 C of src/func_8006B080_scus94236.c (func_8006B080_scus94236, twin score 1.000) [-O2 -G0] (tools/demo_sweep.py)
-// Portado de psx_tomba (psyq/libpad/padseqd.c, func_8006B080); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padseqd.c, func_8006B080); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: chooses the bytes to send to the controller in the current step. */
 int func_8006B080_scus94236(padPort *obj) {
     register int compare asm("$2");
     int state;

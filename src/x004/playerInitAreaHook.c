@@ -7,6 +7,7 @@
 extern int GRABBED_OBJECT;
 extern void spawnCarriedGuide(TObj *);
 
+/* Prepares the player on entering area 0: drawing depth, frog, tornado and landing. */
 void playerInitAreaHook(TObj *o)
 {
     GRABBED_OBJECT = 0;

@@ -18,6 +18,7 @@ extern void FUN_8001fec0(TObj *);
 extern void setEventComplete(int, int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of the fish food after it is used: floats in the water and completes its event. */
 void updateMightyFishFood(TObj *o)
 {
     int v;
@@ -134,6 +135,7 @@ extern void FUN_8001fec0(TObj *);
 extern void setEventComplete(int, int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of the fish food after it is used: floats in the water and completes its event. */
 void updateMightyFishFood(TObj *o)
 {
     int v;

@@ -59,24 +59,25 @@ extern short D_800A60D2_[];
 #define D_800A60D2 D_800A60D2_[0]
 extern short PLAYER_HEALTH[];
 #define D_800A60D0 PLAYER_HEALTH[0]
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern int showMessageBox(int, int, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_8001f110(int);
-extern void FUN_800171b8(int, void *);
-extern void FUN_8001d6a4();
+extern void FUN_8001f110(int); /* stopBgm */
+extern void FUN_800171b8(int, void *); /* ThreadCreate */
+extern void FUN_8001d6a4(); /* moviePlayerTask */
 extern void startAreaBgm(void);
 extern void dispatchAreaItemUpdate(TObj *, Pos *, int);
-extern void FUN_8003fd78(TObj *, int, int);
+extern void FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern void playerSetAnim(TObj *, short, short);
-extern void FUN_80026c50(int, int, int);
-extern void FUN_8001e4f0(int);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void FUN_8001e4f0(int); /* playSFX */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a character that follows a script: messages, movements and start or end of events. */
 void updateSceneSequence(TObj *o)
 {
     short *e;

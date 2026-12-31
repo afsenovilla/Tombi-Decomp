@@ -4,8 +4,9 @@
 #include "TOBJ.H"
 extern short COLLISION_HIT_HEIGHT;
 extern unsigned short COLLISION_HIT_FLAGS;
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 
+/* Checks if the Koma pig has reached the ground, and turns it to the slope. */
 int komaPigCheckLanded(TObj *o)
 {
     short v;

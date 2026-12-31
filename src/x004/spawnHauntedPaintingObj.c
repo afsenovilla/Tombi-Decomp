@@ -6,6 +6,7 @@ typedef struct { unsigned short anim, sub, b0c, x, y, z; } Spawn;
 extern Spawn D_8013144C;
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the object of the haunted painting, if its event is still open. */
 void spawnHauntedPaintingObj(TObj *o)
 {
     TObj *p;

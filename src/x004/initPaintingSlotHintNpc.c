@@ -14,6 +14,7 @@ extern int SPR_DATA[];
 
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character who talks about the painting. */
 void initPaintingSlotHintNpc(TObj *o)
 {
     o->box0 = PAINTING_SLOT_HINT_NPC_DEFS[o->subtype].b0;

@@ -6,9 +6,10 @@
 extern void *ITEM_GET_ICON_ANIM;
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
-extern void FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of the stars that stay over a stunned Evil Pig. */
 void updateEvilPigHitStars(TObj *o)
 {
     TObj *q;

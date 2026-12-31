@@ -36,6 +36,7 @@ extern int func_80027EA8_slps01144(O *, int, int);
 extern void stepPlayerXToward(int);
 extern void func_8002B2D4_slps01144(O *);
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void func_801153B8(O *o)
 {
     PL *p = &D_800A7B78;

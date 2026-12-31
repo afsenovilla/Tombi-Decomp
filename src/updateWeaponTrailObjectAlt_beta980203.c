@@ -6,6 +6,7 @@ extern int ObjCullRegister(TObj *);
 extern void weaponTrailFollowStep(TObj *);
 extern void weaponTrailOrbitStep(TObj *);
 
+/* Handler of the trail of a weapon, second version. No caller found. */
 void updateWeaponTrailObjectAlt(TObj *o)
 {
     ObjCullRegister(o);

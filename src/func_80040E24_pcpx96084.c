@@ -8,6 +8,7 @@
 extern unsigned short D_1F800392;
 extern void func_8001AC5C_pcpx96084(TObj *);
 
+/* Adds an object to the list of visible category 1 objects. */
 void func_80040E24_pcpx96084(TObj *o_)
 {
     register TObj *o asm("$5") = o_;

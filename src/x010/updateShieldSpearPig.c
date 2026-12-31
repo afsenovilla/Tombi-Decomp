@@ -12,6 +12,7 @@ extern void shieldSpearPigFungaShout(TObj *);
 extern void shieldSpearPigHongagaaaShout(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the pig with spear and shield, who shouts at the player. */
 void updateShieldSpearPig(TObj *o)
 {
     switch (o->b04) {

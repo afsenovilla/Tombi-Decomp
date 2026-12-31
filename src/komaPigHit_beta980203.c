@@ -32,6 +32,7 @@ extern void cloneItemPickupObject(TObj *);
     }
 #define ANIMT(o) o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff
 
+/* Moves the object and handles the walls. */
 static __inline__ void move(TObj *o)
 {
     P *p = (P *)&o->wb4;
@@ -51,17 +52,20 @@ static __inline__ void move(TObj *o)
     }
 }
 
+/* Lowers the object a little and checks the ground. */
 static __inline__ void fin(TObj *t)
 {
     t->y.p.whole += 2;
     enemyProbeGround(t);
 }
 
+/* Plays the animation. */
 static __inline__ void fin2(TObj *t)
 {
     ANIMT(t);
 }
 
+/* Koma pig hit by a weapon: jumps, falls and gets up again. */
 void komaPigHit(TObj *o)
 {
     P *p = (P *)&o->wb4;

@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern TObj *ObjAlloc();
 
+/* Spawns a type 0x31 object for 32 frames at a position. No caller found. */
 void spawnPoolType31At(int a, int b, int c)
 {
     TObj *o = ObjAlloc();

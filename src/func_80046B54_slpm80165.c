@@ -12,6 +12,8 @@ extern void f0(void *), SetRotMatrix(void *), ApplyRotMatrix(void *, void *), Se
 extern char *frame;
 extern void MulMatrix0(void *, void *, void *);
 extern void func_8003F160(char *, int);
+
+/* Psy-Q libgte: multiplies two matrices into a third one. */
 void FUN_80057368(char *o)
 {
     SV[0] = U16(o, 0x12);

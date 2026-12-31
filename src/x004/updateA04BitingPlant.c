@@ -15,6 +15,7 @@ extern void area4Type07StepCChain(TObj *);
 extern void area4Type07StepDChain(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Checks if the object is near the player or the camera. */
 static __inline__ int nearCam(TObj *o)
 {
     short dv;
@@ -24,6 +25,7 @@ static __inline__ int nearCam(TObj *o)
     return (unsigned short)(o->h->p.whole - *(unsigned short *)0x1F80016A + 16) < 33;
 }
 
+/* Handler of the biting plant of the mansion, which sways, lunges at the player and can be grabbed. */
 void updateA04BitingPlant(TObj *o)
 {
     unsigned short *b;

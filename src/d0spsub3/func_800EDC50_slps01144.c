@@ -41,6 +41,7 @@ extern void playSFX(int id);
 extern void func_8001E388(int a, int b);
 extern void func_800EB298(int a, int b);
 
+/* Step of the item list: moves the cursor, changes page and uses or explains an item. */
 int func_800EDC50(Menu *m)
 {
     int pages;

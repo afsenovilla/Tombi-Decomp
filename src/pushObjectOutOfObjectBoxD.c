@@ -2,6 +2,7 @@
 // MATCHING 800480d4 536
 #include "TOBJ.H"
 
+/* Another box push-out, with the height of the first object taken from the size of its box. */
 int pushObjectOutOfObjectBoxD(TObj *o, TObj *p)
 {
     char pad;

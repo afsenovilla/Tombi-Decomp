@@ -1,6 +1,6 @@
 // FUNC 800607c0 176 MAIN0
 // MATCHING 800607c0 176
-// Portado de psx_tomba (psyq/libgpu/sys.c, get_dx); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, get_dx); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -440,6 +440,7 @@ u_long get_ofs(short x, short y);
 
 u_long get_tw(RECT* rect);
 
+/* Psy-Q libgpu: adjusts a display position for the mirrored picture. */
 u_long get_dx(DISPENV* env)
 {
     switch (GPU_INFO.version) {

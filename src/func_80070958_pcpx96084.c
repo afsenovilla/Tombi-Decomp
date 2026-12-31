@@ -7,6 +7,8 @@
 typedef struct A { short w0; unsigned short w2; unsigned short w4; unsigned short w6; } A;
 typedef struct B { unsigned short c[4]; } B;
 extern B D_800AE9A4[];
+
+/* Advances the Koma pig's animation and loads the collision box of the new frame. */
 int func_80070958_pcpx96084(TObj *o)
 {
     A *a;

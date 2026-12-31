@@ -8,6 +8,7 @@ typedef struct {
 extern E28 *D_80119CFC;
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the characters of the factory. */
 void spawnNpcSet1E(TObj *o)
 {
     E28 *tbl = D_80119CFC;

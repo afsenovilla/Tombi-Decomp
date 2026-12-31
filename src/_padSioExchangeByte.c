@@ -24,6 +24,7 @@ extern unsigned int PAD_RC2_WAIT_LIMIT;
 extern void setRC2wait(int);
 extern int chkRC2wait(void);
 
+/* Psy-Q libpad: sends one byte to the controller and waits for its acknowledge. Returns -2 on timeout. */
 int _padSioExchangeByte(S *s, int c)
 {
     int r;

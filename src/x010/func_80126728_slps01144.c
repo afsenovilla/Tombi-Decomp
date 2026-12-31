@@ -23,6 +23,7 @@ extern void swimTeacherFloatPlayer(TObj *, int);
 
 #define ANIMS(o) (*(void ***)((char *)(o) + 0xa8))
 
+/* Swimming lesson: the monkey teaches the player to float. */
 void func_80126728_slps01144(TObj *o)
 {
     TObj *p;

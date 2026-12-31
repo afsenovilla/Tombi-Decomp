@@ -12,6 +12,7 @@ extern TObj *D_8009F3D4;
 extern unsigned char PLAYER_STATE[], PLAYER_SUBSTATE[], PLAYER_STEP[];
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 
+/* Scene of the Phoenix guide's event in the second section: the player is held and looks at the character. */
 void func_80131B64(TObj *o)
 {
     TObj *e = D_8009F3D4;
@@ -108,6 +109,7 @@ extern TObj *D_8009F3D4;
 extern unsigned char PLAYER_STATE[], PLAYER_SUBSTATE[], PLAYER_STEP[];
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 
+/* Scene of the Phoenix guide's event in the second section: the player is held and looks at the character. */
 void soakedPhoenixGuideSection1Scene(TObj *o)
 {
     TObj *e = D_8009F3D4;

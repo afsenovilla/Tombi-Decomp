@@ -20,6 +20,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Camera that follows the turning platform. */
 void scrollFollowRotatingPlane(O *o)
 {
     if (o->step == 0) {
@@ -65,6 +66,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Camera that follows the turning platform. */
 void scrollFollowRotatingPlane(O *o)
 {
     if (o->step == 0) {
@@ -109,6 +111,7 @@ extern void RotMatrixY(long, MAT *);
 extern void RotMatrixX(long, MAT *);
 extern void ApplyMatrixSV(MAT *, SVEC *, SVEC *);
 
+/* Camera that follows the turning platform. */
 void scrollFollowRotatingPlane(O *o)
 {
     if (o->step == 0) {

@@ -11,17 +11,18 @@ extern unsigned short *KOMA_PIG_ANIMS[], *D_8013A178[], *D_8013A17C[], *D_8013A1
 extern unsigned short PLAYER_H_WHOLE;
 extern short PLAYER_Y_WHOLE;
 extern unsigned short PLAYER_D_WHOLE;
-extern unsigned short D_1F800172[];
-extern int FUN_8001f9e0(void);
+extern unsigned short D_1F800172[]; /* PLAYER_D_WHOLE */
+extern int FUN_8001f9e0(void); /* Rand */
 extern void applyFrameVelocityY(TObj *);
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern void komaPigAnimAdvance(TObj *);
 extern int enemyProbeGround(TObj *);
 extern int enemyCheckWallAhead(TObj *);
 extern unsigned char enemyPickActionByPlayerDistance(TObj *);
 extern int AnimAdvanceWithBox(TObj *);
 
+/* State 0 of the Koma pig: stands still and turns around. */
 void komaPigState0(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

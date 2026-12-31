@@ -3,6 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 
+/* Turns the wheel by the movement of the player on it. */
 void func_80117F94_slps01144(TObj *o)
 {
     char pad;

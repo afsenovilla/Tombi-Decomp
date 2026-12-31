@@ -2,10 +2,11 @@
 // MATCHING 800f46d4 500
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void **TOPDOWN_A17_ACTOR_ANIMS[][3];
 
+/* Sets an animation of the object. */
 static inline void setAnim(TObj *o, int i, short n)
 {
     short f = o->animFrame + i;
@@ -14,6 +15,7 @@ static inline void setAnim(TObj *o, int i, short n)
     S16(o, 0xD2) = f;
 }
 
+/* The character walks to and fro from side to side. */
 void topdownA17ActorPatrolHStep(TObj *o)
 {
     switch (o->state) {

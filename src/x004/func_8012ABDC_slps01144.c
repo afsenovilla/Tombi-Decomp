@@ -13,6 +13,7 @@ extern int showMessageBoxDirect(int, int, void *);
 extern void FUN_8001fe6c(TObj *);
 extern int FUN_8001fec0(TObj *);
 
+/* Conversation with a character who saw a mermaid leaving the mansion. */
 void func_8012ABDC(TObj *o)
 {
     int n, m;

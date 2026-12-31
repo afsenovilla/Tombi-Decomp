@@ -19,6 +19,7 @@ extern int SquareRoot0(int);
 extern short ratan2(int, int);
 extern void motocrossFindPathSegment(O *);
 
+/* Moves the bike along the points of the course by its speed, forwards or backwards. */
 void motocrossAdvanceAlongPath(O *o)
 {
     X *xp;

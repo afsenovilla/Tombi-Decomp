@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libgte: multiplies a light vector by the light colour matrix. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl LightColor\n.type LightColor,@function\nLightColor:\n"
 "	lwc2	$9,0($4)\n"

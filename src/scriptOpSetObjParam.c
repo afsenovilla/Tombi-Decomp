@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: sets the field +0x9C of an object. */
 void scriptOpSetObjParam(void)
 {
     ScriptContext* p = SCRIPT_CTX;

@@ -2,9 +2,9 @@
 // MATCHING 800eb2c8 648
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FC14(TObj *o, int a, int b);
-extern void func_8001FCE4(TObj *o);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FC14(TObj *o, int a, int b); /* setObjectSpeedPolar2 */
+extern void func_8001FCE4(TObj *o); /* ObjApplyVelocity */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void topdownPlayerStatusAnim(TObj *o);
 extern void topdownPlayerSetMoveAnim(TObj *o);
 extern void topdownPlayerDropExitStep(TObj *o);
@@ -13,6 +13,7 @@ extern void topdownCollideMapTile(TObj *o, int x, int y, int z);
 extern TObj *PLAYER_EXT;
 extern unsigned char TALK_POSE;
 
+/* Runs the player during an event: stand, walk, talk, leave or arrive. */
 void topdownPlayerEventStep(TObj *o)
 {
     unsigned short k;

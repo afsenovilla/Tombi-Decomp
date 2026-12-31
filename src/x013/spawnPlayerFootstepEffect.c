@@ -4,10 +4,11 @@
 extern unsigned char DAT_8009c990;
 extern unsigned short TICK_COUNT;
 extern short FREE_OBJECT_COUNT;
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern unsigned short PLAYER_X[];
 extern unsigned short PLAYER_FOOT_OFFSET_BY_DIR[];
 
+/* Creates the effect of the player's footsteps, by the magic outfit or power in use. Returns its kind. */
 short spawnPlayerFootstepEffect(void)
 {
     short s = 0;

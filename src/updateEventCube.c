@@ -21,6 +21,7 @@ extern void AnimLoadDuration(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of type 0x22: one letter cube of an event's title, which appears, waits and goes away. */
 void updateEventCube(TObj *o)
 {
     switch (o->b04) {

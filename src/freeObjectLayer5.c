@@ -10,6 +10,7 @@ typedef struct S {
 extern unsigned short FREE_OBJECT_COUNT;
 extern int *FREE_OBJECTS;
 
+/* Clears an object and returns it to the common pool. */
 void freeObjectLayer5(volatile S *o)
 {
     o->a = 0; o->b = 0; o->c = 0; o->d = 0;

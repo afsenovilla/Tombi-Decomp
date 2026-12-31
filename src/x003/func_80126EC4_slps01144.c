@@ -8,6 +8,7 @@ extern void *D_80136340;
 extern void func_80020DE4();
 extern void func_80020A00();
 
+/* The defeated enemy jumps back and falls off the screen. */
 void func_80126EC4_slps01144(TObj *o)
 {
     unsigned char *t;

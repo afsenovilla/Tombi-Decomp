@@ -11,10 +11,11 @@ extern char MOVE_TABLE_2[];
 extern int Rand(void);
 extern void ObjSetFacingToPlayer(TObj *o);
 extern void applyFrameVelocityXY(TObj *o);
-extern void func_8012BB18(TObj *o);
+extern void func_8012BB18(TObj *o); /* AnimAdvanceWithBox */
 extern short TileCollideAt(TObj *o, short x, short y);
 extern void spawnGroundDebris(short, int, int, int);
 
+/* Checks if the object that falls has reached the ground. */
 static __inline__ int land2(TObj *o)
 {
     short t;
@@ -44,6 +45,7 @@ static __inline__ int land2(TObj *o)
     return 0;
 }
 
+/* The Koma pig turns to the player and jumps at them. */
 void komaPigLeapAtPlayer(TObj *o)
 {
     unsigned char *p1, *p2;

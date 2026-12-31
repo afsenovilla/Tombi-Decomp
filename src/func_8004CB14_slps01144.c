@@ -19,6 +19,7 @@ extern void AddPrim(void *, void *);
 extern void SetDrawMode(void *, int, int, int, void *);
 extern unsigned short GetClut(int, int);
 
+/* Draws the pause menu over the darkened screen. */
 void func_8004CB14_slps01144(void)
 {
     TILE *t;

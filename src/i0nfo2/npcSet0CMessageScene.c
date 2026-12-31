@@ -33,6 +33,7 @@ extern void setEventComplete(int, int);
 extern void removeItemFromInventory(int, int);
 extern void AnimAdvance(TObj *o);
 
+/* Scene of Baccus Lake: holds the player, shows a message and completes an event. */
 void npcSet0CMessageScene(TObj *o)
 {
     B12 v;
@@ -245,6 +246,7 @@ extern void setEventComplete(int, int);
 extern void removeItemFromInventory(int, int);
 extern void AnimAdvance(TObj *o);
 
+/* Scene of Baccus Lake: holds the player, shows a message and completes an event. */
 void npcSet0CMessageScene(TObj *o)
 {
     B12 v;

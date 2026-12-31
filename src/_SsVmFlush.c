@@ -1,6 +1,6 @@
 // FUNC 8007175c 948 MAIN0
 // MATCHING 8007175c 948
-// Portado de psx_tomba (psyq/libsnd/vm_f.c, _SsVmFlush); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_f.c, _SsVmFlush); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -17,6 +17,7 @@ extern void (*_autopan)();
 extern u16 _svm_orev1;
 extern u16 _svm_orev2;
 
+/* Psy-Q libsnd voice manager: sends the changes of all the voices to the sound chip. */
 void _SsVmFlush(void) {
     s32 i;
     u32 env_mask;

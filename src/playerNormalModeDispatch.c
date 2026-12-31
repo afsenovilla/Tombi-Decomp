@@ -88,6 +88,7 @@ extern void objCollideSideWalls(TObj *);
 extern void playerHandleHazardContact(TObj *, int);
 extern void probeTileShapeThreePoints(TObj *, int);
 
+/* Turns the player with the left and right buttons. */
 static __inline__ void dirA(TObj *o)
 {
     unsigned short f = o->animFrame & 1;
@@ -102,6 +103,7 @@ static __inline__ void dirA(TObj *o)
     }
 }
 
+/* Notes the up and down buttons in the direction. */
 static __inline__ void dirF(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -109,6 +111,7 @@ static __inline__ void dirF(TObj *o)
     if (*k & 0x4000) o->animFrame |= 4;
 }
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 static __inline__ void dirC(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -127,6 +130,7 @@ static __inline__ void dirC(TObj *o)
     }
 }
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 static __inline__ void dirD(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -145,6 +149,7 @@ static __inline__ void dirD(TObj *o)
     }
 }
 
+/* Turns the player little by little to the slope of the ground. */
 static __inline__ void turn(TObj *o)
 {
     int a = o->d8c;
@@ -169,6 +174,7 @@ static __inline__ void turn(TObj *o)
         if (o->b9e == 0) playerTryAttack(o, 1); \
     }
 
+/* Runs the player's current step in normal play, and then the collisions. */
 void func_800FFC74(TObj *o, int p2)
 {
     short c;
@@ -547,6 +553,7 @@ extern void objCollideSideWalls(TObj *);
 extern void playerHandleHazardContact(TObj *, int);
 extern void probeTileShapeThreePoints(TObj *, int);
 
+/* Turns the player with the left and right buttons. */
 static __inline__ void dirA(TObj *o)
 {
     unsigned short f = o->animFrame & 1;
@@ -561,6 +568,7 @@ static __inline__ void dirA(TObj *o)
     }
 }
 
+/* Notes the up and down buttons in the direction. */
 static __inline__ void dirF(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -568,6 +576,7 @@ static __inline__ void dirF(TObj *o)
     if (*k & 0x40) o->animFrame |= 4;
 }
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 static __inline__ void dirC(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -586,6 +595,7 @@ static __inline__ void dirC(TObj *o)
     }
 }
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 static __inline__ void dirD(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -604,6 +614,7 @@ static __inline__ void dirD(TObj *o)
     }
 }
 
+/* Turns the player little by little to the slope of the ground. */
 static __inline__ void turn(TObj *o)
 {
     int a = o->d8c;
@@ -628,6 +639,7 @@ static __inline__ void turn(TObj *o)
         if (o->b9e == 0) playerTryAttack(o, 1); \
     }
 
+/* Runs the player's current step in normal play, and then the collisions. */
 void playerNormalModeDispatch(TObj *o, int p2)
 {
     short c;
@@ -1002,6 +1014,7 @@ extern void objCollideSideWalls(TObj *);
 extern void playerHandleHazardContact(TObj *, int);
 extern void probeTileShapeThreePoints(TObj *, int);
 
+/* Turns the player with the left and right buttons. */
 static __inline__ void dirA(TObj *o)
 {
     unsigned short f = o->animFrame & 1;
@@ -1016,6 +1029,7 @@ static __inline__ void dirA(TObj *o)
     }
 }
 
+/* Notes the up and down buttons in the direction. */
 static __inline__ void dirF(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -1023,6 +1037,7 @@ static __inline__ void dirF(TObj *o)
     if (*k & 0x40) o->animFrame |= 4;
 }
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 static __inline__ void dirC(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -1041,6 +1056,7 @@ static __inline__ void dirC(TObj *o)
     }
 }
 
+/* Sets the direction in which the player aims, by the direction buttons. */
 static __inline__ void dirD(TObj *o)
 {
     volatile unsigned short *k = &GV6.s70;
@@ -1059,6 +1075,7 @@ static __inline__ void dirD(TObj *o)
     }
 }
 
+/* Turns the player little by little to the slope of the ground. */
 static __inline__ void turn(TObj *o)
 {
     int a = o->d8c;
@@ -1083,6 +1100,7 @@ static __inline__ void turn(TObj *o)
         if (o->b9e == 0) playerTryAttack(o, 1); \
     }
 
+/* Runs the player's current step in normal play, and then the collisions. */
 void playerNormalModeDispatch(TObj *o, int p2)
 {
     short c;

@@ -9,8 +9,9 @@ extern TObj PLAYER;
 extern S2 *PLAYER_H;
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP, D_800A60D6;
 extern short PLAYER_ANIM_FRAME;
-extern short func_80040278(TObj *, short, short);
+extern short func_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* The shot of the Evil Pig of the flower forest comes out, waits and goes back. */
 void flowerForestPigShotSlide(TObj *o)
 {
     TObj *pl;

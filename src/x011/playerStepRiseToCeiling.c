@@ -3,15 +3,16 @@
 #include "TOBJ.H"
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
 #define S16(o, k) (*(short *)((char *)(o) + (k)))
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern void FUN_8001e560(int, int);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
 
+/* Player step: rises until there is a ledge above, or falls back. */
 void playerStepRiseToCeiling(TObj *o)
 {
     short v;

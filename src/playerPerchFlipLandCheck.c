@@ -9,11 +9,12 @@ typedef struct O {
 } O;
 extern O *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern short FUN_8003fd78(O *, int, int);
+extern short FUN_8003fd78(O *, int, int); /* probeSidesAndApplyTileResponse */
 extern void FUN_800efc04(O *);
-extern void FUN_8001fe94(O *, int);
+extern void FUN_8001fe94(O *, int); /* AnimJump */
 extern void probeCollisionAtDepthC(O *, int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(O *o, unsigned short x)
 {
     O *p = PLAYER_EXT;
@@ -26,6 +27,7 @@ static __inline__ void setanim(O *o, unsigned short x)
     }
 }
 
+/* Checks if the player lands after flipping onto a perch, and chooses the landing animation. */
 void playerPerchFlipLandCheck(O *o)
 {
     H *h;

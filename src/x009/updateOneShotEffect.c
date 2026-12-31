@@ -4,10 +4,11 @@
 #include "TOBJ.H"
 extern void *D_8012E020[];
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void ObjFree(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *q, int d, void *a)
 {
     q->d3c = d;
@@ -15,6 +16,7 @@ static __inline__ void setanim(TObj *q, int d, void *a)
     AnimLoadDuration(q);
 }
 
+/* Handler of an effect that plays its animation once and ends. */
 void updateOneShotEffect(TObj *o)
 {
     switch (o->b04) {

@@ -4,6 +4,7 @@
 #if defined(VERSION_SLPM_80165)
 // Demo version of PAL psyq_8005d510 (src/psyq_8005d510.c): copies the words from D_8005A0FC up to StSetRing, stored
 // one word lower.
+/* Psy-Q libcd streaming: sets the memory of the ring buffer. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_8005A094\n.type func_8005A094,@function\nfunc_8005A094:\n"
 "	lui	$1,%hi(D_80088F30)\n"

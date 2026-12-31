@@ -3,6 +3,7 @@
 
 extern short pushObjectOutOfObjectBoxA(unsigned char *, unsigned char *);
 
+/* Collision of the player with a rolling boulder, who can push it. */
 void rollingBoulderPlayerCollision(unsigned char *a, unsigned char *b)
 {
     b[0x6a] = 0;

@@ -8,6 +8,8 @@
 typedef struct O { char p[0x44]; short *q; } O;
 extern unsigned short *getCollisionPlaneAt(int, int);
 extern unsigned short *COLLISION_SEG_PTR;
+
+/* Returns the floor height below a point. */
 int func_80041EBC(O *o, short a, short b)
 {
     short n;
@@ -66,6 +68,8 @@ int func_80041EBC(O *o, short a, short b)
 typedef struct O { char p[0x44]; short *q; } O;
 extern unsigned short *getCollisionPlaneAt(int, int);
 extern unsigned short *COLLISION_SEG_PTR;
+
+/* Returns the floor height below a point. */
 int probeFloorPlaneAt(O *o, short a, short b)
 {
     short n;

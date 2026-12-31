@@ -1,13 +1,14 @@
 // VERSION BETA_980203 beta980203 80016A28 384
 // HEADERS.BETA_980203 tomba26
 #if defined(VERSION_BETA_980203)
-// USA initDisplayHiRes (src/initDisplayHiRes_scus94236.c); // Portado de psx_tomba (main/main.c, initDisplayHiRes); licencia MIT del proyecto original.
+// USA initDisplayHiRes (src/initDisplayHiRes_scus94236.c); // Ported from psx_tomba (main/main.c, initDisplayHiRes); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 #include "psyq/libcd.h"
 
 // INCLUDE_ASM("nonmatchings/main/main", initDisplayHiRes);
+/* Sets up the display and the drawing for the 640 x 480 screen, with a background colour. */
 void initDisplayHiRes(u_char r0, u_char g0, u_char b0)
 {
     DISPENV* dispenv1;

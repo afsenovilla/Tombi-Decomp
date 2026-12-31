@@ -4,6 +4,7 @@
 #include "scriptctx.h"
 extern unsigned char *SCRIPT_CODE;
 
+/* Script opcode: decrements a variable and jumps back while it is above 0. */
 void scriptOpLoopVar(void)
 {
     ScriptCtx *p = SCRIPT_CTX;

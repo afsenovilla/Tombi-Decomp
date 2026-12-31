@@ -10,6 +10,7 @@ extern unsigned char *func_8001798C(void);
 extern void func_8013822C(void *);
 extern void func_80017F54(void *);
 
+/* Checks if the player stands in front of the character and presses the talk button. */
 static inline short talkCheck(unsigned char *o)
 {
     unsigned char *p = *(unsigned char **)(o + 0x1c);
@@ -33,6 +34,7 @@ static inline short talkCheck(unsigned char *o)
     return n;
 }
 
+/* Controller of Charles's event: creates Charles and runs the conversation. */
 void func_80139E94(unsigned char *o)
 {
     unsigned char *q;
@@ -75,6 +77,7 @@ extern short charlesTalkCheck(void *);
 extern void updateCharlesTalkScene(void *);
 extern void FUN_80018980(void *);
 
+/* Controller of Charles's event: creates Charles and runs the conversation. */
 void updateCharlesEventObj(unsigned char *o)
 {
     unsigned char *q;

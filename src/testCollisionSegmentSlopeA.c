@@ -2,6 +2,7 @@
 // MATCHING 80040ac0 316
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Tests a rising slope segment. Returns how far the point is inside it. */
 unsigned testCollisionSegmentSlopeA(int u, int a)
 {
     unsigned short x;

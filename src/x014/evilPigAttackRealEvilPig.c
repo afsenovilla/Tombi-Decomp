@@ -17,6 +17,7 @@ extern void spawnRealEvilPigEffect(TObj *o);
 extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
 
+/* Attack of the Real Evil Pig, with its own effect. */
 void func_8011D7C4(TObj *o)
 {
     B4 *b = (B4 *)&o->wb4;
@@ -81,6 +82,7 @@ extern void spawnRealEvilPigEffect(TObj *o);
 extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
 
+/* Attack of the Real Evil Pig, with its own effect. */
 void evilPigAttackRealEvilPig(TObj *o)
 {
     B4 *b = (B4 *)&o->wb4;

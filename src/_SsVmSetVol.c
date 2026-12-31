@@ -2,7 +2,7 @@
 // MATCHING 80073f60 1412
 // FLAGS -O2 -G0
 // HEADERS tomba26
-// Portado de psx_tomba (psyq/libsnd/vm_vol.c, _SsVmSetVol); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_vol.c, _SsVmSetVol); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"

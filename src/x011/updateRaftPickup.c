@@ -9,6 +9,7 @@ extern void addItemToInventory(int, int, int);
 extern void freeObjectLayer5(TObj *);
 
 /* Same shape as x001 func_80123F24 (volatile pointer local + q offset, sum into v). Includes csv piece 80116D50. */
+/* Handler of the raft as an item that the player can pick up. */
 void updateRaftPickup(TObj *o)
 {
     switch (o->b04) {

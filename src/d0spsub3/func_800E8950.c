@@ -84,7 +84,7 @@ typedef struct {
     unsigned char bd3;
 } Pl;
 extern Pl PLAYER;
-extern unsigned char D_800A6038;
+extern unsigned char D_800A6038; /* PLAYER */
 extern unsigned char PLAYER_STATE;
 extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_STEP;
@@ -102,7 +102,7 @@ extern unsigned char D_800B146C, D_800B146D, D_800B146E, D_800B1470, D_800B1471,
 extern short D_8009CD94, D_8009CD96, D_8009CDA0;
 extern unsigned char D_8009CDBA;
 extern unsigned char D_8009CF13;
-extern unsigned short D_8009C960;
+extern unsigned short D_8009C960; /* GAME */
 extern int GAME_PLAYER_AP, D_8009C98C;
 extern unsigned char D_8009CEFA, D_8009C93F, D_8009CF07, D_8009CF08, D_8009CF09;
 extern char *D_1F800334;
@@ -115,6 +115,8 @@ extern Obj *allocObjectLayer4(void);
 extern void subScreenApplyPendingEquip(void);
 extern void subScreenApplyPendingGauges(void);
 
+/* Uses an item from the item menu: checks if it can be used now and applies its effect. Returns what the
+ * menu must do next. */
 int func_800E8950(int item)
 {
     Obj *o;

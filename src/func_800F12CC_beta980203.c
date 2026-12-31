@@ -7,6 +7,7 @@ extern char D_8011846C[], D_80118470[];  /* x00 weapon-trail defs, 12 bytes each
 extern int func_8005D190_beta980203(void);  /* GetGraphType */
 extern void AnimLoadDuration(TObj *);
 
+/* Sets the sprite of a weapon's trail. No caller found. */
 void initWeaponTrailSprite(TObj *o)
 {
     short v;

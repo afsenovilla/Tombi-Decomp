@@ -7,6 +7,7 @@ typedef struct { short x, y, z, pad; } SV;
 #define V(o) ((SV *)((char *)(o) + 0xb4))
 extern void *SPRING_VINE_ANIMS;
 
+/* Shapes the rope of the spring vine in its step 2 (hit by something). */
 void springVineRopeStep2(TObj *o)
 {
     switch (o->state) {

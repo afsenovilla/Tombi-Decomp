@@ -5,7 +5,7 @@
 typedef struct {
     short type, w2, frame, w6, w8, wA, wC, wE, w10, w12, x, y, sub, bc;
 } SpawnA;
-extern TObj *func_800183B8();
+extern TObj *func_800183B8(); /* allocObjectLayer2 */
 extern unsigned char D_8009CF01;
 extern unsigned char D_8009CFC9;
 extern TObj *SCRIPT_OBJECTS[];
@@ -16,6 +16,7 @@ extern SpawnA *NPC_SET_0C_RECORDS;
 #define PI_ONE asm("s6")
 #define PI_P asm("s0")
 #define PI_K asm("s1")
+/* Creates the characters of Baccus Lake. */
 void spawnNpcSet0C(TObj *o0)
 {
     register TObj *o PI_O = o0;

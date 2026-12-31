@@ -29,9 +29,9 @@ typedef struct {
 typedef struct { unsigned char c, f, a, b; } E;
 typedef struct { unsigned short a, b; } T2;
 
-extern int FUN_8005efe4(void);
+extern int FUN_8005efe4(void); /* GetGraphType */
 extern void loadCompressedTIM(int);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void spawnPlayerPoolType12Object(void);
 extern void spawnPlayerPoolType13Object(TObj *, int, int);
 extern void FUN_80118910(void);
@@ -90,6 +90,7 @@ extern unsigned char DAT_8009ce41;
 
 #define LOADP() p = (unsigned char *)DAT_80115190[GAME]; p = ((unsigned char **)p)[GAME_SELECTED_SECTION]; p += GAME_SELECTED_SPAWN_POINT * 4
 
+/* Sets up the player on entering a room: weapon graphics, vitality, sprites and the way of entering. */
 void playerInitMode(TObj *o)
 {
     PL *pl;

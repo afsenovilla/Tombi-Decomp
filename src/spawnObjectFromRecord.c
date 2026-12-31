@@ -18,6 +18,7 @@ extern TObj *allocObjectLayer1(void);
 extern TObj *allocObjectLayer7(void);
 
 
+/* Creates one object from a placement record of the area: layer, type, subtype, position and flags. */
 void spawnObjectFromRecord(Ent *e, int z)
 {
     unsigned char kind;

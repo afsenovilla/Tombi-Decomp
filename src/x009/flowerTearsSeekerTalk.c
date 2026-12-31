@@ -11,11 +11,12 @@ typedef struct { void **p; int x, y; } AT3;
 extern short DRAW_FROZEN;
 extern AT3 FLOWER_TEARS_SEEKER_DEFS_ANIMS[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void setEventStarted(int, int, int);
 
+/* Conversation with the character who looks for flower tears to bring the Charity fountain back. */
 void flowerTearsSeekerTalk(TObj *o)
 {
     B12 v;

@@ -6,6 +6,7 @@
 extern void stepPhoenixFavoriteEvent(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of event 0xAB. */
 void updatePhoenixFavoriteEvent(TObj *o)
 {
     switch (o->b04) {

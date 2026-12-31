@@ -30,6 +30,7 @@ extern unsigned long *CURRENT_OT;
 extern int MulNegSin(int a, int b);
 extern int MulCosDup(int a, int b);
 
+/* Draws one letter of the title menu, which turns like a wheel. */
 void titleDrawCarouselGlyph(short c, int ang, int off, int pal)
 {
     POLY_FT4 *p;

@@ -1,6 +1,8 @@
 // FUNC 8004fd6c 92 MAIN0
 // MATCHING 8004fd6c 92
 extern int CURRENT_OT;
+
+/* Like insertPrim, adding a bias to the depth. */
 int insertPrimWithBias(unsigned *a, int b, int c, int d, unsigned e)
 {
     unsigned t;

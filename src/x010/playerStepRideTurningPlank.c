@@ -38,6 +38,7 @@ extern int probeTiltedBarObject(TObj *, TObj *);
         y = s1 + (-(rsin(a2) * 8) >> 12);           \
     }
 
+/* Player step of area 10: holds onto and climbs a plank that turns. */
 void playerStepRideTurningPlank(TObj *o)
 {
     TObj *p;

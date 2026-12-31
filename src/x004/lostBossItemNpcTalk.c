@@ -14,9 +14,10 @@ extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, void *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_80026e0c(int, int);
-extern void FUN_8003e474(int, int, void *);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void FUN_8003e474(int, int, void *); /* ObjSpawnType5 */
 
+/* Conversation with the character who has lost something of his boss and asks the player to find it. */
 void lostBossItemNpcTalk(TObj *o)
 {
     short y;

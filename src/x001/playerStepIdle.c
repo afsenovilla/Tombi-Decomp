@@ -19,14 +19,14 @@ extern short GVARS_PLAYER_DRIFT_Y[];
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_A, BUTTON_MASK_B, BUTTON_MASK_C, SPAWN_AXIS_SWAP;
 extern char D_8001080c[];
 extern char D_800113cc[];
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerSelectGroundAnim(TObj *);
 extern void playerAnimateTalkPose(TObj *);
 extern short playerIdleAnimUpdate(TObj *);
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void setObjectSpeedPolar2(TObj *, int, int);
-extern void FUN_8001fce4(TObj *);
+extern void FUN_8001fce4(TObj *); /* ObjApplyVelocity */
 extern int playerTryTalkToNpc(void);
 extern void playerTryAttack(TObj *, short);
 
@@ -48,6 +48,7 @@ typedef struct { unsigned char pad[0x28]; unsigned short w28, w2a, w2c, w2e; } Q
         }                                                    \
     }
 
+/* Player step: standing still, with gestures, talking or starting to walk. */
 void playerStepIdle(TObj *o)
 {
     unsigned char c;

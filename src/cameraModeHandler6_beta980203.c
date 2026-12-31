@@ -10,7 +10,11 @@ extern short *PLAYER_H;
 extern int GAME;
 extern void cameraFollowPlayerX(TObj *);
 extern void cameraFollowPlayerY(TObj *);
+
+/* Keeps a value inside a limit. */
 static __inline__ void lim(short *q, short x, int k) { if (*q < x - k) *q = x - k; }
+
+/* Camera mode 6: follows the player and keeps the player inside a box around the camera target. */
 void cameraModeHandler6(TObj *o)
 {
     short a, b;

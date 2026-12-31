@@ -38,6 +38,8 @@ extern void func_8001EF50(int);
 extern short D_80071D3C[];
 extern char D_80071D6C[];
 
+/* Fetches the next movie frame from the CD stream, expands it and frees its ring buffer slot. Returns -1
+ * if none arrives in 2000 tries. */
 u_long func_8001D414(DECENV *dec_)
 {
     u_long *addr;
@@ -110,6 +112,7 @@ static short DAT_80077f10[22] = {
 };
 extern char MOVIE_CD_ATTENUATION[];
 
+/* Waits for the next frame of the movie from the CD ring, for a limited number of tries. */
 static __inline__ u_long *strNext(DECENV *dec)
 {
     u_long *addr;
@@ -133,6 +136,8 @@ static __inline__ u_long *strNext(DECENV *dec)
     return addr;
 }
 
+/* Fetches the next movie frame from the CD stream, expands it and frees its ring buffer slot. Returns -1
+ * if none arrives in 2000 tries. */
 u_long MovieDecodeFrame(DECENV *dec)
 {
     u_long *next;

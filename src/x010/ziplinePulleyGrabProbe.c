@@ -5,6 +5,7 @@
 
 extern short probeGrabPointInBoxA(TObj *, TObj *);
 
+/* Checks if the player can hang from the pulley, and hangs them from it. */
 void ziplinePulleyGrabProbe(TObj *o, TObj *e)
 {
     e->b6a = 0;

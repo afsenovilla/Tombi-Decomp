@@ -5,6 +5,7 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
+/* Sets the height of the water in the room and pushes the player up when below it. */
 void playerUpdateWaterLevel(TObj *o)
 {
     unsigned char s = o->step;

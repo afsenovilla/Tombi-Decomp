@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/RotMatrixY_slps01144.c (RotMatrixY) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: rotates a matrix around the Y axis. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotMatrixY\n.type RotMatrixY,@function\nRotMatrixY:\n"
 "	addu	$15,$4,$0\n"

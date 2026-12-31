@@ -22,6 +22,7 @@ extern void func_80020C00(int);
 extern int playJingle(int);
 extern void func_80022A24(TObj *, int);
 
+/* Works out how bad the effect of the hazard is, by the state of the events and the area. */
 static __inline__ short calc(void)
 {
     short c = GCD.bcffb != 0;
@@ -37,6 +38,7 @@ static __inline__ short calc(void)
 
 #define SET(a, b) { S16(o, 0xee) = a; S16(o, 0xf2) = b; break; }
 
+/* Handles harmful floors, pits and water: damage, place to reappear, or start to swim. */
 void playerHandleHazardContact(TObj *o, int arg)
 {
     short flag;

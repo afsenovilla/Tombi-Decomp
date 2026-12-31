@@ -29,6 +29,8 @@ extern short FUN_8003fd78(TObj *, int, int);
 extern struct DemoAnimExt { char pad[0x2c]; unsigned short timer, frame; } *demoAnimExt asm("PLAYER_EXT");
 extern void demoAnimReset(void *) asm("func_800EDA04");
 extern void demoAnimRestart(void *) asm("func_80020554");
+
+/* Changes the player's animation if it is a different one. */
 static __inline__ void demoSetAnim(void *o, unsigned short anim)
 {
     struct DemoAnimExt *p = demoAnimExt;
@@ -40,6 +42,7 @@ static __inline__ void demoSetAnim(void *o, unsigned short anim)
     }
 }
 
+/* Step 0x10 of the player: tumbles down a slope at speed, until they stop, hit something or jump. */
 void func_80100F2C(TObj *o)
 {
     unsigned char *g;

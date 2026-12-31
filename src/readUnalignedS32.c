@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Reads a 32-bit value from any address, aligned or not. */
 s32 readUnalignedS32(u8* src)
 {
     u8  buf[4];

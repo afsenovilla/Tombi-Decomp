@@ -10,9 +10,10 @@ extern unsigned short DAT_800a6066s;
 extern Fix16 *PLAYER_H;
 extern Fix16 *PLAYER_D;
 extern unsigned short PLAYER_Y[];
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Keeps a trail object at the weapon. */
 void weaponTrailFollowStep(TObj *o)
 {
     int dx;

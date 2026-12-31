@@ -8,6 +8,7 @@ extern void *D_80139578;
 extern void AnimLoadDuration(TObj *);
 extern short probeCollisionAtDepthA(TObj *, short, short);
 
+/* Start of the first kind of spiky lizard: waits hanging from the ceiling. The exact place is not certain. */
 void spikyLizardSubtype0Step(TObj *o)
 {
     unsigned char *p;

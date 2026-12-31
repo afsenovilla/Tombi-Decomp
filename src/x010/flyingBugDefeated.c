@@ -6,6 +6,7 @@ extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 #define DA8(o) (*(void ***)((char *)(o) + 0xa8))
 
+/* The defeated flying bug flies off the screen. */
 void flyingBugDefeated(TObj *o)
 {
     switch (o->state) {

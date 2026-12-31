@@ -13,6 +13,7 @@ typedef struct {
 #define BAC(o) (*(unsigned char *)&(o)->o.wac)
 extern short playerPushOutOfObjectBox(PL *, TObj *);
 
+/* The player lands on a counted collectible, which is then picked up. */
 void func_8011F9E0(PL *o, TObj *p)
 {
     short r;
@@ -41,6 +42,7 @@ typedef struct {
 #define BAC(o) (*(unsigned char *)&(o)->o.wac)
 extern short playerPushOutOfObjectBox(PL *, TObj *);
 
+/* The player lands on a counted collectible, which is then picked up. */
 void countedCollectibleContact(PL *o, TObj *p)
 {
     short r;

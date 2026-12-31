@@ -1,7 +1,7 @@
 // FUNC 800725dc 8 MAIN0
 // MATCHING 800725dc 8
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/vm_key.c, KeyOnCheck); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/vm_key.c, KeyOnCheck); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -28,5 +28,6 @@ void _SsVmSeKeyOn(short vabId, short prog, unsigned short note, unsigned short p
 
 void _SsVmSeKeyOff(short vabId, short prog, unsigned short note);
 
+/* Psy-Q libsnd: checks the voices that were started in the last tick. */
 void KeyOnCheck(void) {
 }

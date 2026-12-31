@@ -6,6 +6,7 @@ extern short MulCos(int, int);
 extern short MulNegSinScaled(int, int);
 extern int AnimAdvance(TObj *);
 
+/* Type 0x12 effect, subtype 0: stays at one of 8 directions around its parent. */
 void poolType12DirectionalStep(TObj *o)
 {
     unsigned char *p;

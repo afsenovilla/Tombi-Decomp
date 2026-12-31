@@ -33,6 +33,7 @@ extern short COLLISION_HIT_HEIGHT;
     probeWallAt(o, o->h->p.whole + 8, o->y.p.whole + 8, 0); \
     probeWallAt(o, o->h->p.whole - 8, o->y.p.whole + 8, 1);
 
+/* Koma pig that the player has bitten: is held, and gets away if it is not thrown. */
 void komaPigGrabbed(TObj *o)
 {
     TObj *n;

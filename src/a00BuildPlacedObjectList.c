@@ -48,6 +48,7 @@ extern void ObjFreeDup(E *);
 extern MATRIX *RotMatrix(SVECTOR *, MATRIX *);
 extern VECTOR *ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
 
+/* Creates the linked parts of the current section's placed object and moves them with their parent. */
 void a00BuildPlacedObjectList(E *o)
 {
     E *e;
@@ -320,6 +321,7 @@ extern void ObjFreeDup(E *);
 extern MATRIX *RotMatrix(SVECTOR *, MATRIX *);
 extern VECTOR *ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
 
+/* Creates the linked parts of the current section's placed object and moves them with their parent. */
 void func_8011B80C_slps01144(E *o)
 {
     E *e;
@@ -586,6 +588,7 @@ extern void ObjFreeDup(E *);
 extern MATRIX *RotMatrix(SVECTOR *, MATRIX *);
 extern VECTOR *ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
 
+/* Creates the linked parts of the current section's placed object and moves them with their parent. */
 void a00BuildPlacedObjectList(E *o)
 {
     E *e;

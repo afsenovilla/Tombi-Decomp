@@ -1,10 +1,11 @@
 // FUNC 8006f9dc 272 MAIN0
 // MATCHING 8006f9dc 272
-// Portado de psx_tomba (psyq/libsnd/midiread.c, _SsSeqPlay); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/midiread.c, _SsSeqPlay); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: advances a sequence by one tick. */
 void _SsSeqPlay(s16 arg0, s16 arg1) {
     struct SeqStruct* score = &_ss_score[arg0][arg1];
     s32 var_s0;

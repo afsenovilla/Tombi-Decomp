@@ -34,6 +34,7 @@ extern void FUN_8005e74c(Sprt *);
 extern int FUN_8005efe4(void);
 extern void drawBalloonFrame(L *, int, int);
 
+/* Draws the characters of a message box and, behind them, its balloon. */
 void func_800492AC(O *o)
 {
     char env[0x60];
@@ -133,6 +134,7 @@ extern void FUN_8005e74c(Sprt *);
 extern int FUN_8005efe4(void);
 extern void drawBalloonFrame(L *, int, int);
 
+/* Draws the characters of a message box and, behind them, its balloon. */
 void drawMessageBox(O *o)
 {
     char env[0x60];
@@ -228,6 +230,7 @@ extern void FUN_8005e74c(Sprt *);
 extern int FUN_8005efe4(void);
 extern void drawBalloonFrame(L *, int, int);
 
+/* Draws the characters of a message box and, behind them, its balloon. */
 void func_800492AC(O *o)
 {
     char env[0x60];
@@ -327,6 +330,7 @@ extern void FUN_8005e74c(Sprt *);
 extern int FUN_8005efe4(void);
 extern void drawBalloonFrame(L *, int, int);
 
+/* Draws the characters of a message box and, behind them, its balloon. */
 void drawMessageBox(O *o)
 {
     char env[0x60];

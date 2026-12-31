@@ -19,6 +19,7 @@ typedef struct {
     s16 clutY;
 } unk_80076E40;
 
+/* Main task of the opening: boot logo, intro movie, title screen and options, one state per frame. */
 void func_80018A6C_slps01144(void)
 {
     scratchpad* scratch = PSX_SCRATCH;
@@ -84,6 +85,7 @@ typedef struct {
     s16 clutY;
 } unk_80076E40;
 
+/* Main task of the opening: boot logo, intro movie, title screen and options, one state per frame. */
 void titleSequenceTask(void)
 {
     scratchpad* scratch = PSX_SCRATCH;

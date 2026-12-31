@@ -27,6 +27,7 @@ extern unsigned long *CURRENT_OT;
 #define gte_nccs() __asm__ volatile ("nop;nop;.word 0x4b08041b")
 #define gte_strgb(r0) __asm__ volatile ("swc2 $22, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws the flat triangles of a model, with light. */
 long *func_8002288C(long *f, unsigned long *ot)
 {
     long otz;

@@ -9,7 +9,7 @@ extern volatile unsigned short PAD_PRESSED[];
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_B;
 extern void playerBiteHoldAttach(TObj *);
 extern void playerResetSlopeState(TObj *);
-extern void FUN_8003facc(TObj *);
+extern void FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
 extern void ObjSetAnimFromTable(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
@@ -17,6 +17,7 @@ extern void SfxPlay2(int, int);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerPlaceBittenObject(TObj *);
 
+/* Player step of area 14: bites the Evil Pig in the air, spins with it and throws it. */
 void playerStep48Area14(TObj *o)
 {
     TObj *q;

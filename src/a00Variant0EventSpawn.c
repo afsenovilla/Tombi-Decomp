@@ -10,6 +10,7 @@ extern int DAT_1f800334;
 extern unsigned char *FUN_80018448(void);
 extern unsigned char *allocObjectLayer4(void);
 
+/* Creates the three parts of the scene run by a00Variant0EventScene. */
 void func_801348F0(unsigned char *o)
 {
     unsigned char *a, *b, *c;
@@ -90,6 +91,7 @@ extern int D_1F800334;
 extern unsigned char *func_800170D0(void);
 extern unsigned char *func_80017160(void);
 
+/* Creates the three parts of the scene run by a00Variant0EventScene. */
 void func_8012A4A0_slpm80165(unsigned char *o)
 {
     unsigned char *a, *b, *c;
@@ -163,6 +165,7 @@ extern int DAT_1f800334;
 extern unsigned char *FUN_80018448(void);
 extern unsigned char *allocObjectLayer4(void);
 
+/* Creates the three parts of the scene run by a00Variant0EventScene. */
 void a00Variant0EventSpawn(unsigned char *o)
 {
     unsigned char *a, *b, *c;

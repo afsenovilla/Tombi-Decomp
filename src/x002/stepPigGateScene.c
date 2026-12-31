@@ -8,6 +8,7 @@
 extern void pigGateDiscoveryScene(TObj *);
 extern void pigGateSevenFriendsScene(TObj *);
 
+/* Runs the current scene of the Evil Pig gate. */
 void stepPigGateScene(TObj *o)
 {
     switch (o->step) {

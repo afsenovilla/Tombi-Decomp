@@ -14,6 +14,7 @@ extern void func_801176F0(TObj *, short, short, short, int);
 extern void func_80116954(TObj *, short, short, short, int);
 extern void func_8011558C(TObj *, short, short, short, int);
 
+/* Gives points and shows the number at a position, through the function of the current area. */
 void func_800EB894(TObj *o, short x, short y, short z)
 {
     switch (GAME) {
@@ -42,6 +43,7 @@ extern void FUN_80117cbc(TObj *, short, short, short, int);
 extern void FUN_801162b8(TObj *, short, short, short, int);
 extern void FUN_80116920(TObj *, short, short, short, int);
 
+/* Gives points and shows the number at a position, through the function of the current area. */
 void awardAPByArea(TObj *o, short x, short y, short z)
 {
     switch (GAME) {

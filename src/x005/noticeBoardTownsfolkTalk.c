@@ -9,6 +9,7 @@
 typedef struct { short v[6]; } V6;
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* Conversation with a character about the notice board and the small key, by the state of the events. */
 void noticeBoardTownsfolkTalk(TObj *o)
 {
     V6 v;

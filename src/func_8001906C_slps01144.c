@@ -30,6 +30,8 @@ extern char D_800100A0[], D_800100BC[];
 extern char *D_80071434[];
 extern unsigned char D_80071440[], D_80071441[];
 extern void setTask(void *);
+
+/* Steps of the title screen: loads it, draws it, reads the pad and starts the demo movie. */
 void func_8001906C(int *p)
 {
     int j, i;

@@ -29,6 +29,7 @@ extern void SetSemiTrans(void *p, int abe);
 #define a1 ((ang + 0x80) & 0xff)
 #define a0 (ang & 0xff)
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otA(unsigned *a, char *b, int c, int d, unsigned e)
 {
     d = (short)d << 2;
@@ -43,6 +44,7 @@ static __inline__ int otA(unsigned *a, char *b, int c, int d, unsigned e)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int otB(unsigned *a, char *b, int c, int d, unsigned e)
 {
     c = (d + c) << 2;
@@ -57,6 +59,7 @@ static __inline__ int otB(unsigned *a, char *b, int c, int d, unsigned e)
     return 0;
 }
 
+/* Draws an object of the race with its sprite turned and scaled. */
 void drawArea6ScaledRotatedSpriteStrip(TObj *o)
 {
     int xy;

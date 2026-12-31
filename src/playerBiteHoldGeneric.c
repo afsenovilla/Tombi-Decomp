@@ -22,6 +22,8 @@ extern short FUN_8003fd78(O *, int, int);
 
 #define PADCHK() { volatile unsigned short *pad = &PAD_PRESSED; if (*pad & 0x8000) o->w2e = 1; if (*pad & 0x2000) o->w2e = 0; }
 
+/* The player holds on to a bitten object: fall with it, land and get ready to jump. Used by most kinds of
+ * object. */
 void FUN_801037d8(O *o)
 {
     short flag;
@@ -145,6 +147,8 @@ extern short FUN_8003fd78(O *, int, int);
 
 #define PADCHK() { volatile unsigned short *pad = &PAD_PRESSED; if (*pad & 0x80) o->w2e = 1; if (*pad & 0x20) o->w2e = 0; }
 
+/* The player holds on to a bitten object: fall with it, land and get ready to jump. Used by most kinds of
+ * object. */
 void playerBiteHoldGeneric(O *o)
 {
     short flag;

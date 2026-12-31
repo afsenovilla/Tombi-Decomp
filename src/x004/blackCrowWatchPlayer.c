@@ -15,6 +15,7 @@ extern unsigned short BLACK_CROW_RAND_STATES[];
 extern void AnimLoadDuration(TObj *);
 extern int Rand(void);
 
+/* The black crow watches the player before attacking. */
 void blackCrowWatchPlayer(TObj *o)
 {
     int r;

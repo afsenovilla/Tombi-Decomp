@@ -9,6 +9,7 @@ typedef struct {
 } Line8001EA78;
 extern int func_8001E2D4(void *, char *);
 
+/* Plays a sound effect on a free voice. Returns the voice, or -1. */
 void func_8001EA78_pcpx96084(char *o, Line8001EA78 *p)
 {
     do {

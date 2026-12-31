@@ -7,6 +7,7 @@ extern short COS_TABLE[];
 extern int SquareRoot0(int);
 extern int angleFromDelta(int, int);
 
+/* Pulls the defeated Evil Pig towards the bag. Returns 1 when it is inside. */
 int bossCapturePullBoss(TObj *o, TObj *t)
 {
     int dx, dy, a, b;

@@ -3,6 +3,7 @@
 #include "scriptctx.h"
 extern unsigned char SCRIPT_FLAGS[];
 
+/* Script opcode: writes an event's flag. */
 void scriptOpWriteFlag(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

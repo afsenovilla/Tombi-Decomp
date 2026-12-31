@@ -1,6 +1,6 @@
 // FUNC 8005e818 32 MAIN0
 // MATCHING 8005e818 32
-// Portado de psx_tomba (psyq/libgpu/prim.c, SetLineF4); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/prim.c, SetLineF4); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

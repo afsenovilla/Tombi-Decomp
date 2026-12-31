@@ -5,6 +5,7 @@
 extern short objectBoxOverlapSide(TObj *, TObj *);
 extern void startPadVibration(int, int, int, int);
 
+/* The player lands on a spring pad, which throws them up. */
 void springPadContact(TObj *p, TObj *o)
 {
     o->b69 = 0;

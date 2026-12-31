@@ -9,6 +9,7 @@ extern unsigned char *D_8009DEE0;
 extern short boxesOverlap(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
 
+/* The shot of the Evil Pig of the flower forest hurts the player or pushes them, by the room. */
 void func_80119F14_slps01144(unsigned char *a, unsigned char *b)
 {
     if (U8(a, 0) & 2)

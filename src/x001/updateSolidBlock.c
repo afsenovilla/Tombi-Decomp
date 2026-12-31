@@ -4,6 +4,7 @@
 extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a solid block that does not move. */
 void updateSolidBlock(TObj *o)
 {
     switch (o->b04) {

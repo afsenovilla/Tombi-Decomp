@@ -25,6 +25,7 @@ extern void stepPlayerXToward(int);
 extern int tryStartItemInteraction(O *, int, unsigned char);
 extern void setEventStarted(int, int, int);
 
+/* Second camera controller of area 9, which also starts its scenes by the player's position. */
 void updateAreaScrollB(O *o)
 {
     PL *pl = &PLAYER;

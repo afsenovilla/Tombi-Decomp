@@ -19,6 +19,7 @@ extern int probeWallAt(TObj *, int, int, int);
 extern int probeCollisionAtDepthA(TObj *, int, int);
 extern int TileCollideAt(TObj *, int, int);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int Side(TObj *o)
 {
     unsigned short w = o->w7a;
@@ -28,6 +29,7 @@ static __inline__ int Side(TObj *o)
     return probeWallAt(o, (short)(o->h->p.whole + d), o->y.p.whole, (short)w);
 }
 
+/* Checks if the object has reached the ground. */
 static __inline__ int Ground(TObj *o)
 {
     unsigned char t;
@@ -78,6 +80,7 @@ static __inline__ int Ground(TObj *o)
     } \
 }
 
+/* The spiky lizard is hit: jumps back, loses its spikes or curls up, and is defeated in the end. */
 void spikyLizardHit(TObj *o)
 {
     X *x = XS(o);

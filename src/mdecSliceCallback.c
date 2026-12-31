@@ -18,6 +18,8 @@ typedef struct {
     int isdone;
 } DecEnv;
 
+/* Called for each decoded 16-pixel slice of a movie frame: sends it to video memory and asks for the next
+ * one. */
 void mdecSliceCallback(void)
 {
     u_long* sliceRect = &MOVIE_DEC_DISPENV->screen;

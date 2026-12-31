@@ -2,6 +2,7 @@
 // MATCHING 8011287c 28
 #include "TOBJ.H"
 
+/* Sets up a treasure chest that falls. */
 void treasureChestInitDropped(TObj *o)
 {
     o->b0a = 2;

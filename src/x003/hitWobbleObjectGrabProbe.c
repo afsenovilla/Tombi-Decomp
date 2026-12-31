@@ -5,6 +5,7 @@
 extern short probeGrabPointInBoxA(TObj *, TObj *);
 extern short GRAB_POINT_OFFSET;
 
+/* Checks if the player can grab an object that wobbles. */
 void hitWobbleObjectGrabProbe(TObj *o, TObj *p)
 {
     p->b6a = 0;

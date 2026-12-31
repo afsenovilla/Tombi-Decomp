@@ -2,6 +2,7 @@
 // MATCHING 8006405c 60
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: depth-cues three colours towards the far colour. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl DpqColor3\n.type DpqColor3,@function\nDpqColor3:\n"
 "	lwc2	$20,0($4)\n"

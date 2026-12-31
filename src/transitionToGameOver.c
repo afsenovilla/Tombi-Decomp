@@ -6,6 +6,7 @@ extern char DAT_1f8001cf;
 extern char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B;
 extern char DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
 
+/* Sends the game to the game over state with a black background. */
 void transitionToGameOver(void)
 {
     int t = (int)TASK_C;

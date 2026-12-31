@@ -10,14 +10,15 @@ extern P4 D_80011E5C[];
 extern void *D_8012E024;
 extern Fix16 *PLAYER_H[0], *PLAYER_D[];
 extern unsigned short PLAYER_Y[];
-extern short FUN_8001fddc(short, int);
-extern short FUN_8001fdac(short, int);
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001e4f0(int);
-extern void FUN_80026e0c(int, int);
-extern void FUN_80026c50(int, int, int);
+extern short FUN_8001fddc(short, int); /* MulCos */
+extern short FUN_8001fdac(short, int); /* MulNegSinScaled */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001e4f0(int); /* playSFX */
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 extern void setEventComplete(int, int);
 
+/* The player holds the jar, which catches the tears and changes the item in the inventory. */
 void tearJarHeld(TObj *o)
 {
     P4 *p;

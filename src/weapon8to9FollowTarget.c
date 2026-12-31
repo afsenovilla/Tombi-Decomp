@@ -9,6 +9,7 @@ extern int DAT_800a60c0;
 extern unsigned char PLAYER_SUBSTATE, DAT_800a60d5, DAT_800a60fe;
 extern int DAT_8009c934;
 
+/* Keeps a hooked grapple on the object that it caught while that object moves. */
 void weapon8to9FollowTarget(TObj *o)
 {
     TObj *t = *(TObj **)((char *)o + 0x90);

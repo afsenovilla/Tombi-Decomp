@@ -1,6 +1,6 @@
 // FUNC 8005d778 32 MAIN0
 // MATCHING 8005d778 32
-// Portado de psx_tomba (psyq/libpress/libpress.c, DecDCTout); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, DecDCTout); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -48,6 +48,7 @@ int DecDCTBufSize(u_long* bs);
 
 void DecDCTin(u_long* buf, int mode);
 
+/* Psy-Q libpress: receives decoded pixels from the movie decoder. */
 void DecDCTout(u_long* buf, int size) { MDEC_out(buf, size); }
 
 int DecDCTinSync(int mode);

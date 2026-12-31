@@ -36,6 +36,7 @@ extern Link MAP_LINKS[];
 extern Pt MAP_NODES[];
 extern int SUBSCREEN_MAP_LINK;
 
+/* Puts the player's marker at the current room on the map. */
 Sprite *func_800EF370(void)
 {
     short *e;

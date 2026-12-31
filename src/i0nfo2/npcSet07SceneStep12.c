@@ -2,9 +2,9 @@
 // MATCHING 800f969c 728
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern void func_80026C50(int a, int b, int c);
-extern TObj *func_8002DCC8(int a, int b, Pos6 *p);
-extern void func_8005A9A4(int a, int b);
+extern void func_80026C50(int a, int b, int c); /* addItemToInventory */
+extern TObj *func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern void func_8005A9A4(int a, int b); /* setEventComplete */
 extern void topdownActorSetDirAnim(TObj *o, int a, int b);
 extern unsigned char D_8009C93E;
 extern unsigned char D_8009C93F;
@@ -15,6 +15,7 @@ extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_STEP;
 extern TObj PLAYER;
 
+/* Baccus Village scene: message of a character that completes an event and gives an item. */
 void npcSet07SceneStep12(TObj *o)
 {
     Pos6 p;

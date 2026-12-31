@@ -4,6 +4,7 @@
 extern void stepKeyHoles(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scenes of the keyholes. In this version it only frees itself. */
 void updateKeyHoles(TObj *o)
 {
     switch (o->b04) {

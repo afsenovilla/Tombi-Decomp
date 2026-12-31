@@ -20,6 +20,7 @@ extern int D_8009EE90;
 extern void func_80110398(TObj *);
 extern void func_800EED18(TObj *, int);
 
+/* Player step: falls leaning forward and can attack. */
 void func_8011A5D0_slps01144(TObj *o)
 {
     switch (o->state) {

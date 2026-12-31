@@ -14,6 +14,7 @@ extern int ObjCullRegister(TObj *);
 extern TObj *showMessageBox(int, int, int, int);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the boatman, who offers a ride only in one direction. */
 void updateBoatman(TObj *o)
 {
     TObj *pl = &PLAYER;

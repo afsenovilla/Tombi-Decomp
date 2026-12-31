@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_BETA_980203)
-// Portado de psx_tomba (main/video/movie.c, movieDecodeNextFrame); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/video/movie.c, movieDecodeNextFrame); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -16,6 +16,7 @@ extern CdlATV D_80075D6C;
 extern void func_80020300_beta980203(int);
 
 // INCLUDE_ASM("nonmatchings/main/video/movie", movieDecodeNextFrame);
+/* Starts music track n at its own volume. */
 int movieDecodeNextFrame(DecEnv* dec)
 {
     u_long* addr;

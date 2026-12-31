@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* BIOS call: returns from an interrupt handler. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ReturnFromException\n.type ReturnFromException,@function\nReturnFromException:\n"
 "	addiu	$10,$0,176\n"

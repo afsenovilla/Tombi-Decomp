@@ -9,6 +9,7 @@
 extern void *D_80013F20[];
 extern void AnimLoadDuration(TObj *o);
 
+/* Sets the sprite and the depth of a type 4 effect. */
 void func_80031474_pcpx96084(TObj *o)
 {
     int v;

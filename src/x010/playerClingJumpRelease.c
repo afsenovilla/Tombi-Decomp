@@ -9,6 +9,8 @@
 extern TObj *GRABBED_OBJECT;
 extern TObj *PLAYER_EXT;
 
+/* If the jump button is pressed while hanging from a chain, the player lets go and the chain is free
+ * again. */
 void playerClingJumpRelease(TObj *o)
 {
     int e;

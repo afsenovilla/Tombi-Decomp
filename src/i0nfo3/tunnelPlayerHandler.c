@@ -3,8 +3,8 @@
 #include "TOBJ.H"
 typedef struct { unsigned short v; } SpW;
 #define SPAD16(a) (((SpW *)(0x1F800000 + (a)))->v)
-extern void func_80025D90(signed char *p);
-extern void func_8005BD88(void *dst, void *src, int n);
+extern void func_80025D90(signed char *p); /* playerDecodePadInput */
+extern void func_8005BD88(void *dst, void *src, int n); /* memcpy */
 extern void tunnelPlayerInit(TObj *o);
 extern void tunnelPlayerMainStep(TObj *o);
 extern void tunnelPlayerEventStep(TObj *o);
@@ -15,6 +15,7 @@ extern unsigned short PAD_PRESSED[];
 extern unsigned char PAD_BUFFERS;
 extern unsigned short D_800A6040, D_800A60FC;
 
+/* Handler of the player in the tunnels. */
 void tunnelPlayerHandler(TObj *o)
 {
     unsigned short pad[4];

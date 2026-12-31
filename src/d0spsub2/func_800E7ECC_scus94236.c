@@ -41,6 +41,7 @@ extern char *strcpy(char *d, const char *s);
 extern char *strncat(char *d, const char *s, int n);
 extern char *strncpy(char *d, const char *s, int n);
 
+/* Step of the list of saves: reads the card, moves the cursor, asks before replacing, and saves or loads. */
 int memCardFileListStep(Menu *m, Card *c)
 {
     int i, j, n;

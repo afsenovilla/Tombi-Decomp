@@ -7,6 +7,7 @@ extern void *D_80131DBC;
 extern int Rand(void);
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up a leaf butterfly. */
 void initLeafButterfly(TObj *o)
 {
     TObj *p;

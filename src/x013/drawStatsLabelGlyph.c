@@ -15,6 +15,7 @@ typedef struct { u16 u, v; } UV;
 extern SPRT *NEXT_PRIM;
 typedef struct { short x, y; u8 u, v; } SP;
 
+/* Draws a letter of the labels of the ending statistics. */
 void drawStatsLabelGlyph(SP *s)
 {
     SPRT *p;

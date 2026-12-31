@@ -44,6 +44,7 @@ extern void func_8001E910(int a, int b);
 extern void func_8001E388(int a, int b);
 extern void func_800EB350(int a, int b);
 
+/* Step of the item list: moves the cursor, changes page and uses or explains an item. */
 int func_800EE1B4(Menu *m)
 {
     int pages;

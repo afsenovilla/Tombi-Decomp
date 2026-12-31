@@ -1,6 +1,6 @@
 // FUNC 8005e1dc 104 MAIN0
 // MATCHING 8005e1dc 104
-// Portado de psx_tomba (psyq/libgpu/ext.c, LoadClut2); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/ext.c, LoadClut2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

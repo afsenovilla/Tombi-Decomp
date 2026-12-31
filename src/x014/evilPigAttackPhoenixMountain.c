@@ -13,6 +13,7 @@ extern int spawnPhoenixMountainPigShot(TObj *);
 extern void evilPigSetBoxByDirection(TObj *);
 extern void spawnEvilPigAttackFlash(TObj *);
 
+/* Attack of the Evil Pig of Phoenix Mountain, which makes wind. */
 void evilPigAttackPhoenixMountain(TObj *o)
 {
     switch (o->substep) {

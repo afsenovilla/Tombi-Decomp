@@ -4,6 +4,7 @@ extern short FREE_OBJECT_COUNT_LAYER1;
 extern int **FREE_OBJECTS_LAYER1;
 extern unsigned short SPAWN_AXIS_SWAP;
 
+/* Takes an object from the layer 1 pool. Returns 0 when it is empty. */
 int *allocObjectLayer1(void)
 {
     int *o;

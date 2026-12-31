@@ -10,6 +10,7 @@ extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 extern void setEventComplete(int, int);
 
+/* Handler of the raft: is placed with its item, floats and carries the player away. */
 void updateRaft(TObj *o)
 {
     unsigned char t = o->b04;

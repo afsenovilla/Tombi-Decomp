@@ -12,6 +12,8 @@ extern void spawnItemPickupObject(int);
 extern void playJingle(int);
 extern void FUN_8001f620(void);
 
+/* Gives the points for an event that starts (b = 0) or is cleared, with its title, message and sound.
+ * Returns the event's flag. */
 unsigned char func_8001C78C(int a, int b, int c)
 {
     if (b == 0) {
@@ -43,6 +45,8 @@ extern void spawnItemPickupObject(int);
 extern void playJingle(int);
 extern void FUN_8001f620(void);
 
+/* Gives the points for an event that starts (b = 0) or is cleared, with its title, message and sound.
+ * Returns the event's flag. */
 unsigned char awardEventProgress(int a, int b, int c)
 {
     if (b == 0) {

@@ -18,10 +18,11 @@ typedef struct O {
 extern short SPAWN_AXIS_SWAP;
 extern void updateCameraFollow(O *);
 extern unsigned int stepScrollReturnY(O *);
-extern unsigned int FUN_80028a80(O *);
+extern unsigned int FUN_80028a80(O *); /* stepScrollAndAngle */
 extern int cameraModeHandler1Step(O *);
 extern void setPlayerAxisPointers(void);
 
+/* Camera mode in which the view turns around the player for a while. */
 void cameraModeHandler1(O *o)
 {
     if (GVARS.hurtState) {

@@ -1,15 +1,16 @@
 // FUNC 8001a43c 528 MAIN0
 // MATCHING 8001a43c 528
 // VERSION SLPS_01144 slps01144 8001A108 432
-// Portado de psx_tomba (gamestate.c, debugSelectHandler); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, debugSelectHandler); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
-// Portado de psx_tomba (gamestate.c, debugSelectHandler); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, debugSelectHandler); MIT licence of the original project.
 #define SKIP_ASM
 extern void drawDebugText(int, int, int, char *);
 extern char D_80010184[];
 #include "common.h"
 #include "game.h"
 
+/* Task step of the debug menu: loads it, shows the area select and starts the chosen area. */
 void func_8001A108(void)
 {
     int var_a0;
@@ -68,6 +69,7 @@ void func_8001A108(void)
 #include "common.h"
 #include "game.h"
 
+/* Task step of the debug menu: loads it, shows the area select and starts the chosen area. */
 void debugSelectHandler(void)
 {
     int var_a0;

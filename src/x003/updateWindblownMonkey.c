@@ -28,6 +28,7 @@ extern void windblownMonkeyRepeatTalk(TObj *);
 
 #define SET_ANIM(o, a) do { (o)->anim = (a); AnimLoadDuration(o); } while (0)
 
+/* Handler of the monkey carried off by the wind: conversations, lost trousers and umbrella. */
 void func_8012C438(TObj *o)
 {
     TObj *p;
@@ -135,6 +136,7 @@ extern void windblownMonkeyRepeatTalk(TObj *);
 
 #define SET_ANIM(o, a) do { (o)->anim = (a); AnimLoadDuration(o); } while (0)
 
+/* Handler of the monkey carried off by the wind: conversations, lost trousers and umbrella. */
 void updateWindblownMonkey(TObj *o)
 {
     TObj *p;

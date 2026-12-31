@@ -16,6 +16,7 @@ extern void spawnWeaponTrailObjects(TObj *);
 extern void FUN_8011e778(TObj *);
 extern void FUN_80116fb8(TObj *);
 
+/* Draws the visible category 7 objects (screen overlays) by their kind. */
 void drawCategory7Objects(void)
 {
     TObj *o;

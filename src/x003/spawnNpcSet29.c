@@ -16,6 +16,7 @@ extern E *D_801360E4;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the characters of a scene of area 3 until its event is complete. */
 void spawnNpcSet29(TObj *o)
 {
     E *tbl = D_801360E4;

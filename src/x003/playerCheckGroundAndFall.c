@@ -3,13 +3,14 @@
 #include "TOBJ.H"
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
 extern int playerGetWallContactKind(TObj *);
-extern void FUN_8003fd78(TObj *, int, int);
+extern void FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern TObj *PLAYER_EXT;
 extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short BUTTON_MASK_A;
 extern volatile unsigned short PAD_PRESSED[];
 extern unsigned char GAME_PLAYER_MODE[];
 
+/* Checks the walls and the ground around the player, who falls if there is nothing below. */
 void playerCheckGroundAndFall(TObj *o)
 {
     int v;

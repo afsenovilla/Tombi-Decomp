@@ -2,6 +2,7 @@
 // MATCHING 8011df1c 32
 extern void pushObjectOutOfObjectBoxC(void);
 
+/* Calls pushObjectOutOfObjectBoxC. */
 void pushObjectOutOfObjectBoxCThunk(void)
 {
     pushObjectOutOfObjectBoxC();

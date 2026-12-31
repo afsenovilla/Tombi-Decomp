@@ -13,6 +13,7 @@ extern void blackCrowFlyAround(TObj *);
 extern void blackCrowWatchPlayer(TObj *);
 extern short probeFloorPlaneAt(TObj *, short, short);
 
+/* Moves the object towards the given depth, a sixteenth of the way each frame. */
 static __inline__ void approach(TObj *o, unsigned short t)
 {
     short d = o->d->p.whole;
@@ -22,6 +23,7 @@ static __inline__ void approach(TObj *o, unsigned short t)
     }
 }
 
+/* Runs what the black crow does while it is not attacking. */
 void func_801254D4(TObj *o)
 {
     switch (o->state) {
@@ -64,6 +66,7 @@ extern void blackCrowFlyAround(TObj *);
 extern void blackCrowWatchPlayer(TObj *);
 extern short probeFloorPlaneAt(TObj *, short, short);
 
+/* Moves the object towards the given depth, a sixteenth of the way each frame. */
 static __inline__ void approach(TObj *o, unsigned short t)
 {
     short d = o->d->p.whole;
@@ -79,6 +82,7 @@ static __inline__ void approach(TObj *o, unsigned short t)
     }
 }
 
+/* Runs what the black crow does while it is not attacking. */
 void blackCrowPerched(TObj *o)
 {
     switch (o->state) {

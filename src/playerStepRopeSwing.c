@@ -31,6 +31,7 @@ extern void FUN_8001fe94(TObj *, int);
 extern int FUN_8001fe3c(int, int);
 extern int FUN_8001fe0c(int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short x)
 {
     P *p = PLAYER_EXT;
@@ -43,8 +44,13 @@ static __inline__ void setanim(TObj *o, unsigned short x)
     }
 }
 
+/* Adds one to a value, up to 3. */
 static __inline__ short inc3(int q) { if (q < 3) return q + 1; return q; }
+
+/* Takes one from a value, down to 0. */
 static __inline__ short dec0(int q) { return (q > 0) ? q - 1 : q; }
+
+/* Sets the animation of the player who swings, by the angle of the rope. */
 static __inline__ void anim31(TObj *o)
 {
     if (o->wb4 > 0x28) {
@@ -61,6 +67,7 @@ static __inline__ void anim31(TObj *o)
     }
 }
 
+/* Step 0x32 of the player: swings on a rope. */
 void func_800FB094(TObj *o)
 {
     P *p;
@@ -271,6 +278,7 @@ extern void FUN_8001fe94(TObj *, int);
 extern int FUN_8001fe3c(int, int);
 extern int FUN_8001fe0c(int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short x)
 {
     P *p = PLAYER_EXT;
@@ -283,8 +291,13 @@ static __inline__ void setanim(TObj *o, unsigned short x)
     }
 }
 
+/* Adds one to a value, up to 3. */
 static __inline__ short inc3(int q) { if (q < 3) return q + 1; return q; }
+
+/* Takes one from a value, down to 0. */
 static __inline__ short dec0(int q) { return (q > 0) ? q - 1 : q; }
+
+/* Sets the animation of the player who swings, by the angle of the rope. */
 static __inline__ void anim31(TObj *o)
 {
     if (o->wb4 > 0x28) {
@@ -301,6 +314,7 @@ static __inline__ void anim31(TObj *o)
     }
 }
 
+/* Step 0x32 of the player: swings on a rope. */
 void playerStepRopeSwing(TObj *o)
 {
     P *p;
@@ -511,6 +525,7 @@ extern void FUN_8001fe94(TObj *, int);
 extern int FUN_8001fe3c(int, int);
 extern int FUN_8001fe0c(int, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short x)
 {
     P *p = PLAYER_EXT;
@@ -523,8 +538,13 @@ static __inline__ void setanim(TObj *o, unsigned short x)
     }
 }
 
+/* Adds one to a value, up to 3. */
 static __inline__ short inc3(int q) { if (q < 3) return q + 1; return q; }
+
+/* Takes one from a value, down to 0. */
 static __inline__ short dec0(int q) { return (q > 0) ? q - 1 : q; }
+
+/* Sets the animation of the player who swings, by the angle of the rope. */
 static __inline__ void anim31(TObj *o)
 {
     if (o->wb4 > 0x28) {
@@ -541,6 +561,7 @@ static __inline__ void anim31(TObj *o)
     }
 }
 
+/* Step 0x32 of the player: swings on a rope. */
 void playerStepRopeSwing(TObj *o)
 {
     P *p;

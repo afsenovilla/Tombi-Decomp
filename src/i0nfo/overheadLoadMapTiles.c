@@ -13,6 +13,7 @@ extern short D_800A4678[], D_800A467A[];
 extern int D_800A467C[2];
 extern unsigned char *OVERHEAD_MAP_TILES;
 
+/* Loads the tile map and the palettes of the room. */
 void func_800EC948(void)
 {
     unsigned short *map = *(unsigned short **)0x1F800390;
@@ -45,6 +46,7 @@ extern short D_800A4678[], D_800A467A[];
 extern int D_800A467C[2];
 extern unsigned char *OVERHEAD_MAP_TILES;
 
+/* Loads the tile map and the palettes of the room. */
 void overheadLoadMapTiles(void)
 {
     unsigned short *map = *(unsigned short **)0x1F800390;

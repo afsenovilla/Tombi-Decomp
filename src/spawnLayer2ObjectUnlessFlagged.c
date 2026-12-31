@@ -10,6 +10,7 @@ extern unsigned short AREA_SECTION_COUNTS[];
 extern unsigned int D_8009CB94[];
 extern TObj *allocObjectLayer2(void);
 
+/* Creates a layer 2 object from a table entry, unless its section flag says it is already gone. */
 TObj *func_80021CD8(SP *p)
 {
     int i, n, k;
@@ -42,6 +43,7 @@ extern unsigned short AREA_SECTION_COUNTS[];
 extern unsigned int D_8009CB94[];
 extern TObj *allocObjectLayer2(void);
 
+/* Creates a layer 2 object from a table entry, unless its section flag says it is already gone. */
 TObj *spawnLayer2ObjectUnlessFlagged(SP *p)
 {
     int i, n, k;

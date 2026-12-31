@@ -8,6 +8,7 @@ extern void AnimLoadDuration(TObj *);
 extern int cullObjectToDrawList(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a hanging rope that the player can climb. */
 void updateHangingRope(TObj *o)
 {
     switch (o->b04) {

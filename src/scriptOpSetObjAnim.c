@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: changes an object's drawing order or depth plane, by its type. */
 void scriptOpSetObjAnim(void)
 {
     ScriptContext* p = SCRIPT_CTX;

@@ -9,6 +9,7 @@ extern void ExitCriticalSection(void);
 extern void ChangeTh(int);
 extern short *TASK_C;
 #define P TASK_C
+/* Ends the current task: frees its slot, closes its thread and returns to the main one. */
 void exitTask(void)
 {
     *P = 0;

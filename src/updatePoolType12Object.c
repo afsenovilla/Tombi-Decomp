@@ -12,6 +12,8 @@ extern void ObjFree(TObj *);
 extern void poolType12DirectionalStep(TObj *);
 extern void poolType12FollowPlayerStep(TObj *);
 
+/* Handler of type 0x12: a short effect that follows the player, or moves in a direction, while its
+ * animation plays. */
 void updatePoolType12Object(TObj *o)
 {
     switch (o->b04) {

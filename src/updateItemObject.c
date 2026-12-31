@@ -54,6 +54,8 @@ extern void AnimAdvance(O *);
 extern short TileCollideAt(O *, short, short);
 extern short probeWallAt(O *, short, short, int);
 
+/* Handler of layer 5 items: falls, bounces, waits and is picked up; some only exist at certain points of
+ * the story. */
 void func_8003E988(O *o)
 {
     int k;
@@ -238,6 +240,8 @@ extern void AnimAdvance(O *);
 extern short TileCollideAt(O *, short, short);
 extern short probeWallAt(O *, short, short, int);
 
+/* Handler of layer 5 items: falls, bounces, waits and is picked up; some only exist at certain points of
+ * the story. */
 void updateItemObject(O *o)
 {
     int k;

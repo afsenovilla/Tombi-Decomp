@@ -14,6 +14,7 @@ extern unsigned func_800200C8(void);
 extern int func_8002099C(TObj *);
 extern void func_80017464(TObj *);
 
+/* Handler of the dust raised from the ground. */
 void func_800E93E4(TObj *o)
 {
     TObj *c;

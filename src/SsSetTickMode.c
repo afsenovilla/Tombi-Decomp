@@ -1,10 +1,11 @@
 // FUNC 800704a0 364 MAIN0
 // MATCHING 800704a0 364
-// Portado de psx_tomba (psyq/libsnd/sstick.c, SsSetTickMode); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/sstick.c, SsSetTickMode); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: sets the tempo of the tick. */
 void SsSetTickMode(long tick_mode) {
     s32 videoMode;
 

@@ -4,6 +4,7 @@
 extern void spawnNpcSet2A(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates the guard of the treasure chest and the tunnel digger. */
 void updateNpcSet2A(TObj *o)
 {
     switch (o->b04) {

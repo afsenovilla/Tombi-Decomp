@@ -16,6 +16,7 @@ extern void FUN_8010f400(TObj *);
 extern void FUN_800ee9cc(TObj *);
 extern void FUN_800ee88c(TObj *);
 
+/* Step 0x1C of the player: pushes an object. */
 void playerStepPush(TObj *o)
 {
     short s;
@@ -70,6 +71,7 @@ extern void playerUpdateSpeedFromPad(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
 extern void playerStickToGround(TObj *);
 
+/* Step 0x1C of the player: pushes an object. */
 void playerStepPush(TObj *o)
 {
     short s;

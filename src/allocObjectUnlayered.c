@@ -3,6 +3,7 @@
 extern short FREE_OBJECT_COUNT_UNLAYERED;
 extern int *FREE_OBJECTS_UNLAYERED;
 
+/* Takes an object from the unlayered pool. Returns 0 when it is empty. */
 int allocObjectUnlayered(void)
 {
     int r;

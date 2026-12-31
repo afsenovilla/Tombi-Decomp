@@ -1,10 +1,11 @@
 // FUNC 800ee5a4 248 I0NFO3
 // MATCHING 800ee5a4 248
 #include "TOBJ.H"
-extern void func_8005A9A4(int a, int b);
+extern void func_8005A9A4(int a, int b); /* setEventComplete */
 extern unsigned char GVARS_PLAYER_LANDED;
 extern signed char D_8009C93F, D_8009C942, PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP, D_800A60E4;
 
+/* Completes event 0x4F with a pause. No caller found. */
 void tunnelStartEvent4FStep(TObj *o)
 {
     switch (o->state) {

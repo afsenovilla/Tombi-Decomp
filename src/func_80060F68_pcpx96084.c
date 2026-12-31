@@ -8,6 +8,7 @@ extern short D_1F8002D8;
 extern int D_1F80030C;
 extern int D_1F8003B0;
 
+/* Goes back to the drawing list of the last frame while the game is paused. */
 void func_80060F68_pcpx96084(void)
 {
     if (D_1F800126 != 0) {

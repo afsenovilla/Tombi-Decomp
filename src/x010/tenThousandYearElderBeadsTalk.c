@@ -12,21 +12,24 @@ typedef struct { short v[6]; } V6;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT TEN_THOUSAND_YEAR_ELDER_DEFS_ANIMS[];
 extern unsigned char GAME_PLAYER_HEALTH, GAME_PLAYER_MAX_HEALTH;
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern int showMessageBoxDirect(int, int, V6 *);
 extern int smb2(int, int, V6 *) asm("showMessageBoxDirect");
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
-extern void FUN_80026e0c(int, int);
-extern void FUN_80026c50(int, int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, int n)
 {
     o->anim = TEN_THOUSAND_YEAR_ELDER_DEFS_ANIMS[o->subtype].anims[n];
     FUN_8001fe94(o, 0);
 }
 
+/* The 10000 Year Old Man gets the math beads back, tells the story of the Evil Pigs and gives the key to
+ * the underground maze. */
 void tenThousandYearElderBeadsTalk(TObj *o)
 {
     V6 v;

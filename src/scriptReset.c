@@ -2,6 +2,8 @@
 // MATCHING 80038024 40
 extern int SCRIPT_OBJECTS[64];
 typedef struct S { char pad[0x88]; char a; char pad2; short b; } S;
+
+/* Empties the script's object list and stops the context. */
 void scriptReset(S *o)
 {
 int i;

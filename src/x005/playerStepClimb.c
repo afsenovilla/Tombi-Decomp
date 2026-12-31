@@ -6,19 +6,20 @@
 #include "gamestate.h"
 extern unsigned char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001e560(int, int);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern short probeCollisionAtDepthA(TObj *, short, int);
-extern int FUN_80040278(TObj *, short, short);
+extern int FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern short probeCollisionAtDepthC(TObj *, short, int);
 extern void applyCollisionTileResponse(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern void playerSetFallLean(TObj *);
 extern void playerCheckPerchLanding(TObj *);
 
 #define DIR(o, a, b) (o->h->p.whole + ((o->animFrame & 1) ? (a) : (b)))
 
+/* Player step: climbs a wall or a ladder up and down. */
 void playerStepClimb(TObj *o)
 {
     volatile unsigned short *k;

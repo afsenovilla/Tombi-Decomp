@@ -1,6 +1,6 @@
 // FUNC 8005f54c 184 MAIN0
 // MATCHING 8005f54c 184
-// Portado de psx_tomba (psyq/libgpu/sys.c, ClearOTag); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, ClearOTag); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

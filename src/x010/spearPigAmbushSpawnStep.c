@@ -11,6 +11,7 @@ extern P4 D_8012F4AC[];
 extern TObj *allocObjectLayer2(void);
 extern void PoolFree_1F800210(TObj *);
 
+/* Creates the eight spear pigs of the ambush. */
 void spearPigAmbushSpawnStep(TObj *o)
 {
     TObj *e;

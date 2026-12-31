@@ -9,6 +9,8 @@ extern void FUN_80076404(S *);
 extern void FUN_80076228(int);
 extern void FUN_80076e1c(S *);
 extern void FUN_80076e94(int, int);
+
+/* Turns reverb on with a type and a depth, for the music voices only. */
 void setReverbMode(unsigned int a, short b)
 {
     S s;
@@ -29,6 +31,8 @@ extern void FUN_80076404(S *);
 extern void FUN_80076228(int);
 extern void FUN_80076e1c(S *);
 extern void FUN_80076e94(int, int);
+
+/* Turns reverb on with a type and a depth, for the music voices only. */
 void setReverbMode(unsigned int a, short b)
 {
     S s;

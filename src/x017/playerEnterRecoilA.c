@@ -2,6 +2,8 @@
 // MATCHING 800f29dc 84
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
+
+/* Starts the player's recoil in the air, with the lean of the side they face (first version). */
 void playerEnterRecoilA(TObj *o)
 {
     int v;

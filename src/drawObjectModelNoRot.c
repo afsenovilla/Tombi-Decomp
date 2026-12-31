@@ -12,6 +12,8 @@ extern short WORK_VEC_A[3];
 extern void f0(void *), SetRotMatrix(void *), ApplyRotMatrix(void *, void *), SetTransMatrix(void *), f1(int, int, void *, int);
 extern char *CURRENT_OT;
 extern void func_8003F160(char *, int);
+
+/* Draws the object's model at its position without rotating it. */
 void FUN_80057368(char *o)
 {
     f0(&M);
@@ -36,6 +38,8 @@ extern MATRIX VIEW_CAMERA;
 extern short WORK_VEC_A[3];
 extern void f0(void *), SetRotMatrix(void *), ApplyRotMatrix(void *, void *), SetTransMatrix(void *), f1(int, int, void *, int);
 extern char *CURRENT_OT;
+
+/* Draws the object's model at its position without rotating it. */
 void drawObjectModelNoRot(char *o)
 {
     f0(&M);

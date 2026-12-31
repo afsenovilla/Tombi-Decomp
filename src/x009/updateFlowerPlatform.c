@@ -12,6 +12,7 @@ extern void ObjFreeDup(TObj *o);
 extern void followParentRotation(TObj *o);
 extern void spawnFlowerPlatformRedFlower(TObj *o);
 
+/* Handler of a flower platform, with the red flower on it. */
 void updateFlowerPlatform(TObj *o)
 {
     short d;

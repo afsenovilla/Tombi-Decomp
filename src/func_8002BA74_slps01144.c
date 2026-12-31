@@ -34,6 +34,7 @@ extern int DAT_1f8000e4;
 extern void SetGeomScreen(int);
 extern void computeCameraMatrix(S *);
 
+/* Handler of the camera: chooses its mode by the room and the player, and works out the view. */
 void func_8002BA74_slps01144(S *o)
 {
     unsigned short w;

@@ -9,6 +9,7 @@ extern int weaponOnHitGetResult(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
 extern void SfxPlay(int);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
 {
     short dx;
@@ -25,6 +26,7 @@ static __inline__ short hit(TObj *a, TObj *b)
     return 1;
 }
 
+/* Chooses what happens to the weapon after the hit. */
 static __inline__ int react(TObj *a, TObj *b)
 {
     int r = 1;
@@ -54,6 +56,7 @@ static __inline__ int react(TObj *a, TObj *b)
     return r;
 }
 
+/* Handles a weapon hitting an object of category 4 type 0, and stores the side of the hit. */
 void weaponHitCat4Type00(TObj *a, TObj *b)
 {
     short h;

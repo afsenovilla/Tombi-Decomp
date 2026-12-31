@@ -18,11 +18,13 @@ extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern short probeWallAt(TObj *, short, short, short);
 
+/* Checks if the event that this character talks about is under way. */
 static __inline__ int chk(void)
 {
     return GAME.selectedSection == 5 && D_8009CDC5b == 1;
 }
 
+/* Conversation with the character who digs a tunnel, which starts and completes his event. */
 void tunnelDiggerTalk(TObj *o)
 {
     V v;

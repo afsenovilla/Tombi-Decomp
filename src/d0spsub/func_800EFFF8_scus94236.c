@@ -13,6 +13,7 @@ typedef struct { short x, y, w; unsigned short attr; int img, pC, str; void *p14
 extern Text SUBSCREEN_DRAW_PARAMS;
 extern void subScreenDrawString(int a, int b);
 
+/* Draws the name of the chosen room on the map. */
 void subScreenMapDrawRoomName(Menu *m, int i, int j)
 {
     SUBSCREEN_DRAW_PARAMS.x = 0x10;

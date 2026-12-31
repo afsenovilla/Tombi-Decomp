@@ -6,11 +6,11 @@
 extern unsigned char SPEAR_PIG_ANIM_BOXES[];
 extern void *SPEAR_PIG_ANIMS[];
 extern int UPDATE_OBJECT_INDEX;
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern int AnimAdvance(TObj *);
 extern void playSFX(int);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
 #define SETBOX(o, n) { \
     int b0 = SPEAR_PIG_ANIM_BOXES[(n) * 4], b1 = SPEAR_PIG_ANIM_BOXES[(n) * 4 + 1]; \
@@ -23,12 +23,14 @@ extern short FUN_80040278(TObj *, short, short);
     o->anim = SPEAR_PIG_ANIMS[n]; \
     FUN_8001fe6c(o); }
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     FUN_8001fe6c(o);
 }
 
+/* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -42,6 +44,7 @@ static __inline__ short land(TObj *o)
     return 0;
 }
 
+/* The spear pig jumps to the player's place. */
 void spearPigActC(TObj *o)
 {
     int n;

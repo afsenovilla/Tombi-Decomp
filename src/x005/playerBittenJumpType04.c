@@ -18,6 +18,7 @@ extern TObj *allocObjectLayer1(void);
 extern void playerPlaceBittenObject(TObj *o);
 extern void playerBittenJumpAirMove(TObj *o);
 
+/* The player jumps with a bitten object of kind 4. */
 void playerBittenJumpType04(TObj *o)
 {
     TObj *p;

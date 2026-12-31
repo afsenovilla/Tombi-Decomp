@@ -20,12 +20,14 @@ extern short FUN_80040278(TObj *, short, short);
 extern void awardAPByArea(int, short, short, short);
 extern void cloneItemPickupObject(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short wall(TObj *o)
 {
     int f;
@@ -41,6 +43,7 @@ static __inline__ short wall(TObj *o)
     return 0;
 }
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -61,6 +64,7 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* The purple crawler is hit: jumps back, falls and drops its item, or is defeated. */
 void func_801294A8(TObj *o)
 {
     switch (o->state) {
@@ -177,12 +181,14 @@ extern short FUN_80040278(TObj *, short, short);
 extern void awardAPByArea(int, short, short, short);
 extern void cloneItemPickupObject(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short wall(TObj *o)
 {
     int f;
@@ -198,6 +204,7 @@ static __inline__ short wall(TObj *o)
     return 0;
 }
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -218,6 +225,7 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* The purple crawler is hit: jumps back, falls and drops its item, or is defeated. */
 void purpleCrawlerHit(TObj *o)
 {
     switch (o->state) {

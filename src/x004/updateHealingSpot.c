@@ -8,6 +8,7 @@ extern int ObjCullRegister(TObj *);
 extern void playSFX(int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a spot that heals the player who stands on it. */
 void updateHealingSpot(TObj *o)
 {
     short *p;

@@ -33,6 +33,7 @@ extern void AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of an animated decoration of Baccus Village that appears at a point of the story. */
 void updateA05AnimDecoration(TObj *o)
 {
     switch (o->b04) {

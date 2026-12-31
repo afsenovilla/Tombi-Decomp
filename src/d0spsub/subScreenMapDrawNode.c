@@ -25,6 +25,7 @@ typedef struct { short x, y; } DVECTOR;
 extern char *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 
+/* Draws a dot of the map. */
 void subScreenMapDrawNode(int pos, int pri)
 {
     POLY_FT4 *p = (POLY_FT4 *)NEXT_PRIM;

@@ -5,6 +5,7 @@ extern SprDef OPTIONS_FRAME_SPRITES[];
 extern unsigned short GetTPage(int tp, int abr, int x, int y);
 extern void titleDrawSprite(SprDef *d, short tpage, unsigned char pri);
 
+/* Draws the frame and the wallpaper shared by the options screens. */
 void optionsDrawFrame(void)
 {
     SprDef *d;

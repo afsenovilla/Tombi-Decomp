@@ -32,6 +32,7 @@ extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern void *D_80138E28_slpm80165[];
 extern void *D_80138E24_slpm80165[];
 
+/* Creates the tornado of area 0, with its orbiting pieces. */
 void func_80112C08_slpm80165(int x, int y, int z, unsigned char sub)
 {
     OX *o;

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Reads an operand: a script variable (kind 0) or a 32-bit number. */
 s32 scriptReadOperand(u8* src, u8 kind)
 {
     ScriptContext* p = SCRIPT_CTX;

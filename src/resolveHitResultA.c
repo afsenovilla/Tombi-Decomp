@@ -7,6 +7,8 @@ extern int weaponOnHitGetResult(TObj *a, char *b);
 extern void spawnImpactEffect(int a, int b, int c, int d);
 extern void playSFX(int a);
 
+/* Turns the result of a weapon hit into the target's reaction, with its impact and sound. Returns the kind
+ * of reaction. */
 int resolveHitResultA(TObj *o, char *p)
 {
     register int r asm("$17");

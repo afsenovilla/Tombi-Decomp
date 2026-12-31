@@ -7,6 +7,7 @@
 extern unsigned char DEBUG_INVINCIBLE;
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Collision with a slope and a wall of section 2 of area 0 that are written in the code. */
 void func_801254A4(TObj *o)
 {
     short v;
@@ -59,6 +60,7 @@ void func_801254A4(TObj *o)
 extern unsigned char DEBUG_INVINCIBLE;
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Collision with a slope and a wall of section 2 of area 0 that are written in the code. */
 void collideArea0Section2Slope(TObj *o)
 {
     short v;

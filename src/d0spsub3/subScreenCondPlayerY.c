@@ -2,6 +2,7 @@
 // MATCHING 800ee244 260
 extern short PLAYER_Y;
 
+/* Item condition: compares the player's height with a value. */
 int subScreenCondPlayerY(int op, short val)
 {
     short v;

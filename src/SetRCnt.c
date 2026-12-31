@@ -3,6 +3,7 @@
 typedef struct { short s0, s2, s4, s6, s8, sa, sc, se; } E;
 extern E *_rootCounter0;
 
+/* Psy-Q libapi: configures a root counter's target and mode. Returns 0 for a counter that does not exist. */
 int SetRCnt(unsigned short p, short v, unsigned int f)
 {
     int i = p;

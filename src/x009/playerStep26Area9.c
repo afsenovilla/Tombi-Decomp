@@ -17,6 +17,7 @@ extern void SfxPlay3(int, int);
 extern void PlayerSetAnimIfChanged(TObj *o, int);
 extern void playerCheckPerchLanding(TObj *o);
 
+/* Player step of area 9: stands on the edge of a moving flower platform. */
 void playerStep26Area9(TObj *o)
 {
     G *g;
@@ -89,6 +90,7 @@ extern void SfxPlay3(int, int);
 extern void PlayerSetAnimIfChanged(TObj *o, int);
 extern void playerCheckPerchLanding(TObj *o);
 
+/* Player step of area 9: stands on the edge of a moving flower platform. */
 void playerStep26Area9(TObj *o)
 {
     G *g;

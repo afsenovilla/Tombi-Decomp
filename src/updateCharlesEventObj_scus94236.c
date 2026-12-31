@@ -7,6 +7,7 @@ extern short charlesTalkCheck(void *);
 extern void updateCharlesTalkScene(void *);
 extern void PoolFree_1F800210(void *);
 
+/* Controller of Charles's event: creates Charles and runs the conversation. */
 void updateCharlesEventObj(unsigned char *o)
 {
     unsigned char *q;

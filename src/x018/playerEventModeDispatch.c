@@ -27,6 +27,9 @@ extern void AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern short ObjTileCollide(TObj *, int, int);
 extern void objCollideSideWalls(TObj *);
+
+/* Runs the player's current event step: hidden during a change of place, talking, walking, falling in,
+ * jumping between planes and others. */
 void playerEventModeDispatch(TObj *o)
 {
     short c;

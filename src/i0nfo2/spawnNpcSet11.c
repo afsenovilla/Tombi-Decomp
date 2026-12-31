@@ -8,8 +8,8 @@ typedef struct {
 typedef struct {
     short type, w2, w4, w6, x, y, sub, bc;
 } SpawnB;
-extern TObj *func_800183B8();
-extern TObj *func_80018448();
+extern TObj *func_800183B8(); /* allocObjectLayer2 */
+extern TObj *func_80018448(); /* ObjAlloc */
 extern unsigned char D_8009CE56[];
 extern unsigned char D_8009CFCA;
 extern TObj *SCRIPT_OBJECTS[];
@@ -27,6 +27,7 @@ extern SpawnA *NPC_SET_11_RECORDS;
 #define PI_I 
 #define PI_K 
 #define PI_I1 
+/* Creates the characters and the scenery of the Hidden Village. */
 void spawnNpcSet11(TObj *parent0)
 {
     register TObj *parent PI_PARENT = parent0;

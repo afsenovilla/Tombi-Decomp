@@ -8,6 +8,7 @@ extern PL *PLAYER_EXT;
 extern int MulCosDup(int, short);
 extern int MulNegSin(int, short);
 
+/* Places the player on the circle around the edge of the moving platform. */
 void playerStep24PlaceOnCircle(TObj *o, int unused, int ang)
 {
     TObj *g = GRABBED_OBJECT;

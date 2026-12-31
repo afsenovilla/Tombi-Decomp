@@ -2,6 +2,7 @@
 // MATCHING 800ee750 200
 extern unsigned char SCRIPT_GLOBALS[];
 
+/* Item condition: compares a variable of the scene scripts with a value. */
 int subScreenCondFlag544(int op, short i, short val)
 {
     int v;

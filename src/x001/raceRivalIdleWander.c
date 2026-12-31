@@ -8,6 +8,7 @@ extern int Rand(void);
 extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 
+/* The race rival waits, turning and hopping at random. */
 void raceRivalIdleWander(TObj *o)
 {
     C8 t = D_80116258;

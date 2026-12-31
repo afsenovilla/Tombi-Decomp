@@ -7,6 +7,7 @@
 extern unsigned short *D_1F800388;
 #define COLLISION_SEG_PTR D_1F800388
 
+/* Tests a floor segment that can be flat or slope in one 8-unit column. */
 int func_8001C150_pcpx96084(int x, int y)
 {
     int base;

@@ -11,6 +11,7 @@ extern unsigned char PAD_VIBRATION_STATE;
 extern unsigned char PAD_VIBRATION_TIMER;
 extern void PadSetAct(unsigned char, void *, int, int);
 
+/* Makes the controller vibrate for d frames, if it is enabled and not already vibrating. */
 void startPadVibration(int a, int b, int c, int d)
 {
     B buf;

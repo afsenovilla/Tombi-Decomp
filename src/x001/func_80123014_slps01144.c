@@ -8,6 +8,7 @@
 extern int func_8005FE94(int);
 extern int func_8005FDC8(int);
 
+/* Absolute value of a number. */
 static __inline__ short sabs(short x)
 {
     short r;
@@ -15,6 +16,7 @@ static __inline__ short sabs(short x)
     return r;
 }
 
+/* Collision of the player with a bar that is tilted at an angle, who can stand on it. */
 int func_80123014_slps01144(TObj *a, TObj *b, unsigned char mode, int ang)
 {
     short dx, dy, cx, cy, ax, ay, s2, s7;

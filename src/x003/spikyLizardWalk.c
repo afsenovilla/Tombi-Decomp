@@ -2,7 +2,7 @@
 // MATCHING 80125cf8 1588
 #include "spad.h"
 #include "TOBJ.H"
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int Rand(void);
@@ -41,6 +41,7 @@ extern char MOVE_TABLE_3[], D_80077CE8[];
         } \
     }
 
+/* Checks if the player is near enough to the object. */
 static __inline__ short near(TObj *o)
 {
     short lim = 0xc0;
@@ -52,6 +53,7 @@ static __inline__ short near(TObj *o)
     return (unsigned short)((*(unsigned short*)((char*)&SPAD.i16c + 2)) - o->y.p.whole + 0x40) <= lim - 0x40;
 }
 
+/* The spiky lizard walks. */
 void spikyLizardWalk(TObj *o)
 {
     short *w = &o->wb4;

@@ -12,6 +12,7 @@ extern void drawDebugText(int, int, int, char *);
 extern void func_80018A6C_slps01144(void);
 extern void setTask(void (*)(void));
 
+/* Boot step: loads the sound and files the intro movie needs and moves the disc head to it. */
 void func_8001C174(void)
 {
     Tsk *t = TASK_C;

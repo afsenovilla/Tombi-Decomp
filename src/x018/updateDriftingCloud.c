@@ -6,11 +6,12 @@ typedef struct { short x, y, z, pad; } P4;
 
 extern void *DRIFTING_CLOUD_ANIMS[];
 extern short DRIFTING_CLOUD_QUAD[];
-extern void FUN_80018ca4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
 #define PT(o) ((P4 *)((char *)(o) + 0xb4))
 
+/* Handler of a cloud that crosses the sky. */
 void updateDriftingCloud(TObj *o)
 {
     unsigned char t = o->b04;

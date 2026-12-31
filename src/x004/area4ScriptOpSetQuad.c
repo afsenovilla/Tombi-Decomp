@@ -24,12 +24,16 @@
 typedef struct { int x, y, z; } V3;
 typedef struct { int x, y, z, pad; } V4;
 extern V4 D_80133ADC[][4];
+
+/* Stores a point relative to the camera. */
 static __inline__ void put(V4 *p, V3 *v)
 {
     *(int *)((char *)p + 0) = v->x - SPAD.id4;
     *(int *)((char *)p + 4) = v->y - SPAD.id8;
     *(int *)((char *)p + 8) = v->z - SPAD.idc;
 }
+
+/* Calculates one of the ends of the area that the camera sees, at a given depth. */
 void area4ScriptOpSetQuad(short z0, int idx)
 {
     V3 v;

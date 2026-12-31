@@ -6,6 +6,8 @@
 
 extern void AnimAdvance(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
+
+/* Checks if there is a wall in front of the object. */
 static __inline__ int wingedForkPigCheckWall(TObj *o)
 {
     short d;
@@ -20,6 +22,7 @@ static __inline__ int wingedForkPigCheckWall(TObj *o)
 }
 extern TObj *FUN_80018448(void);
 
+/* Checks if the pig has reached the end of its flight. */
 static __inline__ short past(TObj *o)
 {
     short c;
@@ -30,6 +33,7 @@ static __inline__ short past(TObj *o)
     return 0;
 }
 
+/* The winged pig flies across the screen and lets shots fall. */
 void func_8012CB48(TObj *o)
 {
     TObj *e;
@@ -84,6 +88,7 @@ extern void AnimAdvance(TObj *);
 extern int wingedForkPigCheckWall(TObj *);
 extern TObj *FUN_80018448(void);
 
+/* Checks if the pig has reached the end of its flight. */
 static __inline__ short past(TObj *o)
 {
     short c;
@@ -95,6 +100,7 @@ static __inline__ short past(TObj *o)
     return 0;
 }
 
+/* The winged pig flies across the screen and lets shots fall. */
 void wingedForkPigFlyAcross(TObj *o)
 {
     TObj *e;

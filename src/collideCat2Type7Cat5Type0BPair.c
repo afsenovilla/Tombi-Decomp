@@ -12,6 +12,7 @@ typedef struct O {
 extern short objectsOverlap();
 extern short LIST_COUNTER;
 
+/* When the two objects touch, releases both parts of the category 2 type 7 object. */
 void collideCat2Type7Cat5Type0BPair(O *o, unsigned char *p)
 {
     O *a, *b;

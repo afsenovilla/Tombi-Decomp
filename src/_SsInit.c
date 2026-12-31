@@ -1,6 +1,6 @@
 // FUNC 8006c45c 232 MAIN0
 // MATCHING 8006c45c 232
-// Portado de psx_tomba (psyq/libsnd/ssinit.c, _SsInit); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ssinit.c, _SsInit); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -14,6 +14,7 @@ static short D_80098290[16] = {
     0x3fff, 0x3fff,
 };
 
+/* Psy-Q libsnd: resets the sound hardware and the state of the library. */
 void _SsInit(void) {
     u16* var_a2;
     int i, j;

@@ -13,6 +13,8 @@ extern void resetDrawLists(void), drawGameplayScene(void), FUN_8001dbdc(void);
 extern void updateMainObjects(void);
 extern void func_8002BEC4_slps01144(void);
 extern void func_800ED8CC(void);
+
+/* One frame of area mode 4: pause menu, script, objects, drawing and sound. */
 void func_8001B6D8(void)
 {
     NEXT_PRIM = (unsigned int)(LOAD_BUFFER_ALT + FRAME_BUFFER_INDEX * 0xc000) & 0xffffff;

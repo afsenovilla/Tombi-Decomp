@@ -4,6 +4,7 @@
 extern int MulCos(int a, int b);
 extern int MulNegSinScaled(int a, int b);
 
+/* Like setObjectSpeedPolar, with the flattened sine table, writing both velocity pairs. */
 void setObjectSpeedPolar2(TObj *o, short a, short b)
 {
     int c = MulCos(a, b);

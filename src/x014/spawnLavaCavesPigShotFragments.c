@@ -20,6 +20,7 @@ extern TObj *allocObjectLayer2(void);
         e->b.p.whole = o->b.p.whole;      \
     }
 
+/* Creates the pieces of the broken shot of the Lava Caves, towards the free side of the room. */
 void spawnLavaCavesPigShotFragments(TObj *o)
 {
     TObj *e;

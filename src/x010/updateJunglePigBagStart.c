@@ -7,6 +7,7 @@ extern void spawnJunglePigBagStartNpcs(TObj *);
 extern void junglePigBagEventStart(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the scene that starts the event of the jungle's Evil Pig bag. */
 void updateJunglePigBagStart(TObj *o)
 {
     switch (o->b04) {

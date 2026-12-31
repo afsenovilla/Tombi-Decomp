@@ -7,6 +7,7 @@
 extern unsigned char PLAYER_ANIM_FRAME[]; /* byte view of (*(short*)&PLAYER.obj.animFrame) (debt) */
 extern void *BITING_PLANT_ANIMS;
 
+/* Places a part of the hanging chain at the player who holds it. */
 void area4Type07StepD(TObj *o)
 {
     unsigned char *k;

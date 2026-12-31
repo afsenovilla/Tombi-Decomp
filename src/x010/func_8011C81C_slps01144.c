@@ -17,6 +17,7 @@ extern unsigned char D_8009EE6B;
 extern int func_8005FE94(int);
 extern int func_8005FDC8(int);
 
+/* Absolute value of a number. */
 static __inline__ short sabs(short x)
 {
     short r;
@@ -25,6 +26,8 @@ static __inline__ short sabs(short x)
     return r;
 }
 
+/* Collision of the player with a tilted bar, by its angle and side. The body is that of
+ * collidePlayerWithTiltedBar. */
 int func_8011C81C(TObj *a, TObj *b, unsigned char mode, int ang0)
 {
     int ang = ang0;

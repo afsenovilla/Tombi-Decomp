@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: removes an object and the one linked to it. */
 void scriptOpKillObject(void)
 {
     ScriptContext* p = SCRIPT_CTX;

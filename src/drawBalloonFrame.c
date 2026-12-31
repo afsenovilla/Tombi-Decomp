@@ -41,6 +41,7 @@ extern void SetDrawMode(void *, int, int, int, void *);
 
 #define setlen(p, n) (((unsigned char *)(p))[3] = (n))
 
+/* Draws one frame of a speech balloon (body and tail) as sprites and quads, by its shape and zoom. */
 void drawBalloonFrame(R *o_, short c, short tp)
 {
     register R *o asm("$17") = o_;

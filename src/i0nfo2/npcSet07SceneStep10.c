@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern void topdownActorSetAnim(TObj *o, unsigned short i, short n);
 extern void topdownActorSetDirAnim(TObj *o, int i, short n);
 extern unsigned char D_8009C93E;
@@ -15,6 +15,7 @@ extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_STEP;
 extern unsigned char D_800A60E4;
 
+/* Baccus Village scene: message of a character that turns to the player. */
 void npcSet07SceneStep10(TObj *o)
 {
     TObj *n = D_8009F304;

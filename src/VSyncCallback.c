@@ -1,6 +1,6 @@
 // FUNC 8006845c 52 MAIN0
 // MATCHING 8006845c 52
-// Portado de psx_tomba (psyq/libetc/intr.c, VSyncCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr.c, VSyncCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -46,6 +46,7 @@ void InterruptCallback(int arg0, void (*cb)(void));
 
 void DMACallback(void);
 
+/* Psy-Q libetc: sets the function called on each vertical blank. */
 int VSyncCallback(void (*func)()) { return intr_table_ptr->unk14(4, func); }
 
 int VSyncCallbacks(int n, void (*func)());

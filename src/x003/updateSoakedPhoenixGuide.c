@@ -10,8 +10,9 @@ extern void soakedPhoenixGuideTalk(TObj *);
 extern void phoenixSpiritHintTalkB(TObj *);
 extern void soakedPhoenixGuideSection1Scene(TObj *);
 extern void flameBlockedNpcTalk(TObj *);
-extern void FUN_80018980(TObj *);
+extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
 
+/* Controller of the Phoenix guide's event. */
 void updateSoakedPhoenixGuide(TObj *o)
 {
     switch (o->b04) {

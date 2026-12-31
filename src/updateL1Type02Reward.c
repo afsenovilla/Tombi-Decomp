@@ -2,7 +2,7 @@
 // MATCHING 8003c550 628
 // VERSION SLPS_01144 slps01144 8003D318 620
 // VERSION BETA_980203 beta980203 8003EB8C 620
-// Portado de psx_tomba (main/game/reward.c, updateL1Type02Reward); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/reward.c, updateL1Type02Reward); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
 #define SKIP_ASM
 #include "common.h"
@@ -47,6 +47,8 @@ void func_8003F78C(u8* self);
 
 void AnimLoadDuration(u8 *);
 int ObjCullRegister(u8 *);
+
+/* Handler of layer 1 type 2: a picked-up item flies in and gives its reward, by its kind. */
 void func_8003D318(u8* self)
 {
     u8* obj;
@@ -214,6 +216,7 @@ void updateThrownObject(u8* self);
 
 void func_8003F78C(u8* self);
 
+/* Handler of layer 1 type 2: a picked-up item flies in and gives its reward, by its kind. */
 void updateL1Type02Reward(u8* self)
 {
     u8* obj;
@@ -381,6 +384,7 @@ void updateThrownObject(u8* self);
 
 void func_8003F78C(u8* self);
 
+/* Handler of layer 1 type 2: a picked-up item flies in and gives its reward, by its kind. */
 void updateL1Type02Reward(u8* self)
 {
     u8* obj;

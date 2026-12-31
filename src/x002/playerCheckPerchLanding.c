@@ -6,10 +6,11 @@ extern TObj *PLAYER_EXT;
 extern TObj *GRABBED_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern void ObjSetAnimFromTable(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001e5f4(int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -22,6 +23,8 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Checks if the player has landed from a perch or a swing: goes back to standing, or slides if the floor
+ * is a slope. */
 void playerCheckPerchLanding(TObj *o)
 {
     if (o->b69) {

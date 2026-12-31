@@ -1,13 +1,14 @@
 // FUNC 8012dcfc 400 X000
 // MATCHING 8012dcfc 400
 #include "TOBJ.H"
-extern void FUN_8001fec0(TObj *o);
-extern void FUN_8001fe6c(TObj *o);
-extern unsigned FUN_8001f9e0(void);
-extern short FUN_80040278(TObj *o, int x, int y);
+extern void FUN_8001fec0(TObj *o); /* AnimAdvance */
+extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
+extern unsigned FUN_8001f9e0(void); /* Rand */
+extern short FUN_80040278(TObj *o, int x, int y); /* TileCollideAt */
 extern void *CHICK_ANIM;
 extern char MOVE_TABLE_0[];
 
+/* Step of a chick: falls to the ground. */
 void chickDropToGround(TObj *o)
 {
     short v;

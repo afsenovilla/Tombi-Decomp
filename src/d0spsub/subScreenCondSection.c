@@ -2,6 +2,7 @@
 // MATCHING 800f1434 260
 extern short GAME_SELECTED_SECTION;
 
+/* Item condition: compares the current section with a value. */
 int subScreenCondSection(int op, short val)
 {
     short v;

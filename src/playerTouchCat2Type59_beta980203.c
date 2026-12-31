@@ -9,6 +9,7 @@ extern short pushObjectOutOfObjectBoxA(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
 #define B(o, n) (((unsigned char *)(o))[n])
 
+/* Player contact with category 2 types 0x59 and 0x5A: pushes the player out and reacts to a jump on top. */
 void playerTouchCat2Type59(TObj *o, TObj *e)
 {
     short r;

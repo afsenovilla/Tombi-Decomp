@@ -7,12 +7,14 @@ extern unsigned short PLAYER_H_WHOLE[];
 extern unsigned char PURPLE_CRAWLER_NEXT_STEP_TABLE_B[], PURPLE_CRAWLER_NEXT_STEP_TABLE[];
 extern int Rand(void);
 
+/* Checks if the object is outside the area around a point. */
 static __inline__ int outside(TObj *o, short *c)
 {
     if ((unsigned short)(o->y.p.whole - c[1] + 0xc8) > 0x190) return 2;
     return (unsigned short)(o->h->p.whole - c[0] + 0xf0) > 0x1e0;
 }
 
+/* Chooses what the purple crawler does next, by how far the player is. */
 void purpleCrawlerChooseStep(TObj *o)
 {
     short *c = &o->wb4;

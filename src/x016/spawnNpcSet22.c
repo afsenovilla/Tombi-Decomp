@@ -9,6 +9,7 @@ extern E28 *D_80118CD4;
 extern TObj *allocObjectLayer2(void);
 extern TObj *allocObjectLayer4(void);
 
+/* Creates another group of characters of the area, once their event is complete. */
 void spawnNpcSet22(TObj *o)
 {
     E28 *base;

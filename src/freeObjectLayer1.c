@@ -2,6 +2,8 @@
 // MATCHING 80018744 76
 extern int *FREE_OBJECTS_LAYER1;
 extern unsigned short FREE_OBJECT_COUNT_LAYER1;
+
+/* Clears a layer 1 object and returns it to its pool. */
 void freeObjectLayer1(int *o)
 {
     unsigned char c = ((unsigned char *)o)[0x1c];

@@ -2,6 +2,7 @@
 // MATCHING 80043464 380
 #include "TOBJ.H"
 
+/* Tests whether two objects' boxes overlap. Returns the side of the contact, or -1 for none. */
 int objectBoxOverlapSide(TObj *o, TObj *e)
 {
     short dx, dy, sx, sy, ax, ay;

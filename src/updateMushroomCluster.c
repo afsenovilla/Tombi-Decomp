@@ -5,13 +5,14 @@ extern unsigned char PLAYER_DRAW_DEPTH[];
 extern short DAT_800a60ea[];
 extern void *MUSHROOM_CLUSTER_ANIMS, *PTR_DAT_8013b1d0;
 extern int DAT_1f8002d4[];
-extern void FUN_8001fe6c(TObj *o);
-extern void FUN_8001fec0(TObj *o);
-extern int FUN_800202b4(TObj *o);
-extern void FUN_8001e4f0(int id);
+extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *o); /* AnimAdvance */
+extern int FUN_800202b4(TObj *o); /* ObjCullRegister */
+extern void FUN_8001e4f0(int id); /* playSFX */
 extern void spawnMushroomClusterDebris(TObj *o, int x, int y, int z);
 extern void freeObjectLayer2(TObj *o);
 
+/* Handler of a cluster of purple mushrooms, which breaks when hit. */
 void updateMushroomCluster(TObj *o)
 {
     unsigned short t;

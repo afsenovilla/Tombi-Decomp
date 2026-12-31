@@ -9,6 +9,7 @@
 void func_80043C74();
 void decreaseObjectTimer(TObj *o, int n);
 
+/* Contact of the player with a category 2 type 7 object: pushes them out or hurts them. */
 void func_801242EC(TObj *o, TObj *p)
 {
     short d, w, t, e0, e1, sx, c;
@@ -98,6 +99,7 @@ void func_801242EC(TObj *o, TObj *p)
 void func_80043C74();
 void decreaseObjectTimer(TObj *o, int n);
 
+/* Contact of the player with a category 2 type 7 object: pushes them out or hurts them. */
 void playerContactCat2Type07(TObj *o, TObj *p)
 {
     short d, w, t, e0, e1, sx, c;

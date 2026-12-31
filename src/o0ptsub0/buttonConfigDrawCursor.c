@@ -15,6 +15,7 @@ extern TILE D_1F800000;
 extern TILE *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 
+/* Draws the cursor of the button settings screen. */
 void buttonConfigDrawCursor(void)
 {
     TILE *p = NEXT_PRIM;
@@ -46,6 +47,7 @@ extern TILE D_1F800000;
 extern TILE *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 
+/* Draws the cursor of the button settings screen. */
 void buttonConfigDrawCursor(void)
 {
     TILE *p = NEXT_PRIM;
@@ -76,6 +78,7 @@ extern TILE D_1F800000;
 extern TILE *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 
+/* Draws the cursor of the button settings screen. */
 void buttonConfigDrawCursor(void)
 {
     TILE *p = NEXT_PRIM;

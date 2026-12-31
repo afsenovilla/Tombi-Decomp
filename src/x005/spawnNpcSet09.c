@@ -10,6 +10,7 @@ extern E28 *D_80117AC8[];
 extern TObj *allocObjectLayer2(void);
 extern TObj *allocObjectLayer4(void);
 
+/* Creates the characters of Baccus Village by the state of the story. */
 void spawnNpcSet09(TObj *o)
 {
     E28 *base;

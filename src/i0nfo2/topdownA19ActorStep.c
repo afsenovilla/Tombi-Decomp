@@ -2,8 +2,8 @@
 // MATCHING 800f67b4 472
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void topdownA19ActorPatrolVStep(TObj *o);
 extern void topdownA19ActorPatrolHStep(TObj *o);
 extern void topdownA19ActorPatrolDiagStepA(TObj *o);
@@ -12,6 +12,7 @@ extern void topdownA19ActorTalkStep(TObj *o);
 extern unsigned char D_800A60A3;
 extern void **TOPDOWN_A19_ACTOR_ANIMS[][3];
 
+/* Runs a character of the Hidden Village: patrol of its kind, or conversation when the player touches it. */
 void topdownA19ActorStep(TObj *o)
 {
     short f;

@@ -1,7 +1,7 @@
 // FUNC 8002b0ac 8 MAIN0
 // HEADERS tomba24
 // MATCHING 8002b0ac 8
-// Portado de psx_tomba (main/game/inventory.c, stubInventory2); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/inventory.c, stubInventory2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -33,6 +33,7 @@ typedef struct {
 } S_29CDC;
 #define F6 D_1F8000F6[0]
 
+/* Moves the camera to a place for an event scene, waits there and goes back. */
 static __inline__ s32 body_29CDC(S_29CDC *s)
 {
     s32 r;
@@ -141,6 +142,7 @@ void func_8002A798(O_2A798 *o);
 #define D34(o) (*(Fix16 **)&(o)->unk34)
 #define W44(o) (*(u16 *)&(o)->d)
 
+/* Moves the camera towards the player's height. */
 static __inline__ void body_2A9FC(GameObject *o)
 {
     s32 d;
@@ -205,6 +207,7 @@ typedef struct {
 typedef union { s32 i; struct { s16 lo, hi; } s; } FX_2ABC0;
 #define VF (*(volatile s32 *)&(*(FX_2ABC0 *)&D_1F8000F0).i)
 
+/* Moves the camera towards its target height, faster and faster. */
 static __inline__ void inl_2ABC0(O_2ABC0 *o)
 {
     s32 d = D_1F800190 - VF;
@@ -277,6 +280,7 @@ INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", func_8002B278);
 void func_8002B110();
 void func_8002B278();
 
+/* Brings the camera's angle back to zero step by step. */
 static __inline__ void decay_2B3E8(void)
 {
     s16 v = D_1F8000E6;
@@ -301,6 +305,8 @@ s32 stepScrollClearX(u8* self);
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/inventory", func_8002B6A8);
 
 typedef struct { char p[0x24]; s32 d24; char q[0x70 - 0x28]; s8 b70, b71, b72, b73; } S_2B704;
+
+/* Moves the camera's speed towards its target step by step. */
 static __inline__ s32 approach_2B704(S_2B704 *o)
 {
     switch (o->b71) {
@@ -317,6 +323,8 @@ static __inline__ s32 approach_2B704(S_2B704 *o)
     }
     return 0;
 }
+
+/* Lowers the camera's speed towards zero. */
 static __inline__ s32 decel_2B704(S_2B704 *o)
 {
     s32 v = o->d24;
@@ -353,6 +361,7 @@ typedef struct {
     union { s32 i; u8 b[4]; } a0;
 } G_2BB9C;
 
+/* Moves the camera's speed towards its target step by step. */
 static __inline__ s16 ramp_2BB9C(S_2BB9C *o)
 {
     switch (o->b6d) {
@@ -370,6 +379,7 @@ static __inline__ s16 ramp_2BB9C(S_2BB9C *o)
     return 0;
 }
 
+/* Brings the camera's angle back to zero step by step. Returns 1 while it moves. */
 static __inline__ s32 decay_2BB9C(void)
 {
     s16 v = D_1F8000E6;
@@ -388,6 +398,7 @@ static __inline__ s32 decay_2BB9C(void)
     return 0;
 }
 
+/* Keeps the camera inside the limits of the room. */
 static __inline__ void clamp_2BB9C(S_2BB9C *o)
 {
     s16 f = D_1F8000F2;
@@ -406,6 +417,7 @@ typedef struct {
 } O_2C7D8;
 extern u8 D_800A5436;
 
+/* Keeps the player near the camera. */
 static __inline__ void Clamp_2C7D8(O_2C7D8 *o)
 {
     S_2C7D8 *s = &PLAYER;
@@ -461,11 +473,13 @@ typedef struct {
     char pad2[0x44 - 0x38];
     u16 w44;
 } S8002A258_2CD7C;
-extern s16 D_1F8000E6_S16Arr[] asm("D_1F8000E6");
+extern s16 D_1F8000E6_S16Arr[] asm("D_1F8000E6"); /* VIEW_CAMERA_ROT_Y */
 
 void func_8002CD7C(S8002A258_2CD7C *o);
 
 extern u8 PLAYER_U8Arr[] asm("PLAYER");
+
+/* Keeps a value inside a limit. */
 static __inline__ void lim_2CEF8(s16 *q, s16 x, s32 k) { if (*q < x - k) *q = x - k; }
 void func_8002CEF8(GameObject *o);
 
@@ -518,6 +532,8 @@ void stubInventory1(void);
 
 void updateObjectsLayer8(void);
 
+/* Moves the camera to a place for an event scene, waits there and goes back. The body is that of
+ * cameraEventScrollStep. */
 void stubInventory2(void) {
 }
 

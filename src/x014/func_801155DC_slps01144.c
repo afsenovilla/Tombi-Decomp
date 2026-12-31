@@ -27,6 +27,7 @@ extern void ThreadCreate(int, void (*)(void));
 extern int Rand(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Controller of the Evil Pigs' rooms: camera, end of the fight, its event and the way out. */
 void func_801155DC_slps01144(TObj *o)
 {
     PL *pl = &D_800A7B78;

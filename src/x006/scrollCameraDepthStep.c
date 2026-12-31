@@ -7,6 +7,7 @@
 #include "TOBJ.H"
 extern volatile int CAMERA_TARGET_Y_FIX;
 
+/* Moves the camera smoothly towards the height of its target. */
 void scrollCameraDepthStep(TObj *o)
 {
     unsigned char flag = 0;
@@ -63,6 +64,7 @@ void scrollCameraDepthStep(TObj *o)
 #include "TOBJ.H"
 extern volatile int CAMERA_TARGET_Y_FIX;
 
+/* Moves the camera smoothly towards the height of its target. */
 void scrollCameraDepthStep(TObj *o)
 {
     unsigned char flag = 0;
@@ -118,6 +120,7 @@ void scrollCameraDepthStep(TObj *o)
 #include "TOBJ.H"
 extern volatile int CAMERA_TARGET_Y_FIX;
 
+/* Moves the camera smoothly towards the height of its target. */
 void scrollCameraDepthStep(TObj *o)
 {
     unsigned char flag = 0;

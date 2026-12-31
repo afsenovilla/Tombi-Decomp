@@ -34,6 +34,7 @@ extern unsigned long *CURRENT_OT;
 
 #define gte_stsxy3_g3(r0) __asm__ volatile ("swc2 $12, 8( %0 );swc2 $13, 16( %0 );swc2 $14, 24( %0 )" : : "r"(r0) : "memory")
 
+/* Model group renderer: gradient triangles without lighting. */
 char *modelDrawG3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;
@@ -111,6 +112,7 @@ extern unsigned long *CURRENT_OT;
 
 #define gte_stsxy3_g3(r0) __asm__ volatile ("swc2 $12, 8( %0 );swc2 $13, 16( %0 );swc2 $14, 24( %0 )" : : "r"(r0) : "memory")
 
+/* Model group renderer: gradient triangles without lighting. */
 char *modelDrawG3(long *f, char *vtx, unsigned long *ot)
 {
     long otz;

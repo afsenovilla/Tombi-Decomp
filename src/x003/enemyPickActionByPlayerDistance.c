@@ -2,8 +2,10 @@
 // MATCHING 801208f8 256
 extern unsigned short PLAYER_D_WHOLE, PLAYER_Y_WHOLE, PLAYER_H_WHOLE;
 extern unsigned char *PTR_80135c50[];
-extern unsigned FUN_8001f9e0(void);
+extern unsigned FUN_8001f9e0(void); /* Rand */
 
+/* Chooses the next action of an enemy at random, by how far the player is. Returns 0xFF if they are too
+ * far. */
 unsigned char enemyPickActionByPlayerDistance(int a)
 {
     short s;

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Clears bit 4 of a task's status. */
 void clearTaskFlag10(s32 id)
 {
     u16* p;

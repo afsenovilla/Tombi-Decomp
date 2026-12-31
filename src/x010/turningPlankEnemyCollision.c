@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern void collideEnemyWithTiltedBar(TObj *, TObj *, int, int);
 
+/* Collision of an enemy with a plank that turns, by its kind. */
 void turningPlankEnemyCollision(TObj *o, TObj *p)
 {
     switch (p->subtype) {

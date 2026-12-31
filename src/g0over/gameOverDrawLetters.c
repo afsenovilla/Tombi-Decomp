@@ -15,11 +15,12 @@ extern MATRIX *MulMatrix0(MATRIX *, MATRIX *, MATRIX *);
 extern void ApplyRotMatrix(SVECTOR *, long *);
 extern void SetRotMatrix(MATRIX *);
 extern void SetTransMatrix(MATRIX *);
-extern char *func_80022ABC(char *f, char *vtx, char *ot);
-extern char *func_80022C80(char *f, char *vtx, char *ot);
-extern char *func_80022EA8(char *f, char *vtx, char *ot);
-extern char *func_80023084(char *f, char *vtx, char *ot);
+extern char *func_80022ABC(char *f, char *vtx, char *ot); /* modelDrawF3Lit */
+extern char *func_80022C80(char *f, char *vtx, char *ot); /* modelDrawF4Lit */
+extern char *func_80022EA8(char *f, char *vtx, char *ot); /* modelDrawG3Lit */
+extern char *func_80023084(char *f, char *vtx, char *ot); /* modelDrawG4Lit */
 
+/* Draws the eight 3D letters of GAME OVER. */
 void gameOverDrawLetters(void)
 {
     short i;

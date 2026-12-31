@@ -5,6 +5,7 @@ extern short boxesOverlapSigned(TObj *, TObj *);
 extern int resolveHitResultA(TObj *, TObj *);
 extern short LIST_COUNTER;
 
+/* Solid collision of a weapon or thrown object with an object that can be knocked down. */
 void knockDownObjectCollision(TObj *o, TObj *p)
 {
     if (boxesOverlapSigned(o, p) >= 0) {

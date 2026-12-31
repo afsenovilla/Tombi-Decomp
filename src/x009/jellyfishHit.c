@@ -10,11 +10,11 @@ extern char D_8012EF54[];
 static void *D_8012EE84[4] = {
     D_8012EEF0, D_8012EF10, D_8012EF30, D_8012EF54,
 };
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001e4f0(int); /* playSFX */
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
 #define WALLCHK(o, r)                                                       \
     {                                                                       \
@@ -32,6 +32,7 @@ extern short FUN_80040278(TObj *, short, short);
         }                                                                   \
     }
 
+/* The jellyfish is thrown back after a hit. */
 void jellyfishHit(TObj *o)
 {
     unsigned char t;

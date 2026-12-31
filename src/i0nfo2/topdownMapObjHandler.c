@@ -19,6 +19,7 @@ extern void topdownBuildVisibleTileList(TObj *);
 extern unsigned char D_800A60A3;
 extern int TOPDOWN_MAP_STRIP_BUFFER;
 
+/* Handler of the map of the rooms seen from above: loads it, scrolls it and draws it. */
 void topdownMapObjHandler(TObj *o)
 {
     unsigned char s = o->b04;
@@ -81,6 +82,7 @@ extern void topdownBuildVisibleTileList(TObj *);
 extern unsigned char D_800A60A3;
 extern int TOPDOWN_MAP_STRIP_BUFFER;
 
+/* Handler of the map of the rooms seen from above: loads it, scrolls it and draws it. */
 void topdownMapObjHandler(TObj *o)
 {
     unsigned char s = o->b04;

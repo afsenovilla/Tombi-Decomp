@@ -26,6 +26,8 @@ extern unsigned char D_8009CFC5;
 extern unsigned char D_8009D2C3;
 extern TObj *showMessageBoxDirect(int, int, B12 *);
 
+/* Opens the conversation of a character of the towns seen from above, by who it is and the state of the
+ * story. Returns 1 if there was one. */
 short topdownActorOpenDialogue(TObj *o)
 {
     B12 v;

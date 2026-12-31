@@ -30,6 +30,8 @@ extern void playSFX(int);
 extern void removeItemFromInventory(int, int);
 extern void addItemToInventory(int, int, int);
 
+/* The player holds the bucket under the drip until it is full: counts the drops, shows the messages and
+ * swaps the bucket for the full one. */
 void func_8011E1EC(TObj *o)
 {
     E4 *e;
@@ -155,6 +157,8 @@ extern void playSFX(int);
 extern void removeItemFromInventory(int, int);
 extern void addItemToInventory(int, int, int);
 
+/* The player holds the bucket under the drip until it is full: counts the drops, shows the messages and
+ * swaps the bucket for the full one. */
 void bucketFillWithWater(TObj *o)
 {
     E4 *e;

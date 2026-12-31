@@ -20,6 +20,7 @@ void func_800346A8(u8* self);
 
 #endif
 
+/* Handler of an invisible object that only has a collision box, chosen by its number. */
 void updateEffectHitbox(u8* self)
 {
     u8 state;

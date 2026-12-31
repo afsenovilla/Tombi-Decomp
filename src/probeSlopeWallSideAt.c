@@ -7,6 +7,7 @@ extern short *getCollisionPlaneAt(int, int);
 
 typedef struct O { char pad[0x44]; short *h; } O;
 
+/* Tells whether a one-way wall blocks a point: 1 or 2 for the blocked side. */
 int probeSlopeWallSideAt(O *o, short x, short y)
 {
     short *p;

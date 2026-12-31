@@ -6,6 +6,8 @@
    C equivalent: _padFuncSendAuto = LAB_8006baf8; _padFuncChkEng = LAB_8006bf4c; _padFuncRecvAuto = LAB_8006bc08; */
 extern void *_padFuncSendAuto, *_padFuncChkEng, *_padFuncRecvAuto;
 extern char LAB_8006baf8[], LAB_8006bf4c[], LAB_8006bc08[];
+
+/* Psy-Q libpad: installs the three callbacks of the start-up sequence for a directly connected controller. */
 __asm__(".text\n.align 2\n.globl _padInitDirSeq\n.ent _padInitDirSeq\n_padInitDirSeq:\n"
         ".set noreorder\n.set noat\n"
         "lui $2,%hi(LAB_8006baf8)\naddiu $2,$2,%lo(LAB_8006baf8)\n"

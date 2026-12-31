@@ -17,6 +17,7 @@ int ObjCullRegister(TObj *o);
 void FUN_80018ca4(TObj *o);
 void FUN_800187e4(TObj *o);
 
+/* Handler of an animated translucent sprite that exists only in one of the two states of the area. */
 void updateL3Type3EObject(TObj *o)
 {
     switch (o->b04) {

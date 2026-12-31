@@ -13,6 +13,8 @@ extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
 
+/* Step 0x15 of the player: rises until it finds a ceiling that can be crossed. When it is used is not
+ * certain. */
 void func_8010DD5C_beta980203(TObj *o)
 {
     short v;

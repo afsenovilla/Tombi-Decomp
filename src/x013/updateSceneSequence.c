@@ -50,6 +50,7 @@ extern void startAreaBgm(void);
 extern void drawGameStats(int, int, int, int);
 extern void freeObjectLayer2(O *);
 
+/* Handler of a character that follows a script: messages, movements and start or end of events. */
 void updateSceneSequence(O *o)
 {
     CMD *c;

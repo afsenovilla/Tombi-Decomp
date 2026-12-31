@@ -6,6 +6,7 @@ extern void *D_8013FAC4[], *D_8013FAB0[], *D_8013FAC8[], *D_8013FAB4[], *D_8013F
 extern int AnimAdvance(TObj *o);
 extern void AnimLoadDuration(TObj *o);
 
+/* Plays another gesture of the character of the broken fountain scene. */
 void brokenFountainPoseB(TObj *o)
 {
     switch (o->state) {

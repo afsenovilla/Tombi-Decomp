@@ -6,6 +6,7 @@
 extern void playSFXWithPitchSlide(int, int, int, int);
 extern void playSFX(int);
 
+/* The turning platform is level and starts to go up or down. */
 void rotatingPlaneLevelStep(TObj *o)
 {
     switch (o->state) {

@@ -6,6 +6,7 @@ extern short D_800E518C;
 extern void SsSeqStop(short);
 extern void startAreaBgmWithReverb(short);
 
+/* Stops the short tune and goes back to the area's music. */
 void func_80023514_pcpx96084(void)
 {
     if (D_800E518C != -1) {

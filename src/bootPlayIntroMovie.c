@@ -14,6 +14,7 @@ extern void ThreadCreate(int, void *);
 extern void MusicStopOrFadeIn(int);
 extern char LAB_8001d6a4[];
 
+/* Boot step: clears the screen, plays the intro movie on its own thread and waits for it to end. */
 void func_80018F7C(void)
 {
     Th *t = TASK_C;
@@ -51,6 +52,7 @@ extern void ThreadCreate(int, void *);
 extern void MusicStopOrFadeIn(int);
 extern char LAB_8001d6a4[];
 
+/* Boot step: clears the screen, plays the intro movie on its own thread and waits for it to end. */
 void bootPlayIntroMovie(void)
 {
     Th *t = TASK_C;

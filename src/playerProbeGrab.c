@@ -24,6 +24,8 @@ extern void func_8011DF8C(TO *, unsigned char *), func_8012767C(TO *, unsigned c
 extern void func_8011F5D8(TO *, unsigned char *), func_8011F474(TO *, unsigned char *), func_801212D4(TO *, unsigned char *), func_8011D3F8(TO *, unsigned char *), func_8011F38C(TO *, unsigned char *);
 extern void func_80126F64(TO *, unsigned char *), func_80121254(TO *, unsigned char *);
 
+/* Looks for something to grab or bite in front of the player: ledges, walls or objects, by type and area.
+ * Leaves the result for the jump and climb steps. */
 int func_80056C34_slps01144(TO *o, unsigned char f)
 {
     short r;
@@ -167,6 +169,8 @@ extern void func_8011DF8C(TO *, unsigned char *), func_8012767C(TO *, unsigned c
 extern void func_8011F5D8(TO *, unsigned char *), func_8011F474(TO *, unsigned char *), func_801212D4(TO *, unsigned char *), func_8011D3F8(TO *, unsigned char *), func_8011F38C(TO *, unsigned char *);
 extern void func_80126F64(TO *, unsigned char *), func_80121254(TO *, unsigned char *);
 
+/* Looks for something to grab or bite in front of the player: ledges, walls or objects, by type and area.
+ * Leaves the result for the jump and climb steps. */
 int playerProbeGrab(TO *o, unsigned char f)
 {
     short r;

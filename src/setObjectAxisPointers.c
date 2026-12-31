@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Points the object's horizontal and depth axes at X and Z, or Z and X, by the room's orientation. */
 void setObjectAxisPointers(u8* self)
 {
     if ((*(u16*)0x1F8001C8 & 1) == 0) {

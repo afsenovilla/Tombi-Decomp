@@ -6,6 +6,7 @@
 #define E(o, k) (((TObj **)((char *)(o) + 0xb4))[k])
 extern TObj *ObjAlloc(void);
 
+/* The points box waits for the player and opens, with its effects. */
 void apBoxOpenStep(TObj *o)
 {
     TObj *e;

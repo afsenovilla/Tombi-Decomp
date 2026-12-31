@@ -1,7 +1,7 @@
 // FUNC 8001c688 400 MAIN0
 // MATCHING 8001c688 400
 // VERSION SLPS_01144 slps01144 8001C054 288
-// Portado de psx_tomba (gamestate.c, gameEndScreenState); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, gameEndScreenState); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
 typedef struct { char p0[0x48]; short w48, w4a, w4c, w4e, w50, w52, w54, w56, w58, w5a, w5c, w5e; } Tsk;
 extern Tsk *D_1F8001D4;
@@ -14,6 +14,8 @@ extern void drawDebugText(int, int, int, char *);
 extern void func_80018A6C_slps01144(void);
 extern void setTask(void (*)(void));
 
+/* Game state 2: loads the final screen, shows it for 240 frames (it can be skipped), stops the music and
+ * restarts. Its exact use is not certain. */
 void func_8001C054(void)
 {
     Tsk *t = TASK_C;
@@ -53,6 +55,8 @@ void func_8001C054(void)
 #include "common.h"
 #include "game.h"
 
+/* Game state 2: loads the final screen, shows it for 240 frames (it can be skipped), stops the music and
+ * restarts. Its exact use is not certain. */
 void gameEndScreenState(void)
 {
     Task* task = TASK_C;

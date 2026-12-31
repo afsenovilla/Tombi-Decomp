@@ -4,6 +4,7 @@
 
 extern TObj *ObjAlloc(void);
 
+/* Creates the burst of leaves of a spring vine. */
 void spawnSpringVineLeafBurst(int x, int y, int z)
 {
     TObj *e = ObjAlloc();

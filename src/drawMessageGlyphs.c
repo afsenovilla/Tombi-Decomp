@@ -27,6 +27,7 @@ extern unsigned short GetClut(int x, int y);
 extern void AddPrim(void *ot, void *p);
 extern void AddDrawMode(int a, int b);
 
+/* Draws the characters already laid out in a message slot. */
 void drawMessageGlyphs(int a)
 {
     DRAWENV env;

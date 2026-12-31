@@ -9,6 +9,7 @@ extern char D_80010AFC[], D_80010A90[], D_80010B44[], D_80010BB8[], D_80010C3C[]
 extern void AnimLoadDuration(TObj *);
 extern void AnimJump(TObj *, int);
 
+/* Changes the player's animation on the ground without breaking the current movement. */
 void func_800ED5FC(TObj *o, unsigned short k)
 {
     int r = 0;

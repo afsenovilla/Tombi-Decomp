@@ -32,6 +32,7 @@ extern void nobleTreeGoldenItemsAsk(TObj *);
 extern void nobleTreeGoldenItemsHint(TObj *);
 extern void parrotPushBackAndSelectTalk(TObj *);
 
+/* Handler of the parrot of the noble tree: flies, talks and gives hints. */
 void updateParrot(TObj *o)
 {
     RECT r;

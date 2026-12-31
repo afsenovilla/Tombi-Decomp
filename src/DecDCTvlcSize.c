@@ -2,6 +2,7 @@
 // MATCHING 8005dcf4 48
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libpress: sets how many words DecDCTvlc expands per call; returns the previous value. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl DecDCTvlcSize\n.type DecDCTvlcSize,@function\nDecDCTvlcSize:\n"
 "	lui	$8,%hi(func_8005DCF0)\n"

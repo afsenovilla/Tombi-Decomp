@@ -10,6 +10,7 @@ extern int func_8002122C(O *);
 extern void func_80020E38(O *);
 extern void func_80017EB4(O *);
 
+/* Handler of an item that the player can pick up. */
 void func_8011E2A4_slps01144(O *o)
 {
     switch (o->b4) {

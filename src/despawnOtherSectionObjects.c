@@ -9,6 +9,7 @@ extern E OBJECT_POOL[];
 extern E OBJECT_POOL_LAYER8[];
 extern E3 OBJECT_POOL_LAYER7[];
 
+/* Marks for removal every object that does not belong to the current section, except the persistent ones. */
 void FUN_8004c418(signed char *o)
 {
     E *e;
@@ -47,6 +48,7 @@ extern E OBJECT_POOL[];
 extern E OBJECT_POOL_LAYER8[];
 extern E3 OBJECT_POOL_LAYER7[];
 
+/* Marks for removal every object that does not belong to the current section, except the persistent ones. */
 void despawnOtherSectionObjects(signed char *o)
 {
     E *e;

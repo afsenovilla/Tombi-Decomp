@@ -1,6 +1,6 @@
 // FUNC 80063ebc 32 MAIN0
 // MATCHING 80063ebc 32
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetVertexTri); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetVertexTri); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -47,6 +47,7 @@ void SetVertex1(SVECTOR* r0);
 
 void SetVertex2(SVECTOR* r0);
 
+/* Psy-Q libgte: loads the 3 vertices of a triangle. */
 void SetVertexTri(SVECTOR* r0, SVECTOR* r1, SVECTOR* r2)
 {
     gte_ldv3(r0, r1, r2);

@@ -7,6 +7,7 @@
 typedef struct { short a; short b; unsigned char x, y, z, w, v, u; } E;
 extern E SPRITE_SLOTS[];
 
+/* Resets the 48 slots of the sprite cache and their places in video memory. */
 void initSpriteSlots8(void)
 {
     int a = 0;
@@ -32,6 +33,7 @@ void initSpriteSlots8(void)
 typedef struct { short a; short b; unsigned char x, y, z, w, v, u; } E;
 extern E SPRITE_SLOTS[];
 
+/* Resets the 48 slots of the sprite cache and their places in video memory. */
 void initSpriteSlots8(void)
 {
     int a = 0;
@@ -57,6 +59,7 @@ void initSpriteSlots8(void)
 typedef struct { short a; short b; unsigned char x, y, z, w, v, u; } E;
 extern E SPRITE_SLOTS[];
 
+/* Resets the 48 slots of the sprite cache and their places in video memory. */
 void initSpriteSlots8(void)
 {
     int a = 0;

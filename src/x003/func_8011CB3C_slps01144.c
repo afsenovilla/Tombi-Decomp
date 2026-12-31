@@ -6,6 +6,8 @@
 extern int D_800A0C7C;
 extern unsigned short GAME_SELECTED_SECTION, D_8009E52A;
 extern unsigned char D_8009E96B, D_8009E4E2, D_8009EE6A;
+
+/* Prepares the player on entering area 0: drawing depth, frog, tornado and landing. */
 void func_8011CB3C(TObj *o)
 {
     unsigned char *p;

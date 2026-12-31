@@ -6,6 +6,8 @@ extern unsigned *CAT5_OBJECT_LIST_SAVED;
 extern short CAT5_OBJECT_COUNT; extern unsigned *CAT5_OBJECT_LIST;
 extern void drawObject(unsigned);
 
+/* Draws the visible category 5 objects (items and shots). While the picture is frozen it repeats the last
+ * list. */
 void drawCategory5Objects(void)
 {
     int n;

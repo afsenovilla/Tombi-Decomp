@@ -15,12 +15,15 @@ extern void ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 
 extern void func_8002FD60_slps01144(TObj *);
+
+/* Sets the start values of the object. */
 static __inline__ void setup(TObj *p)
 {
     p->b04 = 1;
     func_8002FD60_slps01144(p);
 }
 
+/* Handler of type 0x31: scatters small particles in a circle around a point for a while. */
 void func_8002F7C0(TObj *o)
 {
     TObj *p;

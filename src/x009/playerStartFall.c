@@ -2,6 +2,7 @@
 // MATCHING 8010e628 68
 #include "TOBJ.H"
 
+/* Makes the player start falling. */
 void playerStartFall(TObj *o)
 {
     int v;

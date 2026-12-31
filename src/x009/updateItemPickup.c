@@ -11,6 +11,7 @@ extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of an item that can be picked up in the race. */
 void updateItemPickup(TObj *o)
 {
     switch (o->b04) {

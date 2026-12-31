@@ -9,6 +9,7 @@ extern short boxesOverlapSigned(TObj *, TObj *);
 extern int resolveHitResultD(TObj *, TObj *);
 extern void func_800EB894(int, int, int, int);
 
+/* Handles a weapon hitting an enemy that may be holding the player, who is let go. */
 void func_801249EC_slps01144(TObj *a, TObj *o)
 {
     int r;

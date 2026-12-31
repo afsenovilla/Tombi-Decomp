@@ -12,6 +12,7 @@ extern void forestDwarfCountCatch(TObj *);
 extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 
+/* A caught forest dwarf leaves by itself, while the player is held. */
 void forestDwarfFlee(TObj *o)
 {
     switch (o->state) {

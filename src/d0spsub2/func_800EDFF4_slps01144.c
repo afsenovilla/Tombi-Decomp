@@ -9,6 +9,7 @@ extern int *D_800F2F44[];         /* location strings */
 extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
 extern void func_800ED0E0(int a); /* memCardDrawString */
 
+/* Draws the name of the place where a save was made. */
 void func_800EDFF4(int tbl, int idx, int x, int y)
 {
     D_800F3080 = x;

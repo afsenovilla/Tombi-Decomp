@@ -1,13 +1,14 @@
 // FUNC 800ee5e4 440 I0NFO
 // MATCHING 800ee5e4 440
 #include "TOBJ.H"
-extern TObj *func_8002DC50(int a, int b, int x, int y);
+extern TObj *func_8002DC50(int a, int b, int x, int y); /* showMessageBox */
 extern signed char D_8009C93F, D_8009C942, GAME_PLAYER_MODE;
 extern signed char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern unsigned short PLAYER_ANIM_FRAME;
 extern unsigned char D_800A60A1, D_800A60A3;
 extern signed char D_800A60F8;
 
+/* Shows the spot's message when the player talks to it facing up. */
 void overheadTalkSpotStep(TObj *o)
 {
     short r;

@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: tells whether an object is being touched. */
 void scriptOpGetObjTouchFlag(void)
 {
     ScriptContext* p = SCRIPT_CTX;

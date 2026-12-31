@@ -15,6 +15,7 @@ extern int Rand(void);
 #define DONE(x) (((TObj *)(x)->d90)->b04 == 2)
 #define KILL(x) ((TObj *)(x)->d90)->b04 = 3
 
+/* Conversation with the soaked character, who explains that the Phoenix can take the player to the jungle. */
 void soakedPhoenixGuideTalk(TObj *o)
 {
     TObj *a = SCRIPT_OBJECTS;

@@ -2,6 +2,8 @@
 // MATCHING 80059f18 252
 extern int MulCos(int a, int b);
 extern int MulNegSinScaled(int a, int b);
+
+/* Computes the four corners of a rectangle of size r by r2 turned by an angle. */
 void computeRotatedQuad(short *v, int ang, int r, int r2)
 {
     int a, b2;

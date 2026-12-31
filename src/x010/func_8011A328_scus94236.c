@@ -16,6 +16,7 @@ void freeObjectLayer7(TObj *o);
 void AnimLoadDuration(TObj *o);
 int AnimAdvance(TObj *o);
 
+/* Handler of a background sprite that moves slower than the camera, by its depth. */
 void func_8011A328_scus94236(TObj *o)
 {
     short x, y;

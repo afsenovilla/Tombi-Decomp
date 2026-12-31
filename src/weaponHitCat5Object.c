@@ -6,8 +6,9 @@
 #define PTR(o, k) (*(char **)((char *)(o) + (k)))
 extern unsigned short LIST_COUNTER;
 extern void resolveHitResultD(TObj *, TObj *);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
 {
     if ((unsigned short)(U16(a->d, 2) - U16(b->d, 2) + 0x2d) >= 0x5b)
@@ -19,6 +20,7 @@ static __inline__ short hit(TObj *a, TObj *b)
     return 1;
 }
 
+/* Creates the object of the hit. */
 static __inline__ int spawn(TObj *a, TObj *b)
 {
     TObj *o = FUN_80018448();
@@ -37,6 +39,7 @@ static __inline__ int spawn(TObj *a, TObj *b)
     return 0;
 }
 
+/* Handles a weapon hitting an item box or a layer 5 item. */
 void weaponHitCat5Object(TObj *a, TObj *b)
 {
     unsigned short v, f;

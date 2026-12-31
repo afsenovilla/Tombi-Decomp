@@ -2,6 +2,7 @@
 // AS.SCUS_94236 gnu
 #if defined(VERSION_SCUS_94236)
 // USA version: JP C of src/ApplyRotMatrix_slps01144.c (ApplyRotMatrix) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: multiplies a short vector by the rotation matrix already loaded in the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ApplyRotMatrix\n.type ApplyRotMatrix,@function\nApplyRotMatrix:\n"
 "	lw	$8,0($4)\n"

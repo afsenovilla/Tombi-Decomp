@@ -13,6 +13,7 @@ extern TObj D_800A7B78;
 extern short D_800A7B8A;
 extern short D_800A7B8E;
 
+/* Controller of the Underground Maze: camera, closed gates, scenes and its exits. */
 void func_800EA128(TObj *o)
 {
     TObj *p = &D_800A7B78;

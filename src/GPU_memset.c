@@ -1,6 +1,6 @@
 // FUNC 80061ca4 44 MAIN0
 // MATCHING 80061ca4 44
-// Portado de psx_tomba (psyq/libgpu/sys.c, GPU_memset); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, GPU_memset); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -478,6 +478,7 @@ s32 get_alarm(void);
 
 int _version(int mode);
 
+/* Psy-Q libgpu: fills memory with a byte. */
 void * GPU_memset(s8* ptr, int value, s32 num) {
     s32 i;
     for (i = num - 1; i != -1; i--) {

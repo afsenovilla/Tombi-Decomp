@@ -4,6 +4,7 @@
 extern unsigned short D_800A4678[];
 extern short CAT3_OBJECT_LIST_BUF[];
 
+/* Lists the map tiles that are visible around the camera. */
 void overheadBuildVisibleTileList(TObj *o)
 {
     int xt, yt; short x;

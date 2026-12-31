@@ -9,6 +9,8 @@ extern void FUN_8002ef20(TObj *);
 extern void FUN_8002fc98(TObj *);
 extern void ObjFree(TObj *);
 extern void ObjCullRegister(TObj *);
+
+/* Handler of type 0x4E: the magic and footstep effects that follow the player. */
 void func_8002FE78(TObj *o)
 {
     unsigned char s = o->b04;
@@ -37,6 +39,8 @@ extern unsigned char PLAYER;
 extern void playerEffect4EInit(TObj *);
 extern void playerEffect4EDispatchB(TObj *);
 extern void ObjFree(TObj *);
+
+/* Handler of type 0x4E: the magic and footstep effects that follow the player. */
 void updatePlayerEffect4E(TObj *o)
 {
     switch (o->b04) {

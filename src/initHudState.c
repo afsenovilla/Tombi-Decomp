@@ -16,6 +16,8 @@ extern unsigned char D2f81;
 extern char A2048[], A2068[], A20ec[], A2100[], A2150[], A22a0[], A24f8[], A2678[];
 
 extern short D145e;
+
+/* Resets the on-screen display: its timer, the vitality shown and its sprite tables. */
 void initHudState(void)
 {
     int i;
@@ -62,6 +64,7 @@ extern unsigned char GAME_PLAYER_HEALTH;
 extern unsigned char D2f81;
 extern char A2048[], A2068[], A20ec[], A2100[], A2150[], A22a0[], A24f8[], A2678[];
 
+/* Resets the on-screen display: its timer, the vitality shown and its sprite tables. */
 void initHudState(void)
 {
     int i;

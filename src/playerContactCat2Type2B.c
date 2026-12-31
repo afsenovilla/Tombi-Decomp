@@ -7,6 +7,8 @@
 // Japanese version of PAL x000 80126010 (playerContactCat2Type2B.c): 228 -> 212.
 extern short objectBoxOverlapSide(void);
 
+/* Contact of the player with a category 2 type 0x2B object: they bite it from above, or it makes them
+ * fall. */
 void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 {
     short r;
@@ -35,6 +37,8 @@ void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 extern short FUN_80043464(void);
 extern unsigned char DEBUG_INVINCIBLE;
 
+/* Contact of the player with a category 2 type 0x2B object: they bite it from above, or it makes them
+ * fall. */
 void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 {
     short r;
@@ -61,6 +65,8 @@ void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 // Beta version of PAL x000 80126010 (playerContactCat2Type2B.c): PAL C of src/playerContactCat2Type2B.c, edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 extern short objectBoxOverlapSide(void);
 
+/* Contact of the player with a category 2 type 0x2B object: they bite it from above, or it makes them
+ * fall. */
 void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 {
     short r;
@@ -86,6 +92,8 @@ void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 #else
 extern short objectBoxOverlapSide(void);
 
+/* Contact of the player with a category 2 type 0x2B object: they bite it from above, or it makes them
+ * fall. */
 void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 {
     short r;

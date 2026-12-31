@@ -13,6 +13,8 @@ extern unsigned char PAD_BUFFERS[];
 extern unsigned char DAT_8009f812[];
 extern void PadInfoMode(int, int, int);
 
+/* Reads a controller port into PAD_INFO: buttons, sticks and controller type. Returns 0 when nothing is
+ * connected. */
 short readPadPort(short port)
 {
     PadInfo *p = &PAD_INFO[port];

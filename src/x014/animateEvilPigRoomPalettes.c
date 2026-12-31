@@ -20,6 +20,7 @@ extern unsigned short D_80125978[];
 extern unsigned short D_80125B64[];
 extern char D_80125984[], D_80125A24[], D_80125AC4[];
 
+/* Animates the colours of the rooms of the Evil Pigs. */
 void animateEvilPigRoomPalettes(G *g, char *s)
 {
     RECT r;
@@ -112,6 +113,7 @@ static char D_80125898[224] = {
     -0x31, 0x35, -0x30, 0x3d, -0xf, 0x3d, 0x31, 0x42, 0x54, 0x4e, 0x75, 0x52, -0x49, 0x5a, -7, 0x66,
 };
 
+/* Animates the colours of the rooms of the Evil Pigs. */
 void animateEvilPigRoomPalettes(G *g, char *s)
 {
     RECT r;

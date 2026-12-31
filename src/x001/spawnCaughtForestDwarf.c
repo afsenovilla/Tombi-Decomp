@@ -15,6 +15,7 @@ static void *D_8013DE3C[4] = {
 extern TObj *allocObjectLayer2(void);
 extern void AnimLoadDuration(TObj *);
 
+/* Creates a caught forest dwarf next to the player. */
 void spawnCaughtForestDwarf(short x, short y, short z)
 {
     TObj *o = allocObjectLayer2();

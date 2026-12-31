@@ -51,6 +51,7 @@ extern void motocrossBikeJumpStepA(TObj *);
 
 #define SUB(o) ((Sub *)((char *)(o) + 0xb4))
 
+/* Changes the bike's state by the point of the jump. */
 static __inline__ void upd(TObj *o, Sub *t)
 {
     switch (SUB(o)->c8) {
@@ -81,6 +82,7 @@ static __inline__ void upd(TObj *o, Sub *t)
     }
 }
 
+/* Places the bike by the current point of its jump. */
 static __inline__ void pos(TObj *o)
 {
     Sub *s;
@@ -100,6 +102,7 @@ static __inline__ void pos(TObj *o)
     o->b.p.whole = e->z + o->d38;
 }
 
+/* Turns an angle little by little to the target angle. Returns the new angle. */
 static __inline__ int turn(int a, unsigned short target)
 {
     unsigned short u = (target - a) & 0xfff;
@@ -119,6 +122,7 @@ static __inline__ int turn(int a, unsigned short target)
     return r & 0xfff;
 }
 
+/* Turns the bike little by little to its target angle. */
 static __inline__ void turn4(int *p, int target)
 {
     int a = p[9];
@@ -138,6 +142,7 @@ static __inline__ void turn4(int *p, int target)
     p[9] &= 0xfff;
 }
 
+/* Rides the bike: speed, side movement, bumps, jumps, falls and camera. */
 void func_80118AD8(TObj *o)
 {
     CameraScroll *g = &CAMERA_SCROLL;
@@ -361,6 +366,7 @@ extern void motocrossBikeJumpStepA(TObj *);
 
 #define SUB(o) ((Sub *)((char *)(o) + 0xb4))
 
+/* Changes the bike's state by the point of the jump. */
 static __inline__ void upd(TObj *o, Sub *t)
 {
     switch (SUB(o)->c8) {
@@ -391,6 +397,7 @@ static __inline__ void upd(TObj *o, Sub *t)
     }
 }
 
+/* Places the bike by the current point of its jump. */
 static __inline__ void pos(TObj *o)
 {
     Sub *s;
@@ -410,6 +417,7 @@ static __inline__ void pos(TObj *o)
     o->b.p.whole = e->z + o->d38;
 }
 
+/* Turns an angle little by little to the target angle. Returns the new angle. */
 static __inline__ int turn(int a, unsigned short target)
 {
     unsigned short u = (target - a) & 0xfff;
@@ -429,6 +437,7 @@ static __inline__ int turn(int a, unsigned short target)
     return r & 0xfff;
 }
 
+/* Turns the bike little by little to its target angle. */
 static __inline__ void turn4(int *p, int target)
 {
     int a = p[9];
@@ -448,6 +457,7 @@ static __inline__ void turn4(int *p, int target)
     p[9] &= 0xfff;
 }
 
+/* Rides the bike: speed, side movement, bumps, jumps, falls and camera. */
 void motocrossBikeRide(TObj *o)
 {
     CameraScroll *g = &CAMERA_SCROLL;

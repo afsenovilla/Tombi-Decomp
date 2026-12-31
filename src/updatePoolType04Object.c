@@ -7,6 +7,7 @@ extern void g1(TO *o);
 extern void g2(TO *o);
 extern void g3(TO *o);
 
+/* Handler of a sprite that is only drawn. */
 void updatePoolType04Object(TO *o)
 {
     switch (o->b4) {

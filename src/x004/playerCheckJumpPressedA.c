@@ -3,6 +3,8 @@
 #include "gv6.h"
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
+
+/* If the jump button is pressed, throws the bitten object. The exact action is not certain. */
 void playerCheckJumpPressedA(TObj *o)
 {
     unsigned short m = *(unsigned short *)0x1f8001fc;

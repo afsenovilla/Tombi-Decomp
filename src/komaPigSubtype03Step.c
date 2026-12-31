@@ -14,6 +14,7 @@ extern int AnimAdvanceWithBox(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern int enemyProbeGround(TObj *);
 
+/* Sets the collision box of the object for its animation. */
 static __inline__ void SetBox(TObj *o)
 {
     unsigned char *p;
@@ -25,6 +26,7 @@ static __inline__ void SetBox(TObj *o)
     o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
 }
 
+/* Start of Koma pig variants 3 and 10: waits on the ground until the player comes near. */
 void komaPigSubtype03Step(TObj *o)
 {
     unsigned short *w = (unsigned short *)&o->wb4;

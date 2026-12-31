@@ -6,8 +6,9 @@ typedef struct { short x, y, z, pad; } V8012F3F4;
 
 extern void *D_8013B230[];
 extern void *BITING_PLANT_ANIMS[];
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* Checks if the object is near the player or the camera. */
 static __inline__ int nearCam(TObj *o)
 {
     short dv;
@@ -17,6 +18,7 @@ static __inline__ int nearCam(TObj *o)
     return (unsigned short)(o->h->p.whole - *(unsigned short *)0x1F80016A + 16) < 33;
 }
 
+/* Head of the biting plant lunging: springs up, bites with a sound and goes back. */
 void bitingPlantLungeHead(TObj *o)
 {
     V8012F3F4 *a = (V8012F3F4 *)&o->wb4;

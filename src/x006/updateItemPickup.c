@@ -9,6 +9,7 @@ extern int cullObjectWideWindow(TObj *o);
 extern int AnimAdvance(TObj *o);
 extern void freeObjectLayer5(TObj *o);
 
+/* Handler of an item that can be picked up in the race. */
 void updateItemPickup(TObj *o)
 {
     switch (o->b04) {

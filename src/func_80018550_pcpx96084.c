@@ -8,6 +8,8 @@ extern void ObjListPush_1F800218(unsigned char *), ObjListPush_1F80021C(unsigned
     ObjListPush_1F800230(unsigned char *), ObjListPush_1F800228(unsigned char *), func_8001ABE4_pcpx96084(unsigned char *),
     func_8001AC20_pcpx96084(unsigned char *), func_8001AC5C_pcpx96084(unsigned char *), ObjListPush_1F80022C(unsigned char *);
 
+/* Marks the object as visible when it is inside the screen window and adds it to the visible list of its
+ * category. */
 int func_80018550(unsigned char *o)
 {
     if (o[0] == 0)

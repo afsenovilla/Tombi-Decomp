@@ -28,6 +28,7 @@ extern OTS *CURRENT_OT;
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stszotz(r0) __asm__ volatile ("mfc2 $12, $19;nop;sra $12, $12, 2;sw $12, 0( %0 )" : : "r"(r0) : "$12", "memory")
 
+/* Draws an object of the tunnels with its sprite. */
 void tunnelDrawObjectSprite(TObj *o)
 {
     SVec *v = (SVec *)0x1F800048;

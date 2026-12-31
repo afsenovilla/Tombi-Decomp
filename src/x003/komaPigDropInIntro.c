@@ -26,7 +26,7 @@ static A *D_801386F8[6] = {
 extern int CAMERA_TARGET_H_FIX, CAMERA_TARGET_Y_FIX;
 extern TObj *ObjAlloc(void);
 extern int komaPigCheckLanded(TObj *);
-extern void func_80120438(TObj *);
+extern void func_80120438(TObj *); /* AnimAdvanceWithBox */
 extern void setEventStarted(int, int, int);
 
 #define SETANIM(k) \
@@ -51,6 +51,7 @@ extern void setEventStarted(int, int, int);
         } \
     }
 
+/* First appearance of the Koma pig: holds the player, falls from above and starts its event. */
 void komaPigDropInIntro(TObj *o)
 {
     X *x = (X *)&o->wb4;

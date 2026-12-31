@@ -129,6 +129,7 @@ extern void checkScrollItemDoorA(O *);
     else if (D_1F80016E < -0x3b5) \
         PLAYER.b0f = -8;
 
+/* Checks if the player is doing something else and can not start this. */
 static __inline__ short blocked(void)
 {
     if (PLAYER.bac >= 2) return 1;
@@ -138,6 +139,7 @@ static __inline__ short blocked(void)
     return 1;
 }
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void updateAreaScroll(O *o)
 {
     PL *p = &PLAYER;

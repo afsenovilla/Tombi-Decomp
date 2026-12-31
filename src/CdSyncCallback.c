@@ -1,6 +1,6 @@
 // FUNC 80064eb0 24 MAIN0
 // MATCHING 80064eb0 24
-// Portado de psx_tomba (psyq/libcd/sys.c, CdSyncCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdSyncCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -38,6 +38,7 @@ int CdSync(int mode, u_char* result);
 
 int CdReady(int mode, u_char* result);
 
+/* Psy-Q libcd: sets the function called when a command ends. */
 CdlCB CdSyncCallback(CdlCB func) {
     CdlCB old = CD_CBSYNC;
     CD_CBSYNC = func;
@@ -46,6 +47,7 @@ CdlCB CdSyncCallback(CdlCB func) {
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;

@@ -7,6 +7,7 @@ extern short DRAW_FROZEN; extern volatile short D_800A7C2A;
 #include "player.h"
 extern int func_8002E42C(int, int, V6 *);
 
+/* The boss of the factory asks if the player could blow up the door. */
 void func_8011797C_slps01144(TObj *o)
 {
     V6 v;

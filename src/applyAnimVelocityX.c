@@ -7,6 +7,8 @@ typedef struct S {
     char pad1[0x40 - 0x2c];
     int *h;
 } S;
+
+/* Moves the object horizontally by entry i of its movement table. */
 void applyAnimVelocityX(S *o, unsigned short i)
 {
     P *p = &o->tab[i]; int *h = o->h; *h += p->v << 8;

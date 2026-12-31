@@ -16,6 +16,7 @@ extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 extern void playSFXWithNote(int, int);
 
+/* Player step: goes down through a platform to the ground below. */
 void func_80120F58_slps01144(TObj *o)
 {
     switch (o->state) {

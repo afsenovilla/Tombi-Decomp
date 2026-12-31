@@ -1,12 +1,13 @@
 // FUNC 80063844 136 MAIN0
 // MATCHING 80063844 136
-// Portado de psx_tomba (psyq/libgte/msc00.c, InitGeom); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/msc00.c, InitGeom); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
 extern void* geom_saved_ra;
 void func_80064594();
 
+/* Psy-Q libgte: starts the geometry coprocessor with its default settings. */
 void InitGeom() {
     int status;
 

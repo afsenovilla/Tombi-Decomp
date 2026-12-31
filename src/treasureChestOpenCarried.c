@@ -19,6 +19,7 @@ extern void despawnObjectOffscreen(TObj *o);
 extern void treasureChestTossMove(TObj *o);
 extern void spawnBreakPieces(TObj *o, int x, int y, int z);
 
+/* Treasure chest carried by another object: opens, throws out two items and breaks. */
 void func_80111564(TObj *o)
 {
     TObj *p = (TObj *)o->d90;
@@ -129,6 +130,7 @@ extern void despawnObjectOffscreen(TObj *o);
 extern void treasureChestTossMove(TObj *o);
 extern void spawnBreakPieces(TObj *o, int x, int y, int z);
 
+/* Treasure chest carried by another object: opens, throws out two items and breaks. */
 void treasureChestOpenCarried(TObj *o)
 {
     TObj *p = (TObj *)o->d90;

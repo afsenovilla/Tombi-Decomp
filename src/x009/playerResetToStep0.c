@@ -4,6 +4,8 @@
 typedef struct { char p[8]; unsigned char b; } G;
 extern G *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
+
+/* Returns the player to standing. */
 void playerResetToStep0(TObj *o)
 {
     PLAYER_EXT->b = 0;

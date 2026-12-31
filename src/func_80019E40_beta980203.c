@@ -17,6 +17,7 @@ extern int FUN_800e8284(void);
 extern void FUN_800e8618(void);
 extern void FUN_800e8700(void);
 
+/* Runs the options screen: loads it, handles it and leaves it. */
 void func_80019E40_beta980203(void)
 {
     S *g;

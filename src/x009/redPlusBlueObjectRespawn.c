@@ -2,8 +2,9 @@
 // MATCHING 80124c70 404
 #include "TOBJ.H"
 extern void followParentRotation(TObj *);
-extern void FUN_800202b4(TObj *);
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
 
+/* The object made of red flower and blue powder waits and appears again. */
 void redPlusBlueObjectRespawn(TObj *o)
 {
     switch (o->state) {

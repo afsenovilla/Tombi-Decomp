@@ -14,6 +14,7 @@ extern void spawnItemNotification(int, int);
 extern void AnimLoadDuration(TObj *);
 extern short FUN_80040278(TObj *, short, short);
 
+/* Sets an animation of the enemy together with its collision box. */
 static __inline__ void setAnimN(TObj *o, short n)
 {
     unsigned char *p;
@@ -27,6 +28,7 @@ static __inline__ void setAnimN(TObj *o, short n)
     AnimLoadDuration(o);
 }
 
+/* Moves the object that falls and checks the ground. */
 static __inline__ void fall(TObj *o)
 {
     unsigned int t;
@@ -49,6 +51,7 @@ static __inline__ void fall(TObj *o)
     }
 }
 
+/* The player holds the spiky lizard, which shakes. */
 void func_80127D48(TObj *o)
 {
     short *w = &o->wb4;
@@ -112,6 +115,7 @@ extern void spawnItemNotification(int, int);
 extern void AnimLoadDuration(TObj *);
 extern short FUN_80040278(TObj *, short, short);
 
+/* Sets an animation of the enemy together with its collision box. */
 static __inline__ void setAnimN(TObj *o, short n)
 {
     unsigned char *p;
@@ -125,6 +129,7 @@ static __inline__ void setAnimN(TObj *o, short n)
     AnimLoadDuration(o);
 }
 
+/* Moves the object that falls and checks the ground. */
 static __inline__ void fall(TObj *o)
 {
     unsigned int t;
@@ -147,6 +152,7 @@ static __inline__ void fall(TObj *o)
     }
 }
 
+/* The player holds the spiky lizard, which shakes. */
 void spikyLizardGrabbed(TObj *o)
 {
     short *w = &o->wb4;

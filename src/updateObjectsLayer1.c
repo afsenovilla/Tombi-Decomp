@@ -3,6 +3,8 @@
 extern int UPDATE_OBJECT_INDEX;
 extern char OBJECT_POOL_LAYER1[];
 extern void (*PTR_8007a10c[])(char *);
+
+/* Updates the 4 layer 1 objects (weapons and rewards). */
 void updateObjectsLayer1(void)
 {
     char *p = OBJECT_POOL_LAYER1;

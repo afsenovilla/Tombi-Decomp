@@ -29,6 +29,7 @@ extern unsigned char TUNNEL_SPAWN_POINT_DIRS[];
 extern unsigned short GAME_SELECTED_SPAWN_POINT;
 extern unsigned char GAME_PLAYER_HEALTH;
 
+/* Sets up the player on entering the tunnels. */
 void tunnelPlayerInit(TObj *o)
 {
     short pad[4];
@@ -105,6 +106,7 @@ extern unsigned char TUNNEL_SPAWN_POINT_DIRS[];
 extern unsigned short GAME_SELECTED_SPAWN_POINT;
 extern unsigned char GAME_PLAYER_HEALTH;
 
+/* Sets up the player on entering the tunnels. */
 void tunnelPlayerInit(TObj *o)
 {
     short pad[4];

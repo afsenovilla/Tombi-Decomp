@@ -1,8 +1,9 @@
 // FUNC 80121a5c 132 X000
 // MATCHING 80121a5c 132
 #include "TOBJ.H"
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 
+/* Creates a digit that floats at a position. */
 TObj *spawnDigitSprite(unsigned char a, int x, int y, int z)
 {
     TObj *p = FUN_80018448();

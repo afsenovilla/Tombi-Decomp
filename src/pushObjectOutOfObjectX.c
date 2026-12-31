@@ -2,6 +2,7 @@
 // MATCHING 8004874c 288
 #include "TOBJ.H"
 
+/* Moves an object to the nearer side of another one and notes which side it touches. */
 int pushObjectOutOfObjectX(TObj *o, TObj *e)
 {
     short dx, w, r;

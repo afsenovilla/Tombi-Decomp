@@ -4,12 +4,13 @@
 #include "TOBJ.H"
 extern unsigned char D_801152E8[];
 extern void PlayerSetAnimIfChanged(TObj *, int);
-extern void FUN_8001e560(int, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerSetAngleFromSlope(TObj *);
 
 #define B(o, n) (((unsigned char *)(o))[n])
 
+/* Player step: the player is dizzy and cannot move for some seconds. */
 void playerStepDizzy(TObj *o)
 {
     switch (o->state) {

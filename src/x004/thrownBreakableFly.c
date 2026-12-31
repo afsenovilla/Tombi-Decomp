@@ -1,10 +1,11 @@
 // FUNC 8011de60 408 X004
 // MATCHING 8011de60 408
-extern void FUN_8001fe6c(unsigned char *);
+extern void FUN_8001fe6c(unsigned char *); /* AnimLoadDuration */
 extern short probeCollisionAtDepthB(unsigned char *, int, int);
 extern int DAT_8013b104;
 extern char DAT_80077d54[];
 
+/* The thrown object flies and spins until it breaks on the ground. */
 void thrownBreakableFly(unsigned char *o)
 {
     short v;

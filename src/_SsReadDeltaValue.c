@@ -1,10 +1,11 @@
 // FUNC 8006e6c0 184 MAIN0
 // MATCHING 8006e6c0 184
-// Portado de psx_tomba (psyq/libsnd/miditime.c, _SsReadDeltaValue); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/miditime.c, _SsReadDeltaValue); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: reads the time until the next event of a sequence. */
 s32 _SsReadDeltaValue(s16 arg0, s16 arg1) {
     struct SeqStruct* score = &_ss_score[arg0][arg1];
     s32 temp_v0;

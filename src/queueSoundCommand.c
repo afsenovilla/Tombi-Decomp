@@ -61,6 +61,7 @@ s32 getSfxVabOffset(u16 id);
 
 extern BgmDef AREA_BGM_DEFS[];
 
+/* Adds a command to the sound queue. Returns -1 when the same one is already waiting. */
 s32 queueSoundCommand(cmd, param)
     u16 cmd;
     s32 param;

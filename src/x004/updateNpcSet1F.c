@@ -4,6 +4,7 @@
 extern void spawnNpcSet1F(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates the son who plays hide-and-seek in the mansion. */
 void updateNpcSet1F(TObj *o)
 {
     switch (o->b04) {

@@ -3,11 +3,12 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern void *D_80138E94;
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void swayingHopPlantSway(TObj *);
 extern void swayingHopPlantHop(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     if ((unsigned short)(o->d->p.whole - (*(unsigned short*)((char*)&SPAD.i170 + 2)) + 0x2d) >= 0x5b) return 0;
@@ -15,6 +16,7 @@ static __inline__ int near(TObj *o)
     return (unsigned short)(o->h->p.whole - (*(unsigned short*)((char*)&SPAD.i168 + 2)) + 0x10) < 0x21;
 }
 
+/* Handler of a plant that sways and hops when the player is below it. Its exact kind is not certain. */
 void updateSwayingHopPlant(TObj *o)
 {
     switch (o->b04) {

@@ -6,6 +6,7 @@ typedef struct { TObj o; char pc0[0xd2 - 0xc0]; unsigned short wd2; } TX;
 extern AT SEVEN_FRIENDS_NPC_DEFS_ANIMS[];
 extern void AnimJump(TObj *, short);
 
+/* Sets the animation of a character of the Seven Friends event, only if it changes. */
 void sevenFriendsSetAnim(TObj *o, short n, short k)
 {
     if (n != ((TX *)o)->wd2) {

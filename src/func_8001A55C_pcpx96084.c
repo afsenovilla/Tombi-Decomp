@@ -9,6 +9,7 @@ extern short D_1F800370;
 extern int *D_1F800374;
 extern short D_1F800128;
 
+/* Takes an object from the layer 7 pool. Returns 0 when it is empty. */
 int func_8001A55C_pcpx96084(void)
 {
     char pad[0];

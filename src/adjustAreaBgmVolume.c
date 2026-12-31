@@ -61,6 +61,7 @@ s32 getSfxVabOffset(u16 id);
 
 extern BgmDef AREA_BGM_DEFS[];
 
+/* Corrects a music volume for the current area and section, because some songs are recorded louder. */
 inline s32 adjustAreaBgmVolume(s32 id)
 {
     switch (GAME.selectedArea) {

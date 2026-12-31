@@ -7,6 +7,7 @@
 extern void playSFX(int);
 extern short probeFloorPlaneAt(TObj *, short, short);
 
+/* Slides the pulley down the cable with the player, faster and faster, and brings it back. */
 void ziplinePulleySlide(TObj *o)
 {
     switch (o->step) {

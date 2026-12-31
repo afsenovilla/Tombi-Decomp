@@ -7,11 +7,13 @@ extern TObj PLAYER;
 extern void *D_8012E024;
 extern void tearJarHeld(TObj *);
 
+/* Divides two numbers. */
 static __inline__ int vdiv(int a, int b)
 {
     return a / b;
 }
 
+/* Starts the movement of the object. */
 static __inline__ void start(TObj *o)
 {
     int vy, vx;
@@ -35,6 +37,7 @@ static __inline__ void start(TObj *o)
     o->state++;
 }
 
+/* Runs the jar for the flower tears, from the hand of the player to its use. */
 void stepTearJar(TObj *o)
 {
     char pad[16];

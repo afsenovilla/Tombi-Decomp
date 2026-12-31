@@ -17,6 +17,8 @@ extern void clearLayer1Buffer(void);
 extern void initObjectPoolUnlayered(void);
 extern void clearMenuState(void);
 extern void clearMenuParams(void);
+
+/* Resets the object pools, the draw lists and the player and menu state, one call after another. */
 void InitSubsystems(void)
 {
     initObjectPoolLayer1();
@@ -48,6 +50,8 @@ extern void clearLayer1Buffer(void);
 extern void initObjectPoolUnlayered(void);
 extern void clearMenuState(void);
 extern void clearMenuParams(void);
+
+/* Resets the object pools, the draw lists and the player and menu state, one call after another. */
 void InitSubsystems(void)
 {
     clearPlayerObject();

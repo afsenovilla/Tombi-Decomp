@@ -9,6 +9,7 @@ extern void playSFX(int);
 #define S16E (*(short *)0x1F80016E)
 #define S172 (*(short *)0x1F800172)
 
+/* The ledge sinks when the player reaches a place, with its sound. */
 void func_80117908_slps01144(TObj *o)
 {
     unsigned char st = o->state;

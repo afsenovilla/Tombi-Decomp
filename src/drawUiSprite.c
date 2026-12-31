@@ -11,6 +11,7 @@ extern char DAT_800787fa[];
 extern unsigned short GetClut(int, int);
 typedef struct { unsigned addr : 24; unsigned len : 8; } Tag;
 
+/* Draws sprite n of the loading screen's table. */
 void drawUiSprite(short x, short y, short n)
 {
     unsigned int *p;

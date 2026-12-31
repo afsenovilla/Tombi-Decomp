@@ -3,6 +3,7 @@
 extern void DrawSync(int);
 extern int GetGp(void);
 
+/* Stores the start address and the global pointer of a task. */
 void setTaskEntry(int *p, int v)
 {
     DrawSync(0);

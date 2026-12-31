@@ -7,11 +7,12 @@ extern SPRT *NEXT_PRIM;
 extern int CURRENT_OT;
 extern unsigned short *PTR_DAT_800121b8, *PTR_DAT_800121cc, *PTR_DAT_800121d0, *PTR_DAT_800121d4, *PTR_DAT_800121b0, *PTR_DAT_800121b4;
 extern void drawSpriteFrameParts(int, short, short, unsigned short);
-extern void FUN_80059464(int, int);
+extern void FUN_80059464(int, int); /* AddDrawMode */
 extern void SetSprt(SPRT *);
 extern void SetSemiTrans(SPRT *, int);
 extern void AddPrim(void *, void *);
 
+/* Draws the icon of the equipped weapon. */
 void drawHudWeaponIcon(int o, short x, short y)
 {
     SPRT *p;

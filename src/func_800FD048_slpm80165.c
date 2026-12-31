@@ -12,6 +12,8 @@ extern void spawnImpactEffect(int, int, int, int);
 extern struct DemoAnimExt { char pad[0x2c]; unsigned short timer, frame; } *demoAnimExt asm("PLAYER_EXT");
 extern void demoAnimReset(void *) asm("func_800EDA04");
 extern void demoAnimRestart(void *) asm("func_80020554");
+
+/* Changes the player's animation if it is a different one. */
 static __inline__ void demoSetAnim(void *o, unsigned short anim)
 {
     struct DemoAnimExt *p = demoAnimExt;
@@ -23,6 +25,7 @@ static __inline__ void demoSetAnim(void *o, unsigned short anim)
     }
 }
 
+/* Turns the player to the slope of the ground. */
 static __inline__ void demoSetAngleFromSlope(TObj *o)
 {
     short v = o->wb0;
@@ -31,6 +34,7 @@ static __inline__ void demoSetAngleFromSlope(TObj *o)
     else o->wb6 = 0;
 }
 
+/* Starts holding a bitten object with an impact effect, moving it to the player. No caller found. */
 void playerBiteEntryPullObject(TObj *o)
 {
     TObj *p;

@@ -23,6 +23,7 @@ extern unsigned char D_800A4553[];
 extern unsigned char REWARD_HANDLER_BY_SUBTYPE[];
 extern void (*REWARD_HANDLERS[])(TObj *);
 
+/* Handler of the bait for the biting plant: is thrown when the player touches it. */
 void func_801236F0(TObj *o)
 {
     switch (o->b04) {
@@ -118,6 +119,7 @@ extern unsigned char D_800A4553[];
 extern unsigned char REWARD_HANDLER_BY_SUBTYPE[];
 extern void (*REWARD_HANDLERS[])(TObj *);
 
+/* Handler of the bait for the biting plant: is thrown when the player touches it. */
 void updateA00BitingPlantBait(TObj *o)
 {
     switch (o->b04) {

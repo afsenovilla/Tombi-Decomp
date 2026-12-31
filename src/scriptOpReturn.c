@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: returns from a routine. */
 void scriptOpReturn(void)
 {
     ScriptContext* p = SCRIPT_CTX;

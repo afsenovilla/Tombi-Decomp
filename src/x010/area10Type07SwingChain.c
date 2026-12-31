@@ -3,6 +3,8 @@
 typedef struct O { char p0[3]; unsigned char t; char p1[2]; unsigned char s; char p2[0x94 - 7]; struct O *next; } O;
 extern void area10Type07Swing(O *);
 extern void copyParentB8cToD8cX10(O *);
+
+/* Makes the hanging vine swing and copies the angle to its other parts. */
 void area10Type07SwingChain(O *o)
 {
     int i;

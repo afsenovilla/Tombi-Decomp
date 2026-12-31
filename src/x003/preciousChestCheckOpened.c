@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 
 
+/* Moves the chest's guard on when the player touches them or event 0xB9 is complete. */
 void preciousChestCheckOpened(TObj *o)
 {
     if (o->b68 != 0) o->step++;
@@ -19,6 +20,7 @@ void preciousChestCheckOpened(TObj *o)
 #include "TOBJ.H"
 
 
+/* Moves the chest's guard on when the player touches them or event 0xB9 is complete. */
 void preciousChestCheckOpened(TObj *o)
 {
     if (o->b68 != 0) o->step++;

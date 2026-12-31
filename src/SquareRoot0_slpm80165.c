@@ -3,6 +3,7 @@
 #if defined(VERSION_SLPM_80165)
 // Demo version: JP C of src/SquareRoot0_slps01144.c (SquareRoot0) [-O2 -G0] (tools/demo_sweep.py), with the
 // `return 0` tail that PAL keeps inside the function (splat had cut it off as func_80058EA0)
+/* Psy-Q libgte: integer square root. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SquareRoot0\n.type SquareRoot0,@function\nSquareRoot0:\n"
 "	mtc2	$4,$30\n"

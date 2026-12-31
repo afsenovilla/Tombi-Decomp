@@ -3,6 +3,7 @@
 typedef struct { short x, y; } Pos;
 extern Pos *PLAYER_H;
 
+/* Item condition: compares the player's horizontal position with a value. */
 int subScreenCondPlayerH(unsigned char op, short val)
 {
     short v = PLAYER_H->y;

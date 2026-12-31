@@ -41,6 +41,7 @@ extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
 extern void FUN_800202b4(S *);
 extern void FUN_80018838(S *);
 
+/* Handler of a chain of linked parts of area 0 that starts the tornado and its event. */
 void func_80117A0C(S *o)
 {
     S *q, *p;

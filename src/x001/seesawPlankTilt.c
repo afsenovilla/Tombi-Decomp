@@ -2,6 +2,7 @@
 // MATCHING 8011db5c 568
 #include "TOBJ.H"
 
+/* Tilts the seesaw plank by the movement of the player on it. */
 void seesawPlankTilt(TObj *o)
 {
     o->animFrame = 2;

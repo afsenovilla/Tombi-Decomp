@@ -7,6 +7,7 @@ extern char D_800AF23A[];
 extern int D_1F8003E8, D_1F8003E4;
 extern int func_80091D80(char *, char *);
 
+/* Finds all the game files on the CD and notes their places. Returns -1 if one is missing. */
 int func_80023DC4_pcpx96084(void)
 {
     int i;

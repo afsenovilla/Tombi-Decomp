@@ -1,6 +1,6 @@
 // FUNC 80066ddc 460 MAIN0
 // MATCHING 80066ddc 460
-// Portado de psx_tomba (psyq/libcd/cdread.c, cd_read_retry); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/cdread.c, cd_read_retry); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -28,6 +28,7 @@ extern volatile ReadAttr_t CD_READ_ATTR;
 
 void cb_read(u_char arg0, u_char* arg1);
 
+/* Psy-Q libcd: starts a CdRead again after an error. */
 int cd_read_retry(int retry) {
     char mode;
     int mode2;

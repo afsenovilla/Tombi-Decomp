@@ -6,6 +6,7 @@
 /* func_8006A670 (US psx_tomba libpad/padif.c), PAL revision: the last byte loop skips the RC2 wait when the SIO status reads 0x22. */
 #include "padlocal.h"
 
+/* Psy-Q libpad: main byte loop of an exchange with a controller. */
 int padDirSioTransfer(padPort *inPort) {
     register padPort *port = inPort;
     register int mode;

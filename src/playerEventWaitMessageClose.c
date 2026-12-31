@@ -20,6 +20,7 @@ extern short DRAW_FROZEN, DAT_800a60ea;
 extern int DAT_800a6094;
 extern void FUN_8001fec0();
 
+/* Event step of the player: waits until the message box closes. */
 void playerEventWaitMessageClose(O *o)
 {
     char pad[16];
@@ -69,6 +70,7 @@ extern short DRAW_FROZEN, DAT_800a60ea;
 extern int DAT_800a6094;
 extern void FUN_8001fec0();
 
+/* Event step of the player: waits until the message box closes. */
 void playerEventWaitMessageClose(O *o)
 {
     char pad[16];

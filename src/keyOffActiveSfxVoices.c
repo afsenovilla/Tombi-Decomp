@@ -4,6 +4,8 @@
 extern short DAT_8009c8e0[];
 extern short DAT_800a3ce8[];
 extern void SsUtKeyOffV(short);
+
+/* Silences every sound effect voice that is playing. */
 void keyOffActiveSfxVoices(void)
 {
     int i;

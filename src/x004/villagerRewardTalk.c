@@ -22,9 +22,10 @@ static void *D_80135784[11] = {
 };
 extern void *D_8013577C[];
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Conversation with a villager who gives something to the player for their help. */
 void villagerRewardTalk(TObj *o)
 {
     TObj *e;

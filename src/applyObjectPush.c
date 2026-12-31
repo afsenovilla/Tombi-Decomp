@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Pushes the first object horizontally with the second one's velocity while they touch. */
 void applyObjectPush(u8* arg0, u8* arg1)
 {
     s32* q;

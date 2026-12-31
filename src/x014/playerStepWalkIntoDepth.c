@@ -8,6 +8,7 @@ extern unsigned short SPAWN_AXIS_SWAP;
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern int AnimAdvance(TObj *);
 
+/* Step 0x31 of the player: walks into the depth of the scene, as through a door. */
 void playerStepWalkIntoDepth(TObj *o)
 {
     unsigned short f;

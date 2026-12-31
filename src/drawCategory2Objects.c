@@ -4,7 +4,7 @@
 extern short DRAW_FROZEN;
 extern short CAT2_OBJECT_COUNT_SAVED;
 extern TObj **CAT2_OBJECT_LIST_SAVED;
-extern unsigned short DAT_1f800246;
+extern unsigned short DAT_1f800246; /* CAT2_OBJECT_COUNT */
 extern short CAT2_OBJECT_COUNT;
 extern TObj **CAT2_OBJECT_LIST;
 extern unsigned char PLAYER_TYPE;
@@ -14,6 +14,8 @@ extern void FUN_800ec148(TObj *);
 extern void FUN_800eb77c(TObj *);
 extern void drawObject(TObj *);
 
+/* Draws the visible category 2 objects (enemies, characters, things to grab). While the picture is frozen
+ * it repeats the last list. */
 void drawCategory2Objects(void)
 {
     int n;

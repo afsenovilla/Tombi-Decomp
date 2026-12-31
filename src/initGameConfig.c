@@ -46,6 +46,7 @@ extern unsigned char D_8009D1B1;
 extern void *memset(void *, int, int);
 extern void getBaseMatrix(void *);
 
+/* Resets all the state of a new game: lives, points, vitality, camera and random seed. */
 void initGameConfig(void)
 {
     memset(((char*)&GAME.selectedArea), 0, 0x988);

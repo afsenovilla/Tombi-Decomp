@@ -22,7 +22,7 @@ typedef void (*Fn)(O *);
 
 extern PL PLAYER;
 extern Fn D_80079A98[];
-extern char D_8001D6A4[];
+extern char D_8001D6A4[]; /* moviePlayerTask */
 extern unsigned int stepScrollReturnY(O *);
 extern unsigned int stepScrollClearX(O *);
 extern void cameraFollowPlayerX(O *);
@@ -40,6 +40,7 @@ extern void updateCameraFollow(O *);
 #define XU (*(unsigned short *)&(*(short*)((char*)&SPAD.i168 + 2)))
 #define ZU (*(unsigned short *)&(*(short*)((char*)&SPAD.i16c + 2)))
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void updateAreaScroll(O *o)
 {
     switch (o->step) {

@@ -7,6 +7,7 @@ extern TObj PLAYER;
 extern signed char PLAYER_DRAW_DEPTH;
 
 #define LST(i) (*(TObj **)((int)list + ((i) << 2)))
+/* Sorts the player and the characters by height on the screen, so that the ones in front are drawn last. */
 void overheadSortDrawOrder(void)
 {
     TObj *list[64];

@@ -4,6 +4,7 @@
 typedef struct { char p0[8]; int d08; } X;
 #define DBC(o) (*(int *)((char *)(o) + 0xbc))
 
+/* Makes the turning platform sway. */
 void rotatingPlaneSway(TObj *o)
 {
     switch (o->substep) {

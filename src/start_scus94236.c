@@ -3,6 +3,8 @@
 #if defined(VERSION_SCUS_94236)
 // USA version: JP C of src/start_slps01144.c (start) [-O2 -G0] (tools/demo_sweep.py), with the USA addresses
 // (JP used one symbol for the bss start and gp; in USA they are 8009AFB0 and 80097FA8)
+/* Entry point of the executable: clears the uninitialised data, sets up the stack and the heap, and calls
+ * main. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl start\n.type start,@function\nstart:\n"
 "	lui	$2,%hi(D_8009AFB0)\n"

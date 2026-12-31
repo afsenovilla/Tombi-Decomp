@@ -4,6 +4,7 @@
 
 extern TObj *ObjAlloc(void);
 
+/* Creates an effect of kind 0x2D at a position. */
 void spawnType2DEffect(unsigned char sub, int x, int y, int z)
 {
     TObj *n = ObjAlloc();

@@ -11,8 +11,9 @@ typedef struct {
 } Ent;
 extern Ent MERMAID_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* Sets up the mermaid, once her event is open. */
 void initMermaid(TObj *o)
 {
     if (GCD.bce22) {

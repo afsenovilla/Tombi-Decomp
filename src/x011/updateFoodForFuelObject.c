@@ -10,6 +10,7 @@ extern void ObjFreeDup(TObj *o);
 extern int foodForFuelModelStepA(TObj *o);
 extern int foodForFuelModelStepB(TObj *o);
 
+/* Handler of the objects of the event "Food for fuel?". */
 void func_801156A0(TObj *o)
 {
     unsigned char *c;
@@ -107,6 +108,7 @@ extern void ObjFreeDup(TObj *o);
 extern int foodForFuelModelStepA(TObj *o);
 extern int foodForFuelModelStepB(TObj *o);
 
+/* Handler of the objects of the event "Food for fuel?". */
 void updateFoodForFuelObject(TObj *o)
 {
     unsigned char *c;

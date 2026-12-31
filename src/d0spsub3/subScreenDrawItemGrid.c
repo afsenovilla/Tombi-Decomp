@@ -13,6 +13,7 @@ extern unsigned char D_8009D090[]; /* GAME+0x730 */
 #define G30 (D_8009D090 - 0x700) /* GAME+0x30 (same base register in the game) */
 extern void subScreenDrawItemIcon(int n, int sel, int flag, int nocheck);
 
+/* Draws the ten item icons of the page. */
 void subScreenDrawItemGrid(Menu *m)
 {
     Slot *s;

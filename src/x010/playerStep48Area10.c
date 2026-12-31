@@ -21,6 +21,7 @@ extern short FUN_8003fd78(O *, int, int);
 
 #define PADCHK() { volatile unsigned short *pad = &PAD_PRESSED; if (*pad & 0x8000) o->w2e = 1; if (*pad & 0x2000) o->w2e = 0; }
 
+/* Player step of area 10: holds a bitten object in the air. */
 void playerStep48Area10(O *o)
 {
     short flag;
@@ -95,6 +96,7 @@ extern short FUN_8003fd78(O *, int, int);
 
 #define PADCHK() { volatile unsigned short *pad = &PAD_PRESSED; if (*pad & 0x80) o->w2e = 1; if (*pad & 0x20) o->w2e = 0; }
 
+/* Player step of area 10: holds a bitten object in the air. */
 void playerStep48Area10(O *o)
 {
     short flag;

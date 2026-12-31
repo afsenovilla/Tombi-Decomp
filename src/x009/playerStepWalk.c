@@ -26,18 +26,19 @@ extern unsigned short TICK_COUNT, BUTTON_MASK_A;
 extern short FREE_OBJECT_COUNT;
 extern XY PLAYER_FOOT_OFFSET_BY_DIR[];
 extern char D_80010DE0[], D_80010E2C[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void playerSelectGroundAnim(TObj *);
 extern void setObjectSpeedPolar2(TObj *, int, int);
-extern void FUN_8001fce4(TObj *);
-extern void FUN_8001e4f0(int);
-extern int FUN_8005bdec(void);
+extern void FUN_8001fce4(TObj *); /* ObjApplyVelocity */
+extern void FUN_8001e4f0(int); /* playSFX */
+extern int FUN_8005bdec(void); /* rand */
 extern short spawnPlayerFootstepEffect(void);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -50,6 +51,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Creates the dust or splash under the player's feet. */
 static __inline__ void dust(TObj *o)
 {
     short x, y, z;
@@ -71,12 +73,14 @@ static __inline__ void dust(TObj *o)
     }
 }
 
+/* Tells whether this frame is one in which nothing is created. */
 static __inline__ short odd(void)
 {
     if (TICK_COUNT & 0xf) return 1;
     return 0;
 }
 
+/* Player step: walks or runs while left or right is held. */
 void playerStepWalk(TObj *o)
 {
     unsigned char mode;

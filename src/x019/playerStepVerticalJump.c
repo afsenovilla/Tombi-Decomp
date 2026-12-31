@@ -23,6 +23,7 @@ extern int ObjCheckHeadCollision(O *);
 extern void SfxPlay3(int, int);
 extern void ObjSetAnimFromTable(O *);
 
+/* Player step: jumps straight up. */
 void playerStepVerticalJump(O *o)
 {
     switch (o->state) {

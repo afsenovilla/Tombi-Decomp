@@ -30,6 +30,8 @@ extern void AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern short ObjTileCollide(TObj *, int, int);
 extern void objCollideSideWalls(TObj *);
+
+/* Runs the player's current step during an event, when the pad does not control them. */
 void func_80101308(TObj *o)
 {
     short c;
@@ -177,6 +179,8 @@ extern void AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern short ObjTileCollide(TObj *, int, int);
 extern void objCollideSideWalls(TObj *);
+
+/* Runs the player's current step during an event, when the pad does not control them. */
 void playerEventModeDispatch(TObj *o)
 {
     short c;

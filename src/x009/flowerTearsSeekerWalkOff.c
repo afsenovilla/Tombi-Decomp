@@ -6,6 +6,7 @@ extern AT FLOWER_TEARS_SEEKER_DEFS_ANIMS[];
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
+/* The character who looks for the flower tears walks away. */
 void flowerTearsSeekerWalkOff(TObj *o)
 {
     switch (o->state) {

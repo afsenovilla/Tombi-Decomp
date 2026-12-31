@@ -21,6 +21,7 @@ extern TObj *playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 extern void playerTryAttack(TObj *, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim, int j)
 {
     TObj *p = PLAYER_EXT;
@@ -33,6 +34,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim, int j)
     }
 }
 
+/* The player falls after they let go: sets the animation and the speed. */
 static __inline__ void land(TObj *o)
 {
     int v, w;
@@ -51,6 +53,7 @@ static __inline__ void land(TObj *o)
     o->state = 3;
 }
 
+/* Step 9 of the player: flies off after a spin, by the speed reached. */
 void func_800F6234(TObj *o)
 {
     int t;
@@ -137,6 +140,7 @@ extern TObj *playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 extern void playerTryAttack(TObj *, int);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim, int j)
 {
     TObj *p = PLAYER_EXT;
@@ -149,6 +153,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim, int j)
     }
 }
 
+/* Changes the player's state between the ground and the air. */
 static __inline__ void land(TObj *o)
 {
     int v, w;
@@ -170,6 +175,7 @@ static __inline__ void land(TObj *o)
     o->state = 3;
 }
 
+/* Step 9 of the player: flies off after a spin, by the speed reached. */
 void playerStepSpinRelease(TObj *o)
 {
     int t;

@@ -15,6 +15,7 @@ extern T8012A6D8 MASTER_OF_THE_SKIES_EVENT_OBJ_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the objects of event 0x23, "The Master of the Skies". */
 void initMasterOfTheSkiesEventObj(TObj *o)
 {
     o->box0 = MASTER_OF_THE_SKIES_EVENT_OBJ_DEFS[o->subtype].b0;

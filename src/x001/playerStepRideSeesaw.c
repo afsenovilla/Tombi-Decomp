@@ -44,6 +44,7 @@ extern int seesawPlankGrabProbe(TObj *, TObj *);
     s0 = s2 + NTR(rsin, s1); } \
 }
 
+/* Player step: hangs from or stands on the tilted seesaw plank. */
 void func_80121B5C(TObj *o)
 {
     TObj *g;
@@ -304,6 +305,7 @@ extern int seesawPlankGrabProbe(TObj *, TObj *);
     s0 = s2 + NTR(rsin, s1); } \
 }
 
+/* Player step: hangs from or stands on the tilted seesaw plank. */
 void playerStepRideSeesaw(TObj *o)
 {
     TObj *g;

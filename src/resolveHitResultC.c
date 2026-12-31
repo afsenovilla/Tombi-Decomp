@@ -5,6 +5,7 @@ extern int weaponOnHitGetResult();
 extern void spawnImpactEffect(int, int, int, int);
 extern void playSFX(int);
 
+/* Like resolveHitResultA, for targets that only tell weak and strong hits apart. */
 int resolveHitResultC(TObj *a, TObj *b)
 {
     int r = 1;

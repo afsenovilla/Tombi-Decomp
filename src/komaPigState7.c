@@ -5,7 +5,7 @@ typedef struct { unsigned char _p[0xa]; unsigned char ba, bb; short wc, we; } EX
 extern void applyFrameVelocityX(TObj *);
 extern void FUN_80127214(TObj *);
 extern int enemyProbeGround(TObj *);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern char MOVE_TABLE_0[];
 extern char MOVE_TABLE_1[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
@@ -16,6 +16,7 @@ extern unsigned short *PTR_DAT_8013a1dc[];
 extern unsigned short *PTR_DAT_8013a1d4_b[]; /* same table as PTR_DAT_8013a1d4: second name keeps the case tails apart */
 extern unsigned short *PTR_DAT_8013a1d8_b[];
 
+/* State 7 of the Koma pig: falls to the ground. */
 void komaPigState7(TObj *o)
 {
     EX *x = (EX *)((char *)o + 0xb4);

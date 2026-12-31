@@ -37,6 +37,7 @@ extern Glyph *D_800F3094;
 extern DRAWENV *func_8005C2DC(DRAWENV *env); /* GetDrawEnv */
 extern void func_8004C7BC(int tpage, int pri); /* AddDrawMode */
 
+/* Draws a text of the save and load screens, and measures its size. */
 void func_800ED0E0(int pri)
 {
     DRAWENV env;

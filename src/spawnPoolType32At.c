@@ -15,8 +15,9 @@ typedef struct O {
     int *h;
     int *d;
 } O;
-extern O *FUN_80018448();
+extern O *FUN_80018448(); /* ObjAlloc */
 
+/* Spawns a type 0x32 object at a position, with a size that depends on its kind. */
 void spawnPoolType32At(char a, int x, int y, int z)
 {
     O *p = FUN_80018448();

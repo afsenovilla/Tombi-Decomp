@@ -17,6 +17,7 @@ extern TObj *SCRIPT_OBJECTS[];
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the guard who wants to be an actor and the characters with him. */
 void spawnAspiringActorGuardNpcs(TObj *o)
 {
     E *e;

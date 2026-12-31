@@ -4,6 +4,7 @@
 extern short LIST_COUNTER;
 extern short pushObjectOutOfObjectBoxB(TObj *, TObj *);
 
+/* Collision of an enemy with a platform that goes to and fro, which carries it. */
 void shuttlePlatformEnemyCollision(TObj *o, TObj *e)
 {
     if (pushObjectOutOfObjectBoxB(o, e)) {

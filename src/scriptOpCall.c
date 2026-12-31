@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: calls another routine of the script. */
 void scriptOpCall(void)
 {
     ScriptContext* p = SCRIPT_CTX;

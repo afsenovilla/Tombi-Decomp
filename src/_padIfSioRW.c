@@ -12,6 +12,7 @@
 extern int D_80097590;                  /* PAL D_8009822C at its USA address */
 extern int (*D_80097528)(padPort*);     /* PAL D_800981C4 */
 
+/* Psy-Q libpad: starts an exchange with a controller by sending its first command. */
 int _padIfSioRW(padPort *port) {
     D_80097590 = D_80097528(port);
     return _padSioRW(port, -2);
@@ -25,6 +26,7 @@ int _padIfSioRW(padPort *port) {
 extern int D_80097590;                  /* PAL D_8009822C at its USA address */
 extern int (*D_80097528)(padPort*);     /* PAL D_800981C4 */
 
+/* Psy-Q libpad: starts an exchange with a controller by sending its first command. */
 int _padIfSioRW(padPort *port) {
     D_80097590 = D_80097528(port);
     return _padSioRW(port, -2);
@@ -38,6 +40,7 @@ int _padIfSioRW(padPort *port) {
 extern int D_80097590;                  /* PAL D_8009822C at its USA address */
 extern int (*D_80097528)(padPort*);     /* PAL D_800981C4 */
 
+/* Psy-Q libpad: starts an exchange with a controller by sending its first command. */
 int _padIfSioRW(padPort *port) {
     D_80097590 = D_80097528(port);
     return _padSioRW(port, -2);
@@ -47,6 +50,7 @@ int _padIfSioRW(padPort *port) {
 /* US func_8006A40C (libpad/padif.c) plus the PAL `*response = 0` store. */
 #include "padlocal.h"
 
+/* Psy-Q libpad: starts an exchange with a controller by sending its first command. */
 int _padIfSioRW(padPort *port) {
     D_8009822C = D_800981C4(port);
     *port->response_3c = 0;

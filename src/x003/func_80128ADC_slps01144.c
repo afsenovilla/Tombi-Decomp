@@ -33,6 +33,8 @@ extern void startAreaBgm(void);
 extern void func_8001C988(int, int);
 extern void func_8001D5E0_slps01144(void);
 
+/* Handler of the objects of event 0x23, "The Master of the Skies": takes the items, runs the scene and
+ * plays the movie. */
 void func_80128ADC_slps01144(TObj *o, int id)
 {
     G *t;

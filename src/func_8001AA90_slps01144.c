@@ -43,6 +43,8 @@ extern void func_8002073C(int);
 extern void queueSystemLoadList(int, int);
 extern void stopBgm(int);
 
+/* Task step of the inventory, save and map screens: saves the video memory it needs, loads the screen,
+ * runs it and restores the game. */
 void func_8001AA90(void)
 {
     DRAWENV env;
@@ -202,6 +204,8 @@ extern void inventoryScreenTick(void);
 extern void queueSystemLoadList(int, int);
 extern void stopBgm(int);
 
+/* Task step of the inventory, save and map screens: saves the video memory it needs, loads the screen,
+ * runs it and restores the game. */
 void func_8001AA90(void)
 {
     DRAWENV env;

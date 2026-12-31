@@ -3,6 +3,7 @@
 #include "gv6.h"
 #include "TOBJ.H"
 
+/* Sets where the weapon aims from the pad, turning the player with left or right. */
 void setWeaponAimFromPadTurn(TObj *o)
 {
     volatile unsigned short *k = ((unsigned short*)&GV6.s70);

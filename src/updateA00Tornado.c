@@ -23,6 +23,8 @@ extern void queueSfxKeyOff(int);
 extern void FUN_800187e4(TObj *);
 
 typedef struct P { char p[0xcc]; short cc; } P;
+
+/* Handler of the tornado of area 0 and its orbiting pieces. */
 void FUN_801195f4(TObj *o)
 {
     unsigned char s = o->b04;
@@ -132,6 +134,8 @@ extern void queueSfxKeyOff(int);
 extern void FUN_800187e4(TObj *);
 
 typedef struct P { char p[0xcc]; short cc; } P;
+
+/* Handler of the tornado of area 0 and its orbiting pieces. */
 void updateA00Tornado(TObj *o)
 {
     unsigned char s = o->b04;

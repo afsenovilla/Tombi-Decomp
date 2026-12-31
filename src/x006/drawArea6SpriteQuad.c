@@ -27,6 +27,7 @@ extern int projectActorPosition(void *, int *, int *);
 extern int isQuadOnScreen(void *);
 extern void SetSemiTrans(void *, int);
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int ot(unsigned *a, int b, int c, int z, unsigned e)
 {
     int d = (z + c) << 2;
@@ -41,6 +42,7 @@ static __inline__ int ot(unsigned *a, int b, int c, int z, unsigned e)
     return 0;
 }
 
+/* Draws an object of the race with its sprite. */
 void drawArea6SpriteQuad(TObj *o)
 {
     short *f;

@@ -8,6 +8,7 @@ extern int AnimAdvance(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int wall(TObj *o)
 {
     unsigned char b = o->b9d;
@@ -23,12 +24,14 @@ static __inline__ int wall(TObj *o)
     return probeWallAt(o, o->h->p.whole + v, o->y.p.whole + 0x30, s);
 }
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* The jellyfish falls after a hit. */
 void jellyfishHurtFall(TObj *o)
 {
     switch (o->state) {

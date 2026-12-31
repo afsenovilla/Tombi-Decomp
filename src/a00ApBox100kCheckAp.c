@@ -10,6 +10,7 @@ extern unsigned char DAT_8009c942;
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Step of the 100,000 AP box: starts its event, or opens the box if the player has enough points. */
 void a00ApBox100kCheckAp(TObj *o)
 {
     switch (o->step) {

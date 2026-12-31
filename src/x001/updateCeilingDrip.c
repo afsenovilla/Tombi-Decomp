@@ -10,6 +10,7 @@ extern int AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a leak in the ceiling: the water gathers, falls and splashes. */
 void updateCeilingDrip(TObj *o)
 {
     switch (o->subtype) {

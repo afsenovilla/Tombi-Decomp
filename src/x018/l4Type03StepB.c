@@ -12,6 +12,7 @@ typedef struct O {
 } O;
 extern void ObjCullRegister(O *);
 
+/* Layer 4 type 3 object, second version: stays with its parent and falls when it is released. */
 void l4Type03StepB(O *o)
 {
     unsigned short v;

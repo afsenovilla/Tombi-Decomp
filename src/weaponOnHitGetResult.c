@@ -4,6 +4,8 @@
 #include "TOBJ.H"
 extern TObj *D_8009C934_a[]; /* same global */
 
+/* Marks the weapon as having hit something, makes it recoil and returns the kind of hit for the caller to
+ * resolve. */
 int weaponOnHitGetResult(TObj *o, TObj *p, int r)
 {
     unsigned char c;

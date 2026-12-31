@@ -23,6 +23,7 @@ extern void applyAnimVelocityX(TObj *, unsigned short);
 extern void freeObjectLayer2(TObj *);
 extern void cullObjectToDrawList(TObj *, int);
 
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -31,6 +32,7 @@ static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
     o->box3 = d;
 }
 
+/* Handler of a pig with a pitchfork that walks, attacks and faints. */
 void func_8011DD3C_slps01144(TObj *o)
 {
     switch (o->b04) {

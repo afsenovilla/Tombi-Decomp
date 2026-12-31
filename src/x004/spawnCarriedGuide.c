@@ -8,6 +8,7 @@ extern void *D_80134CE0;
 extern TObj *allocObjectLayer2(void);
 extern void AnimLoadDuration(TObj *);
 
+/* Creates the character carried by the player. */
 void spawnCarriedGuide(void)
 {
     TObj *e = allocObjectLayer2();

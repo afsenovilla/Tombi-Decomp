@@ -2,6 +2,7 @@
 // AS.PCPX_96084 gnu
 #if defined(VERSION_PCPX_96084)
 // PrePre 8 version: SCUS_94236 C of src/StopCARD2_scus94236.c (StopCARD2, twin score 1.000) [-O2 -G0] (tools/demo_sweep.py)
+/* BIOS call: stops the memory card driver. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl StopCARD2\n.type StopCARD2,@function\nStopCARD2:\n"
 "	addiu	$10,$0,176\n"

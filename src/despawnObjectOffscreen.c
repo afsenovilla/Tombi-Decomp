@@ -9,6 +9,8 @@
 extern short DAT_800a4582;
 extern unsigned short SCREEN_ORIGIN_X, SCREEN_ORIGIN_Y;
 typedef struct O { unsigned char active, visible, p2, p3, b04; char p5[0x16 - 5]; short y; char p18[0x40 - 0x18]; unsigned short *h; } O;
+
+/* Removes the object when it falls below the room or gets far from the screen. */
 void despawnObjectOffscreen(O *o)
 {
     char pad;
@@ -29,6 +31,8 @@ void despawnObjectOffscreen(O *o)
 extern short DAT_800a4582;
 extern unsigned short SCREEN_ORIGIN_X, SCREEN_ORIGIN_Y;
 typedef struct O { unsigned char active, visible, p2, p3, b04; char p5[0x16 - 5]; short y; char p18[0x40 - 0x18]; unsigned short *h; } O;
+
+/* Removes the object when it falls below the room or gets far from the screen. */
 void despawnObjectOffscreen(O *o)
 {
     char pad;
@@ -50,6 +54,8 @@ void despawnObjectOffscreen(O *o)
 extern short DAT_800a4582;
 extern unsigned short SCREEN_ORIGIN_X, SCREEN_ORIGIN_Y;
 typedef struct O { unsigned char active, visible, p2, p3, b04; char p5[0x16 - 5]; short y; char p18[0x40 - 0x18]; unsigned short *h; } O;
+
+/* Removes the object when it falls below the room or gets far from the screen. */
 void despawnObjectOffscreen(O *o)
 {
     char pad;
@@ -71,6 +77,8 @@ void despawnObjectOffscreen(O *o)
 extern short DAT_800a4582;
 extern unsigned short SCREEN_ORIGIN_X, SCREEN_ORIGIN_Y;
 typedef struct O { unsigned char active, visible, p2, p3, b04; char p5[0x16 - 5]; short y; char p18[0x40 - 0x18]; unsigned short *h; } O;
+
+/* Removes the object when it falls below the room or gets far from the screen. */
 void despawnObjectOffscreen(O *o)
 {
     char pad;
@@ -90,6 +98,8 @@ void despawnObjectOffscreen(O *o)
 extern short DAT_800a4582;
 extern unsigned short SCREEN_ORIGIN_X, SCREEN_ORIGIN_Y;
 typedef struct O { unsigned char active, visible, p2, p3, b04; char p5[0x16 - 5]; short y; char p18[0x40 - 0x18]; unsigned short *h; } O;
+
+/* Removes the object when it falls below the room or gets far from the screen. */
 void despawnObjectOffscreen(O *o)
 {
     char pad;

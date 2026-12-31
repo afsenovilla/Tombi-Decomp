@@ -2,6 +2,7 @@
 // MATCHING 800e8a5c 56
 extern short D_800EB46C, TITLE_LOGO_BOUNCE_OFFSET, D_800EB474, TITLE_LOGO_BOUNCE_AMPLITUDE, TITLE_LOGO_BOUNCE_PHASE;
 
+/* Starts the bounce of the title logo. */
 void titleLogoInitBounce(void)
 {
     TITLE_LOGO_BOUNCE_AMPLITUDE = 0x1000;

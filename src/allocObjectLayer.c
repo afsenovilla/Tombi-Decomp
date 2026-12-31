@@ -6,6 +6,8 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/gameinit", allocObjectLayer3);
 
+/* Takes an object from the common pool for the given layer and points its axis pointers by the room's
+ * orientation. Returns 0 when the pool is empty. */
 void* allocObjectLayer(u8 arg0)
 {
     s16  n = FREE_OBJECT_COUNT;

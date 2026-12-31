@@ -8,6 +8,7 @@ extern void func_8012A66C(TObj *);
 extern void ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the guard of the millennium treasure chest. */
 void func_8012AEC4_slps01144(TObj *o)
 {
     switch (o->b04) {

@@ -10,6 +10,7 @@
 
 extern unsigned char *PLAYER_EXT;
 
+/* Makes a hurt player who falls fast go back to normal falling, or to swimming in rooms with water. */
 int playerHurtCheckFastFall(TObj *o)
 {
     short r;
@@ -94,6 +95,7 @@ int playerHurtCheckFastFall(TObj *o)
 
 extern unsigned char *PLAYER_EXT;
 
+/* Makes a hurt player who falls fast go back to normal falling, or to swimming in rooms with water. */
 int playerHurtCheckFastFall(TObj *o)
 {
     short r;

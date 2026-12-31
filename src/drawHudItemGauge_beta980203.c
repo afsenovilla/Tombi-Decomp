@@ -29,6 +29,7 @@ extern void FUN_8005e580(int, Sprt *);
 extern void FUN_80059464(int, int);
 extern void addTilePrim(short *, int, int, int);
 
+/* Draws one item gauge: the item's icon and its bar. */
 void drawHudItemGauge(TObj *o, int idx, short x, short y, short flag)
 {
     Sprt *p;

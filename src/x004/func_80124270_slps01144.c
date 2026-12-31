@@ -41,6 +41,7 @@ extern char D_8007176C[];
             playSFX(0x12);           \
     }
 
+/* Checks if the condition to go on is met. */
 static __inline__ int check(TObj *o)
 {
     short r;
@@ -65,6 +66,7 @@ static __inline__ int check(TObj *o)
     return x;
 }
 
+/* The bird chooses its next movement, flies and falls when it is hit. */
 void func_80124270_slps01144(TObj *o)
 {
     P a, b;

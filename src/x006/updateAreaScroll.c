@@ -12,6 +12,7 @@ extern void cameraModeHandler6B(TObj *);
 extern int tryStartItemInteraction(TObj *, int, unsigned char);
 extern void cameraEventScrollHandler(TObj *);
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void updateAreaScroll(TObj *o)
 {
     switch (o->step) {

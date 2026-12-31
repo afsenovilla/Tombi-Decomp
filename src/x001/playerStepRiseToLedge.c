@@ -27,6 +27,7 @@ extern void FUN_8001e560(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern int AnimAdvance(TObj *);
 
+/* Player step: climbs up until the ledge and then jumps onto it. */
 void func_80121D6C(TObj *o)
 {
     short y, z;
@@ -100,6 +101,7 @@ extern void FUN_8001e560(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern int AnimAdvance(TObj *);
 
+/* Player step: climbs up until the ledge and then jumps onto it. */
 void func_80120C84(TObj *o)
 {
     short y, z;
@@ -173,6 +175,7 @@ extern void FUN_8001e560(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern int AnimAdvance(TObj *);
 
+/* Player step: climbs up until the ledge and then jumps onto it. */
 void playerStepRiseToLedge(TObj *o)
 {
     short y, z;

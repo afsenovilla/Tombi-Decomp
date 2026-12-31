@@ -31,6 +31,7 @@ extern int Rand(void);
 extern int AnimAdvance(TObj *);
 extern int angleFromDelta(int, int);
 
+/* Checks if the player is in the boss's room and near enough. */
 static __inline__ int chk(TObj *o)
 {
     if (((unsigned short*)&GAME.selectedSection)[0] != 7) return 0;
@@ -42,6 +43,7 @@ static __inline__ int chk(TObj *o)
     return 1;
 }
 
+/* The Real Evil Pig chooses its next attack, which can be that of any other Evil Pig. */
 void realEvilPigChooseAttack(TObj *o)
 {
     Sub *s = (Sub *)&o->wb4;

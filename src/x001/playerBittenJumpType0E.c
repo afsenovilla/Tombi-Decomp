@@ -1,12 +1,13 @@
 // FUNC 801064d0 500 X001
 // MATCHING 801064d0 500
 extern void FUN_8001e560(int, int), FUN_800ee680(unsigned char *), FUN_8001fec0(unsigned char *), playerSetFallLean(unsigned char *), FUN_80040278(unsigned char *, int, int);
-extern int FUN_8003facc(unsigned char *);
+extern int FUN_8003facc(unsigned char *); /* ObjCheckHeadCollision */
 extern unsigned char *BITTEN_OBJECT;
 extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short PAD_PRESSED;
 
+/* The player jumps with a bitten object of kinds 0xE or 0x29. */
 void playerBittenJumpType0E(unsigned char *o)
 {
     unsigned char *q;

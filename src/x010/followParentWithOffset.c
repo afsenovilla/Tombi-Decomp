@@ -2,6 +2,7 @@
 // MATCHING 8011a1e0 68
 #include "TOBJ.H"
 
+/* Keeps the object at a fixed distance from its parent. */
 void followParentWithOffset(TObj *o)
 {
     o->active = 2;

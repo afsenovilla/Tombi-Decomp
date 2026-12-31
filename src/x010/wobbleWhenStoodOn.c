@@ -2,6 +2,7 @@
 // MATCHING 80119dd4 388
 #include "TOBJ.H"
 
+/* Moves the object a little when the player stands on it. */
 void wobbleWhenStoodOn(TObj *o)
 {
     switch (o->step) {

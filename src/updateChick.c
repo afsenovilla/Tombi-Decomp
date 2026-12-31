@@ -8,8 +8,9 @@ typedef struct {
 extern int G2d4[], CHICK_ANIM;
 extern void FUN_8001fe6c(O *), FUN_800202b4(O *), chickDropToGround(O *), chickWander(O *), FUN_8001fec0(O *), setAreaFlagBit(int), freeObjectLayer2(O *);
 extern int isObjectInView(O *);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 
+/* Handler of a chick, which wanders and can be caught. */
 void updateChick(O *o)
 {
     unsigned char c = o->st;

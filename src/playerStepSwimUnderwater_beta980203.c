@@ -10,6 +10,7 @@ extern int AnimAdvance(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerSwimMove(TObj *);
 
+/* Step 0x3E of the player: swims under water in eight directions. */
 void playerStepSwimUnderwater(TObj *o)
 {
     unsigned short d;

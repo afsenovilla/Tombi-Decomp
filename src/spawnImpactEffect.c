@@ -4,6 +4,8 @@
 // ASPSX.PCPX_96084 2.34
 #include "raw7.h"
 extern char *ObjAlloc();
+
+/* Spawns an impact effect of the given kind at a position. */
 void spawnImpactEffect(int a, int b, int c, int d)
 {
     char *o = ObjAlloc();

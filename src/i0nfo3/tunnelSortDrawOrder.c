@@ -5,6 +5,7 @@ extern signed char GAME_PLAYER_MODE;
 extern TObj PLAYER;
 
 #define LST(i) (*(TObj **)((int)list + ((i) << 2)))
+/* Sorts the player and the characters by height on the screen, so that the ones in front are drawn last. */
 void tunnelSortDrawOrder(void)
 {
     TObj *list[64];

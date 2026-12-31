@@ -16,6 +16,8 @@ extern short D_1F8000F6[];
 #define F6 D_1F8000F6[0]
 
 extern void stopBgm(int);
+
+/* Body of the function, kept as an inline function so that the compiled code matches. */
 static __inline__ int body(S *s)
 {
     int r;
@@ -90,6 +92,7 @@ static __inline__ int body(S *s)
     return r;
 }
 
+/* One step of the event scroll: moves the camera's offsets towards the player. */
 int func_80027FAC(S *s)
 {
     return body(s);

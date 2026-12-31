@@ -123,6 +123,7 @@ extern int SPR_DATA[];
 extern unsigned short FUN_8005e420(int, int);
 extern void FUN_8001fe6c(TObj *);
 
+/* Sets up an item object from its table: sprite, palette, box and size. */
 void initItemObject(TObj *o)
 {
     Desc *d;

@@ -1,6 +1,6 @@
 // FUNC 80075820 44 MAIN0
 // MATCHING 80075820 44
-// Portado de psx_tomba (psyq/libspu/spu.c, _spu_FsetDelayR); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/spu.c, _spu_FsetDelayR); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/stdarg.h"
@@ -66,6 +66,7 @@ INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libspu/spu", _spu_FsetPCR);
 
 void _spu_FsetDelayW(void);
 
+/* Psy-Q libspu: sets the bus timing for reads. */
 void _spu_FsetDelayR(void) {
     *spu_delay = (*spu_delay & 0xF0FFFFFF) | 0x22000000;
 }

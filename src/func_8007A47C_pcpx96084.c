@@ -24,6 +24,7 @@ extern void freeObjectLayer7(TObj *);
 #define BOX(o) { b = D_800AECB4[(o)->subtype] + U((o)->wb0) * 4; \
     (o)->box0 = *b++; (o)->box2 = *b++; (o)->box1 = *b; (o)->box3 = b[1]; }
 
+/* Handler of the layer 2 type 6 object of area 0: when hit, it drops an item and small pieces. */
 void func_8007A47C_pcpx96084(TObj *o)
 {
     short sv[6];

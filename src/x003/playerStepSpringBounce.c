@@ -17,6 +17,7 @@ void SfxPlay2(int a, int b);
 int ObjCheckHeadCollision(TObj *o);
 int AnimAdvance(TObj *o);
 
+/* Tilts the player who jumps off, to the side they look at. */
 static inline void LEAN(TObj *o)
 {
     int l_ = 0x10;
@@ -31,6 +32,7 @@ static inline void LEAN(TObj *o)
     o->state = 3;
 }
 
+/* Player step: a spring pad throws the player up, who can grab things on the way. */
 void func_8011D278(TObj *o)
 {
     short v;
@@ -115,6 +117,7 @@ void SfxPlay2(int a, int b);
 int ObjCheckHeadCollision(TObj *o);
 int AnimAdvance(TObj *o);
 
+/* Player step: a spring pad throws the player up, who can grab things on the way. */
 void playerStepSpringBounce(TObj *o)
 {
     short v;

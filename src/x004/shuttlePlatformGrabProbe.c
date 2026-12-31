@@ -5,6 +5,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 #include "raw7.h"
+/* Checks if the player can grab the edge of a platform that goes to and fro. */
 void func_8011E0E8(TObj *o, TObj *p)
 {
     short d;
@@ -36,6 +37,7 @@ void func_8011E0E8(TObj *o, TObj *p)
 #include "raw7.h"
 
 
+/* Checks if the player can grab the edge of a platform that goes to and fro. */
 void shuttlePlatformGrabProbe(TObj *o, TObj *p)
 {
     short d;

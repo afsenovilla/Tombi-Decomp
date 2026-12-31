@@ -15,6 +15,7 @@ typedef struct {
     char p6[0xac - 0x9d]; short sb0;
 } TO;
 
+/* Player contact with category 4 type 0xB: lands on it from above, is pushed down from below. */
 int playerContactCat4Type0B(TO *a, TO *b)
 {
     char pad;
@@ -49,6 +50,7 @@ typedef struct {
     char p6[0xb0 - 0x9d]; short sb0;
 } TO;
 
+/* Player contact with category 4 type 0xB: lands on it from above, is pushed down from below. */
 int playerContactCat4Type0B(TO *a, TO *b)
 {
     char pad;

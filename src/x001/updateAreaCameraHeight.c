@@ -11,6 +11,7 @@ typedef struct {
     FP *p34;
 } O;
 
+/* Sets the height of the camera of the area by the position on the path. */
 void updateAreaCameraHeight(O *o)
 {
     unsigned short x = o->p34->whole;

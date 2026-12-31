@@ -4,6 +4,7 @@
 
 extern int collideObjectWithTiltedBar(TObj *, TObj *, int, int);
 
+/* Solid collision of a weapon or thrown object with a plank that turns. */
 void turningPlankObjectCollision(TObj *a, TObj *b)
 {
     switch (b->subtype) {

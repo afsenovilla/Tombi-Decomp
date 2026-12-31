@@ -11,6 +11,7 @@ extern void *D_8012ADDC;
 extern int D_1f8002d4[];
 extern unsigned char D_8009E4E6, D_8009E4E7, D_8009E4E8, D_8009E4E9, D_8009E4EA;
 
+/* Handler of the blue powder when it is sprinkled. */
 void func_80119A4C_slps01144(TObj *o)
 {
     TObj *p;

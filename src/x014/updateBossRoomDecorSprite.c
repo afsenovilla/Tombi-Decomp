@@ -3,9 +3,10 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern void *D_8012A018;
-extern void FUN_80018ca4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a decoration sprite of the Evil Pigs' rooms. */
 void updateBossRoomDecorSprite(TObj *o)
 {
     unsigned char b = o->b04;

@@ -4,6 +4,8 @@
 extern void updateA00BitingPlant(void);
 extern void func_80123B94(void);
 extern void func_80121BAC(void);
+
+/* Runs the handler of the biting plant of the current area. */
 void updateBitingPlantByArea(void)
 {
     unsigned short m = GAME.selectedArea;

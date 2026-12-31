@@ -43,6 +43,7 @@ extern int ObjCheckHeadCollision(P800F3F3C *);
 extern void ObjSetAnimFromTable(P800F3F3C *);
 extern void AnimJump(P800F3F3C *, int);
 
+/* Step 10 of the player: jump that is higher while the button is held, with a chance to bite. */
 void playerStepAttackJump(P800F3F3C *o)
 {
     switch (o->t.state) {
@@ -188,6 +189,7 @@ extern int ObjCheckHeadCollision(P800F3F3C *);
 extern void ObjSetAnimFromTable(P800F3F3C *);
 extern void AnimJump(P800F3F3C *, int);
 
+/* Step 10 of the player: jump that is higher while the button is held, with a chance to bite. */
 void playerStepAttackJump(P800F3F3C *o)
 {
     switch (o->t.state) {

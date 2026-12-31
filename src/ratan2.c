@@ -101,6 +101,7 @@ static short ratan_tbl[] = {
     0x1FC, 0x1FD, 0x1FD, 0x1FD, 0x1FE, 0x1FE, 0x1FE, 0x1FF, 0x1FF, 0x1FF, 0x1FF,
     0x200, 0x200};
 
+/* Psy-Q libgte: angle of a point, from its two coordinates. */
 long ratan2(long dx, long dy) {
     long ret;
     bool flag0;

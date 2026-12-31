@@ -11,6 +11,7 @@ extern void func_80022350(TObj *);
 extern int func_8002223C(int, int);
 extern int func_8002226C(int, int);
 
+/* Makes a trail object turn around the weapon. */
 void weaponTrailOrbitStep(TObj *o)
 {
     TObj *q;

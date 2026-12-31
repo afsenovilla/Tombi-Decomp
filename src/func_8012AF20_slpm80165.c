@@ -23,6 +23,8 @@ extern void setEventComplete(int, int);
 
 #define W1C(o) (*(short *)&(o)->category)
 
+/* Conversation with the dark cloaked figure: holds the player, shows the messages and starts or completes
+ * the event. */
 void func_8012AF20(TObj *o)
 {
     TObj *t = *(TObj **)&o->timer;

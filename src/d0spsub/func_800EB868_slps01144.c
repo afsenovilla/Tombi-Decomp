@@ -12,6 +12,7 @@ extern unsigned short *D_80111410;
 extern unsigned char SCRIPT_FLAGS[];
 extern void func_800EC9D8(int n);
 
+/* Draws the icon of each cleared event of the page. */
 void func_800EB868(Menu *m)
 {
     Slot *s;

@@ -11,6 +11,7 @@ extern volatile unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_A;
 extern void playerSetFallLean(TObj *o);
 
+/* Releases the bitten object and makes the player fall. No caller found. */
 void func_801057BC(TObj *o)
 {
     char *p, *q;
@@ -45,6 +46,7 @@ extern volatile unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_A;
 extern void playerSetFallLean(TObj *o);
 
+/* Releases the bitten object and makes the player fall. No caller found. */
 void playerBittenJumpReleaseFall(TObj *o)
 {
     char *p, *q;

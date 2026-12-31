@@ -11,6 +11,7 @@ extern unsigned short *SUBSCREEN_DRAW_FRAME;
 extern unsigned char SCRIPT_FLAGS[];
 extern void subScreenDrawSprite(int n);
 
+/* Draws the icon of each cleared event of the page. */
 void subScreenDrawEventIcons(Menu *m)
 {
     Slot *s;

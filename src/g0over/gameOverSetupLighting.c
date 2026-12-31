@@ -18,6 +18,7 @@ extern void RotMatrixX(int a, MATRIX *m);
 extern void RotMatrixY(int a, MATRIX *m);
 extern void ApplyMatrix(MATRIX *m, SVECTOR *v, VECTOR *r);
 
+/* Sets the lights of the GAME OVER screen. */
 void gameOverSetupLighting(void)
 {
     SVECTOR v;

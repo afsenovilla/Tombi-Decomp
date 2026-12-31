@@ -9,13 +9,14 @@ typedef struct {
 } Ent;
 extern Ent BUCKET_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 extern void bucketFillWithWater(TObj *);
 extern void bucketThrowWater(TObj *);
 
+/* Handler of the bucket: filling it and throwing the water. */
 void updateBucket(TObj *o)
 {
     switch (o->b04) {

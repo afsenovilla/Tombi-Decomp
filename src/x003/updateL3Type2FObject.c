@@ -5,11 +5,12 @@
 extern int DAT_1f8002dc[];
 extern void *D_80139514[];
 extern char MOVE_TABLE_2[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern void FUN_800187e4(TObj *);
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a piece that flies off the screen. What it belongs to is not certain. */
 void updateL3Type2FObject(TObj *o)
 {
     int t;

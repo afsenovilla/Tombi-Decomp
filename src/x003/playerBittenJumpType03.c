@@ -75,6 +75,7 @@ extern void playerTryAttack(TObj *, int);
     o->step = 2; \
     o->state = 3;
 
+/* The player jumps with a bitten object of kinds 3, 0x12, 0x1C, 0x1F or 0x2B. */
 void playerBittenJumpType03(TObj *o)
 {
     TObj *p;

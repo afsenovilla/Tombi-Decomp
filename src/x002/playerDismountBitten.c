@@ -28,6 +28,8 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern U *PLAYER_EXT;
 extern T *BITTEN_OBJECT;
 
+/* Lets the player get off the bitten object, and rolls the barrel if it was one. The exact case of kind
+ * 0x1C is not certain. */
 void playerDismountBitten(S *o)
 {
     o->d8c = SLOPE_TILT_TABLE[o->wb0];

@@ -7,6 +7,7 @@
 typedef struct { char pad[0x46]; short n; } O80026FC8;
 extern O80026FC8 *D_800DE544;
 
+/* Lowers the scroll speed towards zero. Returns 1 while it moves. */
 static __inline__ int stepScroll(char *o)
 {
     int w = *(int *)(o + 0x20);
@@ -19,6 +20,7 @@ static __inline__ int stepScroll(char *o)
     return 0;
 }
 
+/* Counts a timer towards zero. Returns 1 while it runs. */
 static __inline__ int stepCounter(void)
 {
     O80026FC8 *p = D_800DE544;
@@ -30,6 +32,7 @@ static __inline__ int stepCounter(void)
     return 0;
 }
 
+/* Slows the scroll speed and straightens the camera's tilt. Returns 1 once both are 0. */
 int func_80026FC8_pcpx96084(char *o)
 {
     char pad[0];

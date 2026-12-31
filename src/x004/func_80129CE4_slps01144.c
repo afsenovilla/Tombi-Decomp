@@ -72,6 +72,7 @@ extern int FUN_800202b4(TObj *);
 extern void FUN_8001fec0(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a character that follows a script: messages, movements and start or end of events. */
 void func_80129CE4(TObj *o)
 {
     short *e;

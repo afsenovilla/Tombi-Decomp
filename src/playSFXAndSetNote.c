@@ -7,6 +7,7 @@ extern unsigned char *SFX_BANKS[];
 extern short VAB_IDS[];
 extern short SsUtKeyOnV(short, int, int, int, int, int, int, int);
 
+/* Plays a sound effect at once with the given note. */
 int playSFXAndSetNote(unsigned a, short b)
 {
     int i;

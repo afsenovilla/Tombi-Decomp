@@ -6,6 +6,8 @@ extern TObj PLAYER;
 extern void *PUPPY_BARON_ANIMS;
 extern TObj *allocObjectLayer2(void);
 extern void AnimLoadDuration(TObj *);
+
+/* Creates the puppy Baron next to the player who carries him. */
 void spawnHeldPuppyBaron(unsigned char sub, short x, short y, short z)
 {
     TObj *o = allocObjectLayer2();

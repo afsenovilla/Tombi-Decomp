@@ -68,8 +68,9 @@ extern char *WFM3_DATA;
 extern void playSFX(int);
 extern O *ObjAlloc(void);
 extern void drawInfoMessageText(O *, int);
-extern void func_8004DC10(O *, int);
+extern void func_8004DC10(O *, int); /* drawMessageGlyph */
 
+/* Works out the place of the text from its size, to keep it centred. */
 static __inline__ void setpos(O *o, short x, short y)
 {
     FBC = 0;
@@ -78,6 +79,7 @@ static __inline__ void setpos(O *o, short x, short y)
     FBE = x + FBA;
 }
 
+/* Draws the text, with the second style for some messages. */
 static __inline__ void callit(O *o, int a)
 {
     int i = 0;
@@ -101,6 +103,8 @@ static __inline__ void callit(O *o, int a)
 typedef struct { unsigned short id; short pad; short x, y; } PortGE;
 extern PortGE MESSAGE_GLYPHS[][128];
 extern unsigned char D_800A5DE4[];
+
+/* Port only: makes the message box as wide as its text needs. */
 static void port_fit_box(O *o)
 {
     int i, n = MESSAGE_SLOTS[FCA].n, right = 0, need;
@@ -124,6 +128,8 @@ static void port_fit_box(O *o)
 }
 #endif
 
+/* Shows an information message ("you got ...", event started, place name) in a free message slot, with its
+ * sound. Returns the object. */
 O *printInfoMessage(int a, int b)
 {
     int i;

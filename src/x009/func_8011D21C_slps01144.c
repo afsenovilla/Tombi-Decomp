@@ -15,6 +15,7 @@ extern void func_8001E458(int, int);
 extern void func_800EED18(TObj *, int);
 extern void func_800EE71C(TObj *);
 
+/* Player step of area 9: leaps from a moving flower platform. */
 void func_8011D21C_slps01144(TObj *o)
 {
     unsigned char b;

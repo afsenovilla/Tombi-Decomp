@@ -2,12 +2,13 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_BETA_980203)
-// Beta version of USA printInfoMessage (src/printInfoMessage_scus94236.c): message box widths +0x78 / +0x68 (USA +0x60 / +0x78); portado de psx_tomba (main/game/message.c, printInfoMessage); licencia MIT del proyecto original.
+// Beta version of USA printInfoMessage (src/printInfoMessage_scus94236.c): message box widths +0x78 / +0x68 (USA +0x60 / +0x78); ported from psx_tomba (main/game/message.c, printInfoMessage); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
 // INCLUDE_ASM("nonmatchings/main/game/message", printInfoMessage);
+/* Places the message, centred. */
 static inline void placeInfoMessage(InfoMessage *o, s16 x, s16 y)
 {
     o->lineY = 0;
@@ -17,6 +18,7 @@ static inline void placeInfoMessage(InfoMessage *o, s16 x, s16 y)
 }
 
 #if REGION != REGION_JP
+/* Draws the text, with the second style for some messages. */
 static inline void drawInfoMessageTitle(InfoMessage *o, s32 id)
 {
     s32 i = 0;
@@ -34,6 +36,8 @@ static inline void drawInfoMessageTitle(InfoMessage *o, s32 id)
 }
 #endif
 
+/* Shows an information message ("you got ...", event started, place name) in a free message slot, with its
+ * sound. Returns the object. */
 void *printInfoMessage(s32 id, s32 kind)
 {
     s32 i;

@@ -8,6 +8,7 @@ extern unsigned char D_800A57BA;
 extern void func_8003FC34(void *);
 extern void func_800E8CC8(void *);
 
+/* Runs the player's object, by its mode. */
 void func_8003FBCC(void)
 {
     char *p = D_800A57B8;

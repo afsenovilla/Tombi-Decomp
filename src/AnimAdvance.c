@@ -5,6 +5,8 @@
 typedef struct AE { char p0[6]; unsigned short v; } AE;
 typedef struct { char p0[0x24]; AE *a; char p1[4]; unsigned short t; } TA;
 
+/* Counts down the current animation frame and steps the script when it ends (flags in the top bits: 0
+ * next, 0x4000 jump, 0x8000 hold, 0xC000 loop). Returns 1 when the script finished or looped. */
 int AnimAdvance(TA *o)
 {
     AE *e, *n; unsigned short v, w; int k;

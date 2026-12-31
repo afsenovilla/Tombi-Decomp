@@ -13,15 +13,16 @@ extern unsigned char PLAYER_SWING_ANIM_PAIRS[][2];
 extern unsigned char PLAYER_SPIN_JUMP_ANIMS[];
 extern char D_80011108[];
 extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001e5f4(int, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001e560(int, int);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern void playerSpinPlaceAndAccelerate(TObj *, int, short);
 extern void playerSpinAimDir8A(TObj *);
 extern void playerSpinAimDir8B(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -34,6 +35,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL *p = (PL *)PLAYER_EXT;
@@ -95,6 +97,7 @@ static __inline__ void rot(TObj *o)
         } \
     }
 
+/* Places the player who spins and changes their animation as they turn. */
 static __inline__ void swing(TObj *o, short i, short a)
 {
     playerSpinPlaceAndAccelerate(o, i, a);
@@ -108,6 +111,7 @@ static __inline__ void swing(TObj *o, short i, short a)
     }
 }
 
+/* Step 5 of the player: spins around the object they hold, faster with each push. */
 void playerStepSpinOnObject(TObj *o)
 {
     PL *p;

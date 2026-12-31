@@ -2,6 +2,7 @@
 // MATCHING 800482ec 532
 #include "TOBJ.H"
 
+/* Box push-out used between category 2 objects (types 0xE and 0x10). */
 int pushObjectOutOfObjectBoxB(TObj *o, TObj *p)
 {
     char pad;

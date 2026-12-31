@@ -7,6 +7,7 @@ extern void *D_8012EEC8[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 
+/* A small jellyfish follows the one that made it. */
 void jellyfishChildFollow(TObj *o)
 {
     o->h->raw = ((TObj *)o->d90)->h->raw;

@@ -8,6 +8,7 @@ extern int weaponOnHitGetResult(TObj *a, TObj *b);
 extern void spawnImpactEffect(int a, int b, int c, int d);
 extern void playSFX(int a);
 
+/* Checks on which side the two collision boxes touch. Returns -1 if they do not. */
 static __inline__ short side(TObj *a, TObj *b)
 {
     short dx;
@@ -19,6 +20,8 @@ static __inline__ short side(TObj *a, TObj *b)
     if (dx < 0) return 0;
     return 1;
 }
+
+/* Handles the contact and chooses what happens to the weapon. */
 static __inline__ int touch(TObj *o, TObj *p)
 {
     int r;
@@ -66,6 +69,7 @@ static __inline__ int touch(TObj *o, TObj *p)
     return r;
 }
 
+/* Handles a weapon hitting an object of category 2 type 7, which is made of three linked parts. */
 void weaponHitCat2Type07(TObj *o, TObj *p)
 {
     short s;

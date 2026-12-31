@@ -17,6 +17,7 @@ extern void awardEventProgress(int, int, int);
 extern void AnimLoadDuration(TObj *o);
 extern void AnimAdvance(TObj *o);
 
+/* Baccus Village scene: conversation that gives progress to the event of its character. */
 void npcSet07SceneStep3(TObj *o)
 {
     B12 v;

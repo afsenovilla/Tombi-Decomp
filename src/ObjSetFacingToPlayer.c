@@ -1,5 +1,6 @@
 // FUNC 8001f8e4 60 MAIN0
 // MATCHING 8001f8e4 60
+/* Turns the object towards the player: +0x2E is 1 when the player is on its left, 0 otherwise. */
 void ObjSetFacingToPlayer(char *o)
 {
     char *q = o;

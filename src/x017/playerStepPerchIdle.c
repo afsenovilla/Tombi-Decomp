@@ -15,6 +15,7 @@ extern void SfxPlay3(int, int);
 extern void probeCollisionAtDepthC(TObj *, int, int);
 extern void playerCheckPerchLanding(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -29,6 +30,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
 
 typedef struct { unsigned char b0; char p1; short w2; char p4[8]; short wc; short we; char p10[0x28 - 0x10]; unsigned short w28, w2a; } PL;
 
+/* Player step: standing on a perch, from which they can jump or hang. */
 void playerStepPerchIdle(TObj *o)
 {
     PL *p;

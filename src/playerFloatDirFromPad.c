@@ -6,6 +6,7 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short GAME;
 extern short FUN_8001fe3c(int, int);
 
+/* Sets the direction and speed of the player's floating from the pad. */
 void playerFloatDirFromPad(char *o)
 {
 
@@ -41,6 +42,7 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short GAME;
 extern short FUN_8001fe3c(int, int);
 
+/* Sets the direction and speed of the player's floating from the pad. */
 void playerFloatDirFromPad(char *o)
 {
 

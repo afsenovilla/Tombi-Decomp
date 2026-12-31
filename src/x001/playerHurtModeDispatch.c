@@ -13,6 +13,7 @@ typedef struct O {
 } O;
 extern void playerStepHurtKnockback(), playerStepHurtStun(), playerStepHazardRespawn(), playerStepDie(), playerStepHurtSpin(), objCollideSideWalls();
 
+/* Runs the player's current step while they are hurt or dying. */
 void playerHurtModeDispatch(O *o)
 {
     register char r;

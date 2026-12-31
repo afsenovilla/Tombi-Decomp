@@ -2,13 +2,13 @@
 // MATCHING 8010a9f4 668
 #include "TOBJ.H"
 extern void playerReleaseBittenAndClearFlags(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern void spawnPlayerPoolType13Object(TObj *, int, int);
 extern TObj *allocObjectLayer2(void);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern void FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
+extern void FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
 extern TObj *PLAYER_EXT;
 extern char PLAYER_FALL_ANIM[];
 extern char PLAYER_IDLE_ANIM[];
@@ -22,6 +22,7 @@ extern unsigned char DAT_8009c942b[];
 extern unsigned char DAT_8009c93fb[];
 extern unsigned char SLOPE_TILT_TABLE[];
 
+/* Event step: the player arrives falling from above and lands. */
 void playerEventStepDropIn(TObj *o)
 {
     TObj *p;

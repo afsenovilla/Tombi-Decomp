@@ -10,6 +10,7 @@ extern void AnimLoadDuration(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Start of the second kind of spiky lizard: falls to the ground. */
 void spikyLizardSubtype1Step(TObj *o)
 {
     unsigned char *p;

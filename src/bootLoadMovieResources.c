@@ -10,6 +10,7 @@ extern void cdSeekStream(int);
 extern void loadSoundSet(int);
 extern void queueSystemLoadList(int, int);
 
+/* Boot step: loads the sound and files the intro movie needs and moves the disc head to it. */
 void func_80018EB4(void)
 {
     unsigned short *o = TASK_C;
@@ -43,6 +44,7 @@ extern void cdSeekStream(int);
 extern void loadSoundSet(int);
 extern void queueSystemLoadList(int, int);
 
+/* Boot step: loads the sound and files the intro movie needs and moves the disc head to it. */
 void bootLoadMovieResources(void)
 {
     unsigned short *o = TASK_C;
@@ -75,6 +77,7 @@ extern void cdSeekStream(int);
 extern void loadSoundSet(int);
 extern void queueSystemLoadList(int, int);
 
+/* Boot step: loads the sound and files the intro movie needs and moves the disc head to it. */
 void bootLoadMovieResources(void)
 {
     unsigned short *o = TASK_C;

@@ -13,6 +13,7 @@ extern unsigned char enemyPickActionByPlayerDistance(TObj *);
 extern int AnimAdvanceWithBox(TObj *);
 extern void SfxPlay2(int, int);
 
+/* Checks if the player is in front of the object. */
 static __inline__ short ahead(TObj *o)
 {
     if (o->animFrame != 0) {
@@ -22,6 +23,8 @@ static __inline__ short ahead(TObj *o)
     if (o->h->p.whole > *(short *)0x1F80016A + 0x20) return 1;
     return 0;
 }
+
+/* State 1 of the Koma pig: walks towards the player and chooses its next action. */
 void komaPigState1(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

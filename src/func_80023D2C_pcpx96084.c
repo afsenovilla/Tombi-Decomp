@@ -8,6 +8,8 @@ typedef struct { unsigned char pad[0x3dc]; unsigned char *p290; unsigned char pa
 extern int CdGetSector(void *, int);
 extern void CdReadyCallback(void *);
 extern int CdControlF(int, void *);
+
+/* Called for each sector that the CD reads: copies it to memory and stops at the end. */
 void func_80023D2C(unsigned char c)
 {
     if (c == 1) {

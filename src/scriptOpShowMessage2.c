@@ -3,6 +3,7 @@
 #include "scriptctx.h"
 extern void printInfoMessage(int, int);
 
+/* Script opcode: shows an information message (second copy). */
 void scriptOpShowMessage2(void)
 {
     ScriptCtx *p = SCRIPT_CTX;

@@ -7,6 +7,7 @@ extern short COS_TABLE[], NEG_SIN_TABLE[];
 extern TObj *ObjAlloc(void);
 extern int Rand(void);
 
+/* Creates a sparkle around the sprout of the flower tower. */
 int spawnFlowerTowerSproutSparkle(TObj *o)
 {
     TObj *n;

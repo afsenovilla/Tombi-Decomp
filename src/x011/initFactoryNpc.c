@@ -11,9 +11,10 @@ typedef struct {
 
 extern T8011977C FACTORY_NPC_DEFS[];
 extern int SPR_DATA[];
-extern short FUN_8005e420(int, int);
+extern short FUN_8005e420(int, int); /* GetClut */
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up a character of the factory. */
 void initFactoryNpc(TObj *o)
 {
     o->box0 = FACTORY_NPC_DEFS[o->subtype].b0;

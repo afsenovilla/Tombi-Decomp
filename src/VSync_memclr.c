@@ -1,6 +1,6 @@
 // FUNC 80068ca8 44 MAIN0
 // MATCHING 80068ca8 44
-// Portado de psx_tomba (psyq/libetc/intr_vb.c, VSync_memclr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr_vb.c, VSync_memclr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -20,6 +20,7 @@ void trapIntrVSync(void);
 
 void setIntrVSync(int index, void (*callback)(void));
 
+/* Psy-Q libetc: clears the table of vertical blank callbacks. */
 void VSync_memclr(s32* mem, int len) {
     int i;
     for (i = len - 1; i != -1; i--) {

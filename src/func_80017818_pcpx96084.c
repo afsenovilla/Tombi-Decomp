@@ -7,6 +7,7 @@ extern void EnterCriticalSection(void);
 extern void ExitCriticalSection(void);
 extern int OpenTh(int, int, int);
 
+/* Marks task slot n as running and opens a thread that starts at fn with the slot's own stack. */
 void ThreadCreate(int n, int fn)
 {
     int k = n * 0x70;

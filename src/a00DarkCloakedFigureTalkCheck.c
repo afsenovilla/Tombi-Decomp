@@ -12,6 +12,7 @@ typedef struct O { char p0[0x1c]; unsigned short w1c; char p1[2]; Q *q; } O;
 extern signed char GAME_PLAYER_MODE;
 extern char D_800A60F8;
 
+/* Returns 1 when the player stands in front of the dark cloaked figure and presses the button to talk. */
 int a00DarkCloakedFigureTalkCheck(O *o)
 {
     int r = 0;
@@ -55,6 +56,7 @@ typedef struct O { char p0[0x1c]; unsigned short w1c; char p1[2]; Q *q; } O;
 extern signed char GAME_PLAYER_MODE;
 extern char D_800A60F8;
 
+/* Returns 1 when the player stands in front of the dark cloaked figure and presses the button to talk. */
 int func_80135288(O *o)
 {
     int r = 0;
@@ -98,6 +100,7 @@ typedef struct O { char p0[0x1c]; unsigned short w1c; char p1[2]; Q *q; } O;
 extern signed char GAME_PLAYER_MODE;
 extern char D_800A60F8;
 
+/* Returns 1 when the player stands in front of the dark cloaked figure and presses the button to talk. */
 int a00DarkCloakedFigureTalkCheck(O *o)
 {
     int r = 0;

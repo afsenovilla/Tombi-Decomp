@@ -17,6 +17,8 @@ extern void InitSubsystems(void), func_800167F0(void), func_80018254(char *), fu
 extern void func_80021894(void), func_8004E8E4_slpm80165(void), func_80025FF0(void), func_8001E96C(void);
 extern void func_8001A9EC(void), func_8001EB30(void), func_8001EA1C(int);
 
+/* Area task, mode 2 (normal side-view play): sets the area up on its first call, then runs one game frame
+ * per call. */
 void func_8001A7F0(void)
 {
     char pad[8];

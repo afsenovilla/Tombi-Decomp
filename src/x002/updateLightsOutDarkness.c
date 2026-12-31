@@ -8,6 +8,7 @@ extern unsigned char *SECTION_FADE_TABLES[];
 extern unsigned char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B;
 extern unsigned char DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
 
+/* Controller of the darkness of a room without light, with its fade and background colour. */
 void updateLightsOutDarkness(TObj *o)
 {
     unsigned char *p;

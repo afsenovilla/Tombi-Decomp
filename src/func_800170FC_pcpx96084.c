@@ -9,6 +9,7 @@ extern char D_800E2B28;
 extern short D_1F8002AA;
 extern short D_1F800126;
 
+/* Clears a group of state variables of the game start. Their meaning is not certain. */
 void func_800170FC_pcpx96084(void)
 {
     D_800E51A4 = 0;

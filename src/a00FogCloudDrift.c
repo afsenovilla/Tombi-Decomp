@@ -2,9 +2,10 @@
 // MATCHING 80118638 468
 #define H(o) (*(unsigned short *)(p + (o)))
 #define SH(o) (*(short *)(p + (o)))
-extern unsigned int FUN_8001f9e0(void);
-extern int FUN_800202b4(char *);
+extern unsigned int FUN_8001f9e0(void); /* Rand */
+extern int FUN_800202b4(char *); /* ObjCullRegister */
 
+/* Step of the small fog clouds of area 0: they float and change shape slowly. */
 void a00FogCloudDrift(char *p)
 {
     short v;

@@ -6,6 +6,7 @@
 extern void pushCat2ObjectOutOfCat4Type04(void);
 extern void func_8012032C(void);
 
+/* Runs the current area's push-out handler of category 4 type 4 for category 2 objects. No caller found. */
 void dispatchAreaCollisionHookA(void)
 {
     switch (GAME.selectedArea) {

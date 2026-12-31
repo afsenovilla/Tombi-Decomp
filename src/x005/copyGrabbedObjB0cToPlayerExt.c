@@ -5,6 +5,7 @@ extern S *GRABBED_OBJECT, *PLAYER_EXT;
 extern void g(int a, int b, int c, int d);
 extern void h(int a, int b);
 
+/* Plays a sound and stores the variant of the object that the player holds. No caller found. */
 void copyGrabbedObjB0cToPlayerExt(short a)
 {
     g(0, 0, 0xff, 2);

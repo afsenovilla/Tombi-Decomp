@@ -1,6 +1,6 @@
 // FUNC 8006f044 56 MAIN0
 // MATCHING 8006f044 56
-// Portado de psx_tomba (psyq/libsnd/ut_roff.c, GetRCnt); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ut_roff.c, GetRCnt); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -26,6 +26,7 @@ void _SsSeqCalledTbyT_1per2(void);
 
 long SetRCnt(u_long counter, u_short targetVal, long mode);
 
+/* Psy-Q libapi: returns the value of a root counter. */
 long GetRCnt(u_long spec) {
     int i = spec & 0xFFFF;
     if (i >= 3) {

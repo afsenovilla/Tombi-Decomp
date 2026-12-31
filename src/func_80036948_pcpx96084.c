@@ -9,6 +9,7 @@ extern void func_800363E0(TObj *);
 extern int func_80018550(TObj *);
 extern void func_8001A87C_pcpx96084(TObj *);
 
+/* Handler of the juice man who offers to fight. */
 void updateJuiceManJoinFight(TObj *o)
 {
     switch (o->b04) {

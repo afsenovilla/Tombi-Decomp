@@ -22,6 +22,7 @@ extern int ObjCullRegister(TObj *);
 extern void ObjListPush_1F800224(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the parts of the zip line, by their kind. */
 void updateZiplineParts(TObj *o)
 {
     switch (o->b04) {

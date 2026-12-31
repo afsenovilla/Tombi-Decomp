@@ -13,6 +13,7 @@ extern int AnimAdvance(TObj *);
 extern short ObjTileCollide(TObj *, int, int);
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 
+/* Step 0x35 of the player: is thrown off by what they were biting. */
 void playerStepThrownOffBite(TObj *o)
 {
     int v;

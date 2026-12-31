@@ -42,6 +42,7 @@ typedef struct { char p0[0x1e]; unsigned short f0; char p1[6]; unsigned short f1
     e->f2 |= c2;              \
     e->f3 |= d2;
 
+/* Moves the texture of a scenery model step by step. */
 void uvAnimBgModelStepB(TObj *o)
 {
     char *p;

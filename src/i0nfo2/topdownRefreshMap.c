@@ -11,6 +11,7 @@ extern unsigned char D_800A60A3;
 extern int TOPDOWN_MAP_STRIP_BUFFER;
 extern short SCREEN_ORIGIN_X[];
 
+/* Scrolls the map and uploads its visible part to video memory. No caller found. */
 void topdownRefreshMap(TObj *o)
 {
     o->d30 = SCREEN_ORIGIN_X[0] + 0xA1;

@@ -10,11 +10,12 @@ extern char MOVE_TABLE_1[];
 extern char D_80077CE8[];
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_8001fb84(TObj *, char *);
+extern void FUN_8001fb84(TObj *, char *); /* applyTableVelocityX */
 extern short probeWallAt(TObj *, short, short, int);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern short probeCollisionAtDepthA(TObj *, short, short);
 
+/* Works out to which side the rival has to go. */
 static __inline__ short side(TObj *o)
 {
     TObj *p;
@@ -43,6 +44,8 @@ static __inline__ short side(TObj *o)
     }
     return probeWallAt(p, o->h->p.whole + d, o->y.p.whole, f);
 }
+
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
@@ -52,6 +55,7 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* The race rival runs up the walls and corners of the course. */
 void raceRivalRunCourse(TObj *o)
 {
     S *p;

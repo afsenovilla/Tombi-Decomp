@@ -1,10 +1,11 @@
 // FUNC 800706e0 480 MAIN0
 // MATCHING 800706e0 480
-// Portado de psx_tomba (psyq/libsnd/tempo.c, _SsSndTempo); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/tempo.c, _SsSndTempo); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: changes the tempo of a sequence step by step. */
 void _SsSndTempo(s16 arg0, s16 arg1) {
     struct SeqStruct* pSeq = &_ss_score[arg0][arg1];
 

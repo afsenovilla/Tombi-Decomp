@@ -12,6 +12,7 @@ extern void func_800180D8_pcpx96084(char *);
 extern void AnimLoadDuration(char *);
 extern void func_8001A87C_pcpx96084(char *);
 
+/* Handler of a small yellow bird that is only animated. */
 void func_80031A34_pcpx96084(char *o)
 {
     unsigned char s = o[4];

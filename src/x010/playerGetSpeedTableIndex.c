@@ -4,6 +4,8 @@
 #include "gv2.h"
 #include "gamestate.h"
 typedef struct { char p[0xc1]; unsigned char c1; } O;
+
+/* Returns the row of the speed tables for the current outfit and floor. */
 int playerGetSpeedTableIndex(O *o)
 {
     int b = o->c1;

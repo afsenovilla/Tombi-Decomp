@@ -50,6 +50,7 @@ extern void playerFlipOntoObjectPlace(TObj *, int, int);
         GRABBED_OBJECT->b69 = 0; \
     }
 
+/* Takes the next speed and animation of the spin. */
 static __inline__ void nextspd(TObj *o, P *pl)
 {
     unsigned char *t = &PLAYER_SWING_ANIM_PAIRS[--o->wb2 * 2];
@@ -57,6 +58,7 @@ static __inline__ void nextspd(TObj *o, P *pl)
     pl->w02 = t[1];
 }
 
+/* Step 7 of the player: flips up and ends standing on the object they held. */
 void func_800F89B4(TObj *o)
 {
     unsigned char *t;
@@ -285,6 +287,7 @@ extern void playerFlipOntoObjectPlace(TObj *, int, int);
         GRABBED_OBJECT->b69 = 0; \
     }
 
+/* Takes the next speed and animation of the spin. */
 static __inline__ void nextspd(TObj *o, P *pl)
 {
     unsigned char *t = &PLAYER_SWING_ANIM_PAIRS[--o->wb2 * 2];
@@ -292,6 +295,7 @@ static __inline__ void nextspd(TObj *o, P *pl)
     pl->w02 = t[1];
 }
 
+/* Step 7 of the player: flips up and ends standing on the object they held. */
 void playerStepFlipOntoObject(TObj *o)
 {
     unsigned char *t;
@@ -519,6 +523,7 @@ extern void playerFlipOntoObjectPlace(TObj *, int, int);
         GRABBED_OBJECT->b69 = 0; \
     }
 
+/* Takes the next speed and animation of the spin. */
 static __inline__ void nextspd(TObj *o, P *pl)
 {
     unsigned char *t = &PLAYER_SWING_ANIM_PAIRS[--o->wb2 * 2];
@@ -526,6 +531,7 @@ static __inline__ void nextspd(TObj *o, P *pl)
     pl->w02 = t[1];
 }
 
+/* Step 7 of the player: flips up and ends standing on the object they held. */
 void playerStepFlipOntoObject(TObj *o)
 {
     unsigned char *t;

@@ -8,6 +8,7 @@ extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of an effect that plays its animation once and disappears. */
 void updateOneShotAnimEffect(TObj *o)
 {
     unsigned char s = o->b04;

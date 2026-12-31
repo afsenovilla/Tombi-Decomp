@@ -7,6 +7,8 @@ extern Q *TASK_C;
 extern int LOADING_SCREEN_STATE;
 extern char D_80010210[];
 extern void drawDebugText(int, int, int, char *);
+
+/* Draws the blinking text of the loading screen and ends when the load is complete. */
 void func_8001B808_slps01144(void)
 {
     Q *q, *q2, *q3, *q4;

@@ -1,11 +1,12 @@
 // FUNC 800f528c 168 I0NFO2
 // MATCHING 800f528c 168
 #include "TOBJ.H"
-extern void func_80018790(TObj *o);
-extern void func_800202B4(TObj *o);
+extern void func_80018790(TObj *o); /* freeObjectLayer2 */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern void topdownA17ActorStep(TObj *o);
 extern void topdownA17ActorInit(TObj *o);
 
+/* Handler of a character of Iron Town, seen from above. */
 void topdownA17ActorHandler(TObj *o)
 {
     switch (o->b04) {

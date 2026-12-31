@@ -17,6 +17,7 @@ int CdRead(int, void *, int);
 int CdReadSync(int, void *);
 int LoadImage(RECT_ *, void *);
 
+/* Reads a file from the CD, and uploads it to VRAM when it is a picture. Returns -1 if it fails. */
 int func_80023E88_pcpx96084(void *dst, short *hdr)
 {
     RECT_ r;

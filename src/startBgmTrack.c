@@ -18,6 +18,7 @@ extern void SsSetMVol(int, int);
 extern void SsSeqSetVol(int, int, int);
 extern void SsSeqPlay(int, int, int);
 
+/* Starts music track n at its own volume. */
 int func_8001EF50(int n)
 {
     short v;
@@ -52,6 +53,7 @@ extern void SsSetMVol(int, int);
 extern void SsSeqSetVol(int, int, int);
 extern void SsSeqPlay(int, int, int);
 
+/* Starts music track n at its own volume. */
 int startBgmTrack(int n)
 {
     short v;
@@ -88,6 +90,7 @@ extern void SsSetMVol(int, int);
 extern void SsSeqSetVol(int, int, int);
 extern void SsSeqPlay(int, int, int);
 
+/* Starts music track n at its own volume. */
 int startBgmTrack(int n)
 {
     short v;
@@ -122,6 +125,7 @@ extern void SsSetMVol(int, int);
 extern void SsSeqSetVol(int, int, int);
 extern void SsSeqPlay(int, int, int);
 
+/* Starts music track n at its own volume. */
 int startBgmTrack(int n)
 {
     short v;

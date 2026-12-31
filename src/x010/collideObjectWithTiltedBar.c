@@ -7,6 +7,8 @@
 #include "TOBJ.H"
 
 extern unsigned char D_8012F2F0[];
+
+/* Absolute value of a number. */
 static __inline__ short sabs(short x)
 {
     short r = x;
@@ -19,6 +21,7 @@ extern int resolveHitResultB(TObj *, TObj *);
 extern void playSFX(int);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Collision of a thrown object or weapon with a bar that is tilted at an angle, with its impact effect. */
 int collideObjectWithTiltedBar(TObj *a, TObj *b, unsigned char k, int ang)
 {
     short dx, dy, c, s, ac, as;

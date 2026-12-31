@@ -7,6 +7,7 @@ extern short *D_800F4FFC;
 extern Q D_800A7FF8[];
 extern unsigned short D_800F5044, D_800F5046, D_800F5048, D_800F504A;
 
+/* Sets the collision box of the player by their animation. */
 void func_8006E9CC_pcpx96084(void)
 {
     unsigned short *p = &D_800A7FF8[D_800F4FFC[1]].a;

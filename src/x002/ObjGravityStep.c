@@ -13,6 +13,7 @@ typedef struct G { char p0[0x20]; unsigned short w20; } G;
 extern G *PLAYER_EXT;
 extern T PLAYER_MOVE_PARAMS_GRAVITY[];
 
+/* Gets the index of the speed table, by the surface and the state of the player. */
 static __inline__ int getk(O *o)
 {
     int b = o->bc1;
@@ -26,6 +27,8 @@ static __inline__ int getk(O *o)
     return u;
 }
 
+/* Applies the player's gravity: adds it to the vertical speed, limited by the values of the current outfit
+ * and move. */
 void ObjGravityStep(O *o)
 {
     short a; short k;

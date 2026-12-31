@@ -8,6 +8,7 @@ extern S6 D_8012A938[];
 extern XY D_8012A930[];
 extern TObj *spawnLayer2ObjectUnlessFlagged(S6 *);
 
+/* Creates an item attached to the turning platform, unless it was already taken. */
 void spawnRotatingPlaneChildAt(TObj *o, int i)
 {
     TObj *n = spawnLayer2ObjectUnlessFlagged(&D_8012A938[i]);

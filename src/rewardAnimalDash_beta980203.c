@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: the Animal Dash. */
 void rewardAnimalDash(GameObject* arg0)
 {
     printInfoMessage(MSG_ANIMALDASH_ACQUIRED, MSG_TYPE_REWARD);

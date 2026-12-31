@@ -10,6 +10,7 @@ typedef struct G { char p0[0x20]; unsigned short w20; } G;
 extern G *PLAYER_EXT;
 extern T PLAYER_MOVE_PARAMS_GRAVITY[];
 
+/* Applies the player's gravity after they let go of a spin. */
 void playerSpinReleaseSpeedKind(O *o)
 {
     short a; short k;

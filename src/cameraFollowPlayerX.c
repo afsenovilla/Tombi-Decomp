@@ -9,6 +9,8 @@ extern unsigned char DAT_800a60d4, DAT_800a60d6;
 extern int DAT_800a6068;
 extern int *PLAYER_H;
 
+/* Follows the player horizontally, looking slightly ahead, with a speed that ramps up and stops at the
+ * section's limits. */
 void cameraFollowPlayerX(O *o)
 {
     unsigned short u;

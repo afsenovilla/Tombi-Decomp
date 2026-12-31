@@ -12,6 +12,7 @@ extern TObj *showMessageBox(int, int, int, int);
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 extern void FUN_8003fd78(TObj *, int, int);
 
+/* Race event: countdown before the first race. */
 void func_80138E18(TObj *o)
 {
     TObj *e = *(TObj **)&o->category;
@@ -67,6 +68,7 @@ extern TObj *showMessageBox(int, int, int, int);
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 extern void FUN_8003fd78(TObj *, int, int);
 
+/* Race event: countdown before the first race. */
 void raceStartCountdown(TObj *o)
 {
     TObj *e = *(TObj **)&o->category;

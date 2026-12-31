@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* BIOS call: switches execution to another thread. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl ChangeTh\n.type ChangeTh,@function\nChangeTh:\n"
 "	addiu	$10,$0,176\n"

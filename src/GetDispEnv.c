@@ -1,6 +1,6 @@
 // FUNC 8005fe70 56 MAIN0
 // MATCHING 8005fe70 56
-// Portado de psx_tomba (psyq/libgpu/sys.c, GetDispEnv); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, GetDispEnv); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

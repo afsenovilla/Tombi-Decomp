@@ -12,6 +12,7 @@ extern short TRANSLUCENT_SPRITE_DRIFT_QUAD[];
 extern short SCREEN_ORIGIN_X[];
 extern int Rand(void);
 
+/* A translucent sprite drifts across the screen and fades. What it shows is not certain. */
 void translucentSpriteDrift(TObj *o)
 {
     E *e = (E *)o;

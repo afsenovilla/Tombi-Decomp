@@ -1,11 +1,12 @@
 // FUNC 80024ea0 3080 MAIN0
 // MATCHING 80024ea0 3080
-// Portado de psx_tomba (ui.c, subtractScaledVertices); licencia MIT del proyecto original.
+// Ported from psx_tomba (ui.c, subtractScaledVertices); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
 
+/* Subtracts a scaled set of vertices from a model, to deform it. */
 void subtractScaledVertices(u8* dst, u8* src, s32 scale)
 {
     s32 n;

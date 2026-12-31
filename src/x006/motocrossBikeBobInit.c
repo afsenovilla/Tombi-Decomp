@@ -25,6 +25,7 @@ extern char MODEL_PRIM_BUFFERS[];
 extern void copyModelPrimGroups(int, int);
 extern void subtractScaledVertices(int, int, int);
 
+/* Prepares the model of the bike's body for its movement. */
 int motocrossBikeBobInit(O *o)
 {
     L *p;

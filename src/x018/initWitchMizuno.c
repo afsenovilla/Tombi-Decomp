@@ -14,6 +14,7 @@ extern T8011A1B4 WITCH_MIZUNO_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the Witch Mizuno. */
 void initWitchMizuno(TObj *o)
 {
     o->box0 = WITCH_MIZUNO_DEFS[o->subtype].b0;

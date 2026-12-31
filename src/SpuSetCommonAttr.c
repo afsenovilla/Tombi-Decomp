@@ -1,10 +1,11 @@
 // FUNC 80077404 916 MAIN0
 // MATCHING 80077404 916
-// Portado de psx_tomba (psyq/libspu/s_sca.c, SpuSetCommonAttr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_sca.c, SpuSetCommonAttr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
 
+/* Psy-Q libspu: sets the common settings: master, CD and external volumes. */
 void SpuSetCommonAttr(SpuCommonAttr* attr) {
     u16 mvol_mode_left;
     u16 mvol_mode_right;

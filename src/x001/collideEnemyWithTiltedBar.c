@@ -7,6 +7,7 @@
 extern int rcos(int);
 extern int rsin(int);
 
+/* Absolute value of a number. */
 static __inline__ short sabs(short x)
 {
     short r;
@@ -14,6 +15,7 @@ static __inline__ short sabs(short x)
     return r;
 }
 
+/* Collision of an enemy with a bar that is tilted at an angle. */
 int collideEnemyWithTiltedBar(TObj *o, TObj *e, unsigned char mode, int ang)
 {
     short dx, dy, cy, ax, ay, s2, s7; int cx;

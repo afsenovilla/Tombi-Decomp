@@ -6,15 +6,16 @@ extern T12 WEAPON_TRAIL_DEFS_ANIMS[];
 extern unsigned char PLAYER_VISIBLE;
 extern unsigned char PLAYER_DRAW_DEPTH[];
 #define DAT_800a6047 PLAYER_DRAW_DEPTH[0]
-extern void FUN_8001fe6c(TObj *);
-extern int func_8001fec0(TObj *o);
-extern int FUN_8001fe3c(short, short);
-extern int FUN_8001fe0c(short, short);
-extern int FUN_8001fdac(short, short);
-extern int FUN_8001fddc(short, short);
-extern unsigned FUN_8001f9e0(void);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int func_8001fec0(TObj *o); /* AnimAdvance */
+extern int FUN_8001fe3c(short, short); /* MulCosDup */
+extern int FUN_8001fe0c(short, short); /* MulNegSin */
+extern int FUN_8001fdac(short, short); /* MulNegSinScaled */
+extern int FUN_8001fddc(short, short); /* MulCos */
+extern unsigned FUN_8001f9e0(void); /* Rand */
 extern void spawnWeaponTrailSpark(TObj *o, int a, int b, int c);
 
+/* Makes a trail object turn around the weapon. */
 void weaponTrailOrbitStep(TObj *o)
 {
     TObj *q;

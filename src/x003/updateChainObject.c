@@ -11,6 +11,7 @@ extern void chainSwingStep(TObj *);
 extern void chainDrawLinks(TObj *);
 extern int cullObjectToDrawListMargin(TObj *, int);
 
+/* Handler of a chain made of linked parts that swings. */
 void func_80119500(TObj *o)
 {
     TObj *e;
@@ -75,6 +76,7 @@ extern void chainInitLinks(TObj *);
 extern void chainSwingStep(TObj *);
 extern void chainDrawLinks(TObj *);
 
+/* Handler of a chain made of linked parts that swings. */
 void updateChainObject(TObj *o)
 {
     TObj *e;

@@ -4,6 +4,7 @@
 #if defined(VERSION_SLPS_01144)
 // Japanese version of PAL x000 8010E5E4 (playerAccelerateUpCapped.c): -16 -> -80.
 #include "TOBJ.H"
+/* Speeds the player up on the way up, to a maximum. */
 void playerAccelerateUpCapped(TObj *o)
 {
     o->velY -= 0x50;
@@ -16,6 +17,7 @@ void playerAccelerateUpCapped(TObj *o)
 }
 #else
 #include "TOBJ.H"
+/* Speeds the player up on the way up, to a maximum. */
 void playerAccelerateUpCapped(TObj *o)
 {
     o->velY -= 0x10;

@@ -1,6 +1,6 @@
 // FUNC 80067328 144 MAIN0
 // MATCHING 80067328 144
-// Portado de psx_tomba (psyq/libcd/c_003.c, data_ready_callback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_003.c, data_ready_callback); MIT licence of the original project.
 #include "gv6.h"
 #define SKIP_ASM
 #include "common.h"
@@ -18,6 +18,7 @@ extern StHEADER* ST_RING_ADDR;
 
 void StUnSetRing(void);
 
+/* Psy-Q libcd streaming: marks a frame as complete when its last sector has arrived. */
 void data_ready_callback(void)
 {
     StHEADER* ptr = &ST_RING_ADDR[StRingIdx2];

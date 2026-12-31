@@ -2,7 +2,7 @@
 // HEADERS tomba24
 // MATCHING 8004eb08 2108
 // VERSION SLPS_01144 slps01144 8001F574 2056
-// Portado de psx_tomba (main/system/cdfile.c, cdLoadTask); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/system/cdfile.c, cdLoadTask); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
 // HEADERS tomba24
 #define SKIP_ASM
@@ -29,6 +29,8 @@ extern int D_80072398[];                /* SPU_BANK_ADDRS */
 extern void func_8001FD7C_slps01144(unsigned char, unsigned char *);
 extern void ThreadWaitFrames(int);
 
+/* Task that loads files from the disc: takes requests from the queue, reads, decompresses and sends the
+ * data to memory, video memory or sound memory. */
 void func_8001F574(void)
 {
     RECT    rect;
@@ -1422,6 +1424,8 @@ FILE_LINK_SIZES = FILE_LINKS + 4");
 #define CD_TAIL  (*(s32*)0x1F8002A0)
 #define CD_FLAGS (*(s32*)((u8*)CD_HDR + 0x10))
 
+/* Task that loads files from the disc: takes requests from the queue, reads, decompresses and sends the
+ * data to memory, video memory or sound memory. */
 void cdLoadTask(void)
 {
     RECT    rect;

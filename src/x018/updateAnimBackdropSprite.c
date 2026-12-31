@@ -25,12 +25,13 @@ static void *D_8011CA8C[16] = {
     D_8011CCB0, D_8011CCD8, D_8011CCE0, D_8011CCFC,
     D_8011CD34, D_8011CD3C, D_8011CD44, D_8011CD4C,
 };
-extern unsigned short FUN_8005e420(int, int);
+extern unsigned short FUN_8005e420(int, int); /* GetClut */
 extern void AnimLoadDuration(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of an animated background sprite that moves with the camera. */
 void updateAnimBackdropSprite(TObj *o)
 {
     switch (o->b04) {

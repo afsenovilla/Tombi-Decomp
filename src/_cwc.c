@@ -1,6 +1,6 @@
 // FUNC 80061118 76 MAIN0
 // MATCHING 80061118 76
-// Portado de psx_tomba (psyq/libgpu/sys.c, _cwc); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _cwc); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -458,6 +458,7 @@ s32 _getctl(s32 arg0);
 
 s32 _cwb(s32* arg0, s32 arg1);
 
+/* Psy-Q libgpu: sends a chain of primitives to the GPU by DMA. */
 void _cwc(s32 arg0) {
     *GPU_STATUS = 0x04000002;
     *DMA1_MADR = arg0;

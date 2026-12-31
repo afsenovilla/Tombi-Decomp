@@ -9,6 +9,7 @@ extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 extern void applyFrameVelocityY(TObj *);
 
+/* Checks if the object has reached the ground. */
 static __inline__ int Ground(TObj *o)
 {
     if (o->b69 == 1) {
@@ -22,6 +23,7 @@ static __inline__ int Ground(TObj *o)
     return 0;
 }
 
+/* The red flower closes and falls to the ground. */
 void redFlowerFall(TObj *o)
 {
     switch (o->state) {

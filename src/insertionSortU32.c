@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Sorts an array of numbers in ascending order. */
 void insertionSortU32(s32 n, u32* arr)
 {
     s32 i;

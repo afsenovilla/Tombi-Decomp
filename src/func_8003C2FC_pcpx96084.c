@@ -35,6 +35,7 @@ extern VECTOR *ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
 extern int func_80018550(E *);
 extern void func_8001A8C8_pcpx96084(E *);
 
+/* Handler of a chain of linked parts of area 0 that follow the first one. */
 void func_8003C2FC_pcpx96084(E *o)
 {
     E *s;

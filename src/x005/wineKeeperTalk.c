@@ -8,8 +8,9 @@
 #include "TOBJ.H"
 typedef struct { short v[6]; } V6;
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 
+/* Conversation with the keeper of the wine, who gives it to the player. */
 void wineKeeperTalk(TObj *o)
 {
     V6 v;

@@ -5,6 +5,7 @@
 
 extern short probeWallAt(TObj *, short, short, short);
 
+/* Checks if the Evil Pig has reached a wall or an edge of its room. */
 int evilPigBossCheckWall(TObj *o)
 {
     short d;

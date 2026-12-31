@@ -35,6 +35,7 @@ extern unsigned char D_8009EE6B_beta980203[];
 extern int D_8007239C_beta980203[];
 extern RelLog CD_QUEUE[];
 
+/* Goes through a file list, assigns each file its destination and adds it to the loading task's queue. */
 int func_800215BC_beta980203(Rel *e, int unused, char *base)
 {
     int pending = 0;

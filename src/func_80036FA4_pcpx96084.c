@@ -5,6 +5,7 @@
 extern void func_800183FC(unsigned char *o, int n);
 extern void func_8001A8C8_pcpx96084(void);
 
+/* Handler of an object without a collision box, which only removes itself far outside the screen. */
 void func_80036FA4_pcpx96084(unsigned char *o)
 {
     unsigned char s = o[4];

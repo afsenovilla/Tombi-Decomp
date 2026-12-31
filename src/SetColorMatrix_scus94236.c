@@ -2,6 +2,7 @@
 // AS.SCUS_94236 gnu
 #if defined(VERSION_SCUS_94236)
 // USA version: JP C of src/SetColorMatrix_slps01144.c (SetColorMatrix) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: loads the light colour matrix into the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SetColorMatrix\n.type SetColorMatrix,@function\nSetColorMatrix:\n"
 "	lw	$8,0($4)\n"

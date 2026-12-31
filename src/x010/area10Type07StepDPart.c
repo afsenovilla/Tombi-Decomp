@@ -10,6 +10,7 @@
 extern TObj PLAYER;
 extern void *BITING_PLANT_ANIMS;
 
+/* Places a part of the hanging vine at the player who holds it. */
 void func_80122BB4(TObj *o)
 {
     int t;
@@ -112,6 +113,7 @@ void func_80122BB4(TObj *o)
 extern TObj PLAYER;
 extern void *BITING_PLANT_ANIMS;
 
+/* Places a part of the hanging vine at the player who holds it. */
 void area10Type07StepDPart(TObj *o)
 {
     int t;

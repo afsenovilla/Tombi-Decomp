@@ -6,6 +6,7 @@
 #include "game.h"
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/gameinit", allocObjectLayer3);
 
+/* Resets the per-area state, starts the area's scripts and writes the digits of the points counter. */
 void initHud(void)
 {
     char *tmp;

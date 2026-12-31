@@ -1,6 +1,6 @@
 // FUNC 80061bc8 220 MAIN0
 // MATCHING 80061bc8 220
-// Portado de psx_tomba (psyq/libgpu/sys.c, _version); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _version); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -476,6 +476,7 @@ void set_alarm(void);
 
 s32 get_alarm(void);
 
+/* Psy-Q libgpu: finds out the version of the GPU. */
 int _version(int mode) {
     *GPU_STATUS = 0x10000007;
     if ((*GPU_DATA & 0xFFFFFF) != 2) { // check for GPUv2

@@ -6,6 +6,7 @@ extern int DAT_8009c934;
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Lets go of the bitten object in the air. */
 void playerReleaseBittenAirborne(unsigned char *o)
 {
     unsigned char *p;

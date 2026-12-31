@@ -2,7 +2,7 @@
 // MATCHING 8006c994 1072
 // FLAGS -O2 -G0
 // HEADERS tomba26
-// Portado de psx_tomba (psyq/libsnd/cc_6.c, _SsContDataEntry); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/cc_6.c, _SsContDataEntry); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"

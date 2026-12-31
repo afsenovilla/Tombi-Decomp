@@ -27,6 +27,7 @@ extern TILE *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 extern void func_800ED0DC(int pri);
 
+/* Draws the names of the events of the page and the cursor. Unknown events show question marks. */
 void func_800EBA58(Menu *m)
 {
     TILE *S = (TILE *)0x1F800000;

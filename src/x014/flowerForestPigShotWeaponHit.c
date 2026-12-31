@@ -7,6 +7,7 @@ extern short boxesOverlapSigned(TObj *, TObj *);
 extern int resolveHitResultD(TObj *, TObj *);
 extern void spawnPoolType32At(int, int, int, int);
 
+/* Handles a weapon hitting the shot of the Evil Pig of the flower forest. */
 void flowerForestPigShotWeaponHit(TObj *o, TObj *e)
 {
     if (boxesOverlapSigned(o, e) >= 0) {

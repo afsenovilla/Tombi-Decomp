@@ -9,8 +9,8 @@
 extern TObj PLAYER;
 extern void *D_8012EE9C[];
 extern int ObjCullRegister(TObj *);
-extern int FUN_8001f9e0(void);
-extern void FUN_8001fe6c(TObj *);
+extern int FUN_8001f9e0(void); /* Rand */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void AnimAdvance(TObj *);
 extern void playSFX(int);
 extern void freeObjectLayer2(TObj *);
@@ -30,6 +30,7 @@ extern void jellyfishDefeated(TObj *);
 #define WD2(o) (*(unsigned short *)((char *)(o) + 0xd2))
 #define ANIMP(o) (*(unsigned short **)((char *)(o) + 0xa8))
 
+/* Handler of the purple jellyfish: floats, swims, carries the player, is hit and defeated. */
 void updateJellyfish(TObj *o)
 {
     TObj *p;

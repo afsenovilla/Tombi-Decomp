@@ -69,6 +69,7 @@ extern char *D_1F800344;
 #define BANK D_1F8002EC
 #define P344 (*(char * volatile *)&D_1F800344)
 
+/* Step of the map page: places the marker and moves it along the paths. */
 int func_800EF9B0(Menu *m)
 {
     Sprite *s = SUBSCREEN_MAP_OBJECTS;

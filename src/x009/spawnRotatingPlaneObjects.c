@@ -5,6 +5,7 @@
 
 extern int spawnRotatingPlaneChild(TObj *, int);
 
+/* Creates all the objects of the turning platform, by its kind. */
 void spawnRotatingPlaneObjects(TObj *o)
 {
     switch (o->subtype) {

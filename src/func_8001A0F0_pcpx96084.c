@@ -5,6 +5,7 @@
 extern char PLAYER[];
 extern void memset();
 
+/* Clears the player object. */
 void clearPlayerObject(void)
 {
     memset(PLAYER, 0, 0x80);

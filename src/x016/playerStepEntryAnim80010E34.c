@@ -3,8 +3,10 @@
 #include "raw7.h"
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_LANE_JUMP_ANIM[];
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(char *, int);
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void FUN_8001fe94(char *, int); /* AnimJump */
+
+/* Start of a player step with a sound and a fixed animation. No caller found. */
 void playerStepEntryAnim80010E34(char *o)
 {
     int t;

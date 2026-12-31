@@ -13,6 +13,7 @@ extern void SetRotMatrix(MATR *);
 extern void SetTransMatrix(MATR *);
 extern void drawModel(int, int *, TObj *, int);
 
+/* Draws the object's model with the matrix stored in the object. */
 void drawObjectModelOwnMatrix(TObj *o)
 {
     WORK_VEC_A.vx = o->a.p.whole;

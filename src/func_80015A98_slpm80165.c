@@ -3,12 +3,13 @@
 // HEADERS tomba26
 #if defined(VERSION_SLPM_80165)
 // Demo version of initDisplayHiRes (src/initDisplayHiRes_scus94236.c): second environment at +0x2090.
-// Portado de psx_tomba (main/main.c, initDisplayHiRes); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/main.c, initDisplayHiRes); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 #include "psyq/libcd.h"
 
+/* Sets up the display and the drawing for the 640 x 480 screen, with a background colour. */
 void initDisplayHiRes(u_char r0, u_char g0, u_char b0)
 {
     DISPENV* dispenv1;

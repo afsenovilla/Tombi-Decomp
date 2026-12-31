@@ -2,6 +2,7 @@
 // MATCHING 8006c0ec 112
 // FLAGS -O2 -G0
 // AS gnu
+/* Compiler runtime: runs the C++ global constructors. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl __main\n.type __main,@function\n__main:\n"
 "	lui	$8,%hi(D_80098254)\n"

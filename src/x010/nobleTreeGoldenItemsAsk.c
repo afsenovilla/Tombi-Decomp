@@ -12,6 +12,7 @@ extern int AnimAdvance(TObj *);
 extern TObj *showMessageBoxDirect(int, int, void *);
 extern void setEventComplete(int, int);
 
+/* The player asks the tree where the five golden items are. */
 void nobleTreeGoldenItemsAsk(TObj *o)
 {
     switch (o->state) {

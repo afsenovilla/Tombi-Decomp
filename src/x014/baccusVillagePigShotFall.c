@@ -11,9 +11,10 @@ static short D_801265A0[8] = {
 extern short DAT_8007a1f0[];
 extern short COS_TABLE[];
 extern int Rand(void);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern int baccusVillagePigShotCheckLanded(TObj *);
 
+/* The shot of the Evil Pig of Baccus Village falls from the top of the screen. */
 void baccusVillagePigShotFall(TObj *o)
 {
     switch (o->step) {

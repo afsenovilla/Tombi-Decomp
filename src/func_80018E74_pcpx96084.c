@@ -9,6 +9,7 @@ typedef struct {
 } Flags80018E24;
 extern Flags80018E24 D_800DE0D8;
 
+/* Sets a bit of the current area's flags. */
 void func_80018E74_pcpx96084(int n)
 {
     int w = n / 32;

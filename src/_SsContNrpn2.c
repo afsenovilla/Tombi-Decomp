@@ -1,6 +1,6 @@
 // FUNC 8006d1e4 316 MAIN0
 // MATCHING 8006d1e4 316
-// Portado de psx_tomba (psyq/libsnd/cc_99.c, _SsContNrpn2); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/cc_99.c, _SsContNrpn2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -9,6 +9,8 @@ s32 _SsReadDeltaValue(s16, s16);
 #define NRPN_LOOP_START 20
 #define NRPN_LOOP_END 30
 
+/* Psy-Q libsnd: sequence control change: high byte of the non-registered parameter number, also used for
+ * loops. */
 void _SsContNrpn2(s16 arg0, s16 arg1, u8 arg2) {
     struct SeqStruct* score = &_ss_score[arg0][arg1];
 

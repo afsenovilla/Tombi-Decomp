@@ -33,6 +33,7 @@ extern int AnimAdvanceWithBox(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern int komaPigCheckLanded(TObj *);
 
+/* Start of the second kind of Koma pig: waits in a pose until the player comes near. */
 void komaPigSubtype1Step(TObj *o)
 {
     SB *s = (SB *)&o->wb4;

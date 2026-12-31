@@ -29,6 +29,7 @@ extern void ObjFree(TObj *);
 
 #define S(x) ((short)(x))
 
+/* Handler of a letter of a race message. */
 void updateRaceMessageSprite(TObj *o)
 {
     short t;

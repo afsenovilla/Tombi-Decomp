@@ -8,6 +8,7 @@ extern int (*_padFuncChkEng)();
 extern void padSetCmdActAlign();
 extern void padResolveActAlign();
 
+/* Psy-Q libpad: starts the command that assigns the actuator buffer's bytes to the motors. */
 int _padSetActAlign(S *s, int x)
 {
     if (_padFuncChkEng(s))

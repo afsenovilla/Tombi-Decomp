@@ -5,6 +5,7 @@
 extern void hauntedPigBagEventStart(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the event of the mansion's Evil Pig bag. */
 void updateHauntedPigBagEvent(TObj *o)
 {
     switch (o->b04) {

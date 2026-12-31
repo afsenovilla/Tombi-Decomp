@@ -93,6 +93,8 @@ extern unsigned char DAT_8009ce41;
 
 #define LOADP() p = (unsigned char *)DAT_80115190[DAT_8009c960]; p = ((unsigned char **)p)[GAME_SELECTED_SECTION]; p += GAME_SELECTED_SPAWN_POINT * 4
 
+/* First steps of the player object: loads the weapon graphics and the vitality, and chooses how the player
+ * enters the room. */
 void playerInitMode(TObj *o)
 {
     PL *pl;
@@ -372,6 +374,8 @@ extern unsigned char DAT_8009ce41;
 
 #define LOADP() p = (unsigned char *)DAT_80115190[DAT_8009c960]; p = ((unsigned char **)p)[GAME_SELECTED_SECTION]; p += GAME_SELECTED_SPAWN_POINT * 4
 
+/* First steps of the player object: loads the weapon graphics and the vitality, and chooses how the player
+ * enters the room. */
 void playerInitMode(TObj *o)
 {
     PL *pl;
@@ -650,6 +654,8 @@ extern unsigned char DAT_8009ce41;
 
 #define LOADP() p = (unsigned char *)DAT_80115190[DAT_8009c960]; p = ((unsigned char **)p)[GAME_SELECTED_SECTION]; p += GAME_SELECTED_SPAWN_POINT * 4
 
+/* First steps of the player object: loads the weapon graphics and the vitality, and chooses how the player
+ * enters the room. */
 void playerInitMode(TObj *o)
 {
     PL *pl;

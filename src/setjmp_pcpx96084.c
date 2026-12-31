@@ -2,6 +2,7 @@
 // AS.PCPX_96084 gnu
 #if defined(VERSION_PCPX_96084)
 // PrePre 8 version: JP C of src/setjmp_slps01144.c (setjmp) [-O2 -G0] (tools/demo_sweep.py)
+/* BIOS call: saves the point that longjmp returns to. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl setjmp\n.type setjmp,@function\nsetjmp:\n"
 "	sw	$31,0($4)\n"

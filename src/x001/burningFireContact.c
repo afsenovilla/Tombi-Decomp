@@ -12,6 +12,7 @@ extern short boxesOverlap(unsigned char *, unsigned char *);
 extern void setEventStarted(int, int, int);
 extern void decreaseObjectTimer(unsigned char *, int);
 
+/* Contact of the player with the burning fire: the first time starts its event, and it takes vitality. */
 void func_801253F4(unsigned char *a, unsigned char *b)
 {
     unsigned char *c;
@@ -51,6 +52,7 @@ extern short boxesOverlap(unsigned char *, unsigned char *);
 extern void setEventStarted(int, int, int);
 extern void decreaseObjectTimer(unsigned char *, int);
 
+/* Contact of the player with the burning fire: the first time starts its event, and it takes vitality. */
 void burningFireContact(unsigned char *a, unsigned char *b)
 {
     unsigned char *c;

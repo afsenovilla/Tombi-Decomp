@@ -2,10 +2,13 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (psyq/libpad/padcmd.c, _padRecvAtLoadInfo); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padcmd.c, _padRecvAtLoadInfo); MIT licence of the original project.
 #include "padlocal_scus94236.h"
 #define CARD_RESPONSE(obj) \
     (*(unsigned char * volatile *)&(obj)->response_3c)
+
+/* Psy-Q libpad: handles the replies of the "load information" sequence and notes whether the controller
+ * changed. */
 int _padRecvAtLoadInfo(padPort *obj) {
     unsigned int chunk;
     register unsigned int next asm("$2");

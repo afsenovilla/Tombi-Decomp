@@ -6,6 +6,7 @@ extern SprDef D_800EA968[], D_800EAA38[], D_800EAA78[];
 extern unsigned short func_8005AC9C(int tp, int abr, int x, int y); /* GetTPage */
 extern void titleDrawSprite(SprDef *d, short tpage, unsigned char pri);
 
+/* Draws the rows of the options and their current values. */
 void func_800EA62C(int sound, int stereo)
 {
     SprDef *d;

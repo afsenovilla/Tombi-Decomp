@@ -19,6 +19,7 @@ extern int FUN_8001f9e0(void);
 extern short probeCollisionAtDepthB(TObj *, int, int);
 extern void freeObjectLayer2(TObj *);
 
+/* Sets the start values of the object. */
 static __inline__ void setup(TObj *p)
 {
     p->d3c = ((int*)&SPAD.i2dc)[0];
@@ -27,6 +28,7 @@ static __inline__ void setup(TObj *p)
     FUN_8001fe6c(p);
 }
 
+/* Checks if the object is outside the room. */
 static __inline__ short out(TObj *o)
 {
     if (o->h->p.whole < CAMERA_SCROLL.minX - 0xa0) return 1;
@@ -35,6 +37,7 @@ static __inline__ short out(TObj *o)
     return o->y.p.whole < CAMERA_SCROLL.minY - 0x78;
 }
 
+/* Handler of the small shot of the Evil Pig of Trick Village. */
 void updateTrickVillagePigShotB(TObj *o)
 {
     unsigned char t = o->b04;
@@ -128,6 +131,7 @@ extern int FUN_8001f9e0(void);
 extern short probeCollisionAtDepthB(TObj *, int, int);
 extern void freeObjectLayer2(TObj *);
 
+/* Sets the start values of the object. */
 static __inline__ void setup(TObj *p)
 {
     p->d3c = ((int*)&SPAD.i2dc)[0];
@@ -136,6 +140,7 @@ static __inline__ void setup(TObj *p)
     FUN_8001fe6c(p);
 }
 
+/* Checks if the object is outside the room. */
 static __inline__ short out(TObj *o)
 {
     if (o->h->p.whole < CAMERA_SCROLL.minX - 0xa0) return 1;
@@ -144,6 +149,7 @@ static __inline__ short out(TObj *o)
     return o->y.p.whole < CAMERA_SCROLL.minY - 0x80;
 }
 
+/* Handler of the small shot of the Evil Pig of Trick Village. */
 void updateTrickVillagePigShotB(TObj *o)
 {
     unsigned char t = o->b04;

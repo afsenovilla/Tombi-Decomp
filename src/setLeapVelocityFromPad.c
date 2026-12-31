@@ -7,6 +7,7 @@
 #include "TOBJ.H"
 #define PAD (*(volatile unsigned short *)&GV6.s70)
 
+/* Sets the speed of a leap by the side the player faces and the held direction. */
 void setLeapVelocityFromPad(TObj *o)
 {
     if (o->animFrame & 1) {
@@ -38,6 +39,7 @@ void setLeapVelocityFromPad(TObj *o)
 #include "TOBJ.H"
 #define PAD (*(volatile unsigned short *)&GV6.s70)
 
+/* Sets the speed of a leap by the side the player faces and the held direction. */
 void setLeapVelocityFromPad(TObj *o)
 {
     if (o->animFrame & 1) {

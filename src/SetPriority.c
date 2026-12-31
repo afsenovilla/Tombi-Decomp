@@ -1,6 +1,6 @@
 // FUNC 8005ffdc 44 MAIN0
 // MATCHING 8005ffdc 44
-// Portado de psx_tomba (psyq/libgpu/sys.c, SetPriority); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, SetPriority); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

@@ -19,6 +19,7 @@ extern int AnimAdvance(TObj *);
 extern void setEventStarted(int, int, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 
+/* One of the friends says that they will wait there, or that the gate is open. */
 void sevenFriendsWaitTalk(TO2 *o)
 {
     V6 v;

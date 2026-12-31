@@ -15,6 +15,7 @@ extern E *D_8012F594;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the characters of the jungle once its Evil Pig is captured. The condition is not certain. */
 void spawnJunglePigBagCompleteNpcs(TObj *o)
 {
     E *tbl = D_8012F594;

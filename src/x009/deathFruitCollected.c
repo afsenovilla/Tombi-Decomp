@@ -9,6 +9,7 @@ void AnimLoadDuration(TObj *o);
 void printInfoMessage(int a, int b);
 void applyAnimVelocityX(TObj *o, unsigned short v);
 
+/* A caught death fruit is counted, with its message, and flies off. */
 void deathFruitCollected(TObj *o)
 {
     switch (o->state) {

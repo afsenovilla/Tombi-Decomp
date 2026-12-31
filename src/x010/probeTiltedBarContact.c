@@ -42,12 +42,14 @@ typedef struct { char pad[0xe8]; unsigned short we8, wea; } XA;
 extern int rcos(int);
 extern int rsin(int);
 
+/* Absolute value of a number. */
 static __inline__ short sabs(short x)
 {
     if (x < 0) return -x;
     return x;
 }
 
+/* Checks if the player can grab one side of a tilted bar. */
 int probeTiltedBarContact(TObj *a, TObj *b, unsigned char mode, int ang)
 {
     unsigned short dx;

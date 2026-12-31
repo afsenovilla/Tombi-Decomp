@@ -3,8 +3,9 @@
 #include "gv2.h"
 #include "TOBJ.H"
 extern void playSFXWithPitchSlide(int, int, int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* The turning platform is down and goes back up. */
 void rotatingPlaneLoweredStep(TObj *o)
 {
     switch (o->state) {

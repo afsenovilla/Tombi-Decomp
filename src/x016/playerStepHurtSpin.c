@@ -19,17 +19,17 @@ typedef struct {
 extern P800FE98C *PLAYER_EXT;
 extern TObj *BITTEN_OBJECT;
 extern TObj *GRABBED_OBJECT;
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001f110(int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001f110(int); /* stopBgm */
 extern void playJingle(int);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e560(int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void startPadVibration(int, int, int, int);
 extern int AnimAdvance(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern void playerHurtLandRecover(TObj *);
 
 #define SETANIM_IF(n) \
@@ -45,6 +45,7 @@ extern void playerHurtLandRecover(TObj *);
     if (PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Moves the player who is hurt, with the wind or the current. */
 static __inline__ void move(TObj *o)
 {
     o->h->raw += GVARS.driftH << 8;
@@ -73,6 +74,7 @@ static __inline__ void move(TObj *o)
     o->state = c3; \
     o->substep = 0; }
 
+/* Player step: hurt by a hit that makes the player spin through the air. */
 void playerStepHurtSpin(TObj *o)
 {
     short vx;

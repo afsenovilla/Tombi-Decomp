@@ -20,6 +20,7 @@ extern short MEMCARD_DRAW_TPAGE[];
 extern unsigned short GetClut(int x, int y);
 extern void AddDrawMode(int a, int b);
 
+/* Draws the SAVE or LOAD title. */
 void memCardDrawModeTitle(int no, int pri, short x, short y)
 {
     SPRT *p;

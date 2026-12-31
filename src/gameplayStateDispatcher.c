@@ -8,6 +8,9 @@ extern short PENDING_STATE;
 extern short PENDING_STEP;
 extern unsigned char D_1F8001CE;
 extern void FUN_8001a43c(void), FUN_8001a64c(void), areaMode2Handler(void), inventoryScreenHandler(void), areaMode4Handler(void), areaMode5Handler(void), areaMode6Handler(void), FUN_8001c364(void), transitionToGameOver(void);
+
+/* Runs the current step of play: debug menu, one of the area modes, inventory, change of area or game
+ * over. */
 void gameplayStateDispatcher(void)
 {
     short *p;
@@ -34,6 +37,9 @@ extern short PENDING_STATE;
 extern short PENDING_STEP;
 extern unsigned char LOAD_COMPLETE_SYM;
 extern void FUN_8001a43c(void), FUN_8001a64c(void), areaMode2Handler(void), inventoryScreenHandler(void), areaMode4Handler(void), areaMode5Handler(void), areaMode6Handler(void), FUN_8001c364(void), transitionToGameOver(void);
+
+/* Runs the current step of play: debug menu, one of the area modes, inventory, change of area or game
+ * over. */
 void gameplayStateDispatcher(void)
 {
     short *p;

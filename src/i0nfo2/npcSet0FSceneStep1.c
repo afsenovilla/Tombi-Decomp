@@ -14,6 +14,7 @@ extern void topdownA17ActorSetDirAnim(TObj *o, int a, int b);
 extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void setEventStarted(int, int, int);
 
+/* Iron Town scene: conversation of two characters that starts an event. */
 void npcSet0FSceneStep1(TObj *o)
 {
     B12 v;

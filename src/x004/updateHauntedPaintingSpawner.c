@@ -9,6 +9,7 @@ extern T D_8013144C;
 extern TObj *allocObjectLayer2(void);
 extern void PoolFree_1F800210(TObj *);
 
+/* Creates the object of the haunted painting, if its event is still open. */
 void updateHauntedPaintingSpawner(TObj *o)
 {
     TObj *n;

@@ -14,6 +14,8 @@ void gameInitState(void);
 void gameStateDispatcher(void);
 void gameLoadSaveState(void);
 void ThreadWaitFrames(int n);
+
+/* Main task of a game: starts it, loads a save or plays, one step per frame. */
 void func_80019608(void)
 {
     unsigned char *p = *(unsigned char **)0x1F8001D4;
@@ -58,6 +60,8 @@ void gameInitState(void);
 void gameStateDispatcher(void);
 void gameLoadSaveState(void);
 void ThreadWaitFrames(int n);
+
+/* Main task of a game: starts it, loads a save or plays, one step per frame. */
 void gameMainTask(void)
 {
     unsigned char *p = *(unsigned char **)0x1F8001D4;
@@ -103,6 +107,8 @@ void gameInitState(void);
 void gameStateDispatcher(void);
 void gameLoadSaveState(void);
 void ThreadWaitFrames(int n);
+
+/* Main task of a game: starts it, loads a save or plays, one step per frame. */
 void gameMainTask(void)
 {
     unsigned char *p = *(unsigned char **)0x1F8001D4;

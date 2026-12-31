@@ -3,10 +3,10 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern void topdownA17ActorSetDirAnim(TObj *o, int i, short n);
-extern void func_80026C50(int item, int a, int b);
-extern void func_8005A9A4(int e, int a);
+extern void func_80026C50(int item, int a, int b); /* addItemToInventory */
+extern void func_8005A9A4(int e, int a); /* setEventComplete */
 extern unsigned char D_8009C93E;
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
@@ -15,6 +15,7 @@ extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_STEP;
 extern unsigned char D_800A60E4;
 
+/* Iron Town scene: message that gives an item and completes an event. */
 void npcSet0FSceneStep4(TObj *o)
 {
     TObj *n; /* never set (original bug, needed to match) */

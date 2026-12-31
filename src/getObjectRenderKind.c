@@ -1,7 +1,7 @@
 // FUNC 8004fed4 496 MAIN0
 // MATCHING 8004fed4 496
 // VERSION SLPS_01144 slps01144 8004355C 460
-// Portado de psx_tomba (actorrender1.c, getObjectRenderKind); licencia MIT del proyecto original.
+// Ported from psx_tomba (actorrender1.c, getObjectRenderKind); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
 #if defined(VERSION_SLPS_01144)
 #define SKIP_ASM
@@ -12,6 +12,7 @@ extern long D_1F80008C;
 
 #define gte_rtps_real() __asm__ volatile("nop;" "nop;" ".word 0x4A180001")
 
+/* Returns how the object is drawn, with changes for some areas and sections. */
 int func_8004355C_slps01144(u8* self)
 {
     s16 d;
@@ -96,6 +97,7 @@ extern long D_1F80008C;
 
 #define gte_rtps_real() __asm__ volatile("nop;" "nop;" ".word 0x4A180001")
 
+/* Returns how the object is drawn, with changes for some areas and sections. */
 int getObjectRenderKind(u8* self)
 {
     s16 d;

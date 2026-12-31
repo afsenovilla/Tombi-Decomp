@@ -5,6 +5,8 @@
 // Demo version of PAL main0 80020C04 (setSectionFlagBit.c): section sizes count double (PAL single).
 extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern unsigned short AREA_SECTION_COUNTS[];
+
+/* Marks something of the current section as done in the save data. */
 void setSectionFlagBit(int p)
 {
     char pad;
@@ -23,6 +25,8 @@ void setSectionFlagBit(int p)
 #else
 extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern unsigned short AREA_SECTION_COUNTS[];
+
+/* Marks something of the current section as done in the save data. */
 void setSectionFlagBit(int p)
 {
     char pad;

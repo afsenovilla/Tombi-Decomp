@@ -23,6 +23,8 @@ int spawnForestDwarfAt(short, short, short, short, short, short);
         o->y.p.whole = BITTEN_OBJECT->y.p.whole - (BITTEN_OBJECT->box3 - BITTEN_OBJECT->box2); \
         o->state = 2;                                                               \
     }
+
+/* The player holds a bitten object of kinds 0xB or 0x1C, and may make a dwarf appear. */
 void playerBiteHoldType0B(TObj *o)
 {
     short f;

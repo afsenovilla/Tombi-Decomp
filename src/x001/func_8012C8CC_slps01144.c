@@ -29,6 +29,7 @@ extern int AnimAdvanceWithBox(TObj *);
     o->box3 = *pv; \
     o->animTimer = ((AH *)o->anim)->w6 & 0x3fff; }
 
+/* Checks if the object that falls has reached the ground. */
 static __inline__ int land2(TObj *o)
 {
     short t;
@@ -58,6 +59,7 @@ static __inline__ int land2(TObj *o)
     return 0;
 }
 
+/* Handles the walls in front of the object that moves. */
 static __inline__ void blk(TObj *o)
 {
     Sub *s = (Sub *)&o->wb4;
@@ -68,6 +70,7 @@ static __inline__ void blk(TObj *o)
     if (func_80041224(o, o->h->p.whole + s->wb8, o->y.p.whole, 1 - o->animFrame)) o->movetab = 0;
 }
 
+/* Koma pig hit by a weapon: jumps, falls and gets up again. */
 void komaPigHit(TObj *o)
 {
     Sub *t = (Sub *)&o->wb4;

@@ -9,6 +9,7 @@ extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a pillar of the Evil Pigs' rooms. */
 void updateBossRoomPillar(TObj *o)
 {
     switch (o->b04) {

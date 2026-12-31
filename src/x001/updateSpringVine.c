@@ -15,6 +15,7 @@ extern void FUN_80018838(TObj *);
 
 #define E(i) (((E8 *)&o->wb4)[i])
 
+/* Handler of a spring vine: its handle and its rope. */
 void func_80119198(TObj *o)
 {
     TObj *p;
@@ -143,6 +144,7 @@ extern void FUN_80018838(TObj *);
 
 #define E(i) (((E8 *)&o->wb4)[i])
 
+/* Handler of a spring vine: its handle and its rope. */
 void updateSpringVine(TObj *o)
 {
     TObj *p;

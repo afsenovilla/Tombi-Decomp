@@ -8,6 +8,7 @@ extern void weaponSetPlayerAnimB(void);
 extern void AnimJump(char *, int);
 extern short weaponFindNearestTarget(O *);
 
+/* Starts the spin of weapons 5 to 7: player animation, throw angle and nearest target. */
 void weapon5to7StartSpin(O *o)
 {
     int f;

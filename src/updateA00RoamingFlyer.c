@@ -2,11 +2,12 @@
 // MATCHING 80136090 340
 extern void FUN_800202b4(unsigned char *), FUN_8001fe6c(unsigned char *), freeObjectLayer2(unsigned char *), a00RoamingFlyerBob(unsigned char *);
 extern void a00RoamingFlyerSteer(unsigned char *);
-extern int FUN_8001fec0(unsigned char *);
+extern int FUN_8001fec0(unsigned char *); /* AnimAdvance */
 extern unsigned char DAT_8009cdac;
 extern int DAT_1f8002d4;
 extern unsigned char *PTR_8013b15c, *A00_ROAMING_FLYER_BOB_ANIMS;
 
+/* Handler of an animal of area 0 that flies around. */
 void updateA00RoamingFlyer(unsigned char *o)
 {
     unsigned char s;

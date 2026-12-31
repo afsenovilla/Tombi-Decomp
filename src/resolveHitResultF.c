@@ -1,6 +1,6 @@
 // FUNC 80042d5c 288 MAIN0
 // MATCHING 80042d5c 288
-// Portado de psx_tomba (main/game/actor1.c, resolveHitResultF); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/actor1.c, resolveHitResultF); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -23,6 +23,7 @@ s32 resolveHitResultD(u8* arg0, u8* arg1);
 
 s32 resolveHitResultE(u8* arg0, u8* arg1);
 
+/* Weapon hit that takes one point from the target's health (+0x98), with its impact and sound. */
 s32 resolveHitResultF(u8* arg0, u8* arg1) {
     s32 ret;
 
@@ -97,6 +98,7 @@ INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/actor1", func_80051DA4);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/actor1", func_80051EE0);
 
+/* Checks if the two collision boxes overlap. */
 static inline u8 boxesOverlapInline(u8* p0, u8* p1) {
     u8* a = p0;
     u8* b = p1;

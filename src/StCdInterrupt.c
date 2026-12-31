@@ -1,6 +1,6 @@
 // FUNC 80067678 2416 MAIN0
 // MATCHING 80067678 2416
-// Portado de psx_tomba (psyq/libcd/c_011.c, StCdInterrupt); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/c_011.c, StCdInterrupt); MIT licence of the original project.
 #include "gv6.h"
 #define SKIP_ASM
 #include "common.h"
@@ -34,6 +34,7 @@ extern volatile u8* c011_cd_reg3;
 extern bool StCdIntrFlag;
 extern s32 ST_RING_SIZE;
 
+/* Psy-Q libcd streaming: takes each movie sector from the CD and stores it in the ring buffer. */
 void StCdInterrupt(void) {
     volatile s16 subroutine_arg8[4];
     CdlLOC loc;

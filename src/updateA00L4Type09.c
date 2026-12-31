@@ -38,6 +38,7 @@ extern VECTOR *ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
 extern int ObjCullRegister(E *);
 extern void ObjFreeDup(E *);
 
+/* Handler of a chain of linked parts of area 0 that follow the first one. */
 void updateA00L4Type09(E *o)
 {
     E *s;

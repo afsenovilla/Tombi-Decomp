@@ -3,6 +3,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 
+/* Collision of a jellyfish that was thrown away with the other enemies. */
 void jellyfishCollideObjects(TObj *a, TObj *b)
 {
     short w, h;

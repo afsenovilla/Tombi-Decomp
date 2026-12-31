@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/RotMatrix_slps01144.c (RotMatrix) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: builds a rotation matrix from three angles. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl RotMatrix\n.type RotMatrix,@function\nRotMatrix:\n"
 "	lh	$15,0($4)\n"

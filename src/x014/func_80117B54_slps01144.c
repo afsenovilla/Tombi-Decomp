@@ -17,6 +17,7 @@ extern void ObjFreeDup(TObj *);
 extern void func_801179F0_slps01144(TObj *);
 extern void func_801170C4(TObj *);
 
+/* Handler of the object of each Evil Pig's room that turns or moves and captures the defeated Evil Pig. */
 void func_80117B54_slps01144(TObj *o)
 {
     TObj *p;

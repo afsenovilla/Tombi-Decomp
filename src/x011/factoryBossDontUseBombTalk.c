@@ -12,6 +12,7 @@ extern short DRAW_FROZEN;
 extern TObj *showMessageBoxDirect(int, int, V *);
 extern void AnimLoadDuration(TObj *);
 
+/* The boss of the factory shouts not to use the bomb there. */
 void factoryBossDontUseBombTalk(TObj *o)
 {
     TObj *p;

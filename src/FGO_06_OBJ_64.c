@@ -2,6 +2,7 @@
 // MATCHING 80064880 308
 // FLAGS -O2 -G0
 // AS gnu
+/* GTE library fragment: tail of a RotMatrix function, like FGO_04_OBJ_64 for another axis. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl FGO_06_OBJ_64\n.type FGO_06_OBJ_64,@function\nFGO_06_OBJ_64:\n"
 "	lh	$10,0($5)\n"

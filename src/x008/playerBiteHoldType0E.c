@@ -13,11 +13,12 @@ extern O *PLAYER_EXT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
 extern void playerAirAccelerateX(O *);
-extern void FUN_8001fd94(O *);
-extern void FUN_800eeb5c(O *, int);
+extern void FUN_8001fd94(O *); /* ObjAddVelY7E */
+extern void FUN_800eeb5c(O *, int); /* PlayerSetAnimIfChanged */
 extern void playerSetAnim(O *, int, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short FUN_8003fd78(O *, int, int); /* probeSidesAndApplyTileResponse */
 
+/* The player holds a bitten object of kind 0xE. */
 void playerBiteHoldType0E(O *o)
 {
     short flag;

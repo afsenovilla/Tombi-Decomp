@@ -4,6 +4,7 @@
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerReleaseBittenAirborne(TObj *);
 
+/* Player step: the player tumbles through the air. */
 void playerStepTumble(TObj *o)
 {
     int t, u;

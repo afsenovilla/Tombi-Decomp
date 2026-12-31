@@ -16,6 +16,7 @@ extern int angleFromDelta(short, short);
 extern int AnimAdvance(TObj *);
 
 #define WC6(o) (*(unsigned short *)((char *)(o) + 0xc6))
+/* Checks if the player is in the boss's room and near enough. */
 static __inline__ int chk(TObj *o)
 {
     if (D_8009E50A != 7) return 0;
@@ -26,6 +27,7 @@ static __inline__ int chk(TObj *o)
     return 1;
 }
 
+/* The Real Evil Pig chooses its next attack, which can be that of any other Evil Pig. */
 void func_8011B5A8_slps01144(TObj *o)
 {
     W *w = (W *)&o->wb4;

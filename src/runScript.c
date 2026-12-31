@@ -9,6 +9,7 @@ extern u8 D_8009C120;
 extern u8 D_8009C121;
 extern u8 D_8009C245;
 
+/* Runs the current scene script until an opcode has to wait. Returns the script's state. */
 u_char runScript(void)
 {
     ScriptContext* p;

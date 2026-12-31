@@ -2,6 +2,8 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libpad: takes from the BIOS tables the addresses of two controller functions and changes the BIOS
+ * code. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_80064F4C\n.type func_80064F4C,@function\nfunc_80064F4C:\n"
 "	lui	$1,%hi(D_8009DAF8)\n"

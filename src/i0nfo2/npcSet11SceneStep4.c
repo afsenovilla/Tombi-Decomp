@@ -2,10 +2,10 @@
 // MATCHING 800fe410 1080
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern void func_80026C50(int a, int b, int c);
-extern TObj *func_8002DCC8(int a, int b, Pos6 *p);
-extern void func_80059D44(int a);
-extern void func_8005A9A4(int a, int b);
+extern void func_80026C50(int a, int b, int c); /* addItemToInventory */
+extern TObj *func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern void func_80059D44(int a); /* drawScreenFade */
+extern void func_8005A9A4(int a, int b); /* setEventComplete */
 extern void topdownA19ActorSetDirAnim();
 extern unsigned char GVARS_PLAYER_LANDED;
 extern unsigned char GVARS_FADE_EFFECT;
@@ -20,6 +20,8 @@ extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_STEP;
 extern unsigned short PLAYER_ANIM_FRAME;
 
+/* Hidden Village scene: conversation of three characters with a fade, which gives an item and completes an
+ * event. */
 void npcSet11SceneStep4(TObj *o)
 {
     Pos6 p;

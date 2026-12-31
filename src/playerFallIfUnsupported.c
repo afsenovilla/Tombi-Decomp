@@ -7,6 +7,7 @@
 extern void FUN_8003fd78(TObj *, int, int);
 extern TObj *PLAYER_EXT;
 
+/* Makes the player fall when nothing supports them. Returns 1 once they fall fast. */
 int func_800F04AC(TObj *o)
 {
     B(o, 0xad) = 0;
@@ -36,6 +37,7 @@ int func_800F04AC(TObj *o)
 extern void FUN_8003fd78(TObj *, int, int);
 extern TObj *PLAYER_EXT;
 
+/* Makes the player fall when nothing supports them. Returns 1 once they fall fast. */
 int playerFallIfUnsupported(TObj *o)
 {
     B(o, 0xad) = 0;

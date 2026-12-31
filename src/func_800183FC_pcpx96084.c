@@ -19,6 +19,8 @@ void ObjListPush_1F800228(TObj *o);
 void ObjListPush_1F80022C(TObj *o);
 void ObjListPush_1F800230(TObj *o);
 
+/* Marks the object as visible and adds it to its category's draw list when it is on screen, with a margin
+ * of x pixels. */
 int func_800183FC(TObj *o, int x)
 {
     if (o->active == 0) return 0;

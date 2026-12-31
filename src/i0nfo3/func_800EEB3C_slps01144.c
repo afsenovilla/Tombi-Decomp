@@ -15,6 +15,8 @@ extern unsigned char D_8009EB94;
 #define CALL(x, y) { a = x; b = y; goto call; }
 #define CALLS(x, y, s, w) { o->d90 = func_8002E42C(x, y, &p); o->state = s; o->wac = w; goto inc; }
 
+/* Opens the conversation of a character by who it is and the state of its events. Returns 1 if there was
+ * one. */
 short func_800EEB3C(TObj *arg)
 {
     register TObj *o asm("$16") = arg;

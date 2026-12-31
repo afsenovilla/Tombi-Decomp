@@ -25,6 +25,7 @@ extern short D_800F3084;          /* draw tpage */
 extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
 extern void func_8004C7BC(int a, int b); /* AddDrawMode */
 
+/* Draws the highlight around the selected save. */
 void func_800ECCE8(int pri, short x, short y)
 {
     SPRT *S = (SPRT *)0x1F800000;

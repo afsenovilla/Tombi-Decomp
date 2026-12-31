@@ -25,6 +25,7 @@ extern char *NEXT_PRIM;
 extern OTB *CURRENT_OT;
 extern void SetDrawMode(DR_MODE *, int, int, int, void *);
 
+/* Draws the translucent sprites of area 4. */
 void func_8011E778(TObj *o)
 {
     int i;
@@ -92,6 +93,7 @@ extern char *NEXT_PRIM;
 extern OTB *CURRENT_OT;
 extern void SetDrawMode(DR_MODE *, int, int, int, void *);
 
+/* Draws the translucent sprites of area 4. */
 void func_8011E778(TObj *o)
 {
     int i;
@@ -157,6 +159,7 @@ extern char *NEXT_PRIM;
 extern OTB *CURRENT_OT;
 extern void SetDrawMode(DR_MODE *, int, int, int, void *);
 
+/* Draws the translucent sprites of area 4. */
 void drawArea4Kind4Sprites(TObj *o)
 {
     int i;

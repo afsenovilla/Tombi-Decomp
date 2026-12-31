@@ -85,6 +85,7 @@ extern void playerTryAttack(TObj *, int);
     o->d8c = 0; \
     o->state = 3;
 
+/* Jump of the player with a bitten object of types 3, 0x12, 0x1C, 0x1F or 0x2B. */
 void func_801058A8(TObj *o)
 {
     int v;
@@ -338,6 +339,7 @@ extern void playerTryAttack(TObj *, int);
     o->step = 2; \
     o->state = 3;
 
+/* Jump of the player with a bitten object of types 3, 0x12, 0x1C, 0x1F or 0x2B. */
 void playerBittenJumpType03(TObj *o)
 {
     TObj *p;
@@ -588,6 +590,7 @@ extern void playerTryAttack(TObj *, int);
     o->step = 2; \
     o->state = 3;
 
+/* Jump of the player with a bitten object of types 3, 0x12, 0x1C, 0x1F or 0x2B. */
 void playerBittenJumpType03(TObj *o)
 {
     TObj *p;

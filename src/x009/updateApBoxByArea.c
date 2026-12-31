@@ -4,6 +4,7 @@
 extern void updateA00ApBox100k(void);
 extern void updateApBox(void);
 
+/* Runs the handler of the points box of the current area. */
 void updateApBoxByArea(void)
 {
     if (GAME.selectedArea == 0) {

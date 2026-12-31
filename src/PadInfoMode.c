@@ -3,6 +3,8 @@
 // CC gcc-2.8.1
 typedef struct C { int *tab; char p[0xe3-4]; unsigned char n; char p1; unsigned short s; } C;
 extern C *(*_padFuncPort2Info)(void);
+
+/* Psy-Q libpad: returns the controller's current mode, its mode table or the mode's id. */
 unsigned PadInfoMode(int unused, int k, int idx)
 {
     C *c = _padFuncPort2Info();

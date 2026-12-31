@@ -3,6 +3,7 @@
 // probably: step stub: b04 = 3 (free)
 #include "TOBJ.H"
 
+/* Marks the object for removal. */
 void stubFreeObj80137F48(TObj *o)
 {
     o->b04 = 3;

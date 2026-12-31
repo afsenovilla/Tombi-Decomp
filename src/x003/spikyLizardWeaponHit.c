@@ -5,9 +5,10 @@
 
 extern short boxesOverlapSigned(TObj *a, TObj *b);
 extern int resolveHitResultD(TObj *, TObj *);
-extern int FUN_80042d5c(TObj *, TObj *);
+extern int FUN_80042d5c(TObj *, TObj *); /* resolveHitResultF */
 extern void awardAPByArea(int, int, int, int);
 
+/* Handles a weapon hitting the spiky lizard, by its state. */
 void spikyLizardWeaponHit(TObj *o, TObj *p)
 {
     int r;

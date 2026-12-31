@@ -19,6 +19,7 @@ extern void AnimAdvance(TObj *);
 extern void setSectionFlagBit(int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of layer 5 type 9: an item that falls to the ground and marks its section flag when taken. */
 void func_8003BD68(TObj *o)
 {
     switch (o->b04) {

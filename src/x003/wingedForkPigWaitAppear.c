@@ -4,16 +4,18 @@
 #include "TOBJ.H"
 
 extern unsigned short D_80135E20[];
-extern int FUN_8001f9e0(void);
-extern int FUN_80020448(short, short);
-extern TObj *FUN_80018448(void);
+extern int FUN_8001f9e0(void); /* Rand */
+extern int FUN_80020448(short, short); /* isOnScreen */
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 
+/* Checks if the object is on the screen. */
 static __inline__ int inview(TObj *o)
 {
     if ((unsigned short)(o->a.p.whole - (*(unsigned short*)((char*)&SPAD.i174 + 2)) + 0x64) >= 0x209) return 0;
     return (unsigned short)(SPAD.s186 - o->y.p.whole + 0x80) < 0x1e1;
 }
 
+/* The winged pig waits a random time out of sight and chooses its kind. */
 void wingedForkPigWaitAppear(TObj *o)
 {
     TObj *e;

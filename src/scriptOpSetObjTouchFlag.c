@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: sets the touch flag of an object. */
 void scriptOpSetObjTouchFlag(void)
 {
     ScriptContext* p = SCRIPT_CTX;

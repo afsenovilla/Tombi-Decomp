@@ -18,6 +18,7 @@ extern void setEventStarted(int, int, int);
 extern void func_8001C988(int, int);
 extern void playerSetAnim(void *, int, int);
 
+/* Runs the scene of the guard who wants to be an actor. */
 void func_8012908C_slps01144(TObj *o)
 {
     TObj *p = D_800A0E68;

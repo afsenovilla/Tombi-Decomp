@@ -19,6 +19,9 @@ extern int CURRENT_OT;
 extern char *D_1F800164;
 int projectActorPosition(TObj *o, void *a, void *b);
 void insertPrimWithBias(PFT4 *p, int a, int b, int c, int d);
+
+/* Draws an object as a sprite projected from its 3D position, with an offset, size and brightness of its
+ * own. */
 void func_80122B8C(TObj *o)
 {
     Spr *s;
@@ -73,6 +76,9 @@ extern int D_1F800074_v;
 extern int CURRENT_OT;
 int projectActorPosition(TObj *o, void *a, void *b);
 void insertPrimWithBias(PFT4 *p, int a, int b, int c, int d);
+
+/* Draws an object as a sprite projected from its 3D position, with an offset, size and brightness of its
+ * own. */
 void drawObjectProjectedSpriteB(TObj *o)
 {
     Spr *s;

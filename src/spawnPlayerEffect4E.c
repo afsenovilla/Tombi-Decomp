@@ -1,8 +1,9 @@
 // FUNC 8002ff20 144 MAIN0
 // MATCHING 8002ff20 144
-extern char *FUN_80018448();
+extern char *FUN_80018448(); /* ObjAlloc */
 extern int PLAYER_POS, PLAYER_Y_FIX, DAT_800a6050;
 
+/* Spawns one piece of the type 0x4E magic effect at the player. */
 void spawnPlayerEffect4E(char a, char b, char c)
 {
     int t;

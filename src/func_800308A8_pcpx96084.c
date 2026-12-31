@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
+/* Sets the start values of an object that draws a menu. Its exact kind is not certain. */
 void func_800308A8_pcpx96084(char *o)
 {
     *(short *)(o + 198) = 0x80;

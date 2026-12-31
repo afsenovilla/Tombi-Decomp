@@ -7,6 +7,8 @@
 extern struct { unsigned short pt; } D_8009E52A; /* selected spawn point, kept in a struct so the load is not hoisted */
 extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
+
+/* Handler of the raft on which the player arrives from the river. */
 void func_8011BF1C_slps01144(TObj *o)
 {
     unsigned char t = o->b04;

@@ -6,6 +6,7 @@
 extern TObj *BITTEN_OBJECT;
 extern void playerSetAngleFromSlope(TObj *);
 
+/* Puts the player on top of the bitten object on the ground, turned to the slope. */
 void playerBiteAttachSlope(TObj *o)
 {
     o->b69 = 0;

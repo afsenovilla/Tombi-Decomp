@@ -64,6 +64,7 @@ extern void sevenFriendsSetAnim(TObj *, int, int);
     Spawn(MulCos(o->ang, 0x20) + 0xa0, MulNegSinScaled(o->ang, 0x40) + 0x90, 0x12c); \
     Spawn(MulCos(o->ang, 0x40) + 0xa0, MulNegSinScaled(o->ang, 0x20) + 0x90, 0x12c);
 
+/* Scene where the seven friends stand on the seven pedestals and the gate to the Evil Pig is found. */
 void func_80119388(Ctl *o)
 {
     TObj *a = SCRIPT_OBJECTS;
@@ -382,6 +383,7 @@ extern void sevenFriendsSetAnim(TObj *, int, int);
     Spawn(MulCos(o->ang, 0x20) + 0xa0, -(MulNegSinScaled(o->ang, 0x40) + 0x60), 0x12c); \
     Spawn(MulCos(o->ang, 0x40) + 0xa0, -(MulNegSinScaled(o->ang, 0x20) + 0x60), 0x12c);
 
+/* Scene where the seven friends stand on the seven pedestals and the gate to the Evil Pig is found. */
 void pigGateDiscoveryScene(Ctl *o)
 {
     TObj *a = SCRIPT_OBJECTS;

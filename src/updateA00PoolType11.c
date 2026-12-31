@@ -1,11 +1,12 @@
 // FUNC 8011ab10 328 X000
 // MATCHING 8011ab10 328
 extern void FUN_800202b4(unsigned char *), FUN_8001fe6c(unsigned char *), FUN_800187e4(unsigned char *);
-extern int FUN_8001fec0(unsigned char *);
+extern int FUN_8001fec0(unsigned char *); /* AnimAdvance */
 extern unsigned char *A00_POOL_TYPE11_ANIM;
 extern int DAT_1f8002d4;
 extern unsigned char *PLAYER_EXT;
 
+/* Handler of a short animated effect of area 0. */
 void updateA00PoolType11(unsigned char *o)
 {
     unsigned char s;

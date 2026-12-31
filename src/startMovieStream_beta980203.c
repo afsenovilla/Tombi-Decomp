@@ -10,6 +10,7 @@ extern int g6(int a, int b, int c);
 extern int g7(int a);
 extern char mdecSliceCallback[], F3[], SPRITE_UNPACK_BUFFER[];
 
+/* Prepares the streaming of a movie and starts reading it from the disc. */
 void startMovieStream(int a)
 {
     int n = 0x1c0;

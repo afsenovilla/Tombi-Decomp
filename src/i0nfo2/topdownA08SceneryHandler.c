@@ -5,10 +5,11 @@ extern struct { unsigned short v; } D_800FEE70;
 extern struct { short v; } D_800FEE74;
 extern struct { void **v; } D_800FEE78;
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o);
-extern void func_80018CA4(TObj *o);
-extern void func_800187E4(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_80018CA4(TObj *o); /* ObjListPush_1F800220 */
+extern void func_800187E4(TObj *o); /* ObjFree */
 
+/* Handler of a scenery sprite of Baccus Lake. */
 void topdownA08SceneryHandler(TObj *o)
 {
     switch (o->b04) {

@@ -1,6 +1,6 @@
 // FUNC 80061a28 52 MAIN0
 // MATCHING 80061a28 52
-// Portado de psx_tomba (psyq/libgpu/sys.c, set_alarm); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, set_alarm); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -472,6 +472,7 @@ s32 _reset(s32 mode);
 
 s32 _sync(s32 arg0);
 
+/* Psy-Q libgpu: starts the time limit that detects a hung GPU. */
 void set_alarm(void)
 {
     D_80091A50 = VSync(-1) + 0xF0;

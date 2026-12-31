@@ -18,6 +18,7 @@ extern void spawnItemFromEntry(unsigned char *, V3 *, int, int, TObj *);
 extern void ObjFreeDup(TObj *);
 #define PTR(o, off) ((TObj *)*(int *)((char *)(o) + (off)))
 
+/* Handler of the box of area 9 that opens with enough adventure points. */
 void func_8011B69C_slps01144(TObj *o)
 {
     unsigned char s = o->b04;

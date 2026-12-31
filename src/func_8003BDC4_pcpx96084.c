@@ -6,6 +6,7 @@
 #include "TOBJ.H"
 extern short D_800A12A4[];
 
+/* Handler of an object made of three linked parts that bends under the player. */
 void func_8003BDC4_pcpx96084(TObj *o)
 {
     int dy, dx;

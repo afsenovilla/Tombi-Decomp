@@ -3,8 +3,8 @@
 #include "TOBJ.H"
 #include "gametask.h"
 extern void playerReleaseBittenAndClearFlags(TObj *);
-extern void FUN_8001e4f0(int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001e4f0(int); /* playSFX */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void playerAirSpinToFall(TObj *);
 extern void FUN_800eeb5c(TObj *, int);
 extern TObj *PLAYER_EXT;
@@ -15,6 +15,7 @@ extern unsigned char GAME_FADE_SCREEN_CONTROL[];
 extern unsigned char GVARS_FADE_EFFECT[];
 extern unsigned short TICK_COUNT;
 
+/* Event step of the player: lets go of everything, flies up and the screen fades out. */
 void playerEventStepRiseFadeOut(TObj *o)
 {
     char pad;

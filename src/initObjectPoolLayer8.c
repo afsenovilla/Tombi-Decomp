@@ -13,6 +13,7 @@ extern short CAT8_OBJECT_COUNT;
 extern void memset(char *, int, int);
 extern void initSpriteSlots8(void);
 
+/* Clears the 45 layer 8 objects, puts them on their free list and empties their sprite cache. */
 void initObjectPoolLayer8(void)
 {
     char *p;

@@ -2,6 +2,7 @@
 // AS.SCUS_94236 gnu
 #if defined(VERSION_SCUS_94236)
 // USA version: JP C of src/AverageZ4_slps01144.c (AverageZ4) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: average depth of 4 projected points, as an ordering table index. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl AverageZ4\n.type AverageZ4,@function\nAverageZ4:\n"
 "	mtc2	$4,$16\n"

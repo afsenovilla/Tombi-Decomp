@@ -16,6 +16,7 @@ extern void SfxStopAll(int);
 extern void playSFX(int);
 extern void playSFXWithNote(int, int);
 
+/* Opens the pause and the menus when their buttons are pressed and the game allows it. */
 void func_8001C2D8_slps01144(void)
 {
     switch (DRAW_FROZEN) {

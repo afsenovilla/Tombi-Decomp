@@ -20,6 +20,8 @@ void playerSetFallLean(TObj *o);
 int playerProbeGrab(TObj *o, int);
 void playerEnterGrabStep(TObj *o, int);
 void playerTryAttack(TObj *o, int);
+
+/* Moves the player in the air with a bitten object: turn, bite again, grab or attack. */
 void playerBittenJumpAirMove(TObj *o)
 {
     o->h->raw += GVARS.driftH << 8;

@@ -1,6 +1,6 @@
 // FUNC 8005f004 92 MAIN0
 // MATCHING 8005f004 92
-// Portado de psx_tomba (psyq/libgpu/sys.c, DrawSyncCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, DrawSyncCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

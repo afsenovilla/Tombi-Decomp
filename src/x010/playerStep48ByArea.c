@@ -10,12 +10,13 @@ typedef struct { unsigned char z; char p[0x1f]; short s20; } P;
 typedef struct { char p[2]; unsigned char k; } K;
 extern P *PLAYER_EXT;
 extern K *BITTEN_OBJECT;
-extern void FUN_800eeb5c(O *, int);
+extern void FUN_800eeb5c(O *, int); /* PlayerSetAnimIfChanged */
 extern void playerReleaseBittenAndClearFlags(O *);
 extern void playerStep48Area10(O *);
 extern void playerStep48Area10B(O *);
 extern void FUN_8011b47c(O *);
 
+/* Step 0x48 of the player: prepares them and runs the function of the current area. */
 void playerStep48ByArea(O *o)
 {
     if (o->a6 == 0) {

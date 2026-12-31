@@ -4,8 +4,9 @@
 #include "TOBJ.H"
 extern void spawnWaterfallElderHintSceneNpcs(TObj *);
 extern void waterfallElderHintScene(TObj *);
-extern void FUN_80018980(TObj *);
+extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
 
+/* Controller of the scene about the elder above the waterfall. */
 void updateWaterfallElderHintSceneObj(TObj *o)
 {
     switch (o->b04) {

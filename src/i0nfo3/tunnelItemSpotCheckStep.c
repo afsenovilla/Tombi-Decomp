@@ -1,12 +1,12 @@
 // FUNC 800ec820 436 I0NFO3
 // MATCHING 800ec820 436
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o);
-extern void func_80026C50(int item, int a, int b);
-extern void func_8004D620(int a, int b);
-extern void func_80020AEC(int bit);
-extern void func_80026A10(int ap);
-extern void func_8005A9A4(int e, int a);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_80026C50(int item, int a, int b); /* addItemToInventory */
+extern void func_8004D620(int a, int b); /* printInfoMessage */
+extern void func_80020AEC(int bit); /* setAreaFlagBit */
+extern void func_80026A10(int ap); /* addPlayerAP */
+extern void func_8005A9A4(int e, int a); /* setEventComplete */
 extern unsigned char D_8009D0AA;
 extern unsigned char D_8009D0C8;
 extern unsigned char D_8009D0D0;
@@ -17,6 +17,7 @@ extern unsigned char D_800A60E4;
 extern unsigned char TUNNEL_ITEM_SPOT_ITEMS[][2];
 extern void *TUNNEL_ITEM_SPOT_ANIMS[][8];
 
+/* When the player touches the spot, checks if they have the item it needs and gives the prize. */
 void tunnelItemSpotCheckStep(TObj *o)
 {
     unsigned char s = o->state;

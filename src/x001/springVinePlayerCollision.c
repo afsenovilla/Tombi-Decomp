@@ -4,6 +4,7 @@
 
 extern int pushObjectOutOfObjectBoxC(TObj *a, TObj *b);
 
+/* Collision of the player with a spring vine. */
 void springVinePlayerCollision(TObj *a, TObj *b)
 {
     if (b->subtype == 0)

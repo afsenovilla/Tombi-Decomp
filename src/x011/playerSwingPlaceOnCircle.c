@@ -2,9 +2,10 @@
 // MATCHING 800f6f38 292
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
+extern int FUN_8001fe3c(int, int); /* MulCosDup */
+extern int FUN_8001fe0c(int, int); /* MulNegSin */
 
+/* Places the player on the circle of the swing. */
 void playerSwingPlaceOnCircle(TObj *o, int p)
 {
     int s;

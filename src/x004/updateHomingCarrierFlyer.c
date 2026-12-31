@@ -5,13 +5,14 @@
 
 extern void *D_80134D84;
 extern int DAT_1f8002d4[];
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
 extern void homingCarrierFlyerChase(TObj *);
 extern void homingCarrierFlyerReturn(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a flying animal that waits, follows the player and goes away. Its exact role is not certain. */
 void updateHomingCarrierFlyer(TObj *o)
 {
     switch (o->b04) {

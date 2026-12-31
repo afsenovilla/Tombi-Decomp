@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 #define PAD (*(volatile unsigned short *)&GV6.s70)
 
+/* Sets the speed of a leap, longer or shorter by the direction held. */
 void setLeapVelocityFromPad(TObj *o)
 {
     if (o->animFrame & 1) {

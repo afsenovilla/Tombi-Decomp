@@ -26,13 +26,14 @@ extern unsigned char GAME_PLAYER_MODE;
 extern unsigned short JOYPAD_STATE;
 extern unsigned short BUTTON_MASK_B;
 extern char PLAYER_CLIMB_OBJECT_ANIM[];
-extern void FUN_8001fe94(TObj *, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
 extern void playerClimbFollowObject(TObj *);
-extern void FUN_800eeb5c(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e560(int, int);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
 extern void playerClimbJumpOff(TObj *);
 
+/* Player step: climbs an object up and down, changes side or jumps off. */
 void playerStepClimbObject(TObj *o)
 {
     volatile unsigned short *pad;

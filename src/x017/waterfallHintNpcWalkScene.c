@@ -7,10 +7,11 @@
 typedef struct { void **p; int x, y; } AT;
 extern signed char GAME_PLAYER_MODE;
 extern AT WATERFALL_HINT_NPC_DEFS_ANIMS[];
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_80026e0c(int, int);
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 
+/* Scene in which the character walks away to the left, while the player waits. */
 void waterfallHintNpcWalkScene(TObj *o)
 {
     switch (o->state) {

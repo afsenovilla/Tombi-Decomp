@@ -5,6 +5,7 @@
 // modulo 8 (PAL: & 7).
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Tests a rising slope segment. Returns how far the point is inside it. */
 unsigned testCollisionSegmentSlopeA(short u, int a)
 {
     unsigned short x;

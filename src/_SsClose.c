@@ -1,10 +1,11 @@
 // FUNC 8006c1d4 380 MAIN0
 // MATCHING 8006c1d4 380
-// Portado de psx_tomba (psyq/libsnd/ssclose.c, _SsClose); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ssclose.c, _SsClose); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: closes sequence data and frees its slot. */
 void _SsClose(s16 seq_sep_num) {
     s32 seq_num;
     _SsVmSetSeqVol(seq_sep_num, 0, 0, 1);

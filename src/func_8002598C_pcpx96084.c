@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern int D_800DE0E0[];
 
+/* Adds to a counter of the game state, probably the adventure points. */
 void func_8002598C_pcpx96084(int a)
 {
     D_800DE0E0[0] += a;

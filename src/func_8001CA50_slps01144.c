@@ -20,6 +20,7 @@ extern short PLAYER_Z[];
 extern unsigned char *allocObjectLayer8(void);
 #define PL(o) (((unsigned char *)PLAYER_Z)[(o) - 0x1A])
 
+/* Creates the letters of an event's title above the player. */
 void func_8001CA50(int event_id, int completed, int duration, int state)
 {
     short x;

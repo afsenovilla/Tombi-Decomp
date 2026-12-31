@@ -10,7 +10,7 @@ extern volatile unsigned short VIEW_CAMERA_Y;
 extern int Rand(void);
 extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
-extern void FUN_8001f8e4(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
 extern void spawnEvilPigEffectRing(short, short, short, short);
 
 #define DA8(o) (*(void ***)((char *)(o) + 0xa8))
@@ -21,12 +21,14 @@ extern void spawnEvilPigEffectRing(short, short, short, short);
     o->box2 = *p; \
     o->box3 = p[1]; }
 
+/* Checks if the player is near enough. */
 static __inline__ int inrange(TObj *o)
 {
     if ((unsigned short)(o->h->p.whole - (*(unsigned short*)((char*)&SPAD.i174 + 2)) + 0x10) >= 0x161) return 0;
     return (unsigned short)(SPAD.s186 - o->y.p.whole + 0x10) < 0x101;
 }
 
+/* The Evil Pig disappears and appears again at another point of the screen. */
 void evilPigBossTeleport(TObj *o)
 {
     X *x = (X *)((char *)o + 0xb4);

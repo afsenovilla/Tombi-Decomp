@@ -11,6 +11,8 @@ extern B D_80126728[];
 extern void playSFX(int);
 extern int AnimAdvance(TObj *o);
 
+/* Another kind of shot of the Evil Pig of the jungle, which stays in its place and grows. Its exact look
+ * is not certain. */
 void deepJunglePigShotSubtype2Step(TObj *o)
 {
     unsigned int v;

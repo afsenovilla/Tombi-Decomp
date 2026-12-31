@@ -19,11 +19,12 @@ static void *D_8013A6D4[11] = {
     D_8013A95C, D_8013A964, D_8013A96C,
 };
 extern void *WINGED_FORK_PIG_ANIMS[];
-extern int FUN_8001f9e0(void);
+extern int FUN_8001f9e0(void); /* Rand */
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates an object of the kind that this function handles. */
 static __inline__ void spawn(TObj *o, int sub)
 {
     TObj *n = allocObjectLayer2();
@@ -40,6 +41,7 @@ static __inline__ void spawn(TObj *o, int sub)
     }
 }
 
+/* The winged pig throws shots at the player. */
 void wingedForkPigThrow(TObj *o)
 {
     TObj *n;

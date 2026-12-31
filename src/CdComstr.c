@@ -1,6 +1,6 @@
 // FUNC 80064e08 52 MAIN0
 // MATCHING 80064e08 52
-// Portado de psx_tomba (psyq/libcd/sys.c, CdComstr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdComstr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -30,6 +30,7 @@ void CdFlush(void);
 
 s32 CdSetDebug(s32 level);
 
+/* Psy-Q libcd: returns the name of a CD-ROM command, for debug messages. */
 char* CdComstr(u_char com)
 {
     if (com >= 0x1c) {
@@ -48,6 +49,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;

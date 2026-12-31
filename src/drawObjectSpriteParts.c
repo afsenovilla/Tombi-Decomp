@@ -52,6 +52,7 @@ extern PolyFT4 *NEXT_PRIM;
 extern char *CURRENT_OT;
 extern void SetSemiTrans(PolyFT4 *, int);
 
+/* Checks if any part of it is on the screen. */
 static __inline__ int onscreen(PolyFT4 *p)
 {
     if ((*(volatile unsigned short *)&p->y0 < 0xe0 || p->y1 < 0xe0 || p->y2 < 0xe0 || p->y3 < 0xe0) &&
@@ -60,6 +61,7 @@ static __inline__ int onscreen(PolyFT4 *p)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int addprim(unsigned e, unsigned *a, char *b, int c, int d)
 {
     d = ((signed char)d + c) << 2;
@@ -79,6 +81,7 @@ static __inline__ int addprim(unsigned e, unsigned *a, char *b, int c, int d)
    there because a trapping load cannot be stolen). The loop note chains the first insn after it to the lh, so the
    inline's tag constant is its first parameter to make that pinned insn the `li` (game: lh, lui a1, lb, lw).
    volatile x3/y3 stores + volatile y0 read fix the onscreen block; addprim as in drawObjectSpriteScaled. */
+/* Draws the parts of the object's frame at screen coordinates, mirrored by its facing. */
 void drawObjectSpriteParts(O *o)
 {
     PolyFT4 *p;
@@ -178,6 +181,7 @@ extern PolyFT4 *NEXT_PRIM;
 extern char *CURRENT_OT;
 extern void SetSemiTrans(PolyFT4 *, int);
 
+/* Checks if any part of it is on the screen. */
 static __inline__ int onscreen(PolyFT4 *p)
 {
     if ((*(volatile unsigned short *)&p->y0 < 0x100 || p->y1 < 0x100 || p->y2 < 0x100 || p->y3 < 0x100) &&
@@ -186,6 +190,7 @@ static __inline__ int onscreen(PolyFT4 *p)
     return 0;
 }
 
+/* Links a primitive into the drawing list at a given depth. Returns 1 when it is outside the list. */
 static __inline__ int addprim(unsigned e, unsigned *a, char *b, int c, int d)
 {
     d = ((signed char)d + c) << 2;
@@ -205,6 +210,7 @@ static __inline__ int addprim(unsigned e, unsigned *a, char *b, int c, int d)
    there because a trapping load cannot be stolen). The loop note chains the first insn after it to the lh, so the
    inline's tag constant is its first parameter to make that pinned insn the `li` (game: lh, lui a1, lb, lw).
    volatile x3/y3 stores + volatile y0 read fix the onscreen block; addprim as in drawObjectSpriteScaled. */
+/* Draws the parts of the object's frame at screen coordinates, mirrored by its facing. */
 void drawObjectSpriteParts(O *o)
 {
     PolyFT4 *p;

@@ -5,6 +5,8 @@ typedef struct { unsigned int mode; RECT *crect; unsigned int *caddr; RECT *prec
 extern int OpenTIM(void *);
 extern TIM_IMAGE *ReadTIM(TIM_IMAGE *);
 extern int LoadImage(RECT *, void *);
+
+/* Sends a TIM picture and its palette to the given places in video memory. */
 void loadTIM(void *p, unsigned short a, short b, unsigned short c, short d)
 {
     TIM_IMAGE im;

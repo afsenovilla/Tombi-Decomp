@@ -19,6 +19,7 @@ extern void func_80020554(void *);
 }
 extern void FUN_8001f96c(int a, int b, int c, int d);
 
+/* Plays the player's bite animation with an impact effect. */
 void playerHitAnimWithImpact(char *o)
 {
     PlayerSetAnimIfChanged(o, 0xd);
@@ -28,6 +29,7 @@ void playerHitAnimWithImpact(char *o)
 extern void PlayerSetAnimIfChanged(void *o, int a);
 extern void spawnImpactEffect(int a, int b, int c, int d);
 
+/* Plays the player's bite animation with an impact effect. */
 void playerHitAnimWithImpact(char *o)
 {
     PlayerSetAnimIfChanged(o, 0xd);

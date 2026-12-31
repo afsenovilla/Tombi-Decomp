@@ -10,6 +10,7 @@ extern TObj PLAYER;
 extern void windDiesEventScene(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of event 0xAA, about the wind. */
 void updateWindDiesEvent(TObj *o)
 {
     switch (o->b04) {

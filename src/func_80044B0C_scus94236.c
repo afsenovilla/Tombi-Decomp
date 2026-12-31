@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/game/collision.c, func_80044B0C); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/collision.c, func_80044B0C); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -28,6 +28,8 @@ extern s32 func_80043740(GameObject *, s32, s32, s32);
 typedef struct O_44694 { char pad[0x44]; s16 *h; } O_44694;
 // INCLUDE_ASM("nonmatchings/main/game/collision", func_80044B0C);
 s32 angleFromDelta(s32, s32);
+
+/* Finds the ground of a slope under the object and notes its angle. */
 s32 func_80044B0C_scus94236(obj, x, y, plane)
     GameObject *obj;
     s16 x;

@@ -8,6 +8,8 @@ extern short AREA_SECTION_COUNTS[];
 extern int testAreaFlagBit(int);
 extern void spawnObjectFromRecord(R *, int);
 
+/* Spawns the objects shared with the previous section, when the player goes back through the areas that
+ * scroll between sections. */
 void spawnScrollBackObjects(signed char *o)
 {
     R ***tbl;

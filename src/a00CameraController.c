@@ -9,6 +9,7 @@ extern void tryStartItemInteraction(TObj *, int, int);
 extern void cameraModeHandler6(TObj *);
 extern void cameraEventScrollHandler(TObj *);
 
+/* Camera of area 0: chooses the camera mode by section, and changes section at the edges of section 3. */
 void a00CameraController(TObj *o)
 {
     if (GAME_SELECTED_SECTION == 3) {

@@ -12,12 +12,15 @@ extern int showMessageBoxDirect(int, int, void *);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* Conversation with a character who fell from the Phoenix and says that a hook is needed in the lava
+ * caves. */
 void phoenixGossipLavaHint(TObj *o)
 {
     TObj *p;
@@ -67,12 +70,15 @@ extern int showMessageBoxDirect(int, int, void *);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* Conversation with a character who fell from the Phoenix and says that a hook is needed in the lava
+ * caves. */
 void phoenixGossipLavaHint(TObj *o)
 {
     TObj *p;

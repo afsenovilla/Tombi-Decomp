@@ -8,6 +8,7 @@ extern unsigned char **PTR_8007bee4[];
 extern void (*PTR_8007bf34[])(unsigned char *);
 extern unsigned char *allocObjectUnlayered(void);
 
+/* Creates the unlayered objects (section controllers) of the current section. */
 void spawnSectionUnlayeredObjects(void)
 {
     unsigned char *e;

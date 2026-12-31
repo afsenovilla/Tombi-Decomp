@@ -11,6 +11,7 @@ extern void *TITLE_ARROW_LEFT_STRING, *TITLE_ARROW_RIGHT_STRING, *TITLE_ARROW_LE
 extern void titleDrawString(MenuItem *m, int pri, int wrap, int pal);
 extern void titleDrawCarouselGlyph(int c, int ang, int off, unsigned char pal);
 
+/* Draws the title menu, whose choices turn like a wheel, and its arrows. */
 void titleDrawMenuCarousel(int angle, int sel)
 {
     MenuItem m;

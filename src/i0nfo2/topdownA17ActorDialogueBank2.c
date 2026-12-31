@@ -3,9 +3,10 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p);
+extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
 extern unsigned char D_8009CE05[], D_8009CE06, D_8009CE07;
 
+/* Opens a message of a character of Iron Town by the state of its events. No caller found. */
 int topdownA17ActorDialogueBank2(TObj *o)
 {
     Pos6 p;

@@ -5,6 +5,7 @@
 extern short LIST_COUNTER;
 extern short testCollisionSegmentsAtX(TObj *, short, short, unsigned char);
 
+/* Checks if the death fruit has fallen on a flower platform. */
 int deathFruitFindFlowerPlatform(TObj *o)
 {
     TObj **list = (*(TObj ***)&SPAD.p268);

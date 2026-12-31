@@ -8,11 +8,12 @@
 extern void *RACE_RIVAL_ANIMS[];
 extern void *D_8013E74C[];
 extern void *D_8013E750[];
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void applyFrameVelocityXY(TObj *);
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
@@ -22,12 +23,14 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* The race rival reaches the goal and celebrates. */
 void raceRivalFinish(TObj *o)
 {
     switch (o->state) {

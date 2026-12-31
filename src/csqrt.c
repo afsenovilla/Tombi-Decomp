@@ -14,6 +14,7 @@ int rcos(int a);
 long csqrt_1(long a);
 long func_8005FC54(long a);
 
+/* Psy-Q libgte: square root of a fixed-point number. */
 int csqrt(int a) {
     long n;
     long s;

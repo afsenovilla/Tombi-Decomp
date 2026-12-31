@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern void weapon0Swing(TObj *);
 
+/* Runs weapon0Swing for any of its three steps. No caller found. */
 void weapon0SwingByStep(TObj *o)
 {
     switch (o->step) {

@@ -13,6 +13,7 @@ extern TexInfo D_800A4668;
 extern unsigned short GAME[];
 extern unsigned char *TOPDOWN_MAP_TILES;
 
+/* Loads the tile map and the palettes of the room. */
 void topdownLoadMapTiles(void)
 {
     unsigned short *src = *(unsigned short **)0x1F800390;

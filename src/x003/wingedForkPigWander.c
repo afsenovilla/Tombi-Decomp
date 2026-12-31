@@ -12,6 +12,8 @@ extern int func_80020958(void);
 extern void func_80020DE4(TObj *);
 extern int func_80020E38(TObj *);
 extern short func_80041224(TObj *, short, short, short);
+
+/* Checks if the flying pig has a wall in front. */
 static __inline__ int wingedForkPigCheckWall(TObj *o)
 {
     short d;
@@ -29,6 +31,7 @@ static __inline__ int wingedForkPigCheckWall(TObj *o)
     o->ba7 += 2; \
     o->y.raw += (short)(D_80076F50[o->ba7] << 2);
 
+/* Checks if the pig has reached the end of its walk. */
 static __inline__ short chk2(TObj *o)
 {
     short r;
@@ -40,6 +43,7 @@ static __inline__ short chk2(TObj *o)
 
 #define chk(o) (wingedForkPigCheckWall(o) || chk2(o))
 
+/* The winged pig flies to and fro. */
 void func_8012CEF4(TObj *o)
 {
     switch (o->state) {
@@ -158,6 +162,7 @@ extern int wingedForkPigCheckWall(TObj *);
     o->ba7 += 2; \
     o->y.raw += (short)(((unsigned short *)NEG_SIN_TABLE)[o->ba7] << 2);
 
+/* Checks if the pig has reached the end of its walk. */
 static __inline__ short chk2(TObj *o)
 {
     short r;
@@ -170,6 +175,7 @@ static __inline__ short chk2(TObj *o)
 
 #define chk(o) (wingedForkPigCheckWall(o) || chk2(o))
 
+/* The winged pig flies to and fro. */
 void wingedForkPigWander(TObj *o)
 {
     switch (o->state) {

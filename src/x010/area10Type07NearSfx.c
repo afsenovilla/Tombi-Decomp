@@ -6,8 +6,9 @@ typedef struct { short x, y, z, pad; } V801220F8;
 
 extern void *D_80131CD4[];
 extern void *BITING_PLANT_ANIMS[];
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* Checks if the object is near the player or the camera. */
 static __inline__ int nearCam(TObj *o)
 {
     short dv;
@@ -17,6 +18,7 @@ static __inline__ int nearCam(TObj *o)
     return (unsigned short)(o->h->p.whole - *(unsigned short *)0x1F80016A + 16) < 33;
 }
 
+/* A hanging vine of the jungle swings by itself, with sound when it is near. */
 void area10Type07NearSfx(TObj *o)
 {
     V801220F8 *a = (V801220F8 *)&o->wb4;

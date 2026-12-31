@@ -6,6 +6,7 @@
 #include "gamestate.h"
 
 
+/* Returns the damage of the harmful floor that the player touches, by area and section. */
 short func_800FEB14(TObj *o, short r)
 {
     switch (GAME.displayExpBar & 3) {
@@ -44,6 +45,7 @@ short func_800FEB14(TObj *o, short r)
 #include "gamestate.h"
 
 
+/* Returns the damage of the harmful floor that the player touches, by area and section. */
 short getHazardDamage(TObj *o, short r)
 {
     switch (GAME.displayExpBar & 3) {

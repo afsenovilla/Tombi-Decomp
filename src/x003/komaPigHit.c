@@ -8,7 +8,7 @@ typedef struct { unsigned char b4, b5; unsigned short b6; short b8; } Q;
 extern char MOVE_TABLE_2[], MOVE_TABLE_1[], MOVE_TABLE_0[];
 extern unsigned short *D_8013877C[], *D_80138764[], *D_80138760[], *D_80138780[], *D_80138784[], *D_80138788[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern int komaPigCheckLanded(TObj *);
@@ -46,6 +46,7 @@ extern void cloneItemPickupObject(TObj *);
         o->y.raw += o->velV << 8;                                                \
     }
 
+/* Koma pig hit by a weapon: jumps, falls and gets up again. */
 void komaPigHit(TObj *o)
 {
     Q *q = (Q *)&o->wb4;

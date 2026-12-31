@@ -12,6 +12,7 @@ extern short D_1F80017A[];
 extern unsigned char D_800A5403;
 extern void *OVERHEAD_MAP_STRIP_BUFFER;
 
+/* Unpacks a strip of the map and uploads it to VRAM. */
 static __inline__ void ld(int n, int x, int y, int w, int h)
 {
     void *p = OVERHEAD_MAP_STRIP_BUFFER;
@@ -19,6 +20,7 @@ static __inline__ void ld(int n, int x, int y, int w, int h)
     func_8001745C(p, x, y, w, h);
 }
 
+/* Scrolls the map and uploads its visible part to video memory. */
 void overheadRefreshMap(TObj *o)
 {
     void *p;

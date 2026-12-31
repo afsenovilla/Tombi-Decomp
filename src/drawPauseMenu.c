@@ -38,6 +38,7 @@ extern void SetDrawMode(void *, int, int, int, void *);
 extern unsigned short GetClut(int, int);
 extern int GetGraphType(void);
 
+/* Draws the pause menu: darkens the picture and shows the texts of the menu in use. */
 void drawPauseMenu(void)
 {
     ENT *e;
@@ -231,6 +232,7 @@ extern void SetDrawMode(void *, int, int, int, void *);
 extern unsigned short GetClut(int, int);
 extern int GetGraphType(void);
 
+/* Draws the pause menu: darkens the picture and shows the texts of the menu in use. */
 void drawPauseMenu(void)
 {
     ENT *e;

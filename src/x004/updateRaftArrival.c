@@ -4,9 +4,10 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 extern TObj PLAYER;
-extern void FUN_800202b4(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of the raft on which the player arrives from the river. */
 void updateRaftArrival(TObj *o)
 {
     TObj *pl = &PLAYER;

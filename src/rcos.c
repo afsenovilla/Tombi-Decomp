@@ -7,6 +7,7 @@
 
 extern s16 RSIN_TABLE[];
 
+/* Psy-Q libgte: cosine of an angle (4096 = full turn). */
 int rcos(int a) {
     if (a < 0) {
         a = -a;

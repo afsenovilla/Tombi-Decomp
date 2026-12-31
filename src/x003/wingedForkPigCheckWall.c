@@ -4,6 +4,7 @@
 
 extern short probeWallAt(TObj *, short, short, short);
 
+/* Checks if the winged pig has a wall in front. */
 int wingedForkPigCheckWall(TObj *o)
 {
     short d;

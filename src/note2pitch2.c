@@ -1,6 +1,6 @@
 // FUNC 80072914 252 MAIN0
 // MATCHING 80072914 252
-// Portado de psx_tomba (psyq/libsnd/vm_aloc1.c, note2pitch2); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_aloc1.c, note2pitch2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -98,6 +98,7 @@ char _SsVmAlloc(short voice);
 
 unsigned short note2pitch(void);
 
+/* Psy-Q libsnd: converts a note and a fine tuning to the pitch of the sound chip. */
 unsigned short note2pitch2(unsigned short note, unsigned short fine) {
     VagAtr* tn;
     int octaveBase;

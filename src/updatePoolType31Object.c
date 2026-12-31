@@ -13,6 +13,7 @@ extern int AnimAdvance(TObj *);
 extern void ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 
+/* Sets the start values of the object. */
 static __inline__ void setup(TObj *p)
 {
     p->b04 = 1;
@@ -30,6 +31,7 @@ static __inline__ void setup(TObj *p)
     AnimLoadDuration(p);
 }
 
+/* Handler of type 0x31: scatters small particles in a circle around a point for a while. */
 void updatePoolType31Object(TObj *o)
 {
     TObj *p;

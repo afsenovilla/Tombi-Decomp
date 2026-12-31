@@ -11,6 +11,7 @@ typedef struct { unsigned short w1e; short p2; short k; short p6; void **anims; 
 extern WTD D_800768DC[];
 extern void FUN_8001fe6c(TObj *);
 
+/* Sets the sprite of a weapon's trail. No caller found. */
 void func_8003024C(TObj *o)
 {
     o->w1e = D_800768DC[o->subtype].w1e;
@@ -43,6 +44,7 @@ static char DAT_80114c24[52] = {
 #endif
 extern void FUN_8001fe6c(TObj *);
 
+/* Sets the sprite of a weapon's trail. No caller found. */
 void initWeaponTrailSprite(TObj *o)
 {
     unsigned short u;

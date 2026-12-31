@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned short TALL_PILLAR_HEIGHT_PROFILE[];
 
+/* Collision of the player with a tall pillar. */
 void tallPillarPlayerCollision(TObj *a, TObj *b)
 {
     short dz, k, n, dx, off;

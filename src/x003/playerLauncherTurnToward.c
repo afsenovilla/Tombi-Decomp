@@ -7,6 +7,7 @@ extern TObj PLAYER;
 extern unsigned char D_80135A78[];
 extern int angleFromDelta(int, int);
 
+/* Turns the head of the launcher towards the player, a side or an angle. */
 int playerLauncherTurnToward(TObj *o, int mode, int target)
 {
     int t;

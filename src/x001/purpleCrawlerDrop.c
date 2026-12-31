@@ -9,6 +9,7 @@ extern void AnimLoadDuration(TObj *o);
 extern int AnimAdvance(TObj *o);
 extern short TileCollideAt(TObj *o, short x, short y);
 
+/* The purple crawler falls straight down. */
 void purpleCrawlerDrop(TObj *o)
 {
     int r;

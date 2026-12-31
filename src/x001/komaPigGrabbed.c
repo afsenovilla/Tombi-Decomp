@@ -13,10 +13,11 @@ extern short COLLISION_HIT_SURFACE;
 extern void spawnItemNotification(int, int);
 extern void applyFrameVelocityY(TObj *);
 extern void applyFrameVelocityX(TObj *);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     short t;
@@ -61,6 +62,7 @@ static __inline__ int land(TObj *o)
     probeWallAt(o, o->h->p.whole - 0x10, o->y.p.whole + 8, 1); \
     land(o);
 
+/* The Koma pig is thrown: flies, bounces off walls and gives its prize. */
 void komaPigGrabbed(TObj *o)
 {
     short *e = &o->wb4;

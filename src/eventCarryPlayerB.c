@@ -14,6 +14,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Event object that picks the player up and carries them along when they are in a given fall state. */
 void eventCarryPlayerB(TObj *o)
 {
     TObj *s = &PLAYER;
@@ -119,6 +120,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Event object that picks the player up and carries them along when they are in a given fall state. */
 void eventCarryPlayerB(TObj *o)
 {
     TObj *s = &PLAYER;
@@ -223,6 +225,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Event object that picks the player up and carries them along when they are in a given fall state. */
 void eventCarryPlayerB(TObj *o)
 {
     TObj *s = &PLAYER;

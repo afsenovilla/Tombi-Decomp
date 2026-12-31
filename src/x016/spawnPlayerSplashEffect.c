@@ -2,13 +2,15 @@
 // MATCHING 800ef05c 244
 #include "TOBJ.H"
 extern short spawnPlayerFootstepEffect(void);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern short FREE_OBJECT_COUNT;
 extern unsigned short TICK_COUNT;
 static short DAT_801151e0[32] = {
     0, -6, -6, 0, 0, 6, 6, 0, -4, -4, -4, 4, 4, 4, 4, -4,
     0, -3, -3, 0, 0, 3, 3, 0, 0, -3, -3, 0, 0, 3, 3,
 };
+
+/* Creates a splash at a position, unless a footstep effect was created instead. */
 void spawnPlayerSplashEffect(unsigned int a, short x, short y, short z)
 {
     TObj *p;

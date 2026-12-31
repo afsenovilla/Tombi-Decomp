@@ -4,6 +4,7 @@
 #if defined(VERSION_SLPM_80165)
 // Demo-only Psy-Q card patch (B0 57h table, like PAL _patch_card2): stores two entry addresses of the BIOS table in
 // jtbl_80088F48/jtbl_80088F4C (read by func_8005DB30/func_8005DB44) and clears 11 words at +0x594.
+/* Psy-Q libpad: jumps to an address of the BIOS taken by func_80064F4C. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_8005DB58\n.type func_8005DB58,@function\nfunc_8005DB58:\n"
 "	lui	$1,%hi(D_80088F40)\n"

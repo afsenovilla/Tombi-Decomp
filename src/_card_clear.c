@@ -8,6 +8,7 @@
 long _card_write(long chan, long block, unsigned char *buf);
 void _new_card(void);
 
+/* Psy-Q libcard: clears the "new card" flag of a memory card. */
 long _card_clear(long chan) {
     _new_card();
     return _card_write(chan, 0x3F, 0);

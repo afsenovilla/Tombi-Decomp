@@ -12,6 +12,8 @@ extern unsigned char *D_80071644[];
 extern int resolveAreaVariant(void);
 extern void func_8001FFFC(int a, int b, int c);
 extern void loadAreaSoundBank(void);
+
+/* Loads everything the current area and section need and decides the next play mode. */
 void func_8001BC7C(unsigned short p)
 {
     int u;
@@ -44,6 +46,7 @@ extern void queueAreaSectionLists(int a, int b, int c);
 extern void loadAreaSoundBank(void);
 extern void startSoundTask(void);
 
+/* Loads everything the current area and section need and decides the next play mode. */
 void loadCurrentArea(unsigned short p)
 {
     int u;

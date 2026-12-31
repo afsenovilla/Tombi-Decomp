@@ -1,6 +1,6 @@
 // FUNC 800665dc 80 MAIN0
 // MATCHING 800665dc 80
-// Portado de psx_tomba (psyq/libcd/bios.c, CD_initintr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/bios.c, CD_initintr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -59,6 +59,7 @@ extern char* D_8009B2C8[];
 void CD_flush(void);
 void callback(void);
 
+/* Copies the eight result bytes of a CD command, if there is a buffer for them. */
 static inline void rescpy(void* _dst, void* _src) {
     char *pDst = (char*)_dst;
     char *pSrc = (char*)_src;
@@ -71,6 +72,7 @@ static inline void rescpy(void* _dst, void* _src) {
     }
 }
 
+/* Checks if the CD has not answered in time, and prints its state in that case. */
 static inline int get_alarm(void) {
     if ((D_8009B2C0 < VSync(-1)) || D_8009B2C4++ > 0x3C0000) {
         puts("CD timeout: ");
@@ -100,6 +102,7 @@ void CD_flush(void);
 
 int CD_initvol(void);
 
+/* Psy-Q libcd: installs the CD-ROM interrupt handler. */
 void CD_initintr(void) {
     CD_CBREADY = 0;
     CD_CBSYNC = 0;

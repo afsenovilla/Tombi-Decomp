@@ -9,6 +9,8 @@ extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
 extern void func_80020760(TObj *, int);
+
+/* Handler of a solid object that does not move. */
 void func_80119610(TObj *o)
 {
     unsigned char s = o->b04;
@@ -37,6 +39,7 @@ void func_80119610(TObj *o)
 extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of a solid object that does not move. */
 void updateStaticSolid(TObj *o)
 {
     switch (o->b04) {

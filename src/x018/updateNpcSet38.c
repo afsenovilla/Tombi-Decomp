@@ -6,6 +6,7 @@
 extern void spawnNpcSet38(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller that creates the characters of the Witch Mizuno's room and notes the state of her events. */
 void updateNpcSet38(TObj *o)
 {
     switch (o->b04) {

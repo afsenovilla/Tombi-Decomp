@@ -72,6 +72,7 @@ typedef struct { unsigned short id; short pad; short x, y; } GE;
 extern GE D_800A6920[][128];
 extern unsigned char D_800A7926[];
 
+/* Works out the place of the text from its size, to keep it centred. */
 static __inline__ void setpos(O *o, short x, short y)
 {
     FBC = 0;
@@ -81,6 +82,8 @@ static __inline__ void setpos(O *o, short x, short y)
 }
 
 
+/* Shows an information message ("you got ...", event started, place name) in a free message slot, with its
+ * sound. Returns the object. */
 O *printInfoMessage(int a, int b)
 {
     int i, off;

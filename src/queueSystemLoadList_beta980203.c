@@ -10,6 +10,7 @@ extern void func_800200C4(int);
 extern void func_8001F574(void);
 extern void ThreadCreate(int, void (*)(void));
 
+/* Queues one of the system file lists (menus, title, screens) and starts the loading task if asked to. */
 void func_8001FF98(int a)
 {
     func_800200C4(D_800855EC[a]);

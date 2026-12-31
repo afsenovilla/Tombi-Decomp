@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Tells whether a point of the room is inside the screen plus 64 pixels on each side. */
 s32 isOnScreen(s16 x, s16 y)
 {
     if ((u16)(x - SCREEN_ORIGIN_X + 0x40) < 0x1C1) {

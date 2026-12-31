@@ -13,6 +13,8 @@ extern unsigned char *AREA4_SECTION_FADE_TABLE_ALT;
 extern unsigned char WARP_FADE_ACTIVE;
 extern unsigned char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B;
 extern unsigned char DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
+
+/* Section controller that sets the background colour and fade mode of the section from a per-area table. */
 void func_8005804C(TObj *o)
 {
     unsigned char *p;
@@ -80,6 +82,8 @@ extern unsigned char *AREA4_SECTION_FADE_TABLE_ALT;
 extern unsigned char WARP_FADE_ACTIVE;
 extern unsigned char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B;
 extern unsigned char DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
+
+/* Section controller that sets the background colour and fade mode of the section from a per-area table. */
 void updateSectionFadeController(TObj *o)
 {
     unsigned char *p;

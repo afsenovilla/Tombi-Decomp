@@ -5,6 +5,7 @@ extern unsigned short D_800A1380;
 extern short D_801113BC, D_801113C4;
 extern unsigned short JOYPAD_STATE;
 
+/* Reads the pad on the map: scrolls it with L1 or R1 held, or returns the direction pressed. */
 int func_800EF688(void)
 {
     volatile unsigned short *pad = &D_800A1380;

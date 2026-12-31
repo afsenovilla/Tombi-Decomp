@@ -16,6 +16,7 @@ typedef struct S {
     int i34;
 } S;
 
+/* Prepares the movie decoder: its buffers and the two places in video memory it alternates between. */
 void movieInitDecodeEnv(o, a, b, c, d)
     S *o;
     unsigned short a;

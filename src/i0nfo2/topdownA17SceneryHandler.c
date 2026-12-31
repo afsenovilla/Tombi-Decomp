@@ -10,10 +10,11 @@ typedef struct {
 } ObjInit3;
 extern ObjInit3 TOPDOWN_A17_SCENERY_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
 extern void topdownA17SceneryUpdate(TObj *o);
-extern void func_800187E4(TObj *o);
+extern void func_800187E4(TObj *o); /* ObjFree */
 
+/* Handler of a scenery sprite of Iron Town. */
 void topdownA17SceneryHandler(TObj *o)
 {
     switch (o->b04) {

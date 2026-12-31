@@ -20,9 +20,10 @@ extern PTAG *CURRENT_OT;
 extern short FRAME_BUFFER_INDEX;
 extern char DAT_800a2c90[];
 extern char DAT_800a2ca0[];
-extern unsigned short FUN_8005e420(int, int);
-extern void FUN_80060008(DRM *p, int dfe, int dtd, int tpage, void *tw);
+extern unsigned short FUN_8005e420(int, int); /* GetClut */
+extern void FUN_80060008(DRM *p, int dfe, int dtd, int tpage, void *tw); /* SetDrawMode */
 
+/* Draws a text with the 8x8 debug font. */
 void drawDebugText(short x, short y, int c, unsigned char *s)
 {
     SPRT8 sp;

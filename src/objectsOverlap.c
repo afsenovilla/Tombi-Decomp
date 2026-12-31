@@ -14,6 +14,7 @@ typedef struct O {
     short box3;
 } O;
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ int Overlap(O *a, O *b)
 {
     if ((unsigned short)(a->d->w - b->d->w + 0x2d) >= 0x5b) return 0;
@@ -21,6 +22,7 @@ static __inline__ int Overlap(O *a, O *b)
     return (unsigned short)((a->y - b->y) + (a->box2 + b->box2)) <= a->box3 + b->box3;
 }
 
+/* Tells whether two objects' boxes overlap in the three axes. */
 int objectsOverlap(O *a, O *b)
 {
     return Overlap(a, b);

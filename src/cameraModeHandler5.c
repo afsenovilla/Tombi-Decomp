@@ -10,7 +10,7 @@ typedef struct {
     unsigned short w44;
 } S8002A258;
 
-extern short DAT_1f8000e6;
+extern short DAT_1f8000e6; /* VIEW_CAMERA_ROT_Y */
 extern short VIEW_CAMERA_ROT_Y[];
 extern unsigned short VIEW_CAMERA_Y;
 extern int PLAYER_H_COPY;
@@ -23,6 +23,7 @@ extern unsigned char GAME_AREA00_INTRO_PHASE;
 void cameraFollowTargetY(S8002A258 *o);
 void cameraFollowTargetYB(S8002A258 *o);
 
+/* Camera mode 5: straightens the tilt and follows the player's height as its target. */
 void cameraModeHandler5(S8002A258 *o)
 {
     short v;

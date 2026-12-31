@@ -7,6 +7,7 @@
 typedef struct { unsigned short n; unsigned char count[0x80]; unsigned char list[0x80]; } INV;
 extern INV D_800DE31E;
 
+/* Takes an amount of an item away (-1 for all) and drops it from the inventory when none is left. */
 int func_80025B70_pcpx96084(int id, int qty)
 {
     int i;

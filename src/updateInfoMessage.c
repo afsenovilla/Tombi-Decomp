@@ -18,6 +18,8 @@ extern M2 D_800A5DE2[];
 extern M2 D_800A5DE2_st[];
 extern void ObjListPush_1F800220(S *);
 extern void ObjFree(S *);
+
+/* Handler of an information message: keeps it on screen for its time and frees its characters. */
 void updateInfoMessage(S *o)
 {
     int i;

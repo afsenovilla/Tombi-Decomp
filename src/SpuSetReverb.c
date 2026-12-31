@@ -1,10 +1,11 @@
 // FUNC 80076228 208 MAIN0
 // MATCHING 80076228 208
-// Portado de psx_tomba (psyq/libspu/s_sr.c, SpuSetReverb); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/s_sr.c, SpuSetReverb); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libspu_internal.h"
 
+/* Psy-Q libspu: turns the reverb on or off. */
 s32 SpuSetReverb(s32 on_off) {
     u16 cnt;
     switch (on_off) {

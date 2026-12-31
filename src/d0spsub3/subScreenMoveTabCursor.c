@@ -4,6 +4,7 @@ typedef struct { char p[0x16]; short cursor; } Menu;
 extern unsigned short JOYPAD_STATE;
 extern void playSFX(int id);
 
+/* Skips the entry of the menu that does not exist in this row. */
 static inline int skipRow3(Menu *m)
 {
     short n = m->cursor;
@@ -16,6 +17,7 @@ static inline int skipRow3(Menu *m)
     return 0;
 }
 
+/* Moves the cursor over the menu's tabs with the pad. Returns 1 if it handled the button. */
 int subScreenMoveTabCursor(Menu *m)
 {
     short n = m->cursor;

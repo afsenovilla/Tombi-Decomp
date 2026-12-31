@@ -13,13 +13,14 @@ static void *D_80134D24[5] = {
     D_80134F4C, D_80134F80, D_80134FAC, D_80134FEC,
     D_80135008,
 };
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001f9e0(void);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001f9e0(void); /* Rand */
 extern void playSFX(int);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of an animated translucent effect with sound that repeats at random times. */
 void updateL3Type2BObject(TObj *o)
 {
     switch (o->b04) {

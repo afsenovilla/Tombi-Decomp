@@ -21,6 +21,7 @@ extern void playerSelectGroundAnim(PL *);
 extern void playSFX(int);
 extern void spawnGroundDebris(int, int, int, int);
 
+/* When the player has stopped sliding, goes back to standing, or jumps if the button is pressed. */
 void func_8012094C_slps01144(PL *o)
 {
     if (PLAYER_EXT->active == 0 && o->bc6 == 0) {

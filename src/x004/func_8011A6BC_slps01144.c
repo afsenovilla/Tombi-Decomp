@@ -27,6 +27,7 @@ extern unsigned char D_8009EC82[], D_8009EC81[], D_800A7C23[];
     if (cond) func_8001C988(id, 0); \
     else { func_8001C88C(id, 0, 0); o->state = 0; }
 
+/* Handler of the doors and other moving parts of the area. */
 void func_8011A6BC_slps01144(TObj *o)
 {
     int r;

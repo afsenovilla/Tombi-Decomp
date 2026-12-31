@@ -6,6 +6,7 @@ extern char SUBSCREEN_CLUT_IMAGE[], SUBSCREEN_WFM3_2[], SUBSCREEN_TAB_FRAMES[], 
 extern void *D_1F8003A0, *D_1F8003A4;
 extern void LoadImage(RECT *r, void *p);
 
+/* Loads the menu's picture and sets its sprite tables. */
 void subScreenInitMenu(Menu *m)
 {
     RECT r;

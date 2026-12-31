@@ -15,10 +15,11 @@ extern char *D_800A4468;
 extern char *D_800B0BB0;
 extern char D_80012100[];
 extern char D_800122A0[];
-extern void FUN_80026a10(int);
-extern TObj *FUN_80018448(void);
+extern void FUN_80026a10(int); /* addPlayerAP */
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern unsigned short GetClut(int, int);
 
+/* Gives points and creates the digits that show them. */
 void spawnLoadedModelObject(int n, short x, short y, short z, short t)
 {
     int i;

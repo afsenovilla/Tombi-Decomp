@@ -7,6 +7,8 @@ extern int Rand(void);
 extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
+
+/* Handler of a falling leaf in area 0. */
 void updateA00FallingLeaf(TObj *o)
 {
     short f;

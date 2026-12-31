@@ -4,14 +4,15 @@ typedef struct T { int **p; int a, b; } T;
 typedef struct O { unsigned char b0, b1, b2, b3, b4, b5, state, b7; char p0[4]; unsigned char bc, bd, be, bf;
   char p1[0x16-0x10]; short y; char p2[0x20-0x18]; short timer; char p3[2]; int *anim; char p4[0x40-0x28];
   short *h; short *d; char p5[0x6b-0x48]; unsigned char b6b; char p6[0xa5-0x6c]; unsigned char ba5; } O;
-extern void FUN_8001fe6c(O *);
-extern void FUN_8001fec0(O *);
+extern void FUN_8001fe6c(O *); /* AnimLoadDuration */
+extern void FUN_8001fec0(O *); /* AnimAdvance */
 extern T PLAYER_POWER_AURA_DEFS_ANIMS[];
 extern unsigned char PLAYER_VISIBLE, PLAYER_DRAW_DEPTH[];
 extern unsigned short PLAYER_ANIM_FRAME, PLAYER_Y[];
 extern short *PLAYER_H;
 extern unsigned short *PLAYER_D[];
 
+/* Power aura that stays with the player, by the side they face, and fades out. */
 void playerPowerAuraFacingStep(O *o)
 {
     unsigned char b;

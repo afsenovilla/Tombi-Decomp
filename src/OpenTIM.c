@@ -1,6 +1,6 @@
 // FUNC 80061ce0 16 MAIN0
 // MATCHING 80061ce0 16
-// Portado de psx_tomba (psyq/libgpu/tmd.c, OpenTIM); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/tmd.c, OpenTIM); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -35,6 +35,7 @@ extern s32 D_8009B298;
 extern s32 D_8009B29C;
 extern s32 D_8009B2A0;
 
+/* Psy-Q libgpu: opens a TIM picture for ReadTIM. */
 int OpenTIM(u_long* addr)
 {
     D_8009BF28 = addr;

@@ -1,6 +1,6 @@
 // FUNC 80068320 156 MAIN0
 // MATCHING 80068320 156
-// Portado de psx_tomba (psyq/libetc/vsync.c, v_wait); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/vsync.c, v_wait); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libetc.h"
@@ -13,6 +13,7 @@ extern volatile s32 Vcount; // VSync counter
 
 int VSync(int mode);
 
+/* Psy-Q libetc: waits for a number of vertical blanks, with a time limit. */
 void v_wait(int v, int timeout) {
     volatile int t = timeout << 15;
     while (Vcount < v) {

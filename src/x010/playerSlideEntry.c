@@ -3,6 +3,8 @@
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
+
+/* Starts a slide, with a limited speed. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;

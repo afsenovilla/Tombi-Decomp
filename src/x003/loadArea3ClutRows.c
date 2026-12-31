@@ -18,6 +18,7 @@ extern void LoadImage(RECT *, void *);
 
 #define B(o, n) (((unsigned char *)(o))[n])
 
+/* Loads the next colours of the animated palettes of area 3 to video memory. */
 void loadArea3ClutRows(TObj *o)
 {
     RECT r;
@@ -167,6 +168,7 @@ extern void LoadImage(RECT *, void *);
 
 #define B(o, n) (((unsigned char *)(o))[n])
 
+/* Loads the next colours of the animated palettes of area 3 to video memory. */
 void loadArea3ClutRows(TObj *o)
 {
     RECT r;

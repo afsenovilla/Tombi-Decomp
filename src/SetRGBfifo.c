@@ -1,6 +1,6 @@
 // FUNC 80063edc 20 MAIN0
 // MATCHING 80063edc 20
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetRGBfifo); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetRGBfifo); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -49,6 +49,7 @@ void SetVertex2(SVECTOR* r0);
 
 void SetVertexTri(SVECTOR* r0, SVECTOR* r1, SVECTOR* r2);
 
+/* Psy-Q libgte: loads the colour queue. */
 void SetRGBfifo(int r0, int r1, int r2)
 {
     gte_ldrgb1(r0);

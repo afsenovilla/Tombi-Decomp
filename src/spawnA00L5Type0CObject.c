@@ -21,6 +21,7 @@ extern unsigned char DAT_8007b09a;
 extern unsigned char *ITEM_INIT_TABLE[];
 extern unsigned short GAME_SELECTED_SECTION;
 
+/* Creates an item of the kind that the biting plant gives back, at a position. */
 void spawnA00L5Type0CObject(short *o)
 {
     Q *q = allocObjectLayer5();

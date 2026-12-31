@@ -5,6 +5,7 @@
 extern unsigned short D_800A2538[][3];
 extern unsigned char D_800E6144[3];
 
+/* Sets three values of the game state from a table entry. */
 void func_80025A30_pcpx96084(int i)
 {
     D_800E6144[0] = D_800A2538[i][0];

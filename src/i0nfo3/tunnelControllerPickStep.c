@@ -4,6 +4,7 @@
 extern short tunnelCheckSlideZone(TObj *o);
 extern unsigned char D_8009CDF3, D_8009CE21;
 
+/* Chooses the next step of the tunnels' controller. No caller found. */
 void tunnelControllerPickStep(TObj *o)
 {
     if (tunnelCheckSlideZone(o)) {

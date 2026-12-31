@@ -50,6 +50,7 @@ extern void playerHurtLandRecover(TObj *);
     if (PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Hurt step of the player: is held stunned until they are released, and bounces off. */
 void func_800FD41C(TObj *o)
 {
     TObj *q;
@@ -225,6 +226,7 @@ extern void playerHurtLandRecover(TObj *);
     if (PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Hurt step of the player: is held stunned until they are released, and bounces off. */
 void playerStepHurtStun(TObj *o)
 {
     TObj *q;
@@ -399,6 +401,7 @@ extern void playerHurtLandRecover(TObj *);
     if (PLAYER_EXT->b8 == 0) \
         o->visible = (*(unsigned char*)&SPAD.s1f8) & 1;
 
+/* Hurt step of the player: is held stunned until they are released, and bounces off. */
 void playerStepHurtStun(TObj *o)
 {
     TObj *q;

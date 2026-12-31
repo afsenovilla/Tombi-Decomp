@@ -3,7 +3,9 @@
 typedef struct P { char pad[0x2c]; unsigned short w2c; unsigned short w2e; } P;
 extern P *PLAYER_EXT;
 extern void FUN_800efc04();
-extern void FUN_8001fe94();
+extern void FUN_8001fe94(); /* AnimJump */
+
+/* Chooses the animation frame of the player on the rope by the angle of the swing. */
 void playerRopeSetAnim(char *o)
 {
     if (*(short *)(o + 0xb4) > 0x28) {

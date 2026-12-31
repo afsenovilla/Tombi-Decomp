@@ -5,6 +5,7 @@
 extern short D_800DE31C;
 extern unsigned char D_800DE420;
 
+/* Sets the group of the menu by the selected entry. */
 void func_80035130_pcpx96084(void)
 {
     switch (D_800DE31C) {

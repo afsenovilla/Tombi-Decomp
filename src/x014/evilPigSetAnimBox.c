@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern void AnimLoadDuration(TObj *);
 
+/* Sets an animation of the Evil Pig together with its collision box. */
 void evilPigSetAnimBox(TObj *o, short n)
 {
     unsigned char *p = (unsigned char *)o->d90 + n * 4;

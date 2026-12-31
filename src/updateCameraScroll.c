@@ -33,6 +33,7 @@ extern void a00SectionScrollAdjust(S *);
 extern void FUN_801165c0(S *);
 extern void FUN_80116f74(S *);
 
+/* Moves a speed towards its target step by step. */
 static __inline__ short ramp(S *o)
 {
     switch (o->b6d) {
@@ -50,6 +51,7 @@ static __inline__ short ramp(S *o)
     return 0;
 }
 
+/* Brings an angle back to zero step by step. */
 static __inline__ int decay(void)
 {
     short v = VIEW_CAMERA.rot[1].p.hi;
@@ -68,6 +70,7 @@ static __inline__ int decay(void)
     return 0;
 }
 
+/* Keeps the camera inside the limits of the room. */
 static __inline__ void clamp(S *o)
 {
     short f = VIEW_CAMERA.pos[1].p.hi;
@@ -76,6 +79,7 @@ static __inline__ void clamp(S *o)
     else if (o->w32 < s) VIEW_CAMERA.rot[1].p.hi = o->w32 - f;
 }
 
+/* Handles the vertical scroll, including looking up and down with the pad. */
 void func_80029E88(S *o)
 {
     int f;
@@ -362,6 +366,7 @@ extern void a00SectionScrollAdjust(S *);
 extern void FUN_801165c0(S *);
 extern void FUN_80116f74(S *);
 
+/* Moves a speed towards its target step by step. */
 static __inline__ short ramp(S *o)
 {
     switch (o->b6d) {
@@ -379,6 +384,7 @@ static __inline__ short ramp(S *o)
     return 0;
 }
 
+/* Brings an angle back to zero step by step. */
 static __inline__ int decay(void)
 {
     short v = VIEW_CAMERA.rot[1].p.hi;
@@ -397,6 +403,7 @@ static __inline__ int decay(void)
     return 0;
 }
 
+/* Keeps the camera inside the limits of the room. */
 static __inline__ void clamp(S *o)
 {
     short f = VIEW_CAMERA.pos[1].p.hi;
@@ -405,6 +412,7 @@ static __inline__ void clamp(S *o)
     else if (o->w32 < s) VIEW_CAMERA.rot[1].p.hi = o->w32 - f;
 }
 
+/* Handles the vertical scroll, including looking up and down with the pad. */
 void updateCameraScroll(S *o)
 {
     int f;

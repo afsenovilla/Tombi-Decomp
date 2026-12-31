@@ -9,9 +9,10 @@ extern PL *PLAYER_EXT;
 extern unsigned char D_801152E8[];
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 extern void playerSetAnim(TObj *, int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 extern int AnimAdvance(TObj *);
 
+/* Player step of area 4: walks in depth through a door or passage. */
 void playerStep3AArea4(TObj *o)
 {
     switch (o->state) {

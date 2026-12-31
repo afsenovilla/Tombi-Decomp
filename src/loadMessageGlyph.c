@@ -24,6 +24,7 @@ typedef struct {
 extern GlyphSlot GLYPH_CACHE[];
 extern u16 *WFM3_DATA[];
 
+/* Finds a character in the glyph cache, or loads its picture into a free entry. Returns the entry. */
 short loadMessageGlyph(int p, int id, int bank)
 {
     RECT rect;
@@ -122,6 +123,7 @@ typedef struct {
 extern GlyphSlot GLYPH_CACHE[];
 extern u16 *WFM3_DATA[];
 
+/* Finds a character in the glyph cache, or loads its picture into a free entry. Returns the entry. */
 short loadMessageGlyph(int p, int id, int bank)
 {
     RECT rect;

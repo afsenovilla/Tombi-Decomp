@@ -14,6 +14,7 @@ extern short TileCollideAt(TObj *, short, short);
 extern void func_8001C988(int, int);
 extern void spawnItemDropAtPos(int, int, Fix16 *, int, int);
 
+/* Handles the walls in front of the object that moves. */
 static __inline__ int wall(TObj *o, unsigned short d)
 {
     unsigned char b = o->b9d;
@@ -42,6 +43,7 @@ static __inline__ int wall(TObj *o, unsigned short d)
             o->velH = t - o->velX; \
     }
 
+/* The jellyfish is hit: loses strength, bounces, and gives its item when defeated. */
 void func_80126994_slps01144(TObj *o)
 {
     switch (o->state) {

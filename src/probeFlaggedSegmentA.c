@@ -6,6 +6,7 @@
 extern short *getCollisionPlaneAt(int a, int b);
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Looks for the special segments (flags 0x4000 and 0x10) of the collision plane at a point. */
 int probeFlaggedSegmentA(short a, int y, short b)
 {
     short n;
@@ -46,6 +47,7 @@ test:
 extern short *getCollisionPlaneAt(int a, int b);
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Looks for the special segments (flags 0x4000 and 0x10) of the collision plane at a point. */
 int probeFlaggedSegmentA(short a, int y, short b)
 {
     short n;

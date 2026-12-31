@@ -5,6 +5,7 @@
 
 extern TObj *ObjAlloc(void);
 
+/* Creates the effect of the end of the fight above the screen. */
 void spawnSectionClearEffect(void)
 {
     TObj *n = ObjAlloc();

@@ -3,9 +3,10 @@
 #include "TOBJ.H"
 extern TObj *GRABBED_OBJECT;
 extern unsigned char *PLAYER_EXT;
-extern int FUN_8001fe3c(unsigned char a, unsigned char r);
-extern int FUN_8001fe0c(unsigned char a, int r);
+extern int FUN_8001fe3c(unsigned char a, unsigned char r); /* MulCosDup */
+extern int FUN_8001fe0c(unsigned char a, int r); /* MulNegSin */
 
+/* Places the player on the circle of a flip around the object they hold. */
 void playerFlipOntoObjectPlace(TObj *o, int unused, int p3)
 {
     TObj *pl = GRABBED_OBJECT;

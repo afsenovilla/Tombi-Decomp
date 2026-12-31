@@ -13,6 +13,7 @@ static void *D_8013E5BC[4] = {
     D_8013E7D8, D_8013E7E0, D_8013E7F0, D_8013E7E8,
 };
 
+/* Shapes the rope of the spring vine in its step 3 (short bounce). */
 void springVineRopeStep3(TObj *o)
 {
     V8011B74C *a = (V8011B74C *)&o->wb4;

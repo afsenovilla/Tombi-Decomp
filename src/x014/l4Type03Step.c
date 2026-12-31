@@ -1,13 +1,14 @@
 // FUNC 800edc14 488 X014
 // MATCHING 800edc14 488
 #include "TOBJ.H"
-extern short FUN_8001fddc(int, int);
-extern short FUN_8001fdac(int, int);
+extern short FUN_8001fddc(int, int); /* MulCos */
+extern short FUN_8001fdac(int, int); /* MulNegSinScaled */
 extern unsigned short PLAYER_ANIM_FRAME[];
 extern unsigned short DAT_800a60ee;
 extern unsigned char DAT_800a60d6[];
 extern short DAT_800a60ea;
 
+/* Layer 4 type 3 object: moves in the direction in which the player pulls it. */
 void l4Type03Step(TObj *o)
 {
     unsigned int ang;

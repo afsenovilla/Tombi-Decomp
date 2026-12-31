@@ -2,6 +2,7 @@
 #if defined(VERSION_SCES_01331_R0)
 // SCES_01331_R0 version: SCUS_94236 C of src/padSetCmdQueryAct_scus94236.c (padSetCmdQueryAct, twin score 1.000) [-O2 -G0] (tools/demo_sweep.py)
 // USA version of PAL main0 8006ADA8 (padSetCmdConfigMode.c): PAL C of src/padSetCmdConfigMode.c (1.000 masked), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libpad: queues the query about one actuator (0x46). */
 void padSetCmdQueryAct(signed char *o, signed char v)
 {
     o[0x36] = 0x46;

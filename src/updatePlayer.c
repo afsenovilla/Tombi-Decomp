@@ -53,6 +53,7 @@ typedef struct { void *p[74]; } AnimTblJ; /* JP: 74 anim entries (PAL 90) */
         FUN_8001fe94(o, 1); \
     }
 
+/* Handler of the player: reads the pad and runs the current mode (start, normal, hurt, event or forced). */
 void func_80101758(TObj *o)
 {
     unsigned char pad[8];
@@ -282,6 +283,7 @@ extern void FUN_8001fe94(TObj *, int);
         FUN_8001fe94(o, 1); \
     }
 
+/* Handler of the player: reads the pad and runs the current mode (start, normal, hurt, event or forced). */
 void updatePlayer(TObj *o)
 {
     unsigned char pad[8];

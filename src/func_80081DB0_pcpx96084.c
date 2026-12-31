@@ -8,6 +8,7 @@
 #define PTR(o, k) (*(char **)((char *)(o) + (k)))
 extern short D_800DE744;
 
+/* Tells whether the collision boxes of two objects overlap. */
 int func_80081DB0_pcpx96084(char *a, char *b)
 {
     char pad[0];

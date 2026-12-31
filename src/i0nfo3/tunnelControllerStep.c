@@ -4,7 +4,7 @@
 extern short tunnelCheckSlideZone(void);
 extern void tunnelUseItem95Step(TObj *o);
 extern void tunnelSlidePlayerStep(TObj *o);
-extern void func_8005A9A4(int e, int a);
+extern void func_8005A9A4(int e, int a); /* setEventComplete */
 extern unsigned char GVARS_PLAYER_LANDED;
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
@@ -15,6 +15,7 @@ extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_STEP;
 extern unsigned char D_800A60E4;
 
+/* Step of the tunnels' controller: slopes, use of an item and completion of an event. */
 void tunnelControllerStep(TObj *o)
 {
     switch (o->step) {

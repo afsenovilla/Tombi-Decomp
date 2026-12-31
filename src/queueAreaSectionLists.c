@@ -11,6 +11,8 @@ extern void SfxStopAll(int);
 extern void queueLoadList(int);
 extern void ThreadCreate(int, void *);
 extern void func_8001F574(void);
+
+/* Queues the file lists of an area and one of its sections. */
 void func_8001FFFC(int a, int b, int c)
 {
     int *p;
@@ -31,6 +33,8 @@ void func_8001FFFC(int a, int b, int c)
 extern int LOAD_NEXT_ADDR, LOAD_SLOTS, g2b0;
 extern void SfxStopAll(int);
 extern void queueLoadList(int);
+
+/* Queues the file lists of an area and one of its sections. */
 void queueAreaSectionLists(int a, int b, int c)
 {
     int *p;

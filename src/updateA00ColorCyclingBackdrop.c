@@ -11,6 +11,7 @@ short GetClut(int x, int y);
 void ObjListPush_1F80022C(TObj *o);
 void freeObjectLayer7(TObj *o);
 
+/* Shows the object, sets its colours and adds it to the drawing list. */
 static __inline__ void fin(TObj *o, short m)
 {
     o->visible = 1;
@@ -19,6 +20,7 @@ static __inline__ void fin(TObj *o, short m)
     ObjListPush_1F80022C(o);
 }
 
+/* Handler of a backdrop sprite of area 0 whose colours change over time. */
 void func_801214B0(TObj *o)
 {
     unsigned char t;
@@ -102,6 +104,7 @@ short GetClut(int x, int y);
 void ObjListPush_1F80022C(TObj *o);
 void freeObjectLayer7(TObj *o);
 
+/* Shows the object, sets its colours and adds it to the drawing list. */
 static __inline__ void fin(TObj *o, short m)
 {
     o->visible = 1;
@@ -110,6 +113,7 @@ static __inline__ void fin(TObj *o, short m)
     ObjListPush_1F80022C(o);
 }
 
+/* Handler of a backdrop sprite of area 0 whose colours change over time. */
 void updateA00ColorCyclingBackdrop(TObj *o)
 {
     unsigned char t;

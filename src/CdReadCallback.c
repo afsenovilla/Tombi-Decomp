@@ -1,6 +1,6 @@
 // FUNC 800671a4 24 MAIN0
 // MATCHING 800671a4 24
-// Portado de psx_tomba (psyq/libcd/cdread.c, CdReadCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/cdread.c, CdReadCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -36,6 +36,7 @@ int CdRead(int sectors, u_long* buf, int mode);
 
 int CdReadSync(int mode, u_char* result);
 
+/* Psy-Q libcd: sets the function called when a read ends. */
 CdlCB CdReadCallback(CdlCB func) {
     CdlCB prevFunc = cdread_callback;
     cdread_callback = func;

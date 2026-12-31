@@ -13,6 +13,7 @@ extern unsigned short TICK_COUNT;
 extern char A0de0[], A0e2c[];
 extern void FUN_8001fec0(O *), playerSetAngleFromSlope(O *), playerSelectGroundAnim(O *), playerMoveByAngleSpeed(O *), playerStickToGround(O *), FUN_8001e4f0(int);
 
+/* Event step of the player: walks along the ground with footstep sounds. */
 void playerEventWalk(O *o)
 {
     o->wac = 0;

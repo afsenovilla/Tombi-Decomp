@@ -18,6 +18,7 @@ extern short TileCollideAt(TObj *o, short x, short y);
 extern int ObjCheckHeadCollision(TObj *o);
 extern void PlayerSetAnimIfChanged(TObj *o, int);
 
+/* Player step of area 10: jumps while attacking. */
 void func_8011B7D4(TObj *o)
 {
     G *g;
@@ -115,6 +116,7 @@ extern short TileCollideAt(TObj *o, short x, short y);
 extern int ObjCheckHeadCollision(TObj *o);
 extern void PlayerSetAnimIfChanged(TObj *o, int);
 
+/* Player step of area 10: jumps while attacking. */
 void playerStep41Area10(TObj *o)
 {
     G *g;

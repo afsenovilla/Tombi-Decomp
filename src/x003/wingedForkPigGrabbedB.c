@@ -23,6 +23,8 @@ extern void applyFrameVelocityX(TObj *);
 extern int TileCollideAt(TObj *, int, int);
 extern void probeCollisionAtDepthA(TObj *, int, int);
 extern short probeWallAt(TObj *, short, short, short);
+
+/* Checks if there is a wall in front of the object. */
 static __inline__ void wingedForkPigCheckWall(TObj *o)
 {
     short d;
@@ -36,6 +38,7 @@ static __inline__ void wingedForkPigCheckWall(TObj *o)
     probeWallAt(o, o->h->p.whole + d, o->y.p.whole, o->animFrame);
 }
 
+/* The winged pig is thrown: flies, bounces and falls to the ground. */
 void func_8012E104(TObj *o)
 {
     switch (o->state) {
@@ -130,6 +133,7 @@ extern int TileCollideAt(TObj *, int, int);
 extern void probeCollisionAtDepthA(TObj *, int, int);
 extern void wingedForkPigCheckWall(TObj *);
 
+/* The winged pig is thrown: flies, bounces and falls to the ground. */
 void wingedForkPigGrabbedB(TObj *o)
 {
     switch (o->state) {

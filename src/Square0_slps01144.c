@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libgte: squares the three components of a vector. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl Square0\n.type Square0,@function\nSquare0:\n"
 "	lwc2	$9,0($4)\n"

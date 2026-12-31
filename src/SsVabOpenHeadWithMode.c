@@ -1,6 +1,6 @@
 // FUNC 80074790 988 MAIN0
 // MATCHING 80074790 988
-// Portado de psx_tomba (psyq/libsnd/vs_vh.c, SsVabOpenHeadWithMode); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vs_vh.c, SsVabOpenHeadWithMode); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -16,6 +16,7 @@ s16 SsVabOpenHeadSticky(u8* addr, s16 vabid, u32 sbaddr);
 
 s16 SsVabFakeHead(u8* addr, s16 vabid, u32 sbaddr);
 
+/* Psy-Q libsnd: opens the header of a sound bank; the common code of the other two functions. */
 short SsVabOpenHeadWithMode(
     u_char* addr, short vabid, short mode, u_long sbaddr) {
     int vagLens[256];

@@ -17,6 +17,7 @@ extern unsigned char DISPLAY_BUFFER_0_BG_R[], DISPLAY_BUFFER_0_BG_G[], DISPLAY_B
 extern unsigned char DISPLAY_BUFFER_1_BG_R[], DISPLAY_BUFFER_1_BG_G[], DISPLAY_BUFFER_1_BG_B[];
 extern int evilPigBagPortalCheckPlayer(TObj *);
 
+/* The player enters the Evil Pig bag: they are held, sucked in and moved to the pig's area. */
 void evilPigBagPortalEnter(TObj *o)
 {
     switch (o->state) {

@@ -4,6 +4,7 @@ extern short pushObjectOutOfObjectBoxB(void);
 extern short pushObjectOutOfObjectX(unsigned char *, unsigned char *);
 extern short LIST_COUNTER;
 
+/* Pushes an object out of a category 4 type 1 object, which reacts to being pushed. */
 void pushObjectOutOfCat4Type01(unsigned char *a, unsigned char *b)
 {
     short r;

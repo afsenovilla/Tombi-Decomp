@@ -1,13 +1,14 @@
 // FUNC 800ee654 244 I0NFO2
 // MATCHING 800ee654 244
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o);
-extern void func_800202B4(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern void topdownItemSpotCheckStep(TObj *o);
 extern unsigned char D_800A60A3;
 extern short TOPDOWN_ITEM_SPOT_KINDS[];
 extern void *TOPDOWN_ITEM_SPOT_TAKEN_ANIMS[][8];
 
+/* Shows the spot only in its room, and runs its current step. */
 void topdownItemSpotUpdate(TObj *o)
 {
     int i;

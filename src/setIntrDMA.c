@@ -1,6 +1,6 @@
 // FUNC 80068ea8 168 MAIN0
 // MATCHING 80068ea8 168
-// Portado de psx_tomba (psyq/libetc/intr_dma.c, setIntrDMA); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libetc/intr_dma.c, setIntrDMA); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -20,6 +20,7 @@ void* startIntrDMA(void);
 
 void trapIntrDMA(void);
 
+/* Psy-Q libetc: sets the handler of a DMA channel. */
 Callback setIntrDMA(int index, Callback callback) {
     Callback prev = dma_callbacks[index];
     if (callback != prev) {

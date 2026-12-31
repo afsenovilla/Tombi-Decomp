@@ -1,12 +1,13 @@
 // FUNC 800ed100 464 I0NFO
 // MATCHING 800ed100 464
 #include "TOBJ.H"
-extern int func_8001FE0C(int a, int r);
-extern int func_8001FE3C(int a, int r);
-extern void func_8001FEC0(TObj *o);
+extern int func_8001FE0C(int a, int r); /* MulNegSin */
+extern int func_8001FE3C(int a, int r); /* MulCosDup */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char D_8009C942;
 
+/* The character walks to a given point. */
 void overheadActorWalkToStep(TObj *o)
 {
     short a;

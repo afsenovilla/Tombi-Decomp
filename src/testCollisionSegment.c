@@ -2,6 +2,7 @@
 // MATCHING 8004094c 372
 extern unsigned short *COLLISION_SEG_PTR;
 
+/* Tests a floor segment that can be flat or slope in one 8-unit column. */
 int testCollisionSegment(int x, int y)
 {
     int base;

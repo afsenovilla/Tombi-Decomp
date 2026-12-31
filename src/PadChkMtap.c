@@ -3,6 +3,8 @@
 typedef struct { unsigned char pad[0xe8]; unsigned char e8; unsigned char pad2[0xf0 - 0xe9]; } E;
 extern int _padModeMtap;
 extern E *_padInfoDir;
+
+/* Psy-Q libpad: returns whether a multitap is connected to the port. */
 int PadChkMtap(int a)
 {
     if (_padModeMtap != 0) {

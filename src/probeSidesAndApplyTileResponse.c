@@ -2,10 +2,10 @@
 // MATCHING 8003fd78 464
 // VERSION SLPM_80165 slpm80165 8003C990 468
 // VERSION SLPS_01144 slps01144 80040940 464
-// Portado de psx_tomba (main/game/itemspawn.c, probeSidesAndApplyTileResponse); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/itemspawn.c, probeSidesAndApplyTileResponse); MIT licence of the original project.
 #if defined(VERSION_SLPM_80165)
 // Demo version of PAL main0 8003FD78 (probeSidesAndApplyTileResponse.c): also clears +0xa1.
-// Portado de psx_tomba (main/game/itemspawn.c, probeSidesAndApplyTileResponse); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/itemspawn.c, probeSidesAndApplyTileResponse); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -64,6 +64,7 @@ s32 clampToCeilingAndProbeSides(u8* arg0);
 
 void applyCollisionTileResponse(u8* arg0);
 
+/* Sets the box of the current animation frame, tests the ground at both sides and stores what it hit. */
 s32 probeSidesAndApplyTileResponse(arg0, arg1, arg2)
 u8* arg0;
 s16 arg1;
@@ -178,6 +179,7 @@ s32 clampToCeilingAndProbeSides(u8* arg0);
 
 void applyCollisionTileResponse(u8* arg0);
 
+/* Sets the box of the current animation frame, tests the ground at both sides and stores what it hit. */
 s32 probeSidesAndApplyTileResponse(arg0, arg1, arg2)
 u8* arg0;
 s16 arg1;
@@ -291,6 +293,7 @@ s32 clampToCeilingAndProbeSides(u8* arg0);
 
 void applyCollisionTileResponse(u8* arg0);
 
+/* Sets the box of the current animation frame, tests the ground at both sides and stores what it hit. */
 s32 probeSidesAndApplyTileResponse(arg0, arg1, arg2)
 u8* arg0;
 s16 arg1;

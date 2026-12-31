@@ -2,6 +2,7 @@
 // MATCHING 800440dc 224
 #include "TOBJ.H"
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
 {
     if ((unsigned short)(a->d->p.whole - b->d->p.whole + 0x2d) >= 0x5b) return 0;
@@ -10,6 +11,7 @@ static __inline__ short hit(TObj *a, TObj *b)
     return 1;
 }
 
+/* Gives the first object reaction 4 when it touches the second one, and marks the contact. */
 void onOverlapSetReaction4(TObj *a, TObj *b)
 {
     b->b69 = 0;

@@ -1,10 +1,10 @@
 // FUNC 8002171c 316 MAIN0
 // MATCHING 8002171c 316
 // VERSION SLPS_01144 slps01144 800220F0 316
-// Portado de psx_tomba (camera.c, loadSpawnPosition); licencia MIT del proyecto original.
+// Ported from psx_tomba (camera.c, loadSpawnPosition); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
 // Japanese version of PAL main0 8002171C (loadSpawnPosition.c): 244 -> 228, 238 -> 222, 240 -> 224, 236 -> 220.
-// Portado de psx_tomba (camera.c, loadSpawnPosition); licencia MIT del proyecto original.
+// Ported from psx_tomba (camera.c, loadSpawnPosition); MIT licence of the original project.
 #include "gv2.h"
 #define SKIP_ASM
 #include "common.h"
@@ -29,6 +29,7 @@ extern VEC3 D_8009C61C;
 
 void func_80024BD4(u8* self);
 
+/* Reads the current spawn point into the player's restart position, with a few fixes per room. */
 void loadSpawnPosition(u8* self)
 {
     s16* row = (s16*)((u8*)SPAWN_TABLES[GAME.selectedArea][GAME.selectedSection] + (u16)GAME_SELECTED_SPAWN_POINT * 8);
@@ -86,6 +87,7 @@ extern VEC3 D_8009C61C;
 
 void func_80024BD4(u8* self);
 
+/* Reads the current spawn point into the player's restart position, with a few fixes per room. */
 void loadSpawnPosition(u8* self)
 {
     s16* row = (s16*)((u8*)SPAWN_TABLES[GAME.selectedArea][GAME.selectedSection] + (u16)GAME_SELECTED_SPAWN_POINT * 8);

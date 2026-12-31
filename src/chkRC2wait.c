@@ -6,6 +6,7 @@ extern unsigned PAD_RC2_WAIT_LIMIT;
 #define MODE (*(volatile unsigned short *)0x1f801124)
 #define MAX (*(volatile unsigned short *)0x1f801128)
 
+/* Psy-Q libpad: tells whether the time limit set by setRC2wait has passed. */
 int chkRC2wait(void)
 {
     unsigned u = VAL;

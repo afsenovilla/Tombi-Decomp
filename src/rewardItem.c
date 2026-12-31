@@ -41,6 +41,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward for ordinary items, with the events that some of them start or complete. */
 void func_8003D9F8(GameObject* arg0)
 {
     int var_a0;
@@ -120,6 +121,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward for ordinary items, with the events that some of them start or complete. */
 void rewardItem(GameObject* arg0)
 {
     int var_a0;

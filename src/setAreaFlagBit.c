@@ -3,6 +3,7 @@
 extern unsigned short GAME;
 extern unsigned int DAT_8009c994[][8];
 
+/* Marks something of the current area as done (item taken, box broken) in the save data. */
 void setAreaFlagBit(int bit)
 {
     int w, b;

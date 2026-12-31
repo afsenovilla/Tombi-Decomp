@@ -1,6 +1,6 @@
 // FUNC 8005d810 36 MAIN0
 // MATCHING 8005d810 36
-// Portado de psx_tomba (psyq/libpress/libpress.c, DecDCTinCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, DecDCTinCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -54,6 +54,7 @@ int DecDCTinSync(int mode);
 
 int DecDCToutSync(int mode);
 
+/* Psy-Q libpress: sets the function called when the decoder has taken its input. */
 int DecDCTinCallback(void (*cb)()) { return DMACallback(0, cb); }
 
 int DecDCToutCallback(void (*cb)());

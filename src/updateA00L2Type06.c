@@ -21,6 +21,7 @@ extern void freeObjectLayer2(TObj *);
 #define BOX(o) { b = A00_L2_TYPE06_BOXES[(o)->subtype] + U((o)->wb4) * 4; \
     (o)->box0 = *b++; (o)->box2 = *b++; (o)->box1 = *b; (o)->box3 = b[1]; }
 
+/* Handler of the layer 2 type 6 object of area 0: when hit, it drops an item and small pieces. */
 void updateA00L2Type06(TObj *o)
 {
     short sv[6];

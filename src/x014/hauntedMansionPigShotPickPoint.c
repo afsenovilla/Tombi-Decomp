@@ -8,10 +8,11 @@ typedef struct { short x, y, w4, w6; } PT;
 
 extern PT D_801265D4[], D_80126654[];
 extern int Rand(void);
-extern TObj *FUN_80018448(void);
+extern TObj *FUN_80018448(void); /* ObjAlloc */
 extern void spawnEvilPigEffectEmitter(int, int, int);
 extern void playSFX(int);
 
+/* Chooses at random a point on the screen where the shot of the mansion's Evil Pig appears. */
 void hauntedMansionPigShotPickPoint(TObj *o)
 {
     PT *p;

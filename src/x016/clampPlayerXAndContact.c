@@ -3,6 +3,7 @@
 #include "player.h"
 #include "TOBJ.H"
 
+/* Does not let the player go past the character, and starts the conversation on contact. */
 void clampPlayerXAndContact(TObj *o)
 {
     if (o->h->p.whole < (*(Fix16 **)&PLAYER.obj.h)->p.whole) (*(Fix16 **)&PLAYER.obj.h)->p.whole = o->h->p.whole;

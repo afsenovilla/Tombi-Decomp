@@ -1,6 +1,6 @@
 // FUNC 80064d64 108 MAIN0
 // MATCHING 80064d64 108
-// Portado de psx_tomba (psyq/libcd/sys.c, CdReset); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdReset); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -24,6 +24,7 @@ int CdLastCom(void);
 
 CdlLOC* CdLastPos(void);
 
+/* Psy-Q libcd: resets the CD-ROM library. */
 int CdReset(int mode)
 {
     if (mode == CdlModeAP) {
@@ -55,6 +56,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;

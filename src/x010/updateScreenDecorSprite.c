@@ -39,6 +39,7 @@ extern int AnimAdvance(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of a decoration sprite that keeps its place on the screen; one kind sways. */
 void updateScreenDecorSprite(TObj *o)
 {
     short v;

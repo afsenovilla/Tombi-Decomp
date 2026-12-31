@@ -22,8 +22,8 @@ extern int CURRENT_OT;
 extern P9C330 *PLAYER_EXT;
 extern short COS_TABLE[];
 extern short NEG_SIN_TABLE[];
-extern void func_80037C80(TObj *, unsigned char *, int);
-extern void func_8004FD6C(void *, int, long, int, unsigned long);
+extern void func_80037C80(TObj *, unsigned char *, int); /* uploadSpriteFrameToVram */
+extern void func_8004FD6C(void *, int, long, int, unsigned long); /* insertPrimWithBias */
 
 #define gte_SetRotMatrix(r0) __asm__ volatile ("lw $12, 0( %0 );lw $13, 4( %0 );ctc2 $12, $0;ctc2 $13, $1;lw $12, 8( %0 );lw $13, 12( %0 );lw $14, 16( %0 );ctc2 $12, $2;ctc2 $13, $3;ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20( %0 );lw $13, 24( %0 );ctc2 $12, $5;lw $14, 28( %0 );ctc2 $13, $6;ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
@@ -37,6 +37,7 @@ extern void func_8004FD6C(void *, int, long, int, unsigned long);
 #define C e[0xA]
 #define D e[0xB]
 
+/* Draws an object with its sprite turned by an angle, uploading the frame when it changes. */
 void overheadDrawRotatedSprite(TObj *o)
 {
     PolyFT4 *P = (PolyFT4 *)0x1F800000;

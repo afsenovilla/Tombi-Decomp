@@ -11,6 +11,7 @@ extern int ObjCullRegister(TObj *o);
 extern void applyFrameVelocityX(TObj *o);
 extern void ObjFree(TObj *o);
 
+/* Handler of the spear that a defeated pig drops. */
 void updateSpearPigDroppedSpear(TObj *o)
 {
     switch (o->b04) {

@@ -5,6 +5,7 @@
 extern short PLAYER_X, PLAYER_Y;
 extern short D_80100788[];
 
+/* Chooses a scene of Iron Town by the place where the player stands. */
 void npcSet0FCheckTriggerSpots(TObj *o)
 {
     int i;

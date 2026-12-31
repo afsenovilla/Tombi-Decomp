@@ -12,6 +12,7 @@ extern void func_800EB868(TObj *o);
 extern void tunnelCollideMapTile(TObj *o, int x, int y, int z);
 extern TObj *D_8009DEE0;
 
+/* Runs the player during an event: stand, walk, leave or arrive. */
 void func_800EBC0C(TObj *o)
 {
     unsigned short k;

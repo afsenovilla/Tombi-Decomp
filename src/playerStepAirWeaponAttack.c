@@ -59,6 +59,7 @@ extern void spawnGroundDebris(int, short, int, int);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Step 4 of the player: throws the weapon in the air. */
 void func_800F343C(TObj *o)
 {
     int d;
@@ -342,6 +343,7 @@ extern void spawnGroundDebris(int, short, int, int);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Step 4 of the player: throws the weapon in the air. */
 void func_800F343C(TObj *o)
 {
     int d;
@@ -624,6 +626,7 @@ extern void spawnGroundDebris(int, short, int, int);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
+/* Step 4 of the player: throws the weapon in the air. */
 void playerStepAirWeaponAttack(TObj *o)
 {
     int d;

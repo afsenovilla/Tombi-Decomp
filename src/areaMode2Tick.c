@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* One frame of normal side-view play: pause menu, screens to open, objects, drawing and sound. */
 void areaMode2Tick(void)
 {
     char* var_a0;

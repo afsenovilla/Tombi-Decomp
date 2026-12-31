@@ -7,6 +7,7 @@ extern int resolveHitResultB(TObj *, TObj *);
 extern void playSFX(int);
 extern void spawnImpactEffect(int, short, short, short);
 
+/* Collision of a weapon or thrown object with a blocking wall, which only breaks with the right hit. */
 void blockingWallObjectCollision(TObj *o, TObj *e)
 {
     int r;

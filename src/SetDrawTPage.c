@@ -1,6 +1,6 @@
 // FUNC 8005e858 180 MAIN0
 // MATCHING 8005e858 180
-// Portado de psx_tomba (psyq/libgpu/prim.c, SetDrawTPage); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/prim.c, SetDrawTPage); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

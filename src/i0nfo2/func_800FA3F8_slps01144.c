@@ -18,6 +18,7 @@ extern unsigned char D_800A7B7D;
 extern unsigned char D_800A7B7E;
 extern short PLAYER_Y;
 
+/* The character starts to walk to the side they were called from. */
 static inline void startWalk(TObj *n)
 {
     topdownActorSetAnim(n, 9, 0);
@@ -25,6 +26,7 @@ static inline void startWalk(TObj *n)
     n->state = 0;
 }
 
+/* The character stops. */
 static inline void stopWalk(TObj *n)
 {
     n->b68 = 0;
@@ -33,6 +35,7 @@ static inline void stopWalk(TObj *n)
     n->state = 0;
 }
 
+/* Baccus Village scene: message of another character, which depends on the same event. */
 void func_800FA3F8(TObj *o)
 {
     TObj *n = D_800A0E78;

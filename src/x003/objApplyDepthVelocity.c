@@ -2,6 +2,7 @@
 // MATCHING 800ef460 48
 #include "TOBJ.H"
 
+/* Adds the object's speed to its depth and vertical position. */
 void objApplyDepthVelocity(TObj *o)
 {
     o->d->raw += o->velH << 8;

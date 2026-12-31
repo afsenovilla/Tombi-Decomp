@@ -10,10 +10,10 @@ extern unsigned char *BITTEN_OBJECT;
 extern char D_80011108[];
 extern unsigned char PLAYER_PERCH_ANIM_PAIRS[][2];
 extern unsigned short BUTTON_MASK_B;
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001e5f4(int, int);
+extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
 extern void probeCollisionAtDepthC(TObj *, int, int);
 extern void playerFlipPlaceAndAccelerate(TObj *, int, int);
 extern void playerPerchFlipLandCheck(TObj *);
@@ -21,6 +21,7 @@ extern void playerCheckPerchLanding(TObj *);
 
 typedef struct { unsigned char b0; char p1; short w2; char p4[8]; short wc; short we; char p10[0x28 - 0x10]; unsigned short w28, w2a; } PL;
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
 {
     TObj *p = PLAYER_EXT;
@@ -33,6 +34,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     }
 }
 
+/* Turns the player around the object they hold. */
 static __inline__ void rot(TObj *o)
 {
     PL *p = (PL *)PLAYER_EXT;
@@ -47,6 +49,7 @@ static __inline__ void rot(TObj *o)
     o->h->p.whole += (o->animFrame & 1) ? -4 : 4; \
     probeCollisionAtDepthC(o, (short)(o->h->p.whole + ((o->animFrame & 1) ? -8 : 8)), (short)(o->y.p.whole - 0x10));
 
+/* Player step: spins up onto a fixed perch and ends standing on it. */
 void playerStepFlipOntoPerch(TObj *o)
 {
     PL *p;

@@ -33,6 +33,7 @@ extern char *D_1F8002EC;
 extern POLY_FT4 *NEXT_PRIM;
 extern unsigned long *CURRENT_OT;
 
+/* Draws a frame of the menu's graphics as textured quads. */
 void subScreenDrawSpriteFT4(int pri)
 {
     POLY_FT4 *s = (POLY_FT4 *)0x1F800000;

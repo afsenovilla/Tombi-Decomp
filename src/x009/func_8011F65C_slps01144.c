@@ -29,6 +29,7 @@ extern short func_8012073C_slps01144(O *, short, short, unsigned char);
 extern short func_8012082C_slps01144(O *, short, short, unsigned char);
 extern void func_80040760(O *);
 
+/* Collision of the player with a flower platform, on which they can stand. */
 void func_8011F65C_slps01144(O *o, O *e)
 {
     unsigned short a, b, d;

@@ -8,6 +8,8 @@ typedef struct { int x, y, z; } V3;
 extern TObj *allocObjectLayer5();
 extern unsigned char D_8006DDEF[];
 extern unsigned char *ITEM_INIT_TABLE[];
+
+/* Spawns an item that is thrown from an object and linked to it. */
 void spawnItemLinked(TObj *o, short type, short sub, short *pos, short vh, short vv)
 {
     TObj *n = allocObjectLayer5();
@@ -33,6 +35,8 @@ typedef struct { int x, y, z; } V3;
 extern TObj *allocObjectLayer5();
 extern unsigned char ITEM_INIT_INDEX[];
 extern unsigned char *ITEM_INIT_TABLE[];
+
+/* Spawns an item that is thrown from an object and linked to it. */
 void spawnItemLinked(TObj *o, short type, short sub, short *pos, short vh, short vv)
 {
     TObj *n = allocObjectLayer5();

@@ -19,6 +19,7 @@ extern u_long _stacksize;
 extern DISPENV D_8009BC80;
 extern u_short D_8009F7F2;
 // INCLUDE_ASM("nonmatchings/main/main", main);
+/* Starts the hardware and the game's systems, and runs the main loop: one pass of the tasks per frame. */
 void main(void)
 {
     u8 cdMode;

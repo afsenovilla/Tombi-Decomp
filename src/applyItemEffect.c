@@ -11,16 +11,18 @@ typedef struct {
 
 extern int testSectionFlagBit(int);
 extern void setSectionFlagBit(int);
-extern void FUN_8003e300(int, int, int);
-extern void FUN_8003e33c(int, int, int);
+extern void FUN_8003e300(int, int, int); /* ObjSpawnType0 */
+extern void FUN_8003e33c(int, int, int); /* ObjSpawnType1 */
 extern void spawnItemAtPos(int, int, int, int, int);
 extern void spawnItemDropAtPos(int, int, int, int, int);
 extern void spawnItemBounce(int, int, int, int, int);
-extern void FUN_8003e474(int, int, int);
+extern void FUN_8003e474(int, int, int); /* ObjSpawnType5 */
 extern void FUN_80123e50(int, int, int, int);
-extern void FUN_8003e4b0(int, int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_8003e4b0(int, int, int); /* ObjSpawnType8 */
+extern void FUN_8001e4f0(int); /* playSFX */
 
+/* Spawns what a container or trigger holds (its descriptor chooses the kind) unless the section flag says
+ * it was already taken. */
 void applyItemEffect(SpawnDesc *d, int arg, short x, short y, int flag)
 {
     if (testSectionFlagBit(d->id) == 0) {

@@ -4,6 +4,7 @@ extern int SoundFindFreeVoice(int);
 extern int queueSoundCommand(int, int);
 extern unsigned short VOICE_SFX_ID[];
 
+/* Like SfxPlay2, with the commands 0x8100 and 0x800. Returns the voice, or -1. */
 int SfxPlay3(int a, int b)
 {
     int v;

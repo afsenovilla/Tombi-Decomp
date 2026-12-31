@@ -7,6 +7,7 @@ extern int D_800E245C, D_800E2460;
 extern int D_1F800174;
 extern void func_8006897C(void);
 
+/* Draws a sprite of a menu object in its current frame. */
 void func_800676E4_pcpx96084(char *o)
 {
     D_800E2454 = 0x20;

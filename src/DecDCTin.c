@@ -1,6 +1,6 @@
 // FUNC 8005d6fc 124 MAIN0
 // MATCHING 8005d6fc 124
-// Portado de psx_tomba (psyq/libpress/libpress.c, DecDCTin); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpress/libpress.c, DecDCTin); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -46,6 +46,7 @@ DECDCTENV* DecDCTPutEnv(DECDCTENV* env);
 
 int DecDCTBufSize(u_long* bs);
 
+/* Psy-Q libpress: sends run-level data of a frame to the movie decoder. */
 void DecDCTin(u_long* buf, int mode) {
     if (mode & 1)
         *(u32*)buf &= ~0x08000000;

@@ -1,10 +1,11 @@
 // FUNC 8005c098 116 MAIN0
 // MATCHING 8005c098 116
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libc2/strstr.c, strstr); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libc2/strstr.c, strstr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
+/* C library: finds a string inside another. */
 char* strstr(const char* str, const char* substr)
 {
     const char* s = str;

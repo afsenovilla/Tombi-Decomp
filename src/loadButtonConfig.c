@@ -5,6 +5,7 @@ extern short BUTTON_CONFIG_INDEX;
 extern E BUTTON_CONFIGS[];
 extern unsigned short BUTTON_MASK_A, BUTTON_MASK_B, BUTTON_MASK_C, BUTTON_MASK_D;
 
+/* Sets the action buttons from the chosen controller layout. */
 void loadButtonConfig(void)
 {
     int i = BUTTON_CONFIG_INDEX;

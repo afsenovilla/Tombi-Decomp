@@ -9,6 +9,8 @@ extern TObj *ObjAlloc(void);
 extern int ObjCullRegister(TObj *);
 extern void playSFX(int);
 extern void func_80115B08_slps01144(short, int);
+
+/* The shot of the Evil Pig of the mansion appears, comes down and attacks. */
 void func_8011FD98_slps01144(TObj *o)
 {
     TObj *n;

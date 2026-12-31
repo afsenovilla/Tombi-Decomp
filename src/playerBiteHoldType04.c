@@ -28,6 +28,7 @@ extern void spawnImpactEffect(int, int, int, int);
         o->state = 2;                                                   \
     } while (0)
 
+/* The player holds on to a bitten object of types 4 or 0x29. */
 void func_801040D0(TObj *o)
 {
     short hit;
@@ -111,6 +112,7 @@ extern void spawnImpactEffect(int, int, int, int);
         o->state = 2;                                                   \
     } while (0)
 
+/* The player holds on to a bitten object of types 4 or 0x29. */
 void playerBiteHoldType04(TObj *o)
 {
     short hit;

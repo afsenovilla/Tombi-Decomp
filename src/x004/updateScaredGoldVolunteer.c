@@ -6,6 +6,7 @@ extern void scaredGoldVolunteerTalk(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the character who is scared of the Evil Pigs. */
 void updateScaredGoldVolunteer(TObj *o)
 {
     switch (o->b04) {

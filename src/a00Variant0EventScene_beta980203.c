@@ -32,6 +32,7 @@ extern void applyItemEffect(char *, Fix16 *, int, int, int);
 extern void FUN_8001e4f0(int);
 extern void FUN_80026c50(int, int, int);
 
+/* Scene with message boxes in area 0: holds the player, animates its parts and gives an item. */
 void func_80134AD8(TObj *o)
 {
     TObj *q = *(TObj **)&o->category;

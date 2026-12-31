@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: starts or completes an event, with its points and title. */
 void scriptOpAwardEvent(void)
 {
     ScriptContext* p = SCRIPT_CTX;

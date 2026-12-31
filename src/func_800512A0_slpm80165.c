@@ -9,6 +9,7 @@ typedef struct {
 extern volatile S8006F07C *D_8008563C_slpm80165;
 extern int D_80085644_slpm80165[];
 
+/* Clears the interrupt bit of a root counter, which stops it. */
 int func_800512A0_slpm80165(int a)
 {
     D_8008563C_slpm80165->f4 &= ~D_80085644_slpm80165[a & 0xffff];

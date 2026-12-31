@@ -8,6 +8,7 @@ extern int D_800C8260;
 extern short D_800E518C;
 extern void SsSeqSetVol(short, short, short);
 
+/* Raises the volume of the music by one step. */
 void func_8002313C_pcpx96084(void)
 {
     short a = ++D_800E2474[0];

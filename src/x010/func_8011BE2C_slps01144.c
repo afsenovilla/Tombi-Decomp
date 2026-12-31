@@ -18,6 +18,7 @@ extern void playSFXWithNote(int, int);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void func_801049B4_slps01144(TObj *);
 
+/* Player step of area 10: holds a bitten pig and jumps with it. */
 void func_8011BE2C_slps01144(TObj *o)
 {
     short f;

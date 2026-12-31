@@ -40,6 +40,7 @@ extern void setEventComplete(int, int);
         break; \
     }
 
+/* Handler of the switches, doors and moving parts of the area. */
 void updateAreaMechanisms(TObj *o)
 {
     unsigned char s = o->b04;

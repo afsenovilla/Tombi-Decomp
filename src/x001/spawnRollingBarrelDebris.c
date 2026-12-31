@@ -8,6 +8,7 @@ static short D_8013C9A4[14] = {
 };
 extern TObj *ObjAlloc(void);
 
+/* Creates the seven pieces of a broken rolling barrel. */
 void spawnRollingBarrelDebris(short x, short y, short z)
 {
     short *t = D_8013C9A4;

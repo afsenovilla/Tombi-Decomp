@@ -4,6 +4,7 @@ extern void bitingPlantLungeHead(char *);
 extern void bitingPlantLungeStemA(char *);
 extern void bitingPlantLungeStemB(char *);
 
+/* Runs the step where the biting plant lunges at the player, on its three parts. */
 void bitingPlantLunge(char *o)
 {
     char *p;

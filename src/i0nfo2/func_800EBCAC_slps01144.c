@@ -10,6 +10,7 @@ extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char D_8009E4E2;
 extern volatile unsigned short D_8009F200[];
 
+/* The player walks or runs, and stops at walls. */
 void func_800EBCAC(TObj *o)
 {
     if (D_8009E4E2 != 0) {

@@ -11,6 +11,7 @@ extern unsigned char D_800A7BE1, D_8009EA97;
 extern short PLAYER_ANIM_FRAME;
 extern void func_80127810_slps01144(TObj *, int, int);
 
+/* Scene in which the player stops and the characters talk to them when they reach a place. */
 void func_80131064_slps01144(TObj *o)
 {
     TObj *p = D_800A0E68;

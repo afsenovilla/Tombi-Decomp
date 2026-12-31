@@ -19,6 +19,7 @@ extern void AnimLoadDuration(TObjX *o);
 extern void SfxPlay2(int a, int b);
 extern void SfxPlay3(int a, int b);
 
+/* Starts the step that goes with what the player has grabbed: ledge, wall, pole or object. */
 void playerEnterGrabStep(TObjX *x, short f)
 {
     TObj *g;
@@ -111,6 +112,7 @@ extern void AnimLoadDuration(TObjX *o);
 extern void SfxPlay2(int a, int b);
 extern void SfxPlay3(int a, int b);
 
+/* Starts the step that goes with what the player has grabbed: ledge, wall, pole or object. */
 void playerEnterGrabStep(TObjX *x, short f)
 {
     TObj *g;
@@ -208,6 +210,7 @@ extern void AnimLoadDuration(TObjX *o);
 extern void SfxPlay2(int a, int b);
 extern void SfxPlay3(int a, int b);
 
+/* Starts the step that goes with what the player has grabbed: ledge, wall, pole or object. */
 void playerEnterGrabStep(TObjX *x, short f)
 {
     TObj *g;
@@ -304,6 +307,7 @@ extern void AnimLoadDuration(TObjX *o);
 extern void SfxPlay2(int a, int b);
 extern void SfxPlay3(int a, int b);
 
+/* Starts the step that goes with what the player has grabbed: ledge, wall, pole or object. */
 void playerEnterGrabStep(TObjX *x, short f)
 {
     TObj *g;

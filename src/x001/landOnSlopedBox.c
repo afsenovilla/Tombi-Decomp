@@ -5,6 +5,7 @@
    forced-to-REG mem op1 otherwise); d30/d34 read into int temps (lw) and b->y.p.whole as a short temp `by`. */
 #include "TOBJ.H"
 
+/* Checks if an object lands on a sloping box and puts it on top. */
 int landOnSlopedBox(TObj *a, TObj *b)
 {
     char pad;

@@ -10,8 +10,9 @@ static char DAT_80114c24[52] = {
     4, 0, 0, 0, 0x74, 0x22, 1, -0x80, -0x6d, 0, 0, 0, 4, 0, 0, 0,
     0x70, 0x22, 1, -0x80,
 };
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* Sets up the sprite of a weapon's trail. No caller found. */
 void initWeaponTrailSprite(TObj *o)
 {
     unsigned short u;

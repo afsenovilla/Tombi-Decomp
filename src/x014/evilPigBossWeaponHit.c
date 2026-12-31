@@ -6,6 +6,7 @@ extern short boxesOverlapFlipAware(TObj *, TObj *);
 extern void resolveHitResultA(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Handles a weapon hitting the Evil Pig. */
 void evilPigBossWeaponHit(TObj *o, TObj *p)
 {
     if (boxesOverlapFlipAware(o, p) == -1) return;

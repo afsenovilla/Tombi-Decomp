@@ -9,6 +9,7 @@ typedef struct { TObj t; char c0[0x18]; short we8; short wea; } PO;
 typedef struct E { unsigned short a, b; } E;
 extern E GRAB_OBJECT_BOX_OFFSETS[];
 
+/* Like probeGrabObjectBox, with the box moved by a table offset; notes the object when it can be grabbed. */
 void probeGrabObjectBoxOffset(PO *o, TObj *e)
 {
     short d, ad, t;
@@ -45,6 +46,7 @@ typedef struct { TObj t; char c0[0x1c]; short we8; short wea; } PO;
 typedef struct E { unsigned short a, b; } E;
 extern E GRAB_OBJECT_BOX_OFFSETS[];
 
+/* Like probeGrabObjectBox, with the box moved by a table offset; notes the object when it can be grabbed. */
 void probeGrabObjectBoxOffset(PO *o, TObj *e)
 {
     short d, ad, t;
@@ -80,6 +82,7 @@ typedef struct { TObj t; char c0[0x28]; short we8; short wea; } PO;
 typedef struct E { unsigned short a, b; } E;
 extern E GRAB_OBJECT_BOX_OFFSETS[];
 
+/* Like probeGrabObjectBox, with the box moved by a table offset; notes the object when it can be grabbed. */
 void probeGrabObjectBoxOffset(PO *o, TObj *e)
 {
     short d, ad, t;

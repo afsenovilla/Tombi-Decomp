@@ -13,6 +13,7 @@ typedef struct {
     char p6[0xa4 - 0x74]; unsigned char bac;
 } TO;
 
+/* Like objectBoxOverlapSide, taking into account which way the second object faces. */
 int objectBoxOverlapSideFacing(TO *a, TO *b)
 {
     short w, k, sw, dx, dy, sh, dxs, dys, ex, ey;
@@ -61,6 +62,7 @@ typedef struct {
     char p6[0xac - 0x74]; unsigned char bac;
 } TO;
 
+/* Like objectBoxOverlapSide, taking into account which way the second object faces. */
 int objectBoxOverlapSideFacing(TO *a, TO *b)
 {
     short w, k, sw, dx, dy, sh, dxs, dys, ex, ey;

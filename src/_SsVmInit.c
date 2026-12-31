@@ -1,7 +1,7 @@
 // FUNC 80071b10 784 MAIN0
 // MATCHING 80071b10 784
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/vm_init.c, _SsVmInit); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/vm_init.c, _SsVmInit); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -19,6 +19,7 @@ long SpuInitMalloc(long num, char* top);
 void _SsVmKeyOffNow(int mode);
 void _SsVmFlush(void);
 
+/* Psy-Q libsnd voice manager: resets all the voices. */
 void _SsVmInit(u8 numVoices) {
     u16 i;
     u16 reg;

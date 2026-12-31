@@ -5,6 +5,7 @@ extern int MulSin(int a, short b);
 extern int g3(int a, short b);
 extern int g4(int a, short b);
 
+/* Calculates the position of one link of the chain, with the curve of the bend. */
 void weaponCalcBentOffset(short *p, int a, short *o1, short *o2)
 {
     int ang = (short)a;

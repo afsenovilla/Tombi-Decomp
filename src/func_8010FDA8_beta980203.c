@@ -10,6 +10,7 @@ extern unsigned short D_8009F200_beta980203;
 #include "gamestate.h"
 extern void playerReleaseClingObject();
 
+/* Starts a jump if the button was pressed. Returns 1 if so. */
 short func_8010FDA8_beta980203(TObj *o)
 {
     short r = 0;

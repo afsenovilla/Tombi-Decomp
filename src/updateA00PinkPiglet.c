@@ -26,6 +26,7 @@ extern void addItemToInventory(int, int, int);
 extern void setAreaFlagBit(int);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a small pink piglet that runs from the player and gives an item when it is caught. */
 void updateA00PinkPiglet(TObj *o)
 {
     short d;

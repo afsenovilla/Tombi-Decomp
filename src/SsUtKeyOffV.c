@@ -1,6 +1,6 @@
 // FUNC 800710d8 120 MAIN0
 // MATCHING 800710d8 120
-// Portado de psx_tomba (psyq/libsnd/ut_keyv.c, SsUtKeyOffV); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ut_keyv.c, SsUtKeyOffV); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -112,6 +112,7 @@ void _SsVmDoAllocate(void);
 
 short SsUtKeyOnV(short voice, short vabId, short prog, short tone, short note, short fine, short voll, short volr);
 
+/* Psy-Q libsnd: releases a voice. */
 short SsUtKeyOffV(short voice) {
     if (_snd_ev_flag == 1) {
         return -1;

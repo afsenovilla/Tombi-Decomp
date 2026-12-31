@@ -9,6 +9,7 @@ extern signed char GAME_PLAYER_MODE;
 #define X o->a.p.whole
 #define Y o->y.p.whole
 
+/* Stops the player at the gates that are still closed by the story. */
 void tunnelClampPlayerToGates(TObj *o)
 {
   short y;

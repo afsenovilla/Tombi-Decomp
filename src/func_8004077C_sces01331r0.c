@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCES_01331_R0)
-// Portado de psx_tomba (main/game/collision.c, func_8004077C); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/game/collision.c, func_8004077C); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -24,6 +24,7 @@ typedef struct {
 } O8004065C_43AB0;
 extern s32 func_80043740(GameObject *, s32, s32, s32);
 // INCLUDE_ASM("nonmatchings/main/game/collision", func_8004077C);
+/* Checks if a point is inside a wall of the collision segments, and notes the side. */
 s32 func_8004077C_sces01331r0(obj, x, y)
     GameObject *obj;
     s16 x;

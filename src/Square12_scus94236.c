@@ -2,6 +2,7 @@
 // AS.SCUS_94236 gnu
 #if defined(VERSION_SCUS_94236)
 // USA version: JP C of src/Square12_slps01144.c (Square12) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: squares the three components of a vector, shifted right by 12 bits. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl Square12\n.type Square12,@function\nSquare12:\n"
 "	lwc2	$9,0($4)\n"

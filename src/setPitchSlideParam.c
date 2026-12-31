@@ -3,6 +3,7 @@
 #include "globals.h"
 extern short PITCH_SLIDE_VOICE;
 
+/* Sets one parameter of a sound's pitch slide: speed, step, length or start. */
 int setPitchSlideParam(unsigned short a)
 {
     switch (a & 0xf00) {

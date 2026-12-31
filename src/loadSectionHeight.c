@@ -13,6 +13,8 @@ static E *DAT_80078b7c[5] = {
     (E *)D_800788E4,
 };
 typedef struct S { char pad[0x32]; unsigned short v; } S;
+
+/* Reads the current section's first camera limit into the object. */
 void loadSectionHeight(S *o)
 {
 int a = GAME; int b = GAME_SELECTED_SECTION; unsigned short *p = &DAT_80078b7c[a][b].v; o->v = *p;

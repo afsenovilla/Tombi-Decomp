@@ -2,6 +2,7 @@
 // MATCHING 8005b964 12
 // FLAGS -O2 -G0
 // AS gnu
+/* BIOS call: releases an event descriptor. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl CloseEvent\n.type CloseEvent,@function\nCloseEvent:\n"
 "	addiu	$10,$0,176\n"

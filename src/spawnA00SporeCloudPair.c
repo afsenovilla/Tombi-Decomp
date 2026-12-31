@@ -1,7 +1,8 @@
 // FUNC 801191b0 188 X000
 // MATCHING 801191b0 188
-extern char *FUN_80018448(void);
+extern char *FUN_80018448(void); /* ObjAlloc */
 
+/* Creates the two halves of a spore cloud. */
 void spawnA00SporeCloudPair(short a, short b, short c, short d)
 {
     int i;

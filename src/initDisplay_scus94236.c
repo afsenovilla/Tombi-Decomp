@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // HEADERS tomba26
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (main/main.c, initDisplay); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/main.c, initDisplay); MIT licence of the original project.
 #ifndef SKIP_ASM
 #define SKIP_ASM
 #endif
@@ -11,6 +11,8 @@
 #include "psyq/libcd.h"
 extern u_long _ramsize;
 extern u_long _stacksize;
+
+/* Sets up both frame buffers with a background colour. */
 void initDisplay(u_char r0, u_char g0, u_char b0)
 {
     DISPENV* dispenv1;

@@ -13,6 +13,7 @@ extern void FUN_80117cbc(TObj *, short, short, short, int);
 extern void FUN_801162b8(TObj *, short, short, short, int);
 extern void FUN_80116920(TObj *, short, short, short, int);
 
+/* Gives points at a position, with the function of the current area that shows the number. */
 void awardAPByArea(TObj *o, short x, short y, short z)
 {
     switch (GAME) {

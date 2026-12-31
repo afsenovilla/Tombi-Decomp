@@ -12,9 +12,9 @@
 #include "psyq/libcd.h"
 #include "psyq/libetc.h"
 #include "psyq/kernel.h"
-extern u16 D_8009D594;
+extern u16 D_8009D594; /* _svm_damper */
 
-extern u16 D_8009D594;
+extern u16 D_8009D594; /* _svm_damper */
 
 /* libsnd _SsVmDamperOn (VM_DON.OBJ): damper pedal on: _svm_damper = 2 (see
    _SsVmDamperOff above). */

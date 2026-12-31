@@ -6,6 +6,8 @@
 #include "TOBJ.H"
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
+
+/* The small shot of the Evil Pig of Trick Village hurts the player and breaks. */
 void func_8011A370(TObj *o, TObj *e)
 {
     if (!(o->active & 2) && boxesOverlap(o, e)) {
@@ -31,6 +33,7 @@ void func_8011A370(TObj *o, TObj *e)
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* The small shot of the Evil Pig of Trick Village hurts the player and breaks. */
 void trickVillagePigShotBContact(TObj *o, TObj *e)
 {
     if (*(unsigned char *)&o->wac != 2 && !(o->active & 2) && boxesOverlap(o, e) && SPAD.b1a4 == 0) {

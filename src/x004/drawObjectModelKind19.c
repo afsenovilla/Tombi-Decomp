@@ -10,13 +10,13 @@ extern SVECTOR WORK_VEC_B;
 extern long LZ_FILE_CTRL;
 extern char *NEXT_PRIM;
 extern void getBaseMatrix(MATRIX *);
-extern void FUN_8006481c(int, MATRIX *);
-extern void FUN_800644dc(int, MATRIX *);
-extern void FUN_8006467c(int, MATRIX *);
-extern void FUN_8006395c(MATRIX *, MATRIX *, MATRIX *);
-extern void FUN_80063bcc(SVECTOR *, int *);
-extern void FUN_80063ddc(MATRIX *);
-extern void FUN_80063e6c(MATRIX *);
+extern void FUN_8006481c(int, MATRIX *); /* RotMatrixZ */
+extern void FUN_800644dc(int, MATRIX *); /* RotMatrixX */
+extern void FUN_8006467c(int, MATRIX *); /* RotMatrixY */
+extern void FUN_8006395c(MATRIX *, MATRIX *, MATRIX *); /* MulMatrix0 */
+extern void FUN_80063bcc(SVECTOR *, int *); /* ApplyRotMatrix */
+extern void FUN_80063ddc(MATRIX *); /* SetRotMatrix */
+extern void FUN_80063e6c(MATRIX *); /* SetTransMatrix */
 extern int insertPrimWithBias(void *, int, int, int, unsigned);
 extern int GetGraphType(void);
 extern void SetDrawMode(void *, int, int, int, void *);
@@ -31,6 +31,7 @@ extern void AddPrim(void *, void *);
 #define gte_stotz(r0) __asm__ volatile ("swc2 $7, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_stsxy(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 
+/* Draws an object as a 3D model turned by its three angles. */
 void drawObjectModelKind19(TObj *o)
 {
     int m;

@@ -2,8 +2,8 @@
 // MATCHING 800ee414 400
 #include "TOBJ.H"
 typedef struct { short a, x, b, y, c, d; } BoxXY;
-extern int func_8002DCC8(int a, int b, BoxXY *p);
-extern void func_8005A9A4(int e, int a);
+extern int func_8002DCC8(int a, int b, BoxXY *p); /* showMessageBoxDirect */
+extern void func_8005A9A4(int e, int a); /* setEventComplete */
 extern unsigned char D_8009C93F;
 extern unsigned char GVARS_USE_ITEM_PENDING[];
 extern unsigned char GVARS_USE_ITEM_ID;
@@ -14,6 +14,7 @@ extern unsigned char PLAYER_STEP;
 extern TObj *PLAYER_MESSAGE_BOX;
 extern unsigned char D_800A60E4;
 
+/* Checks if the player is using the item of this place. */
 static __inline__ short usingItem(unsigned char *p)
 {
     short r = 0;
@@ -23,6 +24,7 @@ static __inline__ short usingItem(unsigned char *p)
     return r;
 }
 
+/* Opens the way when item 0x95 is used: message and end of event 0x7D. */
 void tunnelUseItem95Step(TObj *o)
 {
     BoxXY b;

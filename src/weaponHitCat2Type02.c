@@ -10,6 +10,7 @@ extern void FUN_8011fa6c(void);
 extern int resolveHitResultE(TObj *, TObj *);
 extern void awardAPByArea(int, int, int, int);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
 {
     unsigned short off;
@@ -25,6 +26,7 @@ static __inline__ short hit(TObj *a, TObj *b)
     return 1;
 }
 
+/* Handles a weapon hitting an object of category 2 type 2, and gives its points. */
 void weaponHitCat2Type02(TObj *a, TObj *b)
 {
     int t;

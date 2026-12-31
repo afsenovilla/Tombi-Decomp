@@ -2,10 +2,13 @@
 // AS.SCES_01331_R0 gnu
 #if defined(VERSION_SCES_01331_R0)
 // SCES_01331_R0 version: SCUS_94236 C of src/_padRecvAtLoadInfo_scus94236.c (_padRecvAtLoadInfo, twin score 0.900) [-O2 -G0] (tools/demo_sweep.py)
-// Portado de psx_tomba (psyq/libpad/padcmd.c, _padRecvAtLoadInfo); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padcmd.c, _padRecvAtLoadInfo); MIT licence of the original project.
 #include "padlocal_scus94236.h"
 #define CARD_RESPONSE(obj) \
     (*(unsigned char * volatile *)&(obj)->response_3c)
+
+/* Psy-Q libpad: handles the replies of the "load information" sequence and notes whether the controller
+ * changed. */
 int _padRecvAtLoadInfo(padPort *obj) {
     unsigned int chunk;
     register unsigned int next asm("$2");

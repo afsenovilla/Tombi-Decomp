@@ -2,17 +2,18 @@
 // MATCHING 800e8420 548
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
-extern void func_80020078(TObj *o, int a);
-extern void func_800202B4(TObj *o);
-extern void func_8001FEC0(TObj *o);
-extern void func_800187E4(TObj *o);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_80020078(TObj *o, int a); /* cullObjectToDrawList */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void func_800187E4(TObj *o); /* ObjFree */
 extern unsigned char D_8009CDB8;
 extern unsigned char D_8009CDF4[];
 extern int SPR_DATA[];
 typedef struct { unsigned short w1e; unsigned short w08; short spad; short pad; void **anims; } Ent89C;
 extern Ent89C OVERHEAD_NPC_DEFS[];
 
+/* Handler of a simple character in the rooms seen from above. */
 void overheadNpcHandler(TObj *o)
 {
     unsigned char s = o->b04;

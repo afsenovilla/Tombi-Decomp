@@ -7,6 +7,8 @@
 #define TASK_TABLE_BASE 0x801fd800
 #endif
 typedef struct E { unsigned short s; unsigned short n; char pad[0x6c]; } E;
+
+/* Counts down the sleeping tasks and wakes the ones whose time is up. */
 void tickTaskTimers(void)
 {
 E *p = (E *)TASK_TABLE_BASE;

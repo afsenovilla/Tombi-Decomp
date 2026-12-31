@@ -1,9 +1,9 @@
 // FUNC 8001c364 720 MAIN0
 // MATCHING 8001c364 720
 // VERSION SLPS_01144 slps01144 8001BD78 572
-// Portado de psx_tomba (gamestate.c, areaTransitionHandler); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, areaTransitionHandler); MIT licence of the original project.
 #if defined(VERSION_SLPS_01144)
-// Portado de psx_tomba (gamestate.c, areaTransitionHandler); licencia MIT del proyecto original.
+// Ported from psx_tomba (gamestate.c, areaTransitionHandler); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
@@ -19,6 +19,8 @@ extern void loadAreaSoundBank(void);
 extern void func_8001B808_slps01144(void);
 extern u16 GAME_A asm("GAME"), GAME_B asm("GAME");
 
+/* Task that changes area: shows the loading screen, picks the area's variant, loads its files and starts
+ * it. */
 void func_8001BD78(void)
 {
     Task* task = CURRENT_TASK;
@@ -103,6 +105,8 @@ void func_8001BD78(void)
 /* Two extern views of GAME.selectedArea: the game reloads it for each use (one struct view would CSE the load). */
 extern u16 GAME_A asm("GAME"), GAME_B asm("GAME");
 
+/* Task that changes area: shows the loading screen, picks the area's variant, loads its files and starts
+ * it. */
 void areaTransitionHandler(void)
 {
     switch (CURRENT_TASK->step.value) {

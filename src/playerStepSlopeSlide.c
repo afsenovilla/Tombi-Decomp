@@ -24,6 +24,7 @@ extern int FUN_8001fec0(TObj *);
 extern void FUN_800eeb5c(TObj *, int);
 extern short FUN_8003fd78(TObj *, int, int);
 
+/* Step 0x10 of the player: tumbles down a slope at speed, until they stop, hit something or jump. */
 void func_801072B4(TObj *o)
 {
     unsigned char *g;
@@ -181,6 +182,7 @@ extern int FUN_8001fec0(TObj *);
 extern void FUN_800eeb5c(TObj *, int);
 extern short FUN_8003fd78(TObj *, int, int);
 
+/* Step 0x10 of the player: tumbles down a slope at speed, until they stop, hit something or jump. */
 void playerStepSlopeSlide(TObj *o)
 {
     unsigned char *g;

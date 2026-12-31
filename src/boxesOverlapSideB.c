@@ -5,6 +5,9 @@
 #define S16(o, k) (*(short *)((char *)(o) + (k)))
 #define PTR(o, k) (*(char **)((char *)(o) + (k)))
 extern unsigned short LIST_COUNTER;
+
+/* Tests whether two objects' boxes overlap. Returns 0 / 1 for left / right contact, 2 / 3 for above /
+ * below, or -1 for none. */
 int boxesOverlapSideB(TObj *a, TObj *b)
 {
     short dy; short sx; short ad; short dx;

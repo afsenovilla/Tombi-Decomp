@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Turns an axis at either end of its range into a menu direction. No caller found. */
 s16 menuDigitalAxisRepeat(u8* p, s16 mode)
 {
     u8  v = *p;

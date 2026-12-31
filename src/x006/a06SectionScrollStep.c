@@ -11,6 +11,7 @@ extern void setupCameraMatrixFromObj(TObj *);
 extern void spawnRaceMessage(int, int, int);
 extern void playSFX(int);
 
+/* Camera of the motocross race: start, race and goal. */
 void a06SectionScrollStep(TObj *o)
 {
     PL *p = (*(PL **)&GVARS.p4c);

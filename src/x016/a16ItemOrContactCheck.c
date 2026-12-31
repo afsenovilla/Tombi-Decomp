@@ -4,6 +4,8 @@
 #include "TOBJ.H"
 extern unsigned char D_8009D12F;
 
+/* Starts a conversation when the player talks to the character, or the squeezing when they use the
+ * bananas. */
 void a16ItemOrContactCheck(TObj *o)
 {
     if (GVARS.useItemPending != 0) {

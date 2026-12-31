@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern short pushObjectOutOfObjectBoxA(TObj *, TObj *);
 
+/* Collision of the player with a turning part of the room, which moves them. */
 void rotatedChildPartPlayerCollision(TObj *o, TObj *p)
 {
     short r = pushObjectOutOfObjectBoxA(o, p);

@@ -1,6 +1,6 @@
 // FUNC 800752ec 656 MAIN0
 // MATCHING 800752ec 656
-// Portado de psx_tomba (psyq/libspu/spu.c, _spu_t); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/spu.c, _spu_t); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/stdarg.h"
@@ -50,6 +50,7 @@ void _spu_FiDMA(void);
 
 void _spu_r_(s32 arg0, u16 arg1, s32 arg2);
 
+/* Psy-Q libspu: runs one step of a transfer: address, direction or start. */
 int _spu_t(int arg0, ...) {
     unsigned channelControl;
     unsigned i;

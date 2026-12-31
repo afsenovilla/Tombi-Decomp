@@ -2,8 +2,9 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (psyq/libpad/padmain.c, _padSioRW); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padmain.c, _padSioRW); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: exchanges one byte with the controller and stores the reply in the port. */
 int _padSioRW(padPort* inObj, int inByte)
 {
     register padPort* port = inObj;

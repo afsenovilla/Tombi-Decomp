@@ -9,6 +9,7 @@
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int, int);
 
+/* The player touches a hopping plant and is hurt. */
 void func_8011EC18_slps01144(TObj *o, TObj *p)
 {
     int v;

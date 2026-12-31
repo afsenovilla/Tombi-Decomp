@@ -14,6 +14,7 @@ extern int rsin(int);
     } while (0)
 
 /* register choices found with decomp-permuter */
+/* Works out the pivot of the object from which the player swings, by its kind. */
 int func_800F6874(TObj *o)
 {
   int r = 0;

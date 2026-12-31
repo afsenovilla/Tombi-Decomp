@@ -2,8 +2,8 @@
 // MATCHING 800f3a6c 444
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n);
-extern void func_8001FEC0(TObj *o);
+extern void func_8001FE94(TObj *o, int n); /* AnimJump */
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
 extern void topdownA16ActorPatrolVStep(TObj *o);
 extern void topdownA16ActorPatrolHStep(TObj *o);
 extern void topdownA16ActorPatrolDiagStepA(TObj *o);
@@ -12,6 +12,7 @@ extern void topdownA16ActorTalkStep(TObj *o);
 extern unsigned char D_800A60A3;
 extern void **TOPDOWN_A16_ACTOR_ANIMS[][3];
 
+/* Runs a character of Stonetown: patrol of its kind, or conversation when the player touches it. */
 void topdownA16ActorStep(TObj *o)
 {
     switch (o->step) {

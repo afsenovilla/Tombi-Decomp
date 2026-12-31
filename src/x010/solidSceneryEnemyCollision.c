@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern int pushObjectOutOfObjectBoxB(TObj *, TObj *);
 
+/* Collision of an enemy with solid scenery. */
 void solidSceneryEnemyCollision(TObj *o, TObj *p)
 {
     if (pushObjectOutOfObjectBoxB(o, p)) SPAD.s19e = 0;

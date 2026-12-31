@@ -6,16 +6,17 @@
 extern char D_80077D6C[];
 extern void *D_8012E04C;
 extern void *D_8012E050;
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void freeObjectLayer1(TObj *);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void awardAPByArea(int, int, int, int);
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern int deathFruitFindFlowerPlatform(TObj *);
 extern void printInfoMessage(int, int);
 
+/* Sets the collision box of the object. */
 static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
 {
     o->box0 = a;
@@ -24,6 +25,7 @@ static __inline__ void setbox(TObj *o, short a, short b, short c, short d)
     o->box3 = d;
 }
 
+/* Handler of a thrown death fruit: falls and breaks on the ground, or lands on a flower platform. */
 void updateFallingDeathFruit(TObj *o)
 {
     unsigned char *c;

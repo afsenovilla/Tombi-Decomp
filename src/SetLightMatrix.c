@@ -2,6 +2,7 @@
 // MATCHING 80063e0c 48
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: loads the local light matrix into the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl SetLightMatrix\n.type SetLightMatrix,@function\nSetLightMatrix:\n"
 "	lw	$8,0($4)\n"

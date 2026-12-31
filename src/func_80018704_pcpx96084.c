@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern unsigned short D_1F80028A, D_1F800392;
 
+/* Marks the object for removal when it is far outside the screen. */
 void func_80018704_pcpx96084(unsigned char *p)
 {
     unsigned char *o = p;

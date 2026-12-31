@@ -3,6 +3,7 @@
 extern unsigned char SUBSCREEN_EVENT_ORDER[];
 extern unsigned char GAME_INVENTORY_SCREEN[];
 
+/* Returns how many rows the list of events needs. */
 int subScreenCountEvents(void)
 {
     int last = 0;

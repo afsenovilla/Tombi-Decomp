@@ -35,6 +35,7 @@ extern void FUN_8001f4bc(void);
 extern void FUN_800171b8(int, char *);
 extern void startAreaBgm(void);
 
+/* Camera of area 0 during the change between its scrolling sections. */
 void func_80115F54(TObj *o)
 {
     unsigned short f, t;
@@ -268,6 +269,7 @@ extern void FUN_8001f4bc(void);
 extern void FUN_800171b8(int, char *);
 extern void startAreaBgm(void);
 
+/* Camera of area 0 during the change between its scrolling sections. */
 void updateA00ScrollController(TObj *o)
 {
     unsigned short f, t;

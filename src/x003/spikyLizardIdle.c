@@ -2,7 +2,7 @@
 // MATCHING 801259ac 844
 #include "spad.h"
 #include "TOBJ.H"
-extern short FUN_80040278(TObj *, int, int);
+extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int Rand(void);
@@ -11,6 +11,7 @@ extern void *D_80139570;
 extern unsigned char SPIKY_LIZARD_ANIM_BOXES[];
 extern unsigned char D_80135D54[];
 
+/* Moves the object that falls and checks the ground. */
 static __inline__ void fall(TObj *o)
 {
     short yy;
@@ -34,6 +35,7 @@ static __inline__ void fall(TObj *o)
     }
 }
 
+/* The spiky lizard rests for a while. */
 void spikyLizardIdle(TObj *o)
 {
     short *w = &o->wb4;

@@ -25,6 +25,7 @@ extern void func_8012EB2C(TObj *);
 extern void func_8012EF3C(TObj *);
 extern void func_8012F3B0(TObj *);
 
+/* Handler of the winged pig with a fork: flies, chases the player, throws shots, is hit and defeated. */
 void func_8012F524(TObj *o)
 {
     XS *x = (XS *)((char *)o + 0xb4);
@@ -207,6 +208,7 @@ extern void wingedForkPigHit(TObj *);
 extern void wingedForkPigGrabbedB(TObj *);
 extern void wingedForkPigDefeated(TObj *);
 
+/* Handler of the winged pig with a fork: flies, chases the player, throws shots, is hit and defeated. */
 void updateWingedForkPig(TObj *o)
 {
     XS *x = (XS *)((char *)o + 0xb4);

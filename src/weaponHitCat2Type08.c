@@ -1,13 +1,14 @@
 // FUNC 80125c84 288 X000
 // MATCHING 80125c84 288
 #include "TOBJ.H"
-extern short FUN_8004461c(TObj *, TObj *);
+extern short FUN_8004461c(TObj *, TObj *); /* boxesOverlapSigned */
 extern int resolveHitResultD(TObj *, TObj *);
 extern void cloneItemPickupObject(TObj *);
 extern void awardAPByArea(int, int, int, int);
 extern unsigned char PLAYER, PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern short LIST_COUNTER;
 
+/* Handles a weapon hitting a category 2 type 8 object (the red bird in area 0): result and points. */
 void weaponHitCat2Type08(TObj *a, TObj *o)
 {
     int r;

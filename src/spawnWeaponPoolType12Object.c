@@ -6,6 +6,7 @@ extern TObj *ObjAlloc(void);
 extern short *WEAPON_STATE;
 extern int DAT_1f8002cc;
 
+/* Spawns the trail effect of a weapon at a position. */
 void spawnWeaponPoolType12Object(TObj *p, int x, int y, int z)
 {
     TObj *o = ObjAlloc();

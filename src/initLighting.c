@@ -9,6 +9,7 @@ typedef struct B32 { int w[8]; } B32;
 extern B32 BASE_MATRIX;
 extern void applyLighting(void);
 
+/* Gives the light its default direction and colours, and applies it. */
 void initLighting(TObj *o)
 {
     *(short *)&o->d = 0x638;
@@ -26,6 +27,7 @@ typedef struct B32 { int w[8]; } B32;
 extern B32 BASE_MATRIX;
 extern void applyLighting(void);
 
+/* Gives the light its default direction and colours, and applies it. */
 void initLighting(TObj *o)
 {
     *(short *)&o->d = 0x638;

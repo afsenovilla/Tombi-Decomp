@@ -58,6 +58,7 @@ extern void FUN_800efc04(TObj *);
 #define TB(n) D_8007A072[(short)(o->animFrame + o->animFrame * 2) + (n) - 1]
 #define TK(n) D_8007A072[k + (n) - 1]
 
+/* State machine of the grapples: launch, extension, hook and return. */
 void func_80036544(TObj *o)
 {
     P t;
@@ -491,6 +492,7 @@ extern void FUN_800efc04(TObj *);
 #define TB(n) D_8007A072[(short)(o->animFrame + o->animFrame * 2) + (n) - 1]
 #define TK(n) D_8007A072[k + (n) - 1]
 
+/* State machine of the grapples: launch, extension, hook and return. */
 void weapon8to9Swing(TObj *o)
 {
     P t;

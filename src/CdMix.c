@@ -1,6 +1,6 @@
 // FUNC 80065288 32 MAIN0
 // MATCHING 80065288 32
-// Portado de psx_tomba (psyq/libcd/sys.c, CdMix); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdMix); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -42,6 +42,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;
@@ -71,6 +72,7 @@ int CdControlF(u_char com, u_char* param);
 
 int CdControlB(u_char com, u_char* param, u_char* result);
 
+/* Psy-Q libcd: sets the volume of the CD audio channels. */
 int CdMix(CdlATV* vol) {
     CD_vol(vol);
     return 1;

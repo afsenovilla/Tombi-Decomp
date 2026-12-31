@@ -2,8 +2,9 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
-// Portado de psx_tomba (psyq/libpad/padif.c, func_8006A524); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padif.c, func_8006A524); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: reads the number of data blocks that the controller will send. */
 int func_8006A524_scus94236(padPort *obj) {
     int result;
     int blockCount;

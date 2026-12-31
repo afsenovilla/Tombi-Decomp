@@ -2,6 +2,7 @@
 // AS.SLPM_80165 gnu
 #if defined(VERSION_SLPM_80165)
 // Demo version: JP C of src/Intpl_slps01144.c (Intpl) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: interpolates a vector towards the far colour with the GTE. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl Intpl\n.type Intpl,@function\nIntpl:\n"
 "	lwc2	$9,0($4)\n"

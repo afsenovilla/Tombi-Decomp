@@ -5,6 +5,7 @@ extern int D_800C806C;
 extern int D_800C8070;
 extern void DeliverEvent(int, int);
 
+/* Psy-Q libcard: notes the result of a card operation and sends its event. */
 int func_800A108C_pcpx96084(int a, int b)
 {
     D_800C806C = a;

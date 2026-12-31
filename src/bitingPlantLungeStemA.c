@@ -5,6 +5,7 @@
 // Demo version of PAL x000 8012F864 (bitingPlantLungeStemA.c): step 3 does nothing, step 4 also clears +0x6a.
 #include "TOBJ.H"
 
+/* First stem part of the biting plant following the head in a lunge. */
 void bitingPlantLungeStemA(TObj *o)
 {
     int v;
@@ -60,6 +61,7 @@ void bitingPlantLungeStemA(TObj *o)
 #else
 #include "TOBJ.H"
 
+/* First stem part of the biting plant following the head in a lunge. */
 void bitingPlantLungeStemA(TObj *o)
 {
     int v;

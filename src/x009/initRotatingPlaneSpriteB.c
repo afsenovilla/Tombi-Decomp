@@ -10,6 +10,7 @@ extern void *D_8012E9E4;
 extern short GetClut(int, int);
 extern TObj *ObjAlloc(void);
 
+/* Sets up the second sprite that stands on the turning platform. */
 void initRotatingPlaneSpriteB(TObj *o)
 {
     TObj *e;

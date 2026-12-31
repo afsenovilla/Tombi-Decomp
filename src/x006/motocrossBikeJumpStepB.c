@@ -32,6 +32,7 @@ extern void motocrossBikePickBump(TObj *);
 
 #define SUB(o) ((Sub *)((char *)(o) + 0xb4))
 
+/* Changes the bike's state by the point of the jump. */
 static __inline__ void upd(TObj *o, Sub *t)
 {
     switch (SUB(o)->c8) {
@@ -62,6 +63,7 @@ static __inline__ void upd(TObj *o, Sub *t)
     }
 }
 
+/* Places the bike by the current point of its jump. */
 static __inline__ void pos(TObj *o)
 {
     Sub *s;
@@ -79,6 +81,7 @@ static __inline__ void pos(TObj *o)
     o->b.p.whole = e->z + o->d38;
 }
 
+/* Second kind of jump of the bike, by its speed at the start. */
 void func_80118330(TObj *o)
 {
     TObj *p = (*(TObj **)&GVARS.p50);
@@ -203,6 +206,7 @@ extern void motocrossBikePickBump(TObj *);
 
 #define SUB(o) ((Sub *)((char *)(o) + 0xb4))
 
+/* Changes the bike's state by the point of the jump. */
 static __inline__ void upd(TObj *o, Sub *t)
 {
     switch (SUB(o)->c8) {
@@ -233,6 +237,7 @@ static __inline__ void upd(TObj *o, Sub *t)
     }
 }
 
+/* Places the bike by the current point of its jump. */
 static __inline__ void pos(TObj *o)
 {
     Sub *s;
@@ -250,6 +255,7 @@ static __inline__ void pos(TObj *o)
     o->b.p.whole = e->z + o->d38;
 }
 
+/* Second kind of jump of the bike, by its speed at the start. */
 void motocrossBikeJumpStepB(TObj *o)
 {
     TObj *p = (*(TObj **)&GVARS.p50);

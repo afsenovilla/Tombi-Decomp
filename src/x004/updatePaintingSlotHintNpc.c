@@ -8,6 +8,7 @@ extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the character who talks about the painting. */
 void updatePaintingSlotHintNpc(TObj *o)
 {
     switch (o->b04) {

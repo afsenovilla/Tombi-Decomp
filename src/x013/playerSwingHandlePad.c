@@ -10,6 +10,7 @@ extern unsigned char GAME_PLAYER_MODE;
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Pad of the player who hangs from an object: jump or Up to climb, Down to drop. */
 void playerSwingHandlePad(TObj *o)
 {
     int a;
@@ -68,6 +69,7 @@ extern unsigned char GAME_PLAYER_MODE;
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
+/* Pad of the player who hangs from an object: jump or Up to climb, Down to drop. */
 void playerSwingHandlePad(TObj *o)
 {
     int a;

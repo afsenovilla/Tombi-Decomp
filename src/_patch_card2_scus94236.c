@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SCUS_94236)
+/* Psy-Q libcard: second BIOS memory card patch (applied by StopCARD). */
 __asm__(".set noreorder\n.set noat\n"
 ".globl _patch_card2\n.type _patch_card2,@function\n_patch_card2:\n"
 "	lui	$1,%hi(D_8009AFB0)\n"

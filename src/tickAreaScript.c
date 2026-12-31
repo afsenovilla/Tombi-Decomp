@@ -8,9 +8,10 @@ extern ScriptCtx AREA_SCRIPT_CTX;
 extern unsigned char *SCRIPT_CODE;
 extern unsigned int D_800A0A10, D_800A0A14;
 extern int AREA_SCRIPT_RESULT;
-extern int func_80038CD0(unsigned char);
-extern int func_8003AFB4(unsigned char);
+extern int func_80038CD0(unsigned char); /* execCoreOpcode */
+extern int func_8003AFB4(unsigned char); /* execGameOpcode */
 
+/* Runs the commands of the area's script until one of them waits. */
 static __inline__ unsigned char run(void)
 {
     ScriptCtx *p;
@@ -37,6 +38,7 @@ static __inline__ unsigned char run(void)
     return p->state;
 }
 
+/* Runs the scene script every frame in the areas and sections that have one. */
 void tickAreaScript(void)
 {
     if (GV6.i9c == 0) return;

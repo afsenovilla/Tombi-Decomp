@@ -7,6 +7,7 @@
 extern unsigned char SLOPE_TILT_TABLE[];
 extern void func_8001e5f4(int a, int b);
 
+/* Landing that goes on walking, or slides if the floor is a slope. */
 void playerLandResumeWalk(TObj *o)
 {
     func_8001e5f4(0x1c, 0x7f);
@@ -27,6 +28,7 @@ void playerLandResumeWalk(TObj *o)
 extern unsigned char SLOPE_TILT_TABLE[];
 extern void func_8001e5f4(int a, int b);
 
+/* Landing that goes on walking, or slides if the floor is a slope. */
 void playerLandResumeWalk(TObj *o)
 {
     func_8001e5f4(0x1c, 0x7f);

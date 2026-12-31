@@ -14,6 +14,7 @@ typedef struct { short s0, s2; } S2;
 extern void func_801174B8(TObj *);
 extern void func_8011767C(TObj *);
 
+/* Runs the broken stone gears: wait, message and repair. */
 void func_80117870(TObj *o)
 {
     switch (o->step) {
@@ -50,6 +51,7 @@ typedef struct { short s0, s2; } S2;
 extern void brokenStoneGearsTalk(TObj *);
 extern void brokenStoneGearsRepair(TObj *);
 
+/* Runs the broken stone gears: wait, message and repair. */
 void stepBrokenStoneGearsTalk(TObj *o)
 {
     switch (o->step) {

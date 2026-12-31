@@ -2,8 +2,8 @@
 // MATCHING 800ee26c 596
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o);
-extern void func_800202B4(TObj *o);
+extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern void overheadItemSpotCheckStep(TObj *o);
 extern unsigned char D_8009D064[];
 extern signed char GAME_PLAYER_MODE;
@@ -14,6 +14,7 @@ typedef struct { short on; unsigned short x, y; short w, h, pad; } Area93C;
 extern Area93C OVERHEAD_ITEM_SPOT_RECTS[];
 extern void *OVERHEAD_ITEM_SPOT_TAKEN_ANIM;
 
+/* Shows the spot only while the player is in its room, and runs its current step. */
 void overheadItemSpotUpdate(TObj *o)
 {
     Area93C *a;

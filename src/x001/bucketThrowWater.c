@@ -10,18 +10,20 @@ extern TObj PLAYER;
 extern void *D_8013E704[], *D_8013E70C;
 extern char D_8013C728[];
 extern unsigned char D_8009CE55A[];
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern TObj *allocObjectLayer2(void);
 extern void applyItemEffect(char *, FV *, int, int, int);
 extern void printInfoMessage(int, int);
-extern void FUN_80026e0c(int, int);
-extern void FUN_80026c50(int, int, int);
+extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void FUN_80026c50(int, int, int); /* addItemToInventory */
 
+/* Divides two numbers. */
 static __inline__ int vdiv(int a, int b)
 {
     return a / b;
 }
 
+/* Starts the movement of the object. */
 static __inline__ void start(TObj *o)
 {
     int vy, vx;
@@ -45,6 +47,8 @@ static __inline__ void start(TObj *o)
     o->state++;
 }
 
+/* The player throws the water of the bucket: the water flies to its target, and the full bucket becomes an
+ * empty one. */
 void bucketThrowWater(TObj *o)
 {
     TObj *n;

@@ -1,6 +1,6 @@
 // FUNC 8006eef8 32 MAIN0
 // MATCHING 8006eef8 32
-// Portado de psx_tomba (psyq/libsnd/ut_roff.c, SsStart2); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ut_roff.c, SsStart2); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -18,6 +18,7 @@ extern int (*_interruptReg)[2];
 extern volatile RootCounter (*_rootCounter0)[3];
 extern long _interruptMasks[4];
 
+/* Psy-Q libsnd: starts the sound system's tick, chained after another interrupt handler. */
 void SsStart2(void) { _SsStart(0); }
 
 void _SsTrapIntrVSync(void);

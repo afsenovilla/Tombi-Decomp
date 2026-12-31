@@ -18,6 +18,7 @@ extern void FUN_8001fec0(TObj *);
 extern int FUN_8001fddc(int, int);
 extern int FUN_8001fdac(int, int);
 
+/* Type 0x4E effect, third variant: three pieces that turn around the player. */
 void func_80030A68(TObj *o)
 {
     int t;
@@ -93,6 +94,7 @@ extern void FUN_8001fec0(TObj *);
 extern int FUN_8001fddc(int, int);
 extern int FUN_8001fdac(int, int);
 
+/* Type 0x4E effect, third variant: three pieces that turn around the player. */
 void func_80030A68(TObj *o)
 {
     int t;
@@ -165,6 +167,7 @@ extern void FUN_8001fec0(TObj *);
 extern int FUN_8001fddc(int, int);
 extern int FUN_8001fdac(int, int);
 
+/* Type 0x4E effect, third variant: three pieces that turn around the player. */
 void playerEffect4EStepD(TObj *o)
 {
     int t;

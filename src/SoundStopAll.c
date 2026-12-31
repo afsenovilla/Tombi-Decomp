@@ -6,6 +6,7 @@ extern void g1(int a);
 extern void g2(int a);
 extern void g3(int a, int b);
 
+/* Stops the music and jingle sequences, empties the sound queue and silences every voice. */
 void SoundStopAll(void)
 {
     int i;

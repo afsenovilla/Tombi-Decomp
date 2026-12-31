@@ -30,6 +30,7 @@ extern int DAT_1f8000e4;
 extern void SetGeomScreen(int);
 extern void computeCameraMatrix(S *);
 
+/* Updates the camera: sets it up the first time, runs the current camera mode and builds the matrix. */
 void updateCameraController(S *o)
 {
     unsigned short w;

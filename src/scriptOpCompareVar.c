@@ -3,6 +3,7 @@
 #include "scriptctx.h"
 extern unsigned char *SCRIPT_CODE;
 
+/* Reads a value of the script: a variable or a number written in the code. */
 static __inline__ int rd(unsigned char *g, unsigned char c, unsigned char *t)
 {
     int tmp;
@@ -14,6 +15,7 @@ static __inline__ int rd(unsigned char *g, unsigned char c, unsigned char *t)
     return tmp;
 }
 
+/* Script opcode: compares a variable with another one or with a number. */
 void scriptOpCompareVar(unsigned char m)
 {
     ScriptCtx *o = SCRIPT_CTX;

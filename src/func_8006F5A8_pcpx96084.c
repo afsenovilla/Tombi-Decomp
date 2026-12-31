@@ -8,6 +8,7 @@ extern short func_8006F164_pcpx96084(unsigned char *, unsigned char *);
 #define LIST_COUNTER D_1F8002A6
 extern short LIST_COUNTER;
 
+/* Pushes an object out of a category 4 type 1 object, which reacts to being pushed. */
 void func_8006F5A8_pcpx96084(unsigned char *a, unsigned char *b)
 {
     short r;

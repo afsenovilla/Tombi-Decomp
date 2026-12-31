@@ -2,8 +2,9 @@
 // AS.SCES_01331_R0 gnu
 #if defined(VERSION_SCES_01331_R0)
 // SCES_01331_R0 version: SCUS_94236 C of src/func_8006A524_scus94236.c (func_8006A524_scus94236, twin score 1.000) [-O2 -G0] (tools/demo_sweep.py)
-// Portado de psx_tomba (psyq/libpad/padif.c, func_8006A524); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libpad/padif.c, func_8006A524); MIT licence of the original project.
 #include "padlocal_scus94236.h"
+/* Psy-Q libpad: reads the number of data blocks that the controller will send. */
 int func_8006A524_scus94236(padPort *obj) {
     int result;
     int blockCount;

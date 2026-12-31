@@ -42,6 +42,7 @@ typedef struct { char p[0x34]; int d34; } TObj_;
 #define COMMON { o->wcc = o->velV; copyModelPrimGroups(o->da0, o->dc4); subtractScaledVertices(o->dc4, o->dc8, o->wcc); return 0; }
 #define FADE { if (((unsigned short*)&GAME.selectedSection)[0] == 0) { int v; o->w7a += 0x10; v = g->d34 + ((short)o->w7a >> 8); g->d34 = v; if (v > 0) g->d34 = 0; } }
 
+/* Changes the shape of the first part of the bike by its position. */
 int motocrossBikeModelStepA(S *o)
 {
     int *p;

@@ -7,6 +7,7 @@ extern short COS_TABLE[], NEG_SIN_TABLE[];
 extern TObj *ObjAlloc(void);
 extern int Rand(void);
 
+/* Creates a sparkle of the trail of the flower tears. */
 int spawnFlowerTearsSparkle(TObj *o)
 {
     TObj *n;

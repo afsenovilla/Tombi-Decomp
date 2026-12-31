@@ -17,6 +17,8 @@ extern short probeCollisionAtDepthC(TObj *, short, short);
 extern int sprintf(char *, char *, ...);
 extern void drawDebugText(int, int, int, char *);
 
+/* Handler of the number over the player's head that shows a debug or score value. Its exact use is not
+ * certain. */
 void func_8002F994_slps01144(TObj *o)
 {
     short r;

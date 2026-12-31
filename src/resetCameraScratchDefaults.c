@@ -2,6 +2,7 @@
 // MATCHING 80017798 164
 // VERSION SLPS_01144 slps01144 8001606C 128
 #if defined(VERSION_SLPS_01144)
+/* Resets the camera and several scratchpad values to their defaults. No caller found. */
 void func_8001606C(void)
 {
     *(short *)0x1F8001F0 = 0;
@@ -25,6 +26,7 @@ void func_8001606C(void)
 extern unsigned short AREA_VARIANT;
 extern void getBaseMatrix();
 
+/* Resets the camera and several scratchpad values to their defaults. No caller found. */
 void resetCameraScratchDefaults(void)
 {
     getBaseMatrix(((char*)&SPAD.bc0));

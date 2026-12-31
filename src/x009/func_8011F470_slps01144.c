@@ -9,6 +9,8 @@ extern int func_80023384(int, int);
 extern int func_80023534(int, int);
 extern int func_8002374C(int, int);
 extern int func_80023914(int, int);
+
+/* Draws a whole model of area 9, one kind of polygon after another. */
 int func_8011F470_slps01144(int a, int b)
 {
     a = func_8011EAD4(a, b);

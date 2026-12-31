@@ -24,6 +24,7 @@ extern void setEventComplete(int, int);
 #define P PLAYER
 #define ANIM(k) D_80134FBC[o->subtype].p[k]
 
+/* Scene of event 0x23, "The Master of the Skies", which starts and completes it. */
 void func_80128CCC(TObj *o)
 {
     TObj *q;
@@ -315,6 +316,7 @@ extern void setEventComplete(int, int);
 #define P PLAYER
 #define ANIM(k) MASTER_OF_THE_SKIES_EVENT_OBJ_DEFS_ANIMS[o->subtype].p[k]
 
+/* Scene of event 0x23, "The Master of the Skies", which starts and completes it. */
 void masterOfTheSkiesScene(TObj *o)
 {
     TObj *q;

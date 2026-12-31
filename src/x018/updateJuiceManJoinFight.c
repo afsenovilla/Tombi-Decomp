@@ -6,6 +6,7 @@ extern void juiceManJoinFightTalk(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the juice man who offers to fight. */
 void updateJuiceManJoinFight(TObj *o)
 {
     switch (o->b04) {

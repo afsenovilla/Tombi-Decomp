@@ -23,6 +23,8 @@ void playerSetFallLean(TObj *o);
 int playerProbeGrab(TObj *o, int);
 void playerEnterGrabStep(TObj *o, int);
 void playerTryAttack(TObj *o, int);
+
+/* Moves the player through the air while holding a bitten object, and checks what they can grab. */
 void func_801046C0(TObj *o)
 {
     int v;
@@ -138,6 +140,8 @@ void playerSetFallLean(TObj *o);
 int playerProbeGrab(TObj *o, int);
 void playerEnterGrabStep(TObj *o, int);
 void playerTryAttack(TObj *o, int);
+
+/* Moves the player through the air while holding a bitten object, and checks what they can grab. */
 void playerBittenJumpAirMove(TObj *o)
 {
     o->h->raw += GVARS.driftH << 8;
@@ -241,6 +245,8 @@ void playerSetFallLean(TObj *o);
 int playerProbeGrab(TObj *o, int);
 void playerEnterGrabStep(TObj *o, int);
 void playerTryAttack(TObj *o, int);
+
+/* Moves the player through the air while holding a bitten object, and checks what they can grab. */
 void playerBittenJumpAirMove(TObj *o)
 {
     o->h->raw += GVARS.driftH << 8;

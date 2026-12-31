@@ -10,6 +10,7 @@ extern void ObjListPush_1F800230(TObj *);
 extern void uvAnimBgModelFlip(TObj *);
 extern void freeObjectLayer8(TObj *);
 
+/* Handler of a scenery model whose texture moves, such as water. */
 void updateUvAnimBgModel(TObj *o)
 {
     switch (o->b04) {

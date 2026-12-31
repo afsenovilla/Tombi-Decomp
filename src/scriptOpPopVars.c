@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: restores the script's 64 variables from its stack. */
 void scriptOpPopVars(void)
 {
     ScriptContext* p = SCRIPT_CTX;

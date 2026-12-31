@@ -1,6 +1,6 @@
 // FUNC 800618e0 328 MAIN0
 // MATCHING 800618e0 328
-// Portado de psx_tomba (psyq/libgpu/sys.c, _sync); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _sync); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -470,6 +470,7 @@ s32 _exeque(void);
 
 s32 _reset(s32 mode);
 
+/* Psy-Q libgpu: waits for, or checks, the end of the drawing queue. */
 s32 _sync(s32 arg0)
 {
     s32 temp_s0;

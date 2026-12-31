@@ -4,6 +4,7 @@
 extern void func_800E8B28();
 extern void func_80115EE4();
 
+/* Runs the overlay's section step by section (0 and 2, or 1 and 3). */
 void dispatchSectionUpdate(void)
 {
     switch (GAME.selectedSection) {

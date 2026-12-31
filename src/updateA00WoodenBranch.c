@@ -22,6 +22,7 @@ extern void freeObjectLayer2(TObj *);
     ((V801328B4 *)&o->wb4)[2] = A00_WOODEN_BRANCH_PARAMS[o->b0c][2]; \
     ((V801328B4 *)&o->wb4)[3] = A00_WOODEN_BRANCH_PARAMS[o->b0c][3];
 
+/* Handler of a wooden branch with leaves in area 0. */
 void FUN_801328b4(TObj *o)
 {
     V801328B4 *t;
@@ -98,6 +99,7 @@ extern void freeObjectLayer2(TObj *);
     ((V801328B4 *)&o->wb4)[2] = A00_WOODEN_BRANCH_PARAMS[o->b0c][2]; \
     ((V801328B4 *)&o->wb4)[3] = A00_WOODEN_BRANCH_PARAMS[o->b0c][3];
 
+/* Handler of a wooden branch with leaves in area 0. */
 void updateA00WoodenBranch(TObj *o)
 {
     V801328B4 *t;

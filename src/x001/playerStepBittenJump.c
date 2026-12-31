@@ -17,6 +17,7 @@ extern void playerBittenJumpType0E(TObj *);
 extern void func_8011D3EC(TObj *);
 extern void playerBittenJumpCrawler(TObj *);
 
+/* Player step: jumps while carrying the bitten object, to throw it. */
 void playerStepBittenJump(TObj *o)
 {
     TObj *q;

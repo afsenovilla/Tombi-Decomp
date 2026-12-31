@@ -6,6 +6,7 @@
 /* func_8006A524 (US psx_tomba libpad/padif.c) without the US `(result & 0xF0) == 0 -> -9` check. */
 #include "padlocal.h"
 
+/* Psy-Q libpad: exchanges the mode byte and reads how many data blocks follow. */
 int padDirReadBlockCount(padPort *obj) {
     int result;
     int blockCount;

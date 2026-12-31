@@ -32,6 +32,7 @@ extern unsigned char D_800A2B88;
 extern void *PTR_DAT_8013b1b8[];
 extern void *A00_TORNADO_ANIMS;
 
+/* Creates the tornado of area 0, with its orbiting pieces. */
 void spawnA00Tornado(int x, int y, int z, unsigned char sub)
 {
     OX *o;

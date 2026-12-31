@@ -7,8 +7,9 @@ extern unsigned char GVARS_PLAYER_LANDED;
 extern unsigned short SPAWN_AXIS_SWAP;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern void PlayerSetAnimIfChanged(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Event step of the player: walks into the depth of the scene, as through a door. */
 void playerEventStepWalkIntoDepth(TObj *o)
 {
     switch (o->state) {

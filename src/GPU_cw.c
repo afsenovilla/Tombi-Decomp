@@ -2,6 +2,7 @@
 // MATCHING 80061cd0 12
 // FLAGS -O2 -G0
 // AS gnu
+/* BIOS call: sends one command word to the GPU. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl GPU_cw\n.type GPU_cw,@function\nGPU_cw:\n"
 "	addiu	$10,$0,160\n"

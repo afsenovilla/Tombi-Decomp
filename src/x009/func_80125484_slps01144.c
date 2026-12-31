@@ -13,6 +13,7 @@ extern void applyAnimVelocityX(TObj *, int);
 extern int TileCollideAt(TObj *, int, int);
 extern short probeWallAt(TObj *, short, short, short);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ void chk(TObj *o, unsigned short f)
 {
     short d;
@@ -27,6 +28,7 @@ static __inline__ void chk(TObj *o, unsigned short f)
     probeWallAt(o, o->h->p.whole + d, o->y.p.whole + 0x30, g);
 }
 
+/* The jellyfish goes up or down to the height of another one. */
 void func_80125484_slps01144(TObj *o)
 {
     switch (o->state) {

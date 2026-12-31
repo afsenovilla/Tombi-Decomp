@@ -2,6 +2,7 @@
 // MATCHING 8005b994 12
 // FLAGS -O2 -G0
 // AS gnu
+/* BIOS call: creates a thread. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl OpenTh\n.type OpenTh,@function\nOpenTh:\n"
 "	addiu	$10,$0,176\n"

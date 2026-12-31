@@ -11,6 +11,7 @@ extern void setEventStarted(int, int, int);
 extern void FUN_80026c50(int, int, int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of the item that starts event 0x16 when the player touches it. */
 void updateLookAndSeeEventStart(TObj *o)
 {
     switch (o->b04) {
@@ -59,6 +60,7 @@ extern void setEventStarted(int, int, int);
 extern void FUN_80026c50(int, int, int);
 extern void freeObjectLayer5(TObj *);
 
+/* Handler of the item that starts event 0x16 when the player touches it. */
 void updateLookAndSeeEventStart(TObj *o)
 {
     switch (o->b04) {

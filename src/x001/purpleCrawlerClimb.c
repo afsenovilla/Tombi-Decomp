@@ -19,16 +19,18 @@ extern void playSFX(int);
 extern void applyFrameVelocityX(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, int);
-extern short FUN_80040278(TObj *, short, short);
+extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 extern short probeCollisionAtDepthA(TObj *, short, short);
 extern void purpleCrawlerChooseStep(TObj *);
 
+/* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
     AnimLoadDuration(o);
 }
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ short chk(TObj *o)
 {
     S *q = (S *)&o->wb4;
@@ -53,6 +55,7 @@ static __inline__ short chk(TObj *o)
     return 0;
 }
 
+/* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
     if (o->b69 == 1) {
@@ -73,6 +76,7 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* The purple crawler climbs along a wall. */
 void purpleCrawlerClimb(TObj *o)
 {
     S *p = (S *)&o->wb4;

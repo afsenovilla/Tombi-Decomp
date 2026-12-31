@@ -5,6 +5,7 @@ extern TObj *allocObjectLayer2(void);
 extern int angleFromDelta(int, int);
 extern unsigned short PLAYER_H_WHOLE[], PLAYER_Y_WHOLE[];
 
+/* Creates a shot of the Evil Pig of the flower forest, aimed at the player. */
 int spawnFlowerForestPigShot(TObj *p, int sub)
 {
     TObj *o = allocObjectLayer2();

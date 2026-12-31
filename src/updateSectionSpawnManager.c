@@ -23,6 +23,8 @@ extern void FUN_8004c418(S *);
 extern void FUN_8004c848(S *);
 extern void PoolFree_1F800210(S *);
 
+/* Section controller that creates the objects of the section on entry and swaps them when the player walks
+ * into the next one. */
 void func_8004C1EC(S *o)
 {
     unsigned char t = o->b4;
@@ -93,6 +95,8 @@ extern void despawnOtherSectionObjects(S *);
 extern void spawnSectionObjectsWithPrevious(S *);
 extern void PoolFree_1F800210(S *);
 
+/* Section controller that creates the objects of the section on entry and swaps them when the player walks
+ * into the next one. */
 void updateSectionSpawnManager(S *o)
 {
     unsigned char t = o->b4;

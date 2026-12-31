@@ -6,6 +6,7 @@
 /* func_8006AD74 (US psx_tomba libpad/padportd.c). */
 #include "padlocal.h"
 
+/* Psy-Q libpad: works out which actuators the game's data buffer drives. */
 void padBuildActuatorMap(padPort *port) {
     register int limit, i, j, mask asm("$7"), active asm("$6");
     register int count;

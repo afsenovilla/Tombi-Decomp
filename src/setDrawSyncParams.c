@@ -7,6 +7,7 @@
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/main", initDisplay);
 
+/* Stores the frame interval and whether to wait for the GPU. */
 void setDrawSyncParams(short id, short arg1)
 {
     scratchpad* scratch = PSX_SCRATCH;

@@ -1,6 +1,6 @@
 // FUNC 80071738 16 MAIN0
 // MATCHING 80071738 16
-// Portado de psx_tomba (psyq/libsnd/vm_aloc2.c, _SsVmDamperOff); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vm_aloc2.c, _SsVmDamperOff); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -121,4 +121,5 @@ extern char _svm_sreg_dirty[24];
 
 void _SsVmDoAllocate(void);
 
+/* Psy-Q libsnd voice manager: turns the damper pedal off. */
 void _SsVmDamperOff(void) { _svm_damper = 0; }

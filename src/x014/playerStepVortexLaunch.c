@@ -15,14 +15,15 @@ extern TObj *GRABBED_OBJECT;
 extern char MOVE_TABLE_3[];
 extern void playerReleaseBittenAndClearFlags(TObj *);
 extern void updatePlayerHealth(TObj *);
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001e560(int, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void FUN_8001e4f0(int); /* playSFX */
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
+extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
 
+/* Player step: is thrown up by a whirlwind and pushed until they land. */
 void playerStepVortexLaunch(TObj *o)
 {
     switch (o->state) {

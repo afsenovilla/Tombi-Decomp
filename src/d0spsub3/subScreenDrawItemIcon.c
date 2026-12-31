@@ -34,6 +34,8 @@ extern Cond *ITEM_CONDITION_SCRIPTS[];
 extern int (*SUBSCREEN_COND_OPS[])(int a, int b, int c);
 extern void AddDrawMode(int a, int b);
 
+/* Draws the icon of an item, with its "in use" mark and the cursor, which is darker when the item cannot
+ * be used now. */
 void subScreenDrawItemIcon(int n, int sel, int flag, int nocheck)
 {
     SPRT *S = (SPRT *)0x1F800000;

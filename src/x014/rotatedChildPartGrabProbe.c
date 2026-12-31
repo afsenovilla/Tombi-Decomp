@@ -11,6 +11,7 @@ typedef struct {
     unsigned short ea;
 } P;
 
+/* Checks if the player can grab a turning part of the room. */
 void rotatedChildPartGrabProbe(P *o, TObj *e)
 {
     short d;
@@ -48,6 +49,7 @@ typedef struct {
     unsigned short ea;
 } P;
 
+/* Checks if the player can grab a turning part of the room. */
 void rotatedChildPartGrabProbe(P *o, TObj *e)
 {
     short d;

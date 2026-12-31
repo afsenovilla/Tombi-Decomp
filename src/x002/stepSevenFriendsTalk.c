@@ -5,6 +5,7 @@
 extern void sevenFriendsWaitTalk(TObj *);
 extern void sevenFriendsGoodLuckTalk(TObj *);
 
+/* Runs the conversation of a character of the Seven Friends event. */
 void stepSevenFriendsTalk(TObj *o)
 {
     switch (o->step) {

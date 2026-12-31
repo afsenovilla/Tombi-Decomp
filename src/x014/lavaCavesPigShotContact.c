@@ -6,6 +6,8 @@
 #include "TOBJ.H"
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
+
+/* The shot of the Evil Pig of the Lava Caves hurts the player. */
 void func_8011A2B0(TObj *o, TObj *e)
 {
     if (o->active & 2) return;
@@ -33,6 +35,7 @@ void func_8011A2B0(TObj *o, TObj *e)
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* The shot of the Evil Pig of the Lava Caves hurts the player. */
 void lavaCavesPigShotContact(TObj *o, TObj *e)
 {
     if (*(unsigned char *)&o->wac == 2) return;

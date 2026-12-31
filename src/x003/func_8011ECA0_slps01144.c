@@ -8,6 +8,7 @@ extern short LIST_COUNTER;
 extern short objectBoxOverlapSide(TObj *, TObj *);
 extern void startPadVibration(int, int, int, int);
 
+/* The player lands on a spring pad, which throws them up. */
 void func_8011ECA0_slps01144(TObj *p, TObj *o)
 {
     o->b69 = 0;

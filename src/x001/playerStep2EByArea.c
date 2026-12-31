@@ -5,6 +5,7 @@ extern unsigned short GAME;
 extern void playerStepRideSeesaw(void);
 extern void FUN_8011ccd8(void);
 
+/* Runs the player step that depends on the area, such as standing on the seesaw. */
 void playerStep2EByArea(void)
 {
     switch (GAME) {

@@ -2,7 +2,7 @@
 // MATCHING 80128190 1832
 #include "TOBJ.H"
 typedef struct { short w0; unsigned short w2; short w4; char p6[4]; unsigned char ba, bb; } EX;
-extern void FUN_8001f8e4(TObj *);
+extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
 extern void applyFrameVelocityX(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern void applyFrameVelocityXY(TObj *);
@@ -29,12 +29,15 @@ extern unsigned short *PTR_DAT_8013a1a4[];
     o->box3 = *p++; } \
     o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
 
+/* Lowers the object a little and checks the ground. */
 static __inline__ void fin(TObj *t)
 {
     t->y.p.whole += 2;
     enemyProbeGround(t);
 }
 
+/* State 5 of the Koma pig: gets ready and runs along the ground, raising dust, until it meets a wall or a
+ * drop. */
 void komaPigState5(TObj *o)
 {
     EX *x = (EX *)((char *)o + 0xb4);

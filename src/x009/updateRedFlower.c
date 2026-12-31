@@ -29,6 +29,7 @@ extern void redFlowerHit(TObj *);
 extern void redFlowerGrabbed(TObj *);
 extern void redFlowerDefeated(TObj *);
 
+/* Handler of the red flower: waits closed, opens, laughs, hops, walks, chases the player and is defeated. */
 void func_80123074(TObj *o)
 {
     X *x = XS(o);
@@ -259,6 +260,7 @@ extern void redFlowerHit(TObj *);
 extern void redFlowerGrabbed(TObj *);
 extern void redFlowerDefeated(TObj *);
 
+/* Handler of the red flower: waits closed, opens, laughs, hops, walks, chases the player and is defeated. */
 void updateRedFlower(TObj *o)
 {
     X *x = XS(o);

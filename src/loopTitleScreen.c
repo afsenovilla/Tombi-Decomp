@@ -28,6 +28,8 @@ extern void playSFXAndSetNote(int, int);
 extern void setTask(void *);
 extern void func_800E8E78(int, int);
 extern void updateSound(void);
+
+/* Runs the title screen: music, menu cursor, demo timeout and the start of the chosen mode. */
 void loopTitleScreen(int *p)
 {
     int d;
@@ -149,6 +151,8 @@ extern void playSFXAndSetNote(int, int);
 extern void setTask(void *);
 extern void func_800E9D08(int, int);
 extern void updateSound(void);
+
+/* Runs the title screen: music, menu cursor, demo timeout and the start of the chosen mode. */
 void loopTitleScreen(int *p)
 {
     int d;

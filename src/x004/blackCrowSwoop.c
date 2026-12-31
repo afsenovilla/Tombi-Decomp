@@ -22,6 +22,7 @@ extern short func_80020D54(int, short);
 extern short func_80020D24(int, short);
 extern short func_80041D94(TObj *, short, short);
 
+/* Handles the walls in front of the object that moves. */
 static __inline__ short wall(TObj *o)
 {
     if (func_80041D94(o, o->h->p.whole + 0x20, o->y.p.whole + 0x18)) return 1;
@@ -30,6 +31,7 @@ static __inline__ short wall(TObj *o)
 }
 
 #define o (&b->t)
+/* The black crow swoops down on the player. */
 void func_80124FEC(BX *b)
 {
     P2 p, q;
@@ -136,6 +138,7 @@ extern short MulCos(int, short);
 extern short MulNegSinScaled(int, short);
 extern short probeCollisionAtDepthB(TObj *, short, short);
 
+/* Handles the walls in front of the object that moves. */
 static __inline__ short wall(TObj *o)
 {
     if (probeCollisionAtDepthB(o, o->h->p.whole + 0x20, o->y.p.whole + 0x18)) return 1;
@@ -144,6 +147,7 @@ static __inline__ short wall(TObj *o)
 }
 
 #define o (&b->t)
+/* The black crow swoops down on the player. */
 void blackCrowSwoop(BX *b)
 {
     P2 p, q;

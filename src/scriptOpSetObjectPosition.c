@@ -4,6 +4,7 @@
 #include "scriptctx.h"
 extern TObj *SCRIPT_OBJECTS[];
 
+/* Script opcode: moves an object to a position. */
 void scriptOpSetObjectPosition(void)
 {
     ScriptCtx *g = SCRIPT_CTX;

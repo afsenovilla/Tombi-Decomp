@@ -63,6 +63,8 @@ extern void func_8012687C(TObj *, unsigned char *);
 extern void func_80126A70(TObj *, unsigned char *);
 extern void func_80126BBC(TObj *, unsigned char *);
 
+/* Tests the player against the category 2 objects (enemies, characters, things to grab) and runs the
+ * contact handler of each type and area. */
 void collidePlayerWithCat2Objects(TObj *o)
 {
     register unsigned char **r asm("$20");

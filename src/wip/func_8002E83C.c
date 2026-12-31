@@ -3,7 +3,7 @@
 /* score 94 (short r,k): game stores anim/d3c via a0 (move a0,sX before a cross-jumped tail sw 0x24(a0); jal AnimLoadDuration; sw 0x3c(a0)) with the D_ loads duplicated in each path; also c-path y mult scheduled early */
 #include "TOBJ.H"
 extern int D_1F8002D8;
-extern void *D_80012204;
+extern void *D_80012204; /* POOL_TYPE31_ANIM */
 extern short COS_TABLE[];
 extern short NEG_SIN_TABLE[];
 extern TObj *ObjAlloc();

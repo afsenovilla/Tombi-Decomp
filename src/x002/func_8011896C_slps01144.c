@@ -9,6 +9,7 @@
 extern unsigned int D_8009C98C;
 extern void ObjSpawnType0(short, short, void *);
 
+/* Creates the golden flower once its conditions are met. */
 static inline unsigned char spawnFlower(void)
 {
     Fix16 v[3];
@@ -24,6 +25,7 @@ static inline unsigned char spawnFlower(void)
     return r;
 }
 
+/* Creates the golden flower if the player has enough points and does not have it yet. */
 void func_8011896C_slps01144(TObj *o)
 {
     if (!spawnFlower()) o->b04 = 2;

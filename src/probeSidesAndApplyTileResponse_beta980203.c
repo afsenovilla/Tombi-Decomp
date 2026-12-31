@@ -59,6 +59,7 @@ s32 clampToCeilingAndProbeSides(u8* arg0);
 
 void applyCollisionTileResponse(u8* arg0);
 
+/* Sets the box of the current animation frame, tests the ground at both sides and stores what it hit. */
 s32 probeSidesAndApplyTileResponse(arg0, arg1, arg2)
 u8* arg0;
 s16 arg1;

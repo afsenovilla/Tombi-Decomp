@@ -1,6 +1,6 @@
 // FUNC 80061784 348 MAIN0
 // MATCHING 80061784 348
-// Portado de psx_tomba (psyq/libgpu/sys.c, _reset); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, _reset); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -468,6 +468,7 @@ s32 _addque2(void (*arg0)(s32*, s32), s32* arg1, s32 arg2, s32 arg3);
 
 s32 _exeque(void);
 
+/* Psy-Q libgpu: resets the GPU and the drawing queue. */
 s32 _reset(s32 mode)
 {
     u_long** queue = &GPU_QOUT;

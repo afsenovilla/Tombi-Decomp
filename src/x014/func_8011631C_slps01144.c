@@ -13,6 +13,7 @@ extern void AnimLoadDuration(TObj *);
 extern void func_8004CF38(int);
 extern void ObjFree(TObj *);
 
+/* Handler of an animated decoration sprite of the Evil Pigs' rooms; one kind also darkens the screen. */
 void func_8011631C_slps01144(TObj *o)
 {
     switch (o->b04) {

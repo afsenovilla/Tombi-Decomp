@@ -1,10 +1,11 @@
 // FUNC 8007135c 456 MAIN0
 // MATCHING 8007135c 456
-// Portado de psx_tomba (psyq/libsnd/ut_sva.c, SsUtSetVagAtr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/ut_sva.c, SsUtSetVagAtr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: changes the attributes of a tone. */
 short SsUtSetVagAtr(short vabId, short prog, short toneNum, VagAtr* pVagAttr) {
     s16 toneIndex;
     if (_svm_vab_used[vabId] == 1) {

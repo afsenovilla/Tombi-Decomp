@@ -1,10 +1,11 @@
 // FUNC 8011b270 180 X003
 // MATCHING 8011b270 180
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void hitWobbleObjectStep(TObj *);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 
+/* Handler of an object that wobbles when it is hit. */
 void updateHitWobbleObject(TObj *o)
 {
     switch (o->b04) {

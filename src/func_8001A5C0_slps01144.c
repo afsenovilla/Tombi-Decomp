@@ -8,6 +8,7 @@
 #include "game.h"
 
 
+/* One frame of normal side-view play: pause menu, screens to open, objects, drawing and sound. */
 void func_8001A5C0(void)
 {
     char* var_a0;

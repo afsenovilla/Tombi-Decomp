@@ -19,6 +19,7 @@ extern unsigned char D_8009E995;
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the Witch Mizuno. */
 void func_80116098_slps01144(TObj *o)
 {
     o->box0 = D_801194AC[o->subtype].b[0];

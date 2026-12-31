@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Script opcode: switches an object on or off. */
 void scriptOpSetObjEnabled(void)
 {
     ScriptContext* p = SCRIPT_CTX;

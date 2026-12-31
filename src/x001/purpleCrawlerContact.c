@@ -13,6 +13,7 @@ extern void decreaseObjectTimer(TObj *, int);
 #define BAC(o) (*(unsigned char *)&(o)->wac)
 #define PE4(o) (*(TObj **)((char *)(o) + 0xe4))
 
+/* Contact of the player with the purple crawler: the player lands on it, is hurt or is caught. */
 void func_80124CE0(TObj *o, TObj *p)
 {
     short r;
@@ -90,6 +91,7 @@ extern void decreaseObjectTimer(TObj *, int);
 #define BAC(o) (*(unsigned char *)&(o)->wac)
 #define PE4(o) (*(TObj **)((char *)(o) + 0xe4))
 
+/* Contact of the player with the purple crawler: the player lands on it, is hurt or is caught. */
 void purpleCrawlerContact(TObj *o, TObj *p)
 {
     short r;

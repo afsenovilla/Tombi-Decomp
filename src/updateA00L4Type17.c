@@ -2,11 +2,12 @@
 // MATCHING 8011f608 404
 #include "TOBJ.H"
 extern void cullObjectToDrawList(TObj *, int);
-extern void FUN_80018838(TObj *);
+extern void FUN_80018838(TObj *); /* ObjFreeDup */
 extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_DRAW_DEPTH[];
 extern short *PLAYER_D[];
 
+/* Handler of the model shown in the scene of a00Variant0EventScene. */
 void updateA00L4Type17(TObj *o)
 {
     switch (o->b04) {

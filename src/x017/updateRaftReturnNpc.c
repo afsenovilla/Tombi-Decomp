@@ -8,6 +8,7 @@ extern int ObjCullRegister(TObj *);
 extern void AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of the character with the raft. */
 void updateRaftReturnNpc(TObj *o)
 {
     switch (o->b04) {

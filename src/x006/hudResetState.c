@@ -6,6 +6,7 @@ extern unsigned char D_800B1413;
 extern short D_800B145C;
 extern short D_800B145A;
 
+/* Resets the race display. */
 void hudResetState(void)
 {
     HUD_STATE = 1;

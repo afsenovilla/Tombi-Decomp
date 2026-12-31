@@ -11,6 +11,7 @@ extern void **D_8012ABA0[];
 extern int cullObjectToDrawListMargin(TObj *, int);
 extern void ObjFree(TObj *);
 
+/* Handler of a scenery sprite, with its scale and rotation. */
 void updateScenerySprite(TObj *o)
 {
     unsigned int v;

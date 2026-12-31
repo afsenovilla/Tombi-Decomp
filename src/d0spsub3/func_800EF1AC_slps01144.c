@@ -28,6 +28,7 @@ extern void func_800EC25C(Menu *m);
 extern void subScreenDrawPageNumber(Menu *m, int n);
 extern void func_800EC920(int n);
 
+/* Draws the item page: tabs, item grid, names, page number and options. */
 void func_800EF1AC(void)
 {
     Menu *m = &D_800A6120;

@@ -9,6 +9,7 @@ extern unsigned char D_801152E8[];
 extern void SfxPlay3(int, int);
 extern void AnimJump(TObj *, int);
 
+/* Start of a player step with a sound and a fixed animation. */
 void playerStepEntrySfxAnim4TiltX09(TObj *o)
 {
     SfxPlay3(0x1c, 0x7f);
@@ -27,6 +28,7 @@ extern unsigned char D_801152E8[];
 extern void SfxPlay3(int, int);
 extern void AnimJump(TObj *, int);
 
+/* Start of a player step with a sound and a fixed animation. */
 void playerStepEntrySfxAnim4TiltX09(TObj *o)
 {
     SfxPlay3(0x1c, 0x7f);

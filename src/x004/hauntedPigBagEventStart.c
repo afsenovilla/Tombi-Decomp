@@ -7,6 +7,7 @@
 extern unsigned char PLAYER, PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern void setEventStarted(int, int, int);
 
+/* Scene of the first arrival at the mansion, which starts the event of its Evil Pig bag. */
 void hauntedPigBagEventStart(TObj *o)
 {
     switch (o->state) {

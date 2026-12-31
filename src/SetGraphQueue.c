@@ -1,6 +1,6 @@
 // FUNC 8005ef38 172 MAIN0
 // MATCHING 8005ef38 172
-// Portado de psx_tomba (psyq/libgpu/sys.c, SetGraphQueue); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, SetGraphQueue); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930;
+extern GPU* D_80091930; /* gpu */
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -145,6 +145,7 @@ int SetGraphReverse(int mode);
  */
 int SetGraphDebug(int level);
 
+/* Psy-Q libgpu: chooses whether the drawing commands are queued. */
 int SetGraphQueue(int mode) {
     u_char prev = GPU_INFO.D_80090C9D;
     if (GPU_INFO.level >= 2) {

@@ -53,6 +53,7 @@ extern unsigned long *D_1E0[]; /* same global as CURRENT_OT (second name keeps t
 extern unsigned long *D_1F8001E0;
 extern long *func_80023914(long *f, unsigned long *ot);
 
+/* Draws the textured quads of a model, with the light of an object. */
 long *func_800249B8(long *f0, unsigned long *ot0, TObj *o0)
 {
     long otz;

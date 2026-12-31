@@ -5,6 +5,7 @@
 extern int boxesOverlapSideB(TObj *, TObj *);
 extern int resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of a weapon or thrown object with a spring vine, which then swings. */
 void springVineObjectCollision(TObj *a, TObj *b)
 {
     int r;

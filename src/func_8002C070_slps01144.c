@@ -19,6 +19,8 @@ extern void func_8002C300(S *);
 extern void ObjListPush_1F800230(S *);
 extern void setEventStarted(int, int, int);
 extern void freeObjectLayer8(S *);
+
+/* Handler of the model of a letter of the event title: takes its place, moves and vanishes. */
 void func_8002C070_slps01144(S *o)
 {
     int x, y, x2, y2, c0, c1, c2, c3;

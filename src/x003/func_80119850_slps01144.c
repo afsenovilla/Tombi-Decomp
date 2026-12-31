@@ -45,6 +45,7 @@ extern int stepAreaSwitch(TObj *);
         break; \
     }
 
+/* Handler of the switches, doors and moving parts of the area. */
 void func_80119850_slps01144(TObj *o)
 {
     int r;

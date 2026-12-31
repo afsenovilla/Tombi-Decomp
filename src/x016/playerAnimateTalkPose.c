@@ -3,10 +3,10 @@
 #include "TOBJ.H"
 extern unsigned char TALK_POSE;
 extern TObj *PLAYER_EXT;
-extern int FUN_8005bdec(void);
-extern void FUN_800efc04(TObj *o);
-extern void FUN_8001fe94(TObj *o, int a);
-extern int FUN_8001fec0(TObj *o);
+extern int FUN_8005bdec(void); /* rand */
+extern void FUN_800efc04(TObj *o); /* ObjSetAnimFromTable */
+extern void FUN_8001fe94(TObj *o, int a); /* AnimJump */
+extern int FUN_8001fec0(TObj *o); /* AnimAdvance */
 
 #define SETANIM(o, n)                                     \
     {                                                     \
@@ -20,6 +20,7 @@ extern int FUN_8001fec0(TObj *o);
         }                                                 \
     }
 
+/* Plays the player's animation for the current talking pose. */
 void playerAnimateTalkPose(TObj *o)
 {
     switch (TALK_POSE) {

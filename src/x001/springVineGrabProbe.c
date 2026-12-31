@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern short probeGrabPointInBoxA(TObj *, TObj *);
 
+/* Checks if the player can grab a spring vine, and hangs them from it. */
 void springVineGrabProbe(TObj *o, TObj *e)
 {
     if (e->subtype == 0 && probeGrabPointInBoxA(o, e)) {

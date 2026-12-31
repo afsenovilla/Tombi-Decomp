@@ -17,6 +17,7 @@ extern void npcCharlesHopToSpot(TObj *);
 extern void npcCharlesHopAway(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of Charles as a character of the room. */
 void func_801333FC(TObj *o)
 {
     int st;
@@ -106,6 +107,7 @@ extern void npcCharlesHopToSpot(TObj *);
 extern void npcCharlesHopAway(TObj *);
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of Charles as a character of the room. */
 void updateNpcCharles(TObj *o)
 {
     int st;

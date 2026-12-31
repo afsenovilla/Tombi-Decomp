@@ -10,6 +10,7 @@ typedef struct { short v[6]; } V6;
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
+/* Conversation with a character who explains which mushrooms are good to eat. */
 void safeMushroomHintTalk(TObj *o)
 {
     V6 v;

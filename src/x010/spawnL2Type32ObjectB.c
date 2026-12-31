@@ -6,6 +6,7 @@ typedef struct { unsigned short f, sub, c, x, y, z; } SP;
 extern SP D_8012F598;
 extern TObj *allocObjectLayer2(void);
 
+/* Creates a character of the jungle at its place (second copy). */
 void spawnL2Type32ObjectB(TObj *o)
 {
     TObj *n = allocObjectLayer2();

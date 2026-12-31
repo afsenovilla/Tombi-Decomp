@@ -5,9 +5,10 @@
 extern unsigned char PLAYER;
 extern void *D_80139864[];
 extern unsigned short D_8007A1F0[];
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 extern void playerLauncherTurnToward(TObj *, int, int);
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o, short x, short w)
 {
     int d;
@@ -21,6 +22,7 @@ static __inline__ int near(TObj *o, short x, short w)
     return (d & 0xffff) < 0xaf;
 }
 
+/* The launcher waits until the player is near. */
 void playerLauncherWait(TObj *o)
 {
     switch (o->state) {

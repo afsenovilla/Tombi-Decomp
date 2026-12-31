@@ -10,6 +10,7 @@ extern void SetSprt(SPRT *);
 extern void SetSemiTrans(SPRT *, int);
 extern void AddPrim(void *, SPRT *);
 
+/* Draws every part of a frame of a frame table at a screen position. */
 void drawSpriteFrameParts(A *a, short x, short y, unsigned short idx)
 {
     short *e;

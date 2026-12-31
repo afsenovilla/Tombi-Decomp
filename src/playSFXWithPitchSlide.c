@@ -10,6 +10,7 @@ extern void SsUtKeyOffV(int);
 extern int SoundFindFreeVoice(unsigned);
 extern int queueSoundCommand(unsigned, int);
 
+/* Plays a sound effect whose pitch slides over time, stopping the previous sliding one. */
 int playSFXWithPitchSlide(unsigned p1, unsigned p2, unsigned p3, unsigned p4)
 {
     unsigned short voice;

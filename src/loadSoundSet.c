@@ -10,6 +10,7 @@ extern void func_8001F574(void);
 extern void ThreadCreate(int, void *);
 
 /* JP loadSoundSet also starts the load thread when none runs (PAL: queueSystemLoadList) */
+/* Queues the loading of sound set i. */
 void func_8002073C(int i)
 {
     queueLoadList(SOUND_SET_LOAD_LISTS[i]);
@@ -22,6 +23,7 @@ extern int LOAD_NEXT_ADDR;
 extern int DAT_1f8002ac;
 extern void queueLoadList(int);
 
+/* Queues the loading of sound set i. */
 void loadSoundSet(int i)
 {
     queueLoadList(SOUND_SET_LOAD_LISTS[i]);

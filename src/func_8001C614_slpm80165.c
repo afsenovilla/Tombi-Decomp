@@ -12,6 +12,7 @@ extern void func_8001CE14(int, int);
 extern void func_8001E3D8(int);
 extern void func_800266D0(int);
 
+/* Marks an event as cleared the first time, with its points, title, message and tune. Returns its flag. */
 int func_8001C614(int i, int arg)
 {
     if (SCRIPT_FLAGS[i] != 0xff) {

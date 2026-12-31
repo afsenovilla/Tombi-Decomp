@@ -6,6 +6,8 @@ typedef struct { unsigned char on; char p[7]; short cnt; } Hud;
 extern Hud D_800B2EE0;
 extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern void updateHud(Hud *);
+
+/* Updates the on-screen display every frame. */
 void func_800272BC(void)
 {
     Hud *h = &D_800B2EE0;
@@ -22,6 +24,8 @@ void func_800272BC(void)
 extern struct { unsigned char on; char p[7]; short cnt; } DAT_800b1410;
 extern int GAME;
 extern void updateHud(void *);
+
+/* Updates the on-screen display every frame. */
 void tickHud(void)
 {
     if (DAT_800b1410.on != 0) {

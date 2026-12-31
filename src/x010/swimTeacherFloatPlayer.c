@@ -9,6 +9,7 @@ extern Fix16 *PLAYER_H[];
 #define D_800A6078 PLAYER_H[0]
 extern void playSFX(int);
 
+/* Moves the player up and down in the water during the swimming lesson. */
 void swimTeacherFloatPlayer(TObj *o, int n)
 {
     int s;

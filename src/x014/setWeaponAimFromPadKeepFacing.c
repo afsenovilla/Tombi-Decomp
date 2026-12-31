@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern unsigned short PAD_PRESSED;
 
+/* Sets where the weapon aims from the pad, without turning the player. */
 void setWeaponAimFromPadKeepFacing(TObj *o)
 {
     if (o->animFrame & 1) {

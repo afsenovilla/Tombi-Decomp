@@ -6,6 +6,7 @@ extern int CURRENT_OT;
 extern void SetDrawMode(DR *p, int dfe, int dtd, int tpage, void *tw);
 extern void AddPrim(int *ot, DR *p);
 
+/* Queues a "set texture page" primitive into entry n of the current ordering table. */
 void AddDrawMode(short tpage, int n)
 {
     DR *p = NEXT_PRIM;

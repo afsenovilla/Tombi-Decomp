@@ -11,6 +11,7 @@ extern TObj *ObjSpawnType0(int, int, V6 *);
 extern void flowerGardenCompleteScene(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the flower garden event: creates the golden flower and runs the final scene. */
 void func_80118B98(TObj *o)
 {
     V6 v;
@@ -53,6 +54,7 @@ extern TObj *ObjSpawnType0(int, int, V6 *);
 extern void flowerGardenCompleteScene(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
+/* Controller of the flower garden event: creates the golden flower and runs the final scene. */
 void updateFlowerGardenEvent(TObj *o)
 {
     V6 v;

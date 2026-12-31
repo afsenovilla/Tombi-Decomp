@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libpad: jumps to an address of the BIOS taken by func_80064F4C. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_80064F38\n.type func_80064F38,@function\nfunc_80064F38:\n"
 "	lui	$9,%hi(jtbl_8009DB04)\n"

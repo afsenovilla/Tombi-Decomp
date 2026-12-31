@@ -1,7 +1,7 @@
 // FUNC 8005dbc0 304 MAIN0
 // MATCHING 8005dbc0 304
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libpress/libpress.c, timeout); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libpress/libpress.c, timeout); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -70,6 +70,7 @@ int MDEC_out_sync(void);
 
 u_long MDEC_status(void);
 
+/* Prints the state of the picture decoder. */
 static inline void print_status(void) {
     u_long stat;
 
@@ -83,6 +84,7 @@ static inline void print_status(void) {
            (stat >> 27) & 1, (stat >> 25) & 1, (stat >> 23) & 1);
 }
 
+/* Psy-Q libpress: reports that the movie decoder has hung and resets it. */
 static int timeout(char* arg0) {
     printf("%s timeout:
 ", arg0);

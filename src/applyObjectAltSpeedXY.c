@@ -10,6 +10,7 @@ typedef struct TObj {
     short velV;
 } TObj;
 
+/* Adds the velocities at +0x80 / +0x82 to the object's position. */
 void applyObjectAltSpeedXY(TObj *o)
 {
     *o->h += o->velH << 8;

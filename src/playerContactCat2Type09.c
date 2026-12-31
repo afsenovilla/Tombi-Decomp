@@ -5,6 +5,7 @@
 #if defined(VERSION_PCPX_96084)
 // PrePre 8 version of PAL x000 80126698 (playerContactCat2Type09.c): SLPM_80165 C of src/playerContactCat2Type09.c (func_8011C7DC_slpm80165, twin score 0.914), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 #include "TOBJ.H"
+/* Contact of the player with a category 2 type 9 object: marks the side they touch. */
 void playerContactCat2Type09(TObj *a, TObj *b)
 {
     short dx;
@@ -20,6 +21,7 @@ void playerContactCat2Type09(TObj *a, TObj *b)
 }
 #else
 #include "TOBJ.H"
+/* Contact of the player with a category 2 type 9 object: marks the side they touch. */
 void playerContactCat2Type09(TObj *a, TObj *b)
 {
     short dx;

@@ -17,6 +17,7 @@ extern char D_800FAABC[];
 extern void func_800ED024(int pri);
 extern void func_800EC920(int n);
 
+/* Draws the names of the items of the page and how many there are of each one. */
 void func_800EC25C(Menu *m)
 {
     Slot *s;

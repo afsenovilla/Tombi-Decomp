@@ -2,9 +2,10 @@
 // MATCHING 80119864 292
 #include "TOBJ.H"
 struct V3 { int x, y, z; };
-extern short FUN_8001fe0c(int, int);
-extern short FUN_8001fe3c(int, int);
+extern short FUN_8001fe0c(int, int); /* MulNegSin */
+extern short FUN_8001fe3c(int, int); /* MulCosDup */
 
+/* Makes a piece of the tornado turn around its parent. */
 void a00TornadoOrbitStep(TObj *o)
 {
     TObj *p;

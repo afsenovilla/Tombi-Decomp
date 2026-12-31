@@ -11,12 +11,13 @@ typedef struct {
 } Ent;
 extern Ent D_8011C6D8[];
 extern int SPR_DATA[];
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_80018ca4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern short FUN_8005e420(int, int); /* GetClut */
+extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Sets an animation of the sprite, by its kind. */
 static __inline__ void sa(TObj *o, int n)
 {
     if (o->subtype == 1) {
@@ -31,6 +32,7 @@ static __inline__ void sa(TObj *o, int n)
 
 #define PICK(c) if (c) sa(o, 0); else sa(o, 2); break
 
+/* Handler of a background sprite fixed to the camera in the room of the seven friends. */
 void updateSevenFriendsBackdropSprite(TObj *o)
 {
     switch (o->b04) {

@@ -10,8 +10,9 @@ extern unsigned char D_8009C942A[];
 extern short DRAW_FROZEN;
 extern AT3 FACTORY_NPC_DEFS_ANIMS[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
-extern void FUN_8001fe6c(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
 
+/* First conversation with the boss of the factory. */
 void factoryBossTalk(TObj *o)
 {
     B12 v;

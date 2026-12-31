@@ -16,6 +16,7 @@ extern struct { unsigned char v; } D_800A7B7D;
 extern struct { unsigned char v; } D_800A7B7E;
 extern struct { unsigned short v; } D_800A7BA6;
 
+/* Baccus Village scene: message of a character that turns to the player and completes an event. */
 void func_800FA64C(TObj *o)
 {
     TObj *n = D_800A0E98;

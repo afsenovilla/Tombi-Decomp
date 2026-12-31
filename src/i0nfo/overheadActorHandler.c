@@ -1,14 +1,15 @@
 // FUNC 800ede4c 364 I0NFO
 // MATCHING 800ede4c 364
 #include "TOBJ.H"
-extern void func_80018790(TObj *o);
-extern void func_800202B4(TObj *o);
+extern void func_80018790(TObj *o); /* freeObjectLayer2 */
+extern void func_800202B4(TObj *o); /* ObjCullRegister */
 extern void overheadActorStep(TObj *o);
 extern void overheadActorInit(TObj *o);
 extern void overheadActorInitSimple(TObj *o);
 extern void overheadFollowerStep(TObj *o);
 extern signed char GAME_PLAYER_MODE[];
 
+/* Handler of a character in the rooms seen from above. */
 void overheadActorHandler(TObj *o)
 {
     TObj *p;

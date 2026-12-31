@@ -23,6 +23,7 @@ extern int SPR_DATA[];
 void AnimAdvance(TObj *o);
 short MulNegSinScaled(int a, int b);
 
+/* A character of the third group flies across the scene in waves. */
 void phoenixSpiritHintWalkC(TObj *o)
 {
     switch (o->state) {

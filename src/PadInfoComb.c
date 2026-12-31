@@ -4,6 +4,8 @@
 typedef struct { unsigned char n; char p[3]; unsigned char *v; } E;
 typedef struct { char p[8]; E *e; char q[0xea - 0xc]; unsigned char n; } T;
 extern T *(*_padFuncPort2Info)();
+
+/* Psy-Q libpad: returns information about which actuators can run together. */
 int PadInfoComb(int a, int i, int j)
 {
     T *t = _padFuncPort2Info();

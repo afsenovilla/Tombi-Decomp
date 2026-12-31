@@ -8,6 +8,7 @@ extern short objectBoxOverlapSide(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
 extern void decreaseObjectTimer(TObj *, int);
 
+/* Contact of the player with a jellyfish: the player lands on it or gets hurt. */
 void jellyfishContact(TObj *o, TObj *p)
 {
     short r;

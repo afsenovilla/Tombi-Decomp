@@ -7,11 +7,12 @@ extern void **BURNING_FIRE_ANIM_SETS[];
 extern void *D_8013E674, *D_8013E680;
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern TObj *allocObjectLayer2(void);
-extern void FUN_8003e300(int, int, Fix16 *);
+extern void FUN_8003e300(int, int, Fix16 *); /* ObjSpawnType0 */
 extern void freeObjectLayer2(TObj *);
 
+/* Handler of a fire that burns until water is thrown on it, and then leaves an item. */
 void updateBurningFire(TObj *o)
 {
     Fix16 v[3];

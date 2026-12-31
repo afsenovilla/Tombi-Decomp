@@ -40,6 +40,7 @@ extern void playerTryAttack(TObj *, int);
     if (GRABBED_OBJECT->type == 0x24) o->y.p.whole = GRABBED_OBJECT->y.p.whole + o->wba + 0x10; \
     else o->y.p.whole = GRABBED_OBJECT->y.p.whole + o->wba;
 
+/* Lets go of the object if the player presses the button. Returns 1 when they do. */
 static __inline__ short chk(TObj *o)
 {
     short r = 0;
@@ -59,6 +60,7 @@ static __inline__ short chk(TObj *o)
     return r;
 }
 
+/* The player who clings starts to turn the object they hold. */
 static __inline__ void turn(TObj *o)
 {
     G330 *p;
@@ -75,6 +77,7 @@ static __inline__ void turn(TObj *o)
     o->state++;
 }
 
+/* Step 8 of the player: clings to an object and walks around it. */
 void playerStepClingToObject(TObj *o)
 {
     short tbl[12] = { 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1 };
@@ -222,6 +225,7 @@ extern void playerTryAttack(TObj *, int);
     if (GRABBED_OBJECT->type == 0x24) o->y.p.whole = GRABBED_OBJECT->y.p.whole + o->wba + 0x10; \
     else o->y.p.whole = GRABBED_OBJECT->y.p.whole + o->wba;
 
+/* Lets go of the object if the player presses the button. Returns 1 when they do. */
 static __inline__ short chk(TObj *o)
 {
     short r = 0;
@@ -242,6 +246,7 @@ static __inline__ short chk(TObj *o)
     return r;
 }
 
+/* The player who clings starts to turn the object they hold. */
 static __inline__ void turn(TObj *o)
 {
     G330 *p;
@@ -260,6 +265,7 @@ static __inline__ void turn(TObj *o)
     o->state++;
 }
 
+/* Step 8 of the player: clings to an object and walks around it. */
 void playerStepClingToObject(TObj *o)
 {
     short tbl[12] = { 1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1 };

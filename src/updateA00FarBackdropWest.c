@@ -20,6 +20,7 @@ extern void *A00_FAR_BACKDROP_WEST_ANIMS[];
 extern void FUN_80018da4(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of the far backdrop of the west part of area 0, which scrolls slower than the camera. */
 void FUN_8012236c(TObj *o)
 {
     unsigned short k; int t;
@@ -71,6 +72,7 @@ extern void *A00_FAR_BACKDROP_WEST_ANIMS[];
 extern void FUN_80018da4(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of the far backdrop of the west part of area 0, which scrolls slower than the camera. */
 void updateA00FarBackdropWest(TObj *o)
 {
     unsigned short k; int t;
@@ -126,6 +128,7 @@ extern void *A00_FAR_BACKDROP_WEST_ANIMS[];
 extern void FUN_80018da4(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of the far backdrop of the west part of area 0, which scrolls slower than the camera. */
 void FUN_8012236c(TObj *o)
 {
     unsigned short k; int t;
@@ -177,6 +180,7 @@ extern void *A00_FAR_BACKDROP_WEST_ANIMS[];
 extern void FUN_80018da4(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of the far backdrop of the west part of area 0, which scrolls slower than the camera. */
 void updateA00FarBackdropWest(TObj *o)
 {
     unsigned short k; int t;

@@ -9,6 +9,7 @@
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Scene of the small keyhole, which starts or completes event 0x33. */
 void smallKeyHoleScene(TObj *o)
 {
     unsigned short *q;

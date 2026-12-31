@@ -11,6 +11,7 @@ extern short func_8001B9AC(TObj *o, int x, int y);
 extern void *D_80014050;
 extern char D_800A1898[];
 
+/* Step of a chick: falls to the ground. */
 void chickDropToGround(TObj *o)
 {
     short v;

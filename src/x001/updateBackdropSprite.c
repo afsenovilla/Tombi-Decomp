@@ -18,6 +18,7 @@ static void *D_8013E594[6] = {
 extern void updateBackdropSpritePos(TObj *);
 extern void freeObjectLayer7(TObj *);
 
+/* Handler of a sprite of the far background. */
 void updateBackdropSprite(TObj *o)
 {
     switch (o->b04) {

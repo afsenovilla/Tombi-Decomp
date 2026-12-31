@@ -6,6 +6,7 @@ extern short D_800A2B8C[];
 extern unsigned short D_800A2B54[];
 extern int D_1F80015C;
 
+/* Sets the drawing page and the colours of an item's icon by its number. */
 void func_80035724_pcpx96084(unsigned char *o)
 {
     char pad[0];

@@ -18,6 +18,7 @@ extern int probeWallAt(TObj *, int, int, int);
 extern short TileCollideAt(TObj *, int, int);
 extern TObj *allocObjectLayer2(void);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int Blocked(TObj *o)
 {
     short d;
@@ -28,6 +29,7 @@ static __inline__ int Blocked(TObj *o)
     return (short)probeWallAt(o, (short)(o->h->p.whole + d), (short)(o->y.p.whole + 0x30), af);
 }
 
+/* The jellyfish goes to the player and lets out a smaller one. */
 void jellyfishSpawnChild(TObj *o)
 {
     TObj *p;

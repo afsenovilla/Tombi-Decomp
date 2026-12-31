@@ -100,6 +100,7 @@ void SpuVmNoiseOn(s32 arg0, s32 arg1);
 s16 _SsVmPBVoice(
     s16 voice, s16 seq_sep_no, s16 vabId, s16 program, u16 amount);
 
+/* Psy-Q libsnd voice manager: applies a pitch bend to the voices of a channel. */
 s32 _SsVmPitchBend(s16 arg0, s16 arg1, s16 arg2, s16 arg3) {
     s16 voice;
     s32 var_s1;

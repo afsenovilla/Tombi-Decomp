@@ -22,6 +22,7 @@ extern void ObjFreeDup(TObj *o);
 extern void evilPigBagPortalOpen(TObj *o);
 extern void evilPigBagPortalEnter(TObj *o);
 
+/* Checks if the object is on the screen. */
 static __inline__ int onScreen(TObj *o)
 {
     if (GVARS.playerLanded == 0) return 0;
@@ -29,6 +30,7 @@ static __inline__ int onScreen(TObj *o)
     return (unsigned short)(SPAD.s186 - (o->y.p.whole + 0x10)) < 0xc9;
 }
 
+/* Handler of an Evil Pig bag: it only exists once it was found, and the player can go in through it. */
 void updateEvilPigBagPortal(TObj *o)
 {
     RECT r;

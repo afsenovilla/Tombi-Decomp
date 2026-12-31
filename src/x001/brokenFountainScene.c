@@ -24,6 +24,7 @@ extern void setEventComplete(int, int);
 extern void brokenFountainPoseA(TObj *);
 extern void brokenFountainPoseB(TObj *);
 
+/* Scene of the broken fountain: its character moves, makes gestures and the event is completed. */
 void brokenFountainScene(TObj *o)
 {
     switch (o->step) {

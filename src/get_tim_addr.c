@@ -1,6 +1,6 @@
 // FUNC 80062044 288 MAIN0
 // MATCHING 80062044 288
-// Portado de psx_tomba (psyq/libgpu/tmd.c, get_tim_addr); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/tmd.c, get_tim_addr); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -43,6 +43,7 @@ int OpenTMD(u_long* tmd, int obj_no);
 
 TMD_PRIM* ReadTMD(TMD_PRIM* tmdprim);
 
+/* Psy-Q libgpu: finds the palette and pixels of a TIM picture. */
 s32 get_tim_addr(u32* timaddr, TIM_IMAGE* img) {
     unsigned int clut_len;
     unsigned int img_len;

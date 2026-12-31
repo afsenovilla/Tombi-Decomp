@@ -1,6 +1,6 @@
 // FUNC 800652c8 36 MAIN0
 // MATCHING 800652c8 36
-// Portado de psx_tomba (psyq/libcd/sys.c, CdDataCallback); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libcd/sys.c, CdDataCallback); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libcd.h"
@@ -42,6 +42,7 @@ CdlCB CdSyncCallback(CdlCB func);
 
 CdlCB CdReadyCallback(CdlCB func);
 
+/* Repeats the CD command up to four times until it is accepted. */
 static inline int loop(u_char com, u_char* param, u_char* result, int arg3) {
     int i;
     CdlCB cbprev = CD_CBSYNC;
@@ -74,6 +75,8 @@ int CdControlB(u_char com, u_char* param, u_char* result);
 int CdMix(CdlATV* vol);
 
 int CdGetSector(void* madr, int size);
+
+/* Psy-Q libcd: sets the function called when a CD-ROM data transfer ends. */
 void(*CdDataCallback(void (*func)()))
 {
     return DMACallback(3, func); 

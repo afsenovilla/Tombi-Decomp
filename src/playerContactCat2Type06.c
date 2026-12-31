@@ -2,6 +2,7 @@
 // MATCHING 80126240 548
 #include "TOBJ.H"
 
+/* Contact of the player with a category 2 type 6 object: pushes them out, or lets them stand on it. */
 void playerContactCat2Type06(TObj *a, TObj *b)
 {
     short dx, adx, px, wx, dy, py, wy;

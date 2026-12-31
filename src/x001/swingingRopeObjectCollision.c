@@ -6,6 +6,7 @@
 extern unsigned short *SWINGING_ROPE_HEIGHT_PROFILES[];
 extern int resolveHitResultA(TObj *, TObj *);
 
+/* Solid collision of a weapon or thrown object with the swinging rope. */
 void swingingRopeObjectCollision(TObj *a, TObj *b)
 {
     short dz, n;

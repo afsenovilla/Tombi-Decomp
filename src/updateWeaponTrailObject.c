@@ -13,6 +13,7 @@ extern void AnimLoadDuration(TObj *);
 extern void func_80030D78(TObj *);
 extern void ObjFree(TObj *);
 
+/* Handler of the trail of a weapon. */
 void func_80030F30_slps01144(TObj *o)
 {
     switch (o->b04) {
@@ -57,6 +58,7 @@ extern void weaponTrailOrbitStep(TObj *);
 extern int FUN_8001fec0(TObj *);
 extern void FUN_800187e4(TObj *);
 
+/* Handler of the trail of a weapon. */
 void updateWeaponTrailObject(TObj *o)
 {
     unsigned char s = o->b04;

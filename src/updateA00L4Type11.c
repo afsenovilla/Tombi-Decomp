@@ -14,6 +14,7 @@ extern int ObjCullRegister(TObj *o);
 extern void AnimAdvance(TObj *o);
 extern void ObjFreeDup(TObj *o);
 
+/* Handler of an animated sprite of area 0. */
 void func_8011E2FC_slps01144(TObj *o)
 {
     switch (o->b04) {
@@ -85,6 +86,7 @@ void func_8011E2FC_slps01144(TObj *o)
     }
 }
 
+/* Handler of an animated sprite of area 0. */
 void func_8011F500(TObj *o)
 {
     if (o->subtype == 0) {
@@ -102,6 +104,7 @@ void func_8011F500(TObj *o)
     }
 }
 
+/* Handler of an animated sprite of area 0. */
 void func_8011F580(TObj *o)
 {
     switch (o->step) {
@@ -134,6 +137,7 @@ extern int ObjCullRegister(TObj *o);
 extern void AnimAdvance(TObj *o);
 extern void ObjFreeDup(TObj *o);
 
+/* Handler of an animated sprite of area 0. */
 void updateA00L4Type11(TObj *o)
 {
     switch (o->b04) {
@@ -205,6 +209,7 @@ void updateA00L4Type11(TObj *o)
     }
 }
 
+/* Handler of an animated sprite of area 0. */
 void func_8011F500(TObj *o)
 {
     if (o->subtype == 0) {
@@ -222,6 +227,7 @@ void func_8011F500(TObj *o)
     }
 }
 
+/* Handler of an animated sprite of area 0. */
 void func_8011F580(TObj *o)
 {
     switch (o->step) {

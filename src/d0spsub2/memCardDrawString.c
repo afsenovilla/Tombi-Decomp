@@ -31,6 +31,7 @@ extern unsigned long *CURRENT_OT;
 extern DRAWENV *GetDrawEnv(DRAWENV *env);
 extern void AddDrawMode(int tpage, int pri);
 
+/* Draws a text of the save and load screens, and measures its size. */
 void memCardDrawString(int pri, int mode)
 {
     DRAWENV env;

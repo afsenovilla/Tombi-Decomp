@@ -3,6 +3,7 @@
 extern int DAT_8009c954;
 extern char *ObjAlloc(void);
 
+/* Spawns the item icon shown over the player when they obtain something, unless one is already on screen. */
 void spawnItemPickupObject(char v)
 {
     char *p;

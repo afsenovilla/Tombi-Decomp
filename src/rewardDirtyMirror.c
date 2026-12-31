@@ -38,6 +38,7 @@ typedef struct {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/reward", initItemObject);
 
+/* Pick-up reward: the dirty mirror, which starts its event. */
 void rewardDirtyMirror(GameObject* arg0)
 {
     GAME.unk54e = 5;

@@ -6,6 +6,7 @@ extern void updateAreaScroll(void);
 extern void updateAreaScrollB(void);
 extern void scrollFollowRotatingPlane(void);
 
+/* Runs the camera controller of each section of area 9. */
 void dispatchAreaScroll(void)
 {
     switch (GAME.selectedSection) {

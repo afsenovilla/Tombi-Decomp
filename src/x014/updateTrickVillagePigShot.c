@@ -17,6 +17,7 @@ extern short probeCollisionAtDepthB(TObj *, short, short);
 extern void despawnObjectOffscreenMargin(TObj *, int);
 extern void freeObjectLayer2(TObj *);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ int touch(TObj *o, TObj *p)
 {
     if ((unsigned short)(p->h->p.whole - o->h->p.whole + (o->box0 + p->box0)) > o->box1 + p->box1)
@@ -24,6 +25,7 @@ static __inline__ int touch(TObj *o, TObj *p)
     return !((unsigned short)(p->y.p.whole - o->y.p.whole + (o->box2 + p->box2)) > p->box3 + o->box3 + 0x40);
 }
 
+/* Checks if the object is outside the room. */
 static __inline__ int out(TObj *o)
 {
     if (o->h->p.whole < CAMERA_SCROLL.minX - 0xa0)
@@ -35,6 +37,7 @@ static __inline__ int out(TObj *o)
     return o->y.p.whole < CAMERA_SCROLL.minY - 0x78;
 }
 
+/* Handler of the large shot of the Evil Pig of Trick Village, which can carry the player away. */
 void updateTrickVillagePigShot(TObj *o)
 {
     TObj *p = &PLAYER;
@@ -192,6 +195,7 @@ extern short probeCollisionAtDepthB(TObj *, short, short);
 extern void despawnObjectOffscreenMargin(TObj *, int);
 extern void freeObjectLayer2(TObj *);
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ int touch(TObj *o, TObj *p)
 {
     if ((unsigned short)(p->h->p.whole - o->h->p.whole + (o->box0 + p->box0)) > o->box1 + p->box1)
@@ -199,6 +203,7 @@ static __inline__ int touch(TObj *o, TObj *p)
     return !((unsigned short)(p->y.p.whole - o->y.p.whole + (o->box2 + p->box2)) > p->box3 + o->box3 + 0x40);
 }
 
+/* Checks if the object is outside the room. */
 static __inline__ int out(TObj *o)
 {
     if (o->h->p.whole < CAMERA_SCROLL.minX - 0xa0)
@@ -210,6 +215,7 @@ static __inline__ int out(TObj *o)
     return o->y.p.whole < CAMERA_SCROLL.minY - 0x80;
 }
 
+/* Handler of the large shot of the Evil Pig of Trick Village, which can carry the player away. */
 void updateTrickVillagePigShot(TObj *o)
 {
     TObj *p = &PLAYER;

@@ -2,6 +2,7 @@
 // MATCHING 800439f4 640
 #include "TOBJ.H"
 
+/* Another box push-out, used by two area handlers. */
 int pushObjectOutOfObjectBoxC(TObj *a, TObj *b)
 {
     short s, dx, ax, w, off, d0, sy;

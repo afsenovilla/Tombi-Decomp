@@ -4,13 +4,14 @@
 #include "gv2.h"
 #include "TOBJ.H"
 extern void *D_8013B104[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int FUN_800202b4(TObj *); /* ObjCullRegister */
 extern void thrownBreakableFly(TObj *);
-extern void FUN_8001e4f0(int);
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void spawnPoolType05Ring(TObj *, short, short, short);
 extern void freeObjectLayer1(TObj *);
 
+/* Handler of a thrown object that breaks on the ground. */
 void updateThrownBreakable(TObj *o)
 {
     switch (o->b04) {

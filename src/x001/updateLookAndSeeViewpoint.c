@@ -16,6 +16,8 @@ extern void func_8001EAD0(void);
 extern void func_80016740(int, char *);
 extern void func_8001C988(int, int);
 extern void func_80017E0C(TObj *);
+
+/* Handler of the viewpoint: pressing up on it shows the scene of the view and moves event 0x16 on. */
 void func_8011C690(TObj *o)
 {
     switch (o->b04) {
@@ -115,6 +117,7 @@ extern void FUN_800171b8(int, char *);
 extern void setEventComplete(int, int);
 extern void ObjFreeDup(TObj *);
 
+/* Handler of the viewpoint: pressing up on it shows the scene of the view and moves event 0x16 on. */
 void updateLookAndSeeViewpoint(TObj *o)
 {
     switch (o->b04) {

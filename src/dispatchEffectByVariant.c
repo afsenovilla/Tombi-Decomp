@@ -13,6 +13,7 @@ extern u8 D_8009BCA6;
 
 void func_800346A8(u8* self);
 
+/* Runs one of the loaded area's two effect handlers, by the object's subtype. */
 void dispatchEffectByVariant(ObjectVariantView* arg0)
 {
     if (arg0->unk3 == 0) {

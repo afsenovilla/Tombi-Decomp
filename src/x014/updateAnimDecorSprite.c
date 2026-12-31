@@ -12,6 +12,7 @@ extern void AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 extern void drawScreenFade(int);
 
+/* Handler of an animated decoration. */
 void updateAnimDecorSprite(TObj *o)
 {
     switch (o->b04) {

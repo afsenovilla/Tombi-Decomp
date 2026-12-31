@@ -6,6 +6,7 @@
 extern void *D_8013E570[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the character who tells about the puppies, only during that event. */
 void initPuppyRumorNpc(TObj *o)
 {
     unsigned char k = GCD.bceab;

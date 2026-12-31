@@ -16,6 +16,7 @@ extern void playSFX(int id);
 extern void playSFXAndSetNote(int a, int b);
 extern void SfxPlay2(int a, int b);
 
+/* Step of the event list: moves the cursor, changes page and shows the description of an event. */
 int subScreenEventListStep(Menu *m)
 {
     int pages;

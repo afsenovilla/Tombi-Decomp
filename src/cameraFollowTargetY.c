@@ -8,6 +8,7 @@ extern int CAMERA_TARGET_H_FIX;
 #define D34(o) (*(Fix16 **)&(o)->d34)
 #define W44(o) (*(unsigned short *)&(o)->d)
 
+/* Body of the function, kept as an inline function so that the compiled code matches. */
 static __inline__ void body(TObj *o)
 {
     int d;
@@ -59,6 +60,7 @@ static __inline__ void body(TObj *o)
     }
 }
 
+/* Moves the camera's height towards its target with a small dead zone and a speed that ramps up. */
 void FUN_80027ed8(TObj *o)
 {
     body(o);
@@ -69,6 +71,7 @@ extern int CAMERA_TARGET_H_FIX;
 #define D34(o) (*(Fix16 **)&(o)->d34)
 #define W44(o) (*(unsigned short *)&(o)->d)
 
+/* Body of the function, kept as an inline function so that the compiled code matches. */
 static __inline__ void body(TObj *o)
 {
     int d;
@@ -123,6 +126,7 @@ static __inline__ void body(TObj *o)
     }
 }
 
+/* Moves the camera's height towards its target with a small dead zone and a speed that ramps up. */
 void cameraFollowTargetY(TObj *o)
 {
     body(o);

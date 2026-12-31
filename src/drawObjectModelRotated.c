@@ -20,6 +20,7 @@ extern void SetTransMatrix(MATRIX *);
 extern void FUN_80023b04(int, int, TObj *, int);
 extern void func_8003F160(TObj *, int);
 
+/* Draws the object's model rotated by its three angles, exchanging X and Z when the room swaps its axes. */
 void FUN_80057470(TObj *o)
 {
     getBaseMatrix(&OBJECT_MATRIX);
@@ -66,6 +67,7 @@ extern void SetRotMatrix(MATRIX *);
 extern void SetTransMatrix(MATRIX *);
 extern void drawModel(int, int, TObj *, int);
 
+/* Draws the object's model rotated by its three angles, exchanging X and Z when the room swaps its axes. */
 void drawObjectModelRotated(TObj *o)
 {
     getBaseMatrix(&OBJECT_MATRIX);

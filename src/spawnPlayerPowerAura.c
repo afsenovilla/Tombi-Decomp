@@ -2,6 +2,8 @@
 // MATCHING 80111a50 144
 extern int PLAYER_POS, PLAYER_Y_FIX, DAT_800a6050;
 extern unsigned char *allocObjectLayer1(void);
+
+/* Creates the player's power aura. */
 void spawnPlayerPowerAura(unsigned char a, unsigned char b, unsigned char c)
 {
     unsigned char *q = allocObjectLayer1();

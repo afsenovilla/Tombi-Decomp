@@ -21,6 +21,7 @@ extern TObj *func_8002E3B4(int, int, int, int);
 extern void func_80020C5C(TObj *);
 extern void func_8002EDB0(int, int);
 
+/* Conversation with the crying child who looks for flower seeds and wants to be taken home. */
 void func_8013822C(TObj *o)
 {
     TObj *e = *(TObj **)&o->category;
@@ -178,6 +179,7 @@ extern TObj *showMessageBox(int, int, int, int);
 extern void FUN_8001fce4(TObj *);
 extern void printInfoMessage(int, int);
 
+/* Conversation with the crying child who looks for flower seeds and wants to be taken home. */
 void lostSeedKidTalk(TObj *o)
 {
     TObj *e = *(TObj **)&o->category;

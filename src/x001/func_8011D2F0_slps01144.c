@@ -8,6 +8,7 @@ extern void ObjListPush_1F800224(TObj *);
 extern void ObjFreeDup(TObj *);
 extern void func_8011D410(TObj *, int);
 
+/* Handler of a hanging rope or vine made of segments, which bends as the player hangs from it. */
 void func_8011D2F0_slps01144(TObj *o)
 {
     unsigned char s = o->b04;

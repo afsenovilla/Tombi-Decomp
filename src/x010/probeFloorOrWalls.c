@@ -9,6 +9,7 @@
 extern short TileCollideAt(TObj *, short, short);
 extern short func_8004065C(TObj *, short, short, short);
 
+/* Checks if the object touches the ground, a wall or the bottom of the area. */
 int probeFloorOrWalls(TObj *o)
 {
     if (o->b69 == 1) return 1;
@@ -26,6 +27,7 @@ int probeFloorOrWalls(TObj *o)
 extern short TileCollideAt(TObj *, short, short);
 extern short probeWallAt(TObj *, short, short, short);
 
+/* Checks if the object touches the ground, a wall or the bottom of the area. */
 int probeFloorOrWalls(TObj *o)
 {
     if (o->b69 == 1) return 1;

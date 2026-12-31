@@ -4,6 +4,7 @@
 #if defined(VERSION_PCPX_96084)
 extern char *D_800CCCCC;
 
+/* Sets the upward speed of the jump by the state of the player. */
 void func_80042834_pcpx96084(char *o)
 {
     int x = *(unsigned short *)(D_800CCCCC + 32);

@@ -22,6 +22,7 @@ extern unsigned short GAME;
 typedef struct { u16 x, y, u, v, w, h; } Ent8D0;
 extern Ent8D0 TOPDOWN_MAP_LAYER_RECTS[];
 
+/* Draws the map in five sprites, by scroll and brightness. */
 void topdownDrawMapLayers(TObj *o)
 {
     short x, y, i;

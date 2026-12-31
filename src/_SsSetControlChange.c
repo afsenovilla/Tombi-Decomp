@@ -1,7 +1,7 @@
 // FUNC 8006e148 576 MAIN0
 // MATCHING 8006e148 576
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libsnd/midicc.c, _SsSetControlChange); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libsnd/midicc.c, _SsSetControlChange); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -29,6 +29,7 @@ extern _SsFCALL SsFCALL;
 
 s32 _SsReadDeltaValue(s16, s16);
 
+/* Psy-Q libsnd: handles a control change of a sequence. */
 void _SsSetControlChange(s16 access_num, s16 seq_num, u8 control) {
     struct SeqStruct* score = &_ss_score[access_num][seq_num];
     u8 data;

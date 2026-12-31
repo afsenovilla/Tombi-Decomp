@@ -10,6 +10,7 @@ extern void SfxPlay(int);
 extern void awardAPByArea(int, int, int, int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
+/* Animation step of an item being picked up: sound, points and jump. */
 void updateItemPickupAnim(TObj *o)
 {
     unsigned short u;
@@ -53,6 +54,7 @@ extern void SfxPlay(int);
 extern void awardAPByArea(int, int, int, int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
+/* Animation step of an item being picked up: sound, points and jump. */
 void updateItemPickupAnim(TObj *o)
 {
     unsigned short u;

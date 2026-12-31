@@ -6,6 +6,7 @@ extern char MOVE_TABLE_2[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short *PTR_DAT_8013a1f8[];
 
+/* Koma pig after being thrown: flies off the screen. */
 void komaPigDefeated(TObj *o)
 {
     unsigned char *p;

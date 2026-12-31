@@ -2,6 +2,7 @@
 // MATCHING 800eea3c 64
 #include "TOBJ.H"
 
+/* Sets the player's movement angle from the slope of the floor. */
 void playerSetAngleFromSlope(TObj *o)
 {
     short v = o->wb0;

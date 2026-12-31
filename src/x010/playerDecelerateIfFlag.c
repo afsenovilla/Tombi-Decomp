@@ -1,6 +1,8 @@
 // FUNC 8010e97c 380 X010
 // MATCHING 8010e97c 380
 typedef struct S { char p[0xb2]; short wb2; char q[0xc1 - 0xb4]; unsigned char bC1; } S;
+
+/* Slows the player down when they are on a certain kind of floor. No caller found. */
 void playerDecelerateIfFlag(S *o)
 {
     S *p = o;

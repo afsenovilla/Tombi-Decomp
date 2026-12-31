@@ -6,6 +6,7 @@ extern TObj *BITTEN_OBJECT;
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void spawnImpactEffect(int, int, int, int);
 
+/* Starts holding a bitten object with an impact effect, moving it to the player. No caller found. */
 void playerBiteEntryPullObject(TObj *o)
 {
     TObj *p;

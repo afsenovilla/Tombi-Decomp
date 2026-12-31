@@ -6,6 +6,7 @@
 #include "game.h"
 
 
+/* Like openMenuScreen, with two parameters for the screen and a sound. */
 void openMenuScreenEx(s16 arg0, s16 arg1, s16 arg2)
 {
     Task* p = CURRENT_TASK;

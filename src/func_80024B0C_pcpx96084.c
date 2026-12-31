@@ -5,6 +5,7 @@ extern char OBJECT_POOL_LAYER8[];
 extern void (*PTR_DAT_80079b88[])(char *);
 extern int UPDATE_OBJECT_INDEX;
 
+/* Updates the 45 layer 8 objects. */
 void updateObjectsLayer8(void)
 {
     char *p = OBJECT_POOL_LAYER8;

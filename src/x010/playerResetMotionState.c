@@ -1,6 +1,8 @@
 // FUNC 800ee3d4 84 X010
 // MATCHING 800ee3d4 84
 extern unsigned char *PLAYER_EXT;
+
+/* Clears the player's speeds, angles and step state. */
 void playerResetMotionState(unsigned char *o)
 {
     PLAYER_EXT[8] = 0;

@@ -1,12 +1,13 @@
 // FUNC 8006f118 628 MAIN0
 // MATCHING 8006f118 628
-// Portado de psx_tomba (psyq/libsnd/sscall.c, SsSeqCalledTbyT); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/sscall.c, SsSeqCalledTbyT); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
 void _SsSndStop(s16, s16);
 
+/* Psy-Q libsnd: advances the sequences by one tick. */
 void SsSeqCalledTbyT(void) {
     int i;
     int j;

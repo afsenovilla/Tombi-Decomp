@@ -3,6 +3,7 @@
 extern int *FREE_OBJECTS_LAYER7;
 extern unsigned short FREE_OBJECT_COUNT_LAYER7;
 
+/* Clears a layer 7 object and returns it to its pool. */
 void freeObjectLayer7(volatile int *o)
 {
     int *p;

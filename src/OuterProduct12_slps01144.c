@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libgte: cross product of two vectors, shifted right by 12 bits. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl OuterProduct12\n.type OuterProduct12,@function\nOuterProduct12:\n"
 "	cfc2	$13,$0\n"

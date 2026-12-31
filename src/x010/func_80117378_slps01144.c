@@ -13,6 +13,7 @@ extern short func_80042A84_slps01144(TObj *, int, int);
 #define HMOVE o->h->raw += o->velH << 8; VMOVE
 #define TAIL o->velH = 0; o->velV = 0; o->step++; playSFX(162);
 
+/* Slides the pulley of the zip line down the cable, and brings it back. */
 void func_80117378_slps01144(TObj *o)
 {
     switch (o->step) {

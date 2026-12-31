@@ -6,6 +6,7 @@ extern unsigned short JOYPAD_STATE;
 extern void playSFX(int id);
 extern int subScreenCountEvents(void);
 
+/* Moves the cursor over the event list with the pad. */
 int func_800EDF04(Menu *m)
 {
     int n = (subScreenCountEvents() + 15) / 16 * 16;

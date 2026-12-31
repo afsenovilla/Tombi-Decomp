@@ -12,6 +12,7 @@ extern void FUN_800187e4(TObj *);
 extern int DAT_1f8002d4[];
 extern void *A00_SPORE_CLOUD_ANIMS[];
 
+/* Handler of a spore cloud, which grows, stuns the Koma pigs and disappears. */
 void func_801180EC(TObj *o)
 {
     short q;

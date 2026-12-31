@@ -25,6 +25,7 @@ extern VEC3 D_8009C61C;
 
 void applyLighting(u8* self);
 
+/* Copies the camera limits of the current section into the camera. */
 void loadSectionBounds(u8* self)
 {
     u16* row = (u16*)(D_8007B680[GAME.selectedArea] + GAME_SELECTED_SECTION * 8);

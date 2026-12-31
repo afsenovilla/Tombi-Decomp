@@ -15,6 +15,7 @@ extern void AnimJump(TObj *, int);
 extern void AnimAdvance(TObj *);
 extern void printInfoMessage(int, int);
 
+/* Conversation about the Evil Pig gate near the underground maze, where the character agrees to help. */
 void pigGateFavorTalk(TObj *o)
 {
     TObj *p;

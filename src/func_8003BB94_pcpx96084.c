@@ -10,6 +10,7 @@ extern void func_8003B83C_pcpx96084(TObj *);
 extern void func_8003B4D4_pcpx96084(TObj *);
 extern void func_8003B164_pcpx96084(TObj *);
 
+/* Handler of an object made of three linked parts that bends under the player. */
 void func_8003BB94_pcpx96084(TObj *o)
 {
     int dy, dx;

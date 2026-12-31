@@ -3,6 +3,8 @@
 extern short DAT_800a60ea;
 extern short DAT_800a60ec;
 extern char *PLAYER_EXT;
+
+/* Returns how fast the rope swings, by its swing level and length. */
 int playerRopeGetSwingSpeed(void)
 {
     int r = 0;

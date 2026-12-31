@@ -16,6 +16,7 @@ extern int rcos(int);
 extern int rsin(int);
 extern int MulCosDup(int, int);
 
+/* Calculates the position of a link of the rope, by the weight of the player. */
 void ropeChainsComputeLinkPos(Ctx *c)
 {
     Seg *s = &D_800A4470[c->f4];

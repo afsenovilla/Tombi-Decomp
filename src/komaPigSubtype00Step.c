@@ -18,6 +18,7 @@ extern int FUN_801275e4(TObj *);
 extern int FUN_80127720(TObj *);
 extern void ObjSetFacingToPlayer(TObj *);
 
+/* Sets the collision box of the object for its animation. */
 static __inline__ void SetBox(TObj *o)
 {
     unsigned char *p;
@@ -29,6 +30,7 @@ static __inline__ void SetBox(TObj *o)
     o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
 }
 
+/* Checks if the player is near enough. */
 static __inline__ short InRange(TObj *o)
 {
     if ((unsigned short)(o->d->p.whole - (*(unsigned short*)((char*)&SPAD.i170 + 2)) + 0x2d) >= 0x5b) return 0;
@@ -36,6 +38,7 @@ static __inline__ short InRange(TObj *o)
     return (unsigned short)(o->h->p.whole - (*(unsigned short*)((char*)&SPAD.i168 + 2)) + 0x80) < 0x101;
 }
 
+/* Start of Koma pig variants 0, 1 and 8: falls to the ground, walks and reacts to the player. */
 void komaPigSubtype00Step(TObj *o)
 {
     short *q = &o->wb4;
@@ -166,6 +169,7 @@ extern int enemyCheckWallAhead(TObj *);
 extern int enemyPickActionByPlayerDistance(TObj *);
 extern void ObjSetFacingToPlayer(TObj *);
 
+/* Sets the collision box of the object for its animation. */
 static __inline__ void SetBox(TObj *o)
 {
     unsigned char *p;
@@ -177,6 +181,7 @@ static __inline__ void SetBox(TObj *o)
     o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
 }
 
+/* Checks if the player is near enough. */
 static __inline__ short InRange(TObj *o)
 {
     if ((unsigned short)(o->d->p.whole - (*(unsigned short*)((char*)&SPAD.i170 + 2)) + 0x2d) >= 0x5b) return 0;
@@ -184,6 +189,7 @@ static __inline__ short InRange(TObj *o)
     return (unsigned short)(o->h->p.whole - (*(unsigned short*)((char*)&SPAD.i168 + 2)) + 0x80) < 0x101;
 }
 
+/* Start of Koma pig variants 0, 1 and 8: falls to the ground, walks and reacts to the player. */
 void komaPigSubtype00Step(TObj *o)
 {
     short *q = &o->wb4;

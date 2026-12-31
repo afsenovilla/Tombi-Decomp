@@ -4,15 +4,17 @@
 #define B(o, n) (*((unsigned char *)(o) + (n)))
 extern unsigned char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001e4f0(int);
+extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void FUN_8001e4f0(int); /* playSFX */
 extern void playerSetAngleFromSlope(TObj *);
 extern void playerSetFallLean(TObj *);
 extern void playerStickToGround(TObj *);
 extern void playerDecelerateSpeed(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
 
+/* Player step: gesture after using item 0x82, in which the player slows down and may be hidden for a
+ * moment. */
 void playerStepItemReactionA(TObj *o)
 {
     int t;

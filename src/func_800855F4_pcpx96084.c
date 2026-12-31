@@ -9,6 +9,7 @@ extern char *D_800DE0B0;
 extern void func_8001E084(void *);
 extern void func_8001EA78_pcpx96084(void *, void *);
 
+/* Starts the debug menu: clears the text window, writes the first text and sets the first step. */
 void func_800855F4_pcpx96084(void)
 {
     func_8001E084(D_800E5154);

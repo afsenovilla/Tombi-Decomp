@@ -69,6 +69,7 @@ typedef struct {
 extern GamePart GAME;
 extern unsigned char D_8009EC31, D_8009EC38; extern T8A D_8009EC32; extern T8C D_8009EC34;
 
+/* Gets the entry of a table. */
 static inline Pal *gp(int i) { return &D_80076B84[i]; }
 extern unsigned char D_800A7B78;
 extern unsigned char D_800A7B7C;
@@ -94,6 +95,8 @@ extern void removeItemFromInventory(int id, int n);
 extern void func_8001C988(int a, int b);
 extern Obj *allocObjectLayer4(void);
 
+/* Uses an item from the inventory menu: checks if it can be used now and applies its effect. Returns what
+ * the menu must do next. */
 int func_800EA2BC(int item)
 {
     Obj *o;

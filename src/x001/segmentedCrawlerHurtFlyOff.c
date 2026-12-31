@@ -11,6 +11,7 @@ extern void *D_8013C8A8[];
 extern short COS_TABLE[], NEG_SIN_TABLE[];
 extern void FUN_8001e4f0(int);
 
+/* The segments of the crawler fly off in pieces. */
 void func_80132F30(TObj *o)
 {
     TObj *p;
@@ -131,6 +132,7 @@ static void *D_8013F074[48] = {
 extern short COS_TABLE[], NEG_SIN_TABLE[];
 extern void FUN_8001e4f0(int);
 
+/* The segments of the crawler fly off in pieces. */
 void segmentedCrawlerHurtFlyOff(TObj *o)
 {
     TObj *p;

@@ -6,6 +6,7 @@ typedef struct { unsigned short f, sub, c; short x, y, z; } Spawn;
 extern Spawn D_8013143C;
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the mermaid once event 0x7E, "The 10 Math Beads", is open. */
 void spawnMermaidForMathBeads(TObj *o)
 {
     TObj *e;

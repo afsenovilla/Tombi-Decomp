@@ -32,6 +32,7 @@ typedef struct {
 extern void playSFX(int);
 extern void startPadVibration(int, int, int, int);
 
+/* Sets the bike's speed by the pad, or by the start and the goal of the race. */
 void func_80117AB4(O *o)
 {
     Sub *s = &o->sub;
@@ -158,6 +159,7 @@ typedef struct {
 extern void playSFX(int);
 extern void startPadVibration(int, int, int, int);
 
+/* Sets the bike's speed by the pad, or by the start and the goal of the race. */
 void motocrossBikeSetSpeed(O *o)
 {
     Sub *s = &o->sub;

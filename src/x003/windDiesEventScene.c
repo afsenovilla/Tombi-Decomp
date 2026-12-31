@@ -6,6 +6,7 @@
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 
+/* Scene of event 0xAA: the player is held while it starts or is completed. */
 void windDiesEventScene(TObj *o)
 {
     switch (o->state) {

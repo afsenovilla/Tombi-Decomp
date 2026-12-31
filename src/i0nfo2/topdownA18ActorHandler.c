@@ -10,6 +10,8 @@ extern void func_800202B4(TObj *o);
 extern void topdownA18ActorInit(TObj *o);
 extern void **TOPDOWN_A18_ACTOR_ANIMS[][3];
 
+/* Handler of a character of the Civilization Village. Start changes its animation, as a test left in the
+ * game. */
 void func_800F6804(TObj *o)
 {
     switch (o->b04) {
@@ -42,6 +44,8 @@ extern void func_800202B4(TObj *o);
 extern void topdownA18ActorInit(TObj *o);
 extern void **TOPDOWN_A18_ACTOR_ANIMS[][3];
 
+/* Handler of a character of the Civilization Village. Start changes its animation, as a test left in the
+ * game. */
 void topdownA18ActorHandler(TObj *o)
 {
     switch (o->b04) {

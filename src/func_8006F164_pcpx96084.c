@@ -5,6 +5,7 @@
 // PrePre 8 version of PAL main0 8004874C (src/pushObjectOutOfObjectX.c): the side byte is at +0x69, not +0x9D.
 #include "TOBJ.H"
 
+/* Moves an object to the nearer side of another one and notes which side it touches. */
 int func_8006F164_pcpx96084(TObj *o, TObj *e)
 {
     short dx, w, r;

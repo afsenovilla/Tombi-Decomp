@@ -1,6 +1,6 @@
 // FUNC 80074700 48 MAIN0
 // MATCHING 80074700 48
-// Portado de psx_tomba (psyq/libsnd/vs_vh.c, SsVabOpenHead); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/vs_vh.c, SsVabOpenHead); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
@@ -10,6 +10,7 @@
 extern long SpuMalloc(long size);
 int _spu_getInTransfer(void);
 
+/* Psy-Q libsnd: opens the header of a sound bank. */
 s16 SsVabOpenHead(u8* arg1, s16 vabid) {
     return SsVabOpenHeadWithMode(arg1, vabid, 0, 0);
 }

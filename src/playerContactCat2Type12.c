@@ -8,6 +8,8 @@
 #if defined(VERSION_SLPS_01144)
 // Japanese version of PAL x000 801260F8 (playerContactCat2Type12.c): 228 -> 212.
 extern short objectBoxOverlapSide(char *, unsigned char *);
+
+/* Contact of the player with a category 2 type 0x12 object: they bite it from above. */
 void playerContactCat2Type12(char *o, unsigned char *p)
 {
     short s;
@@ -29,6 +31,8 @@ void playerContactCat2Type12(char *o, unsigned char *p)
 #elif defined(VERSION_SLPM_80165)
 // Demo version of PAL x000 801260F8 (playerContactCat2Type12.c): attached object at +0xd0 (PAL +0xe4).
 extern short objectBoxOverlapSide(char *, unsigned char *);
+
+/* Contact of the player with a category 2 type 0x12 object: they bite it from above. */
 void playerContactCat2Type12(char *o, unsigned char *p)
 {
     short s;
@@ -50,6 +54,8 @@ void playerContactCat2Type12(char *o, unsigned char *p)
 #elif defined(VERSION_PCPX_96084)
 // PrePre 8 version of PAL x000 801260F8 (playerContactCat2Type12.c): PAL C of src/playerContactCat2Type12.c (0.900 masked), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 extern short objectBoxOverlapSide(char *, unsigned char *);
+
+/* Contact of the player with a category 2 type 0x12 object: they bite it from above. */
 void playerContactCat2Type12(char *o, unsigned char *p)
 {
     short s;
@@ -71,6 +77,8 @@ void playerContactCat2Type12(char *o, unsigned char *p)
 #elif defined(VERSION_BETA_980203)
 // Beta version of PAL x000 801260F8 (playerContactCat2Type12.c): PAL C of src/playerContactCat2Type12.c, edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 extern short objectBoxOverlapSide(char *, unsigned char *);
+
+/* Contact of the player with a category 2 type 0x12 object: they bite it from above. */
 void playerContactCat2Type12(char *o, unsigned char *p)
 {
     short s;
@@ -91,6 +99,8 @@ void playerContactCat2Type12(char *o, unsigned char *p)
 }
 #else
 extern short objectBoxOverlapSide(char *, unsigned char *);
+
+/* Contact of the player with a category 2 type 0x12 object: they bite it from above. */
 void playerContactCat2Type12(char *o, unsigned char *p)
 {
     short s;

@@ -18,6 +18,7 @@ extern void printInfoMessage(int, int);
 
 #define WD2(o) (*(unsigned short *)((char *)(o) + 0xd2))
 
+/* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, short n)
 {
     if (WD2(o) != n) {
@@ -27,6 +28,7 @@ static __inline__ void setanim(TObj *o, short n)
     }
 }
 
+/* Conversation with the juice man, who will come along to fight the Evil Pig. */
 void juiceManJoinFightTalk(TObj *o)
 {
     V6 v;

@@ -27,6 +27,7 @@ extern short func_80040E40(unsigned char *, short, short);
     if (a[0x69] == 1 || func_80040E40(a, S16(PTR(a, 0x40), 2), U16(a, 0x16) + 16)) \
         a[0x69] = 0;
 
+/* Checks if the direction has changed. */
 static __inline__ int chk(unsigned char *a)
 {
     if (S16(a, 0xb4) == 3) return 0; return S16(a, 0xb4) != D_8009EE59;
@@ -37,6 +38,7 @@ static __inline__ int chk(unsigned char *a)
         a[6] = 0; \
     }
 
+/* The enemy walks around until it sees the player. */
 void func_80122168_slps01144(unsigned char *a)
 {
     short old;

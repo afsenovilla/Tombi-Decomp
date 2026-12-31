@@ -10,6 +10,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern TObj *showMessageBoxDirect(int, int, void *);
 
+/* The parrot repeats the message from the tree of knowledge. */
 void nobleTreeGrandpaMessage(TObj *o)
 {
     TObj *p;

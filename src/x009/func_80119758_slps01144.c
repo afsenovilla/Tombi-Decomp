@@ -42,6 +42,7 @@ extern void func_80020E38(O *);
 extern void func_80018278(O *);
 extern void func_80017DB8(O *);
 
+/* Handler of the ride that carries the hidden player along a path in the air. */
 void func_80119758_slps01144(O *o)
 {
     switch (o->b04) {

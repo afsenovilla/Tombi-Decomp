@@ -7,6 +7,9 @@ typedef struct S {
 extern short VIEW_CAMERA_ROT_Y;
 extern void cameraFollowTargetY(S *);
 extern void cameraFollowTargetYB(S *);
+
+/* Camera mode 2: slows its own movement down to a stop, straightens the tilt and follows the target's
+ * height. */
 void cameraModeHandler2(S *o)
 {
     int f1, f2;

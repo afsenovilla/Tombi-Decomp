@@ -3,6 +3,7 @@
 #include "scriptctx.h"
 extern unsigned char *SCRIPT_CODE;
 
+/* Reads a value of the script: a variable or a number written in the code. */
 static __inline__ int rd(unsigned char *g, unsigned char c, unsigned char *t)
 {
     int tmp;
@@ -14,6 +15,7 @@ static __inline__ int rd(unsigned char *g, unsigned char c, unsigned char *t)
     return tmp;
 }
 
+/* Reads the operands of a script opcode into the context's argument list. */
 void scriptLoadArgs(void)
 {
     int buf[16];

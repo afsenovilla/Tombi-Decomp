@@ -2,12 +2,12 @@
 // MATCHING 800ea010 584
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FEC0(TObj *o);
-extern void func_8001FD94(TObj *o);
-extern void func_8001E5F4(int a, int b);
-extern TObj *func_800183B8(void);
+extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void func_8001FD94(TObj *o); /* ObjAddVelY7E */
+extern void func_8001E5F4(int a, int b); /* SfxPlay3 */
+extern TObj *func_800183B8(void); /* allocObjectLayer2 */
 extern void tunnelPlayerSetMoveAnim(TObj *o);
-extern void func_8002171C(TObj *o);
+extern void func_8002171C(TObj *o); /* loadSpawnPosition */
 typedef struct { char p0[8]; unsigned char b8; char p9[0x20 - 9]; short w20; char p22[6]; unsigned short w28, w2a, w2c, w2e; } P330;
 extern P330 *PLAYER_EXT;
 extern unsigned char GVARS_PLAYER_LANDED;
@@ -16,6 +16,7 @@ extern unsigned char D_8009C942;
 extern unsigned char D_8009CFF9;
 extern unsigned char GAME_PLAYER_MODE;
 
+/* The player arrives in the room falling from above. */
 void tunnelPlayerLandStep(TObj *o)
 {
     TObj *n;

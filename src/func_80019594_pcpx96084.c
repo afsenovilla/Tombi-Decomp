@@ -7,6 +7,8 @@ extern void func_8005E62C_slps01144(void);
 extern int ReadTIM(TIM_IMAGE *);
 extern int DrawSync(int);
 extern void LoadImage(RECT *, unsigned long *);
+
+/* Reads the next TIM picture and uploads only its colours to VRAM. */
 void func_80016B38_slps01144(void)
 {
     TIM_IMAGE t;

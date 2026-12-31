@@ -9,6 +9,7 @@ extern short D_800DE67C[], D_800DE67E[], D_800DE680[];
 extern unsigned short *D_800F5018, *D_800F501C;
 extern unsigned short D_800F4FEE[];
 
+/* Gets a value of the drawing page, by the kind of graphics chip. */
 static __inline__ short getm(void)
 {
     if (func_8008A79C_pcpx96084() == 1) return 0x80;
@@ -16,6 +17,7 @@ static __inline__ short getm(void)
     return 0x20;
 }
 
+/* Sets up weapon types 8 and 9 (grapples): palettes, bend and depth. */
 void func_80055F70_pcpx96084(unsigned char *o)
 {
     short *p;

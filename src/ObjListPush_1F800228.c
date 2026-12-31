@@ -4,6 +4,7 @@
 extern int *CAT5_OBJECT_LIST;
 extern unsigned short CAT5_OBJECT_COUNT;
 
+/* Adds an object to the list of visible category 5 objects. */
 void ObjListPush_1F800228(int v)
 {
     int *p = CAT5_OBJECT_LIST;

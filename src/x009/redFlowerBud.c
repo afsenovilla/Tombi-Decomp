@@ -17,6 +17,7 @@ extern int ObjCullRegister(TObj *);
 extern int isObjectInView(TObj *);
 extern void playSFX(int);
 
+/* The red flower is closed and waits. */
 void redFlowerBud(TObj *o)
 {
     TObj *p;
@@ -103,6 +104,7 @@ extern int ObjCullRegister(TObj *);
 extern int isObjectInView(TObj *);
 extern void playSFX(int);
 
+/* The red flower is closed and waits. */
 void redFlowerBud(TObj *o)
 {
     TObj *p;

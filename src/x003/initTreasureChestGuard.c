@@ -17,6 +17,7 @@ extern T8012BD5C TREASURE_CHEST_GUARD_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the guard of the millennium treasure chest. */
 void initTreasureChestGuard(TObj *o)
 {
     o->box0 = TREASURE_CHEST_GUARD_DEFS[o->subtype].b0;
@@ -52,6 +53,7 @@ extern T8012BD5C TREASURE_CHEST_GUARD_DEFS[];
 extern int SPR_DATA[];
 extern void AnimLoadDuration(TObj *);
 
+/* Sets up the guard of the millennium treasure chest. */
 void initTreasureChestGuard(TObj *o)
 {
     o->box0 = TREASURE_CHEST_GUARD_DEFS[o->subtype].b0;

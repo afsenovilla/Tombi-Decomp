@@ -21,6 +21,7 @@ extern void ObjAddVelY7E(TObj *);
 extern int MulNegSinScaled(int, int);
 extern short TileCollideAt(TObj *, short, short);
 
+/* Handler of a drop that falls from the ceiling: gathers, falls and splashes. */
 void stepCeilingDripDrop(TObj *o)
 {
     int s1;

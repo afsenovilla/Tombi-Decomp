@@ -5,6 +5,8 @@ extern void f1(int, int);
 extern void f2(void *, int);
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_HURT_ANIM[];
+
+/* Start of a player step with a landing in the hurt animation, tilted by the slope. No caller found. */
 void playerStepEntrySfxAnim4Tilt(char *o)
 {
     f1(0x1c, 0x7f);

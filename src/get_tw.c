@@ -1,6 +1,6 @@
 // FUNC 8006073c 132 MAIN0
 // MATCHING 8006073c 132
-// Portado de psx_tomba (psyq/libgpu/sys.c, get_tw); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/sys.c, get_tw); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"
@@ -438,6 +438,7 @@ u_long get_ce(short x, short y);
 
 u_long get_ofs(short x, short y);
 
+/* Psy-Q libgpu: builds the texture window command. */
 u_long get_tw(RECT* rect) {
     u_long code[4];
     if (rect) {

@@ -12,6 +12,7 @@ extern void SsUtKeyOffV(int);
 extern short D_800A583E[];
 extern int queueSoundCommand(unsigned, int);
 
+/* Starts a sound effect whose pitch changes little by little. */
 int func_8001E618_slps01144(unsigned p1, unsigned p2, unsigned p3, unsigned p4)
 {
     unsigned short voice;

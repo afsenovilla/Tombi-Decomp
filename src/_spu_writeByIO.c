@@ -1,6 +1,6 @@
 // FUNC 80074f94 460 MAIN0
 // MATCHING 80074f94 460
-// Portado de psx_tomba (psyq/libspu/spu.c, _spu_writeByIO); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/spu.c, _spu_writeByIO); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/stdarg.h"
@@ -44,6 +44,7 @@ extern volatile s32* D_80097C5C;
 
 int _spu_init(int bHot);
 
+/* Psy-Q libspu: writes to sound memory without DMA. */
 void _spu_writeByIO(unsigned char* addr, u_long size) {
     unsigned short spustat;
     int num_to_trans;

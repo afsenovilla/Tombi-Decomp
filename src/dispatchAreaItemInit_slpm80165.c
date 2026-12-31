@@ -7,6 +7,7 @@
 #include "game.h"
 
 
+/* Runs the current area's item object handler (areas 0 and 4). */
 void dispatchAreaItemInit(void)
 {
     if (GAME.selectedArea == AREA00_VILLAGEOFALLBEGINNINGS) {

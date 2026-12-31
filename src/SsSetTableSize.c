@@ -1,10 +1,11 @@
 // FUNC 800702c0 480 MAIN0
 // MATCHING 800702c0 480
-// Portado de psx_tomba (psyq/libsnd/sstable.c, SsSetTableSize); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/sstable.c, SsSetTableSize); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: sets the table that holds the state of the sequences. */
 void SsSetTableSize(char* table, short s_max, short t_max) {
     s32 i, j;
     struct SeqStruct* pTypedTable;

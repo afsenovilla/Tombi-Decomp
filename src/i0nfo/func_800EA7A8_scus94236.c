@@ -10,6 +10,7 @@ extern unsigned long *D_800A39E4;
 #define C8 C1 C1 C1 C1 C1 C1 C1 C1
 #define C32 C8 C8 C8 C8
 
+/* Copies the visible part of the map picture to the buffer that goes to video memory. */
 void func_800EA7A8(unsigned char type, unsigned long *d)
 {
     int rows;

@@ -5,6 +5,8 @@ void komaPigContact(void);
 void func_801240A8(void);
 void func_8011F8CC(void);
 void func_8011EFA4(void);
+
+/* Runs the koma pig contact handler of the current area. */
 void dispatchAreaActorInit(void)
 {
     switch (GAME.selectedArea) {

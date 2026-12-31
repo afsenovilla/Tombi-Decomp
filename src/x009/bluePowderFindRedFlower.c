@@ -5,6 +5,7 @@
 extern short LIST_COUNTER;
 extern TObj PLAYER;
 
+/* Looks for a red flower near the player who uses the blue powder. */
 int bluePowderFindRedFlower(TObj *o)
 {
     TObj **list = (*(TObj ***)&SPAD.p260);

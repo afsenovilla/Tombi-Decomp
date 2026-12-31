@@ -1,7 +1,7 @@
 // FUNC 800fdb34 368 I0NFO2
 // MATCHING 800fdb34 368
 #include "TOBJ.H"
-extern void func_80018980(TObj *o);
+extern void func_80018980(TObj *o); /* PoolFree_1F800210 */
 extern void spawnNpcSet0F(TObj *o);
 extern void npcSet0FSceneStep1(TObj *o);
 extern void npcSet0FSceneStep2(TObj *o);
@@ -13,6 +13,7 @@ extern void npcSet0FSceneStep11(TObj *o);
 extern void npcSet0FSceneStep4(TObj *o);
 extern void npcSet0FPickStep(TObj *o);
 
+/* Handler of the controller of Iron Town: creates its characters and runs its scenes. */
 void updateNpcSet0F(TObj *o)
 {
     switch (o->b04) {

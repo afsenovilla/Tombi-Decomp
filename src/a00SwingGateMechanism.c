@@ -11,6 +11,7 @@ extern short PLAYER_D_WHOLE;
 extern unsigned char D60da, GVARS_PLAYER_LANDED;
 extern signed char GAME_PLAYER_MODE;
 
+/* Mechanism of area 0: a gate that swings open when the player comes near and closes afterwards. */
 void func_8011D190(O *o)
 {
     int t;
@@ -61,6 +62,7 @@ extern short PLAYER_D_WHOLE;
 extern unsigned char D60da, GVARS_PLAYER_LANDED;
 extern signed char GAME_PLAYER_MODE;
 
+/* Mechanism of area 0: a gate that swings open when the player comes near and closes afterwards. */
 void a00SwingGateMechanism(O *o)
 {
     int t;

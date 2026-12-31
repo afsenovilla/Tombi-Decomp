@@ -5,6 +5,7 @@
 
 typedef struct { unsigned short a; short p0[1]; unsigned short b; short p1[1]; unsigned short c; short p2[1]; unsigned short d; } G;
 
+/* Moves the texture of a scenery model step by step. */
 void func_80116458_slps01144(TObj *o0)
 {
     register TObj *o asm("$11") = o0;

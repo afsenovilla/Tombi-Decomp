@@ -4,6 +4,7 @@
 extern unsigned char GVARS_USE_ITEM_PENDING, GVARS_USE_ITEM_ID, DAT_8009c93f, DAT_8009c942, DAT_8009c93e;
 extern int l4Type1BDeformModel(TObj *);
 
+/* Waits until item 0x33 is used and then changes the platform's model. */
 void l4Type1BInitModel(TObj *o)
 {
     if (o->b0c == 1) {

@@ -1,6 +1,6 @@
 // FUNC 80063f78 12 MAIN0
 // MATCHING 80063f78 12
-// Portado de psx_tomba (psyq/libgte/mtx_12.c, SetData32); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgte/mtx_12.c, SetData32); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgte.h"
@@ -65,6 +65,7 @@ void SetRii(int r0, int r1, int r2);
 
 void SetMAC123(int r0, int r1, int r2);
 
+/* Psy-Q libgte: loads a 32-bit value for the leading zero count. */
 void SetData32(int r0)
 {
     gte_ldlzc(r0);

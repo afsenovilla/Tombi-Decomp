@@ -7,6 +7,8 @@ extern MATRIX VIEW_CAMERA;
 extern short WORK_VEC_A[3];
 extern void MulMatrix0(void *, void *, void *), SetRotMatrix(void *), ApplyRotMatrix(void *, void *), SetTransMatrix(void *), f1(int, int, void *, int, int);
 extern char *CURRENT_OT;
+
+/* Draws the object's deformed model (separate vertex block) with the matrix stored in the object. */
 void drawObjectModelOwnMatrixVtx(char *o)
 {
     WORK_VEC_A[0] = U16(o, 0x12);

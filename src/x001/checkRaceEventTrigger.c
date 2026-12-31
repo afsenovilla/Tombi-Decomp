@@ -14,6 +14,8 @@ extern unsigned short JOYPAD_STATE, BUTTON_MASK_A;
 
 #define W24(o) (((unsigned short *)(o))[0x12])
 
+/* Checks if the next part of the race event should start, by the state of the event and the player's
+ * position. */
 int func_80138BEC(TObj *o)
 {
     TObj *q = *(TObj **)&o->category;
@@ -89,6 +91,8 @@ extern unsigned short JOYPAD_STATE, BUTTON_MASK_A;
 
 #define W24(o) (((unsigned short *)(o))[0x12])
 
+/* Checks if the next part of the race event should start, by the state of the event and the player's
+ * position. */
 int checkRaceEventTrigger(TObj *o)
 {
     TObj *q = *(TObj **)&o->category;

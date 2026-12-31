@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // AS gnu
 #if defined(VERSION_SLPS_01144)
+/* Psy-Q libpad: waits a short time, running from uncached memory. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl func_80059D8C\n.type func_80059D8C,@function\nfunc_80059D8C:\n"
 "	lui	$8,%hi(func_80059D8C)\n"

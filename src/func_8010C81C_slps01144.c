@@ -7,6 +7,7 @@
 extern unsigned char DAT_8009ce3d;
 extern unsigned short PAD_PRESSED;
 
+/* Reads the swimming direction on the surface from the pad. */
 void func_8010C81C_slps01144(TObj *o)
 {
     char pad;

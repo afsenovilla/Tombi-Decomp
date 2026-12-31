@@ -1,7 +1,7 @@
 // FUNC 80076dcc 80 MAIN0
 // MATCHING 80076dcc 80
 // HEADERS tomba24
-// Portado de psx_tomba (../psyq/libspu/s_rrwa.c, SpuReserveReverbWorkArea); licencia MIT del proyecto original.
+// Ported from psx_tomba (../psyq/libspu/s_rrwa.c, SpuReserveReverbWorkArea); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 
@@ -93,6 +93,7 @@ extern s32 _spu_rev_reserve_wa;
 extern s32 _spu_rev_offsetaddr;
 s32 _SpuIsInAllocateArea_(u32);
 
+/* Psy-Q libspu: reserves or frees the memory used by the reverb. */
 long SpuReserveReverbWorkArea(long on_off) {
     if (on_off != 0 && _SpuIsInAllocateArea_(_spu_rev_offsetaddr) == 0) {
         _spu_rev_reserve_wa = 1;

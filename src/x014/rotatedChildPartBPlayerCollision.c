@@ -5,9 +5,10 @@
 /* Not a csv start: the csv piece func_8011CA00 is the tail of this function (0x8011C99C..0x8011CA5C). */
 #include "TOBJ.H"
 
-extern short func_80042FBC(TObj *, TObj *);
+extern short func_80042FBC(TObj *, TObj *); /* boxesOverlap */
 extern void decreaseObjectTimer(void *, int);
 
+/* Catches the player and hurts them. */
 static __inline__ void grab(TObj *o, TObj *p)
 {
     o->active = 2;
@@ -18,6 +19,7 @@ static __inline__ void grab(TObj *o, TObj *p)
     decreaseObjectTimer(o, 2);
 }
 
+/* Something of the Evil Pig's room catches the player who touches it. */
 void rotatedChildPartBPlayerCollision(TObj *o, TObj *p)
 {
     if (GVARS.b3f) return;

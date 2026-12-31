@@ -4,6 +4,7 @@
 #define X(k) { x += k; x -= dx; o->a.p.whole = (unsigned short)o->a.p.whole k - dx; }
 #define Y(k) { y += k; y -= dy; o->y.p.whole = (unsigned short)o->y.p.whole k - dy; }
 
+/* Moves a position out of a corner tile of the map. */
 void tunnelResolveCornerTile(TObj *o, short x, short y, int f)
 {
     int dx = x & 7;

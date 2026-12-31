@@ -8,6 +8,7 @@ extern int D_8009DDB0;
 int CD_vol(CdlATV *vol);
 
 /* older libcd: CdMix returns the complement of the CD_debug/flag word (PAL returns 1) */
+/* Psy-Q libcd: sets the volume of the CD audio channels. */
 int func_80064B74(CdlATV *vol) {
     CD_vol(vol);
     return ~D_8009DDB0;

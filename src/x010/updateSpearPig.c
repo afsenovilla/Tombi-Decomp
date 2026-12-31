@@ -35,12 +35,14 @@ extern void spearPigActC(TObj *);
 extern void spearPigHitFall(TObj *);
 extern void spearPigDefeated(TObj *);
 
+/* Checks if the object is on the screen. */
 static __inline__ int onscreen(TObj *o)
 {
     if ((unsigned short)(o->a.p.whole - (*(unsigned short*)((char*)&SPAD.i174 + 2)) + 0xa0) >= 0x281) return 0;
     return (unsigned short)(SPAD.s186 - o->y.p.whole + 0x70) < 0x1c1;
 }
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int blocked(TObj *o, short f)
 {
     short d;
@@ -49,6 +51,7 @@ static __inline__ int blocked(TObj *o, short f)
     return probeWallAt(o, o->h->p.whole + d, o->y.p.whole, f) != 0;
 }
 
+/* Handler of the blue pig with a spear: walks, watches, jumps, charges and is defeated. */
 void updateSpearPig(TObj *o)
 {
     Q *q = (Q *)&o->wb4;
@@ -386,12 +389,14 @@ extern void spearPigActC(TObj *);
 extern void spearPigHitFall(TObj *);
 extern void spearPigDefeated(TObj *);
 
+/* Checks if the object is on the screen. */
 static __inline__ int onscreen(TObj *o)
 {
     if ((unsigned short)(o->a.p.whole - (*(unsigned short*)((char*)&SPAD.i174 + 2)) + 0xe0) >= 0x301) return 0;
     return (unsigned short)(SPAD.s186 - o->y.p.whole + 0x78) < 0x1e1;
 }
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int blocked(TObj *o, short f)
 {
     short d;
@@ -400,6 +405,7 @@ static __inline__ int blocked(TObj *o, short f)
     return probeWallAt(o, o->h->p.whole + d, o->y.p.whole, f) != 0;
 }
 
+/* Handler of the blue pig with a spear: walks, watches, jumps, charges and is defeated. */
 void updateSpearPig(TObj *o)
 {
     Q *q = (Q *)&o->wb4;

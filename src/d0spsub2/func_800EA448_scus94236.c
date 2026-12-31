@@ -9,6 +9,7 @@ extern void memCardDrawCursorTile(short x, short y);
 extern void AddDrawMode(int a, int b);
 extern void drawBalloonFrame(L *, int, int);
 
+/* Draws the question of which memory card slot to use. */
 void memCardDrawSlotSelect(int yes, int no, int sel)
 {
     L l;

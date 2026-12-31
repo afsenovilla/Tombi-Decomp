@@ -11,6 +11,7 @@ extern void evilPigEffectSubtype2Step(TObj *);
 extern void evilPigEffectSubtype4Step(TObj *);
 extern void evilPigEffectSubtype6Step(TObj *);
 
+/* Handler of the effects of light of the Evil Pigs, by their kind. */
 void updateEvilPigEffect(TObj *o)
 {
     TObj *n;

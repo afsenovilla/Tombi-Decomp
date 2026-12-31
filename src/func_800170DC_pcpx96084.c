@@ -6,6 +6,7 @@ extern short D_800E5C30;
 extern short D_800E6154;
 extern short D_800CCCDC;
 
+/* Stores two words of a job and marks it as not done. What they hold is not certain. */
 void func_800170DC_pcpx96084(int a, int b)
 {
     D_800E5C30 = a;

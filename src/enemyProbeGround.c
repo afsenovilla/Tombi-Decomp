@@ -13,8 +13,9 @@ typedef struct O {
 } O;
 extern short COLLISION_HIT_HEIGHT;
 extern unsigned short COLLISION_HIT_FLAGS, COLLISION_HIT_SURFACE;
-extern short FUN_80040278(O *, int, int);
+extern short FUN_80040278(O *, int, int); /* TileCollideAt */
 
+/* Tells whether an enemy is standing on the ground, and takes the angle of the slope. */
 int enemyProbeGround(O *o)
 {
     short v;

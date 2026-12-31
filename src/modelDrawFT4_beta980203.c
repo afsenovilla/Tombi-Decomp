@@ -50,6 +50,7 @@ extern unsigned long *D_1E0[]; /* same global as CURRENT_OT (second name keeps t
 #define gte_stsxy2(r0) __asm__ volatile ("swc2 $14, 0( %0 )" : : "r"(r0) : "memory")
 #define gte_avsz4() __asm__ volatile ("nop;nop;.word 0x4b68002e")
 
+/* Model group renderer: textured quads. */
 char *modelDrawFT4(TObj *o, long *f, char *vtx, unsigned long *ot)
 {
     long otz;

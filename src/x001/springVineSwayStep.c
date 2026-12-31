@@ -3,6 +3,7 @@
 #include "TOBJ.H"
 extern short NEG_SIN_TABLE[];
 
+/* Makes the spring vine swing less and less. Returns 1 when it stops. */
 int springVineSwayStep(TObj *o)
 {
     o->h->raw = o->d30 + ((NEG_SIN_TABLE[((unsigned char *)&o->d84)[1]] * *(signed char *)&o->ba6) << 4);

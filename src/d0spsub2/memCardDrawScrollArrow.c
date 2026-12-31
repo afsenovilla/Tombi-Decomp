@@ -22,6 +22,7 @@ extern unsigned short GetClut(int x, int y);
 extern unsigned short GetTPage(int tp, int abr, int x, int y);
 extern void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, void *tw);
 
+/* Draws the arrow that shows that there are more saves above or below. */
 void memCardDrawScrollArrow(int n, short x, short y)
 {
     SPRT *S = (SPRT *)0x1F800000;

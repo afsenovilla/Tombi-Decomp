@@ -2,6 +2,7 @@
 // MATCHING 80064150 88
 // FLAGS -O2 -G0
 // AS gnu
+/* Psy-Q libgte: cross product of two vectors, shifted right by 12 bits. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl OuterProduct12\n.type OuterProduct12,@function\nOuterProduct12:\n"
 "	cfc2	$13,$0\n"

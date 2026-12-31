@@ -24,6 +24,7 @@ void freeObjectLayer2(TObj *o);
     } \
     o->w22++;
 
+/* Keeps the shot inside the room. Returns 1 when it touches a side. */
 static __inline__ short clamp(TObj *o)
 {
     if (o->subtype & 1) {
@@ -40,6 +41,7 @@ static __inline__ short clamp(TObj *o)
     return 0;
 }
 
+/* Handler of the shot of the Evil Pig of Phoenix Mountain, which carries the player away. */
 void updatePhoenixMountainPigShot(TObj *o)
 {
     TObj *p = &PLAYER;

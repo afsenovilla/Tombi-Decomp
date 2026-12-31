@@ -15,6 +15,7 @@ extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
+/* Conversation about the strange painting with a slot and the door with a big lock. */
 void func_80128480(TObj *o)
 {
     V6 v;
@@ -84,6 +85,7 @@ extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
+/* Conversation about the strange painting with a slot and the door with a big lock. */
 void paintingSlotHintTalk(TObj *o)
 {
     V6 v;

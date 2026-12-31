@@ -28,6 +28,8 @@ void AnimLoadDuration(TObj *o);
 extern struct DemoAnimExt { char pad[0x2c]; unsigned short timer, frame; } *demoAnimExt asm("PLAYER_EXT");
 extern void demoAnimReset(void *) asm("func_800EDA04");
 extern void demoAnimRestart(void *) asm("func_80020554");
+
+/* Changes the player's animation if it is a different one. */
 static __inline__ void demoSetAnim(void *o, unsigned short anim)
 {
     struct DemoAnimExt *p = demoAnimExt;
@@ -41,6 +43,8 @@ static __inline__ void demoSetAnim(void *o, unsigned short anim)
 
 extern char D_800108BC[];
 extern void func_8002057C(TObj *, int);
+
+/* Tilts the player to the side they look at, up to a limit. */
 static __inline__ void demoSpin(TObj *o)
 {
     if (o->animFrame & 1) {
@@ -66,6 +70,7 @@ static __inline__ void demoSpin(TObj *o)
         o->d8c = 0;
 }
 
+/* Forced step of the player: jumps without the pad and lands. */
 void func_80105FD4(TObj *o)
 {
     switch (o->state) {

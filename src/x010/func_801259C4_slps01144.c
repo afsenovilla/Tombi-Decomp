@@ -39,6 +39,7 @@ extern void addItemToInventory(int, int, int);
     AnimAdvance(o); \
     if (((TObj *)o->d90)->b04 == 2) { ((TObj *)o->d90)->b04 = 3; o->state++; }
 
+/* First conversation with the monkey who teaches to swim, after the player falls into the river. */
 void func_801259C4_slps01144(TObj *o)
 {
     int y;

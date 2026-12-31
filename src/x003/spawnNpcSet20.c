@@ -11,6 +11,7 @@ extern SP *D_8013606C;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
+/* Creates the son who plays hide-and-seek, while his event is open. */
 void spawnNpcSet20(TObj *o)
 {
     SP *p, *list;

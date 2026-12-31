@@ -7,6 +7,7 @@
 
 extern s16 rsin_tbl[];
 
+/* Psy-Q libgte: sine of an angle (4096 = full turn). */
 int rsin(int a) {
     if (a < 0) {
         return -sin_1(-a & 0xFFF);

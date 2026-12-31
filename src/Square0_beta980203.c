@@ -2,6 +2,7 @@
 // AS.BETA_980203 gnu
 #if defined(VERSION_BETA_980203)
 // Beta version: JP C of src/Square0_slps01144.c (Square0) [-O2 -G0] (tools/demo_sweep.py)
+/* Psy-Q libgte: squares the three components of a vector. */
 __asm__(".set noreorder\n.set noat\n"
 ".globl Square0\n.type Square0,@function\nSquare0:\n"
 "	lwc2	$9,0($4)\n"

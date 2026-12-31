@@ -47,6 +47,7 @@ typedef struct msgBox {
 
 //INCLUDE_ASM("asm/scus_942.36/nonmatchings/main/game/message", drawInfoMessageText);
 
+/* Opens a message box at screen coordinates, for a limited time. */
 void showMessageBoxTimed(s32 arg0, s32 arg1, s16 arg2, s16 arg3, s16 arg4)
 {
     msgBox box;

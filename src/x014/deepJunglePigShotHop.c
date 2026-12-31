@@ -13,6 +13,7 @@ extern int deepJunglePigShotPickHop(TObj *o);
 extern short TileCollideAt(TObj *o, short x, short y);
 extern short probeWallAt(TObj *o, short x, short y, int k);
 
+/* Checks if there is a wall in front of the object. */
 static __inline__ int land(TObj *o)
 {
     if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 10)) {
@@ -25,6 +26,7 @@ static __inline__ int land(TObj *o)
     return 0;
 }
 
+/* The shot of the Evil Pig of the jungle moves in jumps. */
 void deepJunglePigShotHop(TObj *o)
 {
     short *e;

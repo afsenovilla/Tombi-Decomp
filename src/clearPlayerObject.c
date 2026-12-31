@@ -10,6 +10,7 @@
 extern char PLAYER[];
 extern void memset();
 
+/* Clears the player object. */
 void clearPlayerObject(void)
 {
     memset(PLAYER, 0, 0x168);
@@ -19,6 +20,7 @@ void clearPlayerObject(void)
 extern char PLAYER[];
 extern void memset();
 
+/* Clears the player object. */
 void clearPlayerObject(void)
 {
     memset(PLAYER, 0, 0x164);
@@ -28,6 +30,7 @@ void clearPlayerObject(void)
 extern char PLAYER[];
 extern void memset();
 
+/* Clears the player object. */
 void clearPlayerObject(void)
 {
     memset(PLAYER, 0, 0x16c);
@@ -37,6 +40,7 @@ void clearPlayerObject(void)
 extern char PLAYER[];
 extern void memset();
 
+/* Clears the player object. */
 void clearPlayerObject(void)
 {
     memset(PLAYER, 0, 0x14c);
@@ -45,6 +49,7 @@ void clearPlayerObject(void)
 extern char PLAYER[];
 extern void memset();
 
+/* Clears the player object. */
 void clearPlayerObject(void)
 {
     memset(PLAYER, 0, 0x178);

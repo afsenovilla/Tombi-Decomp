@@ -13,12 +13,14 @@ extern int angleBetweenPoints(P, P);
 extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 
+/* Checks if the player is near enough to the object. */
 static __inline__ int near(TObj *o)
 {
     if ((unsigned short)(o->y.p.whole - (*(short*)((char*)&SPAD.i16c + 2)) + 0x20) > 0x40) return 0;
     return (unsigned short)(o->h->p.whole - (*(short*)((char*)&SPAD.i168 + 2)) + 0x10) <= 0x20;
 }
 
+/* The flying animal follows the player to carry them. */
 void homingCarrierFlyerChase(TObj *o)
 {
     P a, b;

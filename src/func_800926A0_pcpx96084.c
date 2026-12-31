@@ -7,6 +7,7 @@ extern int CdControl(int, void *, void *);
 extern int CdRead(int, void *, int);
 extern int CdReadSync(int, void *);
 
+/* Reads sectors of the CD and waits for the end. Returns 1 if it worked. */
 int func_800926A0_pcpx96084(int n, int sector, void *buf)
 {
     CdlLOC loc;

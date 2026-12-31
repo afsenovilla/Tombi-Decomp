@@ -16,6 +16,7 @@ extern void subScreenDrawSpriteFT4(int n);
 extern void port_ws_layout(int left_cut, int right_cut, int below, int boxes);   /* widescreen: spread the frame (port2/shims/gpu.c) */
 #endif
 
+/* Draws the menu's tabs. */
 void subScreenDrawTabs(Menu *m)
 {
     Slot *s;

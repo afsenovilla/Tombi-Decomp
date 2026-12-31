@@ -4,6 +4,7 @@
 #include "TOBJ.H"
 extern void clockTowerRestoredTalk(TObj *);
 
+/* Runs the character of the Clock Tower. */
 void stepClockTowerRestoredTalk(TObj *o)
 {
     switch (o->step) {

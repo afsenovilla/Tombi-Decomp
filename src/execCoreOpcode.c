@@ -1,11 +1,12 @@
 // FUNC 80038cd0 1152 MAIN0
 // HEADERS tomba24
 // MATCHING 80038cd0 1152
-// Portado de psx_tomba (main/system/scriptexec.c, execCoreOpcode); licencia MIT del proyecto original.
+// Ported from psx_tomba (main/system/scriptexec.c, execCoreOpcode); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
 
+/* Reads a value of the script: a variable or a number written in the code. */
 static inline s32 readOperand(u8* src, u8 kind)
 {
     ScriptContext* p = SCRIPT_CTX;
@@ -24,6 +25,7 @@ static inline s32 readOperand(u8* src, u8 kind)
     return *(s32*)buf;
 }
 
+/* Script command: gives a value to a variable. */
 static inline void opSet(u8 kind)
 {
     ScriptContext* p = SCRIPT_CTX;
@@ -39,6 +41,7 @@ static inline void opSet(u8 kind)
     }
 }
 
+/* Reads two bytes of the script as a number. */
 static inline u16 readU16(u8* src)
 {
     u8  buf[2];
@@ -52,6 +55,7 @@ static inline u16 readU16(u8* src)
     return *(u16*)buf;
 }
 
+/* Script command: lowers a counter and jumps back while it is not zero. */
 static inline void opLoop(void)
 {
     ScriptContext* p = SCRIPT_CTX;
@@ -67,6 +71,8 @@ static inline void opLoop(void)
     }
 }
 
+/* Runs one general opcode of the scene scripts: end, set, swap, arithmetic, jumps, loops, calls and random
+ * numbers. */
 int execCoreOpcode(u8 op)
 {
     ScriptContext* self = SCRIPT_CTX;

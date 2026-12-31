@@ -8,6 +8,7 @@ extern void func_8001FEC0(TObj *o);
 extern TObj *PLAYER_EXT;
 extern signed char GAME_FADE_SCREEN_CONTROL[];
 
+/* The player leaves the room without the sound. No caller found. */
 void tunnelPlayerFallExitStep(TObj *o)
 {
     TObj *p;
@@ -57,6 +58,7 @@ extern void func_8001FEC0(TObj *o);
 extern TObj *PLAYER_EXT;
 extern signed char GAME_FADE_SCREEN_CONTROL[];
 
+/* The player leaves the room without the sound. No caller found. */
 void tunnelPlayerFallExitStep(TObj *o)
 {
     TObj *p;

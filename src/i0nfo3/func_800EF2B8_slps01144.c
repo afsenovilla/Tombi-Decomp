@@ -9,6 +9,7 @@ extern int SPR_DATA[];
 typedef struct { unsigned char b0, b1, b2, b3; unsigned short w1e; short spad; void **anims; } EntD5C;
 extern EntD5C D_800F0330[], D_800F0331[], D_800F0332[], D_800F0333[], D_800F0334[], D_800F0336[], D_800F0338[];
 
+/* Sets up a character of the tunnels, and removes it if its event is over. */
 void func_800EF2B8(TObj *o)
 {
     o->box0 = D_800F0330[o->subtype].b0;

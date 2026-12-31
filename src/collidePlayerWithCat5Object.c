@@ -12,6 +12,7 @@ typedef struct {
     char p3[0xb4 - 0x74]; unsigned short sb4;
 } TO;
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TO *a, TO *b)
 {
     if ((unsigned short)(a->h44->s2 - b->h44->s2 + 0x2d) >= 0x5b)
@@ -23,6 +24,8 @@ static __inline__ short hit(TO *a, TO *b)
     return 1;
 }
 
+/* Tests the player against one category 5 object; on contact the player takes the hit and the object is
+ * removed. */
 void FUN_8004432c(TO *a, TO *b)
 {
     if ((unsigned short)(a->h44->s2 - b->h44->s2 + 0x2d) >= 0x5b)
@@ -48,6 +51,7 @@ typedef struct {
     char p3[0xb4 - 0x74]; unsigned short sb4;
 } TO;
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TO *a, TO *b)
 {
     if ((unsigned short)(a->h44->s2 - b->h44->s2 + 0x2d) >= 0x5b)
@@ -59,6 +63,8 @@ static __inline__ short hit(TO *a, TO *b)
     return 1;
 }
 
+/* Tests the player against one category 5 object; on contact the player takes the hit and the object is
+ * removed. */
 void func_8004F720(TO *a, TO *b)
 {
     if (hit(a, b)) {
@@ -78,6 +84,7 @@ typedef struct {
     char p3[0xb4 - 0x74]; unsigned short sb4;
 } TO;
 
+/* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TO *a, TO *b)
 {
     if ((unsigned short)(a->h44->s2 - b->h44->s2 + 0x2d) >= 0x5b)
@@ -89,6 +96,8 @@ static __inline__ short hit(TO *a, TO *b)
     return 1;
 }
 
+/* Tests the player against one category 5 object; on contact the player takes the hit and the object is
+ * removed. */
 void collidePlayerWithCat5Object(TO *a, TO *b)
 {
     if (b->t2 != 0xb || b->sb4 != 1) {

@@ -27,6 +27,8 @@ extern void FUN_8001f96c(int, int, int, int);
 extern short ObjTileCollide(TObj *, int, int);
 
 extern void func_8010A91C(TObj *), func_8002047C(TObj *);
+
+/* The player holds on to a bitten pig (types 2 and 0x21). */
 void func_80102AC0(TObj *o)
 {
     short f;
@@ -133,6 +135,7 @@ extern void spawnImpactEffect(int, int, int, int);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern short ObjTileCollide(TObj *, int, int);
 
+/* The player holds on to a bitten pig (types 2 and 0x21). */
 void func_801025E8(TObj *o)
 {
     short f;
@@ -236,6 +239,7 @@ extern void spawnImpactEffect(int, int, int, int);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern short ObjTileCollide(TObj *, int, int);
 
+/* The player holds on to a bitten pig (types 2 and 0x21). */
 void playerBiteHoldType02(TObj *o)
 {
     short f;

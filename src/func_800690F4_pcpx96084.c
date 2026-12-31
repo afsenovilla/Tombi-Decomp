@@ -2,6 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
+/* Sets up an object by its kind: a timer for the first, removal for the others. */
 void func_800690F4_pcpx96084(unsigned char *o)
 {
     o[0x9c] = 0;

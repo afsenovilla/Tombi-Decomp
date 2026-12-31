@@ -21,6 +21,7 @@ void playerSetFallLean(TObj *o);
 void AnimJump(TObj *o, int a);
 void playerCheckGroundAndFall(TObj *o);
 
+/* Step 0x1B of the player: slides down a surface, choosing the side they face. */
 void func_8010789C(TObj *o)
 {
     int v;
@@ -156,6 +157,7 @@ void playerSetFallLean(TObj *o);
 void AnimJump(TObj *o, int a);
 void playerCheckGroundAndFall(TObj *o);
 
+/* Step 0x1B of the player: slides down a surface, choosing the side they face. */
 void playerStepSlideSteer(TObj *o)
 {
     volatile unsigned short *k;
@@ -280,6 +282,7 @@ void playerSetFallLean(TObj *o);
 void AnimJump(TObj *o, int a);
 void playerCheckGroundAndFall(TObj *o);
 
+/* Step 0x1B of the player: slides down a surface, choosing the side they face. */
 void playerStepSlideSteer(TObj *o)
 {
     volatile unsigned short *k;

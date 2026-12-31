@@ -28,6 +28,7 @@ extern void segmentedCrawlerWiggle(TObj *);
     o->wac = ((o->d88 + 8) & 0xff) >> 4; \
     o->anim = D_8013F034[o->wac];
 
+/* The segmented crawler moves to and fro, second way. */
 void segmentedCrawlerWander(TObj *o)
 {
     TObj *p;

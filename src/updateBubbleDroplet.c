@@ -13,6 +13,7 @@ extern short FUN_8005e420(int, int);
 extern void FUN_8001fe6c(char *);
 extern void FUN_800187e4(char *);
 
+/* Handler of a small bubble or drop that rises and disappears. */
 void FUN_80119468(char *o)
 {
     switch ((unsigned char)o[4]) {
@@ -58,6 +59,7 @@ extern short FUN_8005e420(int, int);
 extern void FUN_8001fe6c(char *);
 extern void FUN_800187e4(char *);
 
+/* Handler of a small bubble or drop that rises and disappears. */
 void updateBubbleDroplet(char *o)
 {
     switch ((unsigned char)o[4]) {

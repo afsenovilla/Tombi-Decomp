@@ -1,5 +1,6 @@
 // FUNC 8010d7f0 152 X016
 // MATCHING 8010d7f0 152
+/* Sets the angle and the speed of a movement from one of eight directions. */
 void setAngleSpeedFromDir8(unsigned char *o)
 {
     switch (*(unsigned short *)(o + 0x76) & 7) {

@@ -1,10 +1,11 @@
 // FUNC 8006e778 792 MAIN0
 // MATCHING 8006e778 792
-// Portado de psx_tomba (psyq/libsnd/seqinit.c, _SsInitSoundSeq); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libsnd/seqinit.c, _SsInitSoundSeq); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "libsnd_i.h"
 
+/* Psy-Q libsnd: reads the header of a sequence and resets its state. */
 s16 _SsInitSoundSeq(s16 arg0, s16 vab_id, u8* addr) {
     struct SeqStruct* score = &_ss_score[arg0][0];
     s32 channel;

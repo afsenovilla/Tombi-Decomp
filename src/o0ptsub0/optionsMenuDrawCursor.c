@@ -19,6 +19,7 @@ extern RECT OPTIONS_CURSOR_RECTS[];
 extern RECT OPTIONS_CURSOR_RECTS_NO_ACTUATOR[];
 extern short OPTIONS_PAD_HAS_ACTUATOR;
 
+/* Draws the cursor on the chosen row of the options. */
 void optionsMenuDrawCursor(int sel)
 {
     TILE *p;

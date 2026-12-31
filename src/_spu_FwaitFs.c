@@ -1,6 +1,6 @@
 // FUNC 8007584c 96 MAIN0
 // MATCHING 8007584c 96
-// Portado de psx_tomba (psyq/libspu/spu.c, _spu_FwaitFs); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libspu/spu.c, _spu_FwaitFs); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/stdarg.h"
@@ -68,6 +68,7 @@ void _spu_FsetDelayW(void);
 
 void _spu_FsetDelayR(void);
 
+/* Psy-Q libspu: waits until the sound chip has taken its data. */
 void _spu_FwaitFs(void) {
     volatile int i;
     volatile int sp4;

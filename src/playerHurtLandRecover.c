@@ -81,6 +81,7 @@ extern void playerHandleHazardContact(TObj *, int);
     } \
     o->d8c = *(unsigned char *)&o->d8c; }
 
+/* The player starts to fall. */
 static __inline__ int fall(TObj *o)
 {
     (*(unsigned char*)((char*)&o->wac + 1)) = 0;
@@ -105,6 +106,7 @@ static __inline__ int fall(TObj *o)
     return 0;
 }
 
+/* Last part of every hurt step: the player tumbles, lands and gets up. */
 void func_800FC074(TObj *o)
 {
     int t, v;
@@ -388,6 +390,7 @@ extern void playerHandleHazardContact(TObj *, int);
     } \
     o->d8c = *(unsigned char *)&o->d8c; }
 
+/* The player starts to fall. */
 static __inline__ int fall(TObj *o)
 {
     (*(unsigned char*)((char*)&o->wac + 1)) = 0;
@@ -414,6 +417,7 @@ static __inline__ int fall(TObj *o)
     return 0;
 }
 
+/* Last part of every hurt step: the player tumbles, lands and gets up. */
 void playerHurtLandRecover(TObj *o)
 {
     int t, v;

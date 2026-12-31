@@ -4,12 +4,13 @@
 #include "TOBJ.H"
 extern void *D_8011C2AC[];
 extern void *D_8011C2B8[];
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_80018ca4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern short FUN_8005e420(int, int); /* GetClut */
+extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void FUN_800187e4(TObj *); /* ObjFree */
 
+/* Handler of a background sprite fixed to the camera. */
 void updateBackdropSpriteSet(TObj *o)
 {
     switch (o->b04) {

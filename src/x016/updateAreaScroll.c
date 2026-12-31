@@ -27,6 +27,7 @@ extern void cameraModeHandler6B(O *);
 extern int tryStartItemInteraction(O *, int, int);
 extern void cameraEventScrollHandler(O *);
 
+/* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
 void updateAreaScroll(O *o)
 {
     PL *p = &PLAYER;

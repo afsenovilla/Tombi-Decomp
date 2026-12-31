@@ -27,6 +27,7 @@ extern void AnimLoadDuration(TO *);
 extern void spawnWeaponObject(TO *, int);
 extern void AnimJump(TO *, int);
 
+/* Keeps the player on the object they hold. */
 static __inline__ void attach(TO *o)
 {
     if (GRABBED_OBJECT->b2 == 0x15 || GRABBED_OBJECT->b2 == 0x31)
@@ -39,6 +40,7 @@ static __inline__ void attach(TO *o)
         o->s16 = GRABBED_OBJECT->s16 + o->sba;
 }
 
+/* Player step: attacks with the weapon while clinging to an object. */
 void playerStepClingWeaponAttack(TO *o)
 {
     PO *p;

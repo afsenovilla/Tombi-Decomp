@@ -1,6 +1,6 @@
 // FUNC 8005e90c 96 MAIN0
 // MATCHING 8005e90c 96
-// Portado de psx_tomba (psyq/libgpu/prim.c, SetDrawMove); licencia MIT del proyecto original.
+// Ported from psx_tomba (psyq/libgpu/prim.c, SetDrawMove); MIT licence of the original project.
 #define SKIP_ASM
 #include "common.h"
 #include "psyq/libgpu.h"

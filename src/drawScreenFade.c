@@ -13,6 +13,7 @@ extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
 extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
 extern int FUN_8005efe4(void);
 
+/* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void func_8004CF38(unsigned char a)
 {
     P *p;
@@ -63,6 +64,7 @@ extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
 extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
 extern int FUN_8005efe4(void);
 
+/* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void drawScreenFade(unsigned char a)
 {
     P *p;
@@ -113,6 +115,7 @@ extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
 extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
 extern int FUN_8005efe4(void);
 
+/* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void drawScreenFade(unsigned char a)
 {
     P *p;
@@ -161,6 +164,7 @@ extern int CURRENT_OT;
 extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
 extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
 
+/* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void drawScreenFade(unsigned char a)
 {
     P *p;
@@ -202,6 +206,7 @@ extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
 extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
 extern int FUN_8005efe4(void);
 
+/* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void drawScreenFade(unsigned char a)
 {
     P *p;

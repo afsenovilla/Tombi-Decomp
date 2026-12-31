@@ -5,6 +5,7 @@ extern TObj PLAYER;
 extern unsigned char PLAYER_SUBSTATE, PLAYER_STEP;
 extern short PLAYER_Y, D_800A60B0;
 
+/* Keeps the player at the surface of the river, changing between swimming and diving. */
 void a10ClampPlayerAboveY(TObj *o)
 {
     TObj *p = &PLAYER;
