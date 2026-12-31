@@ -23,7 +23,7 @@ import unused_wiki_data as D    # noqa: E402
 OUT = os.path.join(os.path.dirname(HERE), "docs", "unused")
 REPO = "https://github.com/afsenovilla/Tombi-Decomp"
 SURE = {"verified": "Verified unused", "inferred": "Unused, meaning inferred", "uncertain": "Uncertain", "dropped": "Dropped after the demo", "not unused": "Not unused"}
-SURE_TIP = {"verified": "Checked in the disc's code and data: nothing reaches it", "inferred": "The facts are checked; what it was for, or part of its look, is our reading",
+SURE_TIP = {"verified": "Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading", "inferred": "The facts are checked; what it was for, or part of its look, is our reading",
             "dropped": "Present in a demo disc and missing from the finished game", "uncertain": "It looks unused, but a use our tools cannot see is still possible", "not unused": "Listed because it is often taken for cut content"}
 CLUT_SURE = {"table": "given by the game's sprite or icon table", "code": "set by the object's code", "model": "given by the 3D model that draws it",
              "match": "same drawing as one with a known palette", "guess": "chosen by eye among the palettes loaded with it"}
