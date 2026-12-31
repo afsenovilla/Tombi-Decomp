@@ -38,7 +38,7 @@ int port_watchdog_seconds = 3;
 void port_watchdog_start(void) {}
 
 /* sdl.c's variables (the host's sdl.c uses them through port_wasm_var) */
-int port_window, port_window_scale = 2, port_window_square, port_window_fullscreen, port_window_fit_wide, port_window_fill;
+int port_window, port_window_scale = 2, port_window_square, port_window_px_lines, port_window_fullscreen, port_window_fit_wide, port_window_fill, port_window_fit_w, port_no_vsync;
 int port_rumble_pct = 100;
 
 extern int port_hfr_fps, port_prompt_option, port_prompt_style, port_prompt_map_fixed, port_prompt_src[4], port_prompt_key[9],

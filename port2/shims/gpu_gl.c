@@ -1609,7 +1609,10 @@ static int gl_present_rgb(const gpu_u8 *rgb, int w, int h) {
         } else
             p_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGB, GL_UNSIGNED_BYTE, rgb);
         p_glPixelStorei(GL_UNPACK_ALIGNMENT, 2);
+        extern int port_window_fit_w;
+        port_window_fit_w = h > 512 ? w : 0;       /* (--lrg-videos: its own shape) */
         blit(frame_tex, 0.0f, 0.0f, 1.0f, 1.0f, h, W, H, w, h, 0);   /* (no FXAA on a movie; CRT lines: 240) */
+        port_window_fit_w = 0;
     }
     overlay_swap(W, H);
     return 1;

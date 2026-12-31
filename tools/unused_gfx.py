@@ -22,13 +22,14 @@ sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "docs", "unused", "img")
 META = os.path.join(ROOT, "docs", "unused", "tables", "gfx.json")
-TICK_MS = 40            # one game tick (25 pictures per second)
+HZ = {"pal": 50}        # AnimAdvance runs once per screen refresh (measured in five rooms, 2026-12-31): 1/50 s on PAL, 1/60 s on the Japanese demos
 ZOOM = 3
-ICON_SETS = ("event-icons", "items-unused", "item-iron-wheel")     # sheets whose cells are also saved one by one
+ICON_SETS = ("event-icons", "event-icons-jpdemo", "items-unused", "item-iron-wheel")     # sheets whose cells are also saved one by one
 BG = (54, 58, 74, 255)
 
 import animobj as M     # noqa: E402
 import area000 as A     # noqa: E402
+import civ_anim         # noqa: E402
 import vram             # noqa: E402
 from PIL import Image, ImageDraw, ImageFont    # noqa: E402
 
@@ -94,7 +95,8 @@ def note_part(pic, v, label, tpage, u, vv, w, h, clut, sure, q=None):
 
 
 def spr(table, ctx, base, frames, anims=(), clut=None, sure="table"):
-    """Frames of an SPR table drawn from the VRAM of a load list, with the texture page offset the object's code sets."""
+    """Frames of an SPR table drawn from the VRAM of a load list, with the texture page offset the object's code sets.
+    clut: one word for every part, or {word of the table: word to use}, which leaves out the other parts (shadows)."""
     def draw():
         """Draws the entry."""
         pic, v = Pic(), vram.ctx_get(*ctx)
@@ -104,7 +106,11 @@ def spr(table, ctx, base, frames, anims=(), clut=None, sure="table"):
             for p in parts[f]:
                 if not p[8] or not p[9]:
                     continue
-                if clut is not None:
+                if isinstance(clut, dict):
+                    if clut.get(p[2] & 0x7FFF) is None:
+                        continue
+                    p = (p[0], p[1], clut[p[2] & 0x7FFF]) + tuple(p[3:])
+                elif clut is not None:
                     p = (p[0], p[1], clut) + tuple(p[3:])
                 w, h, _, rows, blank, _ = vram.render_part(v, p, base)
                 if blank:
@@ -178,8 +184,53 @@ def item_icons(ids, name="pal"):
     return draw
 
 
-def event_icons(name, frames, page_xy=(256, 0)):
-    """Event list icons of a disc: {frame: label}."""
+def pipe_rows():
+    """The Pipe's icon with each of the ten palette rows the item icons use: none of them gives the colours of the wheel in the game."""
+    import event_icons as E
+    pic, D = Pic(), E.Disc("pal")
+    for row in range(10):
+        cw = (480 + row) << 6 | 0x13
+        cols = D.palette(cw)
+        im = Image.new("RGBA", (16, 16))
+        im.putdata([rgba(cols[D.page[D.org - 128 + (72 + y) * D.stride + (72 + x) // 2] >> 4 * (x & 1) & 15]) for y in range(16) for x in range(16)])
+        pic.add("0x%04X" % cw, im)
+        src = "SYSTEM/D0SPSUB.BIN +0x98B8 (48x31 block) row %d column 1" % row
+        pic.meta.append(dict(frame="0x%04X" % cw, file="SYSTEM/A00300.000", page=[192, 0], uv=[72, 72], size=[16, 16], bpp=4, clut="0x%04X" % cw, clut_xy=[304, 480 + row], clut_src=src))
+        pic.pal(cw, cols, src, "table" if row == D.item_cluts[64] else "tried")
+    return pic
+
+
+pipe_rows.disc = "pal"
+
+
+def pipe_painted():
+    """The Pipe's icon painted by us with the colours of the wheel that lies in the game world: no palette of the disc does it."""
+    import event_icons as E
+    pic, D = Pic(), E.Disc("pal")
+    cols = D.palette(0x7853)
+    wheel = spr(("AR08", 2, 0x33), ("AR08", 2), 15, [2])().pals[0x7893][0]
+    ours = {13: wheel[11], 7: wheel[12], 12: wheel[10], 5: wheel[4]}      # wheel index of the icon -> colour of the object, light to dark
+    im = Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            i = D.page[D.org - 128 + (72 + y) * D.stride + (72 + x) // 2] >> 4 * (x & 1) & 15
+            im.putpixel((x, y), rgba(ours[i] if 4 <= x <= 11 and 2 <= y <= 12 and i in ours else cols[i]))
+    pic.add("painted", im)
+    return pic
+
+
+pipe_painted.disc = "pal"
+
+
+# European event icons whose table entry points at the wrong palette: frame -> (right CLUT, how we know).  "match": the event list draws the very same
+# picture for another event, with this palette.  The table still has the palette of the drawing that was in the cell before (the Japanese demo has some)
+RIGHT_CLUT = {107: (0x7BD4, "match"), 115: (0x7BD4, "match"), 139: (0x7BD4, "match"), 140: (0x7BD4, "match"), 172: (0x7914, "match"), 173: (0x7914, "match"), 183: (0x7DD2, "match"),
+              192: (0x7A93, "match"), 193: (0x7AD3, "match"), 194: (0x7B13, "match"), 197: (0x7B53, "match"), 199: (0x7D12, "match"), 203: (0x7D52, "match"), 205: (0x7D92, "match"),
+              209: (0x7BD4, "match"), 210: (0x7B92, "guess"), 213: (0x78D4, "match"), 266: (0x7B92, "guess")}
+
+
+def event_icons(name, frames, page_xy=(256, 0), fix=True):
+    """Event list icons of a disc: {frame: label}.  fix: wrong palettes of the table corrected (RIGHT_CLUT)."""
     def draw():
         """Draws the entry."""
         import event_icons as E
@@ -187,6 +238,9 @@ def event_icons(name, frames, page_xy=(256, 0)):
         ev = D.events_of()
         for f, label in frames.items():
             force = next((E.CLUT_FORCE[e] for e in ev.get(f, ()) if e in E.CLUT_FORCE), None) if name == "pal" else None
+            sure, given = "table", force or D.frame_image(f)[1]
+            if name == "pal" and fix and f in RIGHT_CLUT:
+                force, sure = RIGHT_CLUT[f]
             px, cw, (u, v) = D.frame_image(f, force)
             im = Image.new("RGBA", (len(px[0]), len(px)))
             im.putdata([c for r in px for c in r])
@@ -194,8 +248,10 @@ def event_icons(name, frames, page_xy=(256, 0)):
             cx, cy = clut_xy(cw)
             src = "%s (block at (%d,480)) row %d column %d" % (D.clut_src, D.clut_x, cy - 480, (cx - D.clut_x) // 16)
             pic.meta.append(dict(frame="frame %d" % f, file=os.path.relpath(D.page_file, D.fs), page=list(page_xy), uv=[u, v],
-                                 size=[len(px[0]), len(px)], bpp=4, clut="0x%04X" % cw, clut_xy=[cx, cy], clut_src=src))
-            pic.pal(cw, D.palette(cw), src, "table")
+                                 size=[len(px[0]), len(px)], bpp=4, clut="0x%04X" % cw, clut_xy=[cx, cy], clut_src=src, clut_how=sure))
+            if cw != given:
+                pic.meta[-1]["clut_table"] = "0x%04X" % given
+            pic.pal(cw, D.palette(cw), src, "table" if fix else "wrong")
         return pic
     draw.disc = name
     return draw
@@ -316,47 +372,75 @@ disclaimer.disc = "jpdemo"
 KNOWN_RESIDENTS = ((16, 2), (17, 0))      # palette proven (tools/civ_sheets.py PERS_SPRITES); the others are chosen by likeness
 
 
-def residents(keys):
-    """Top-down residents of the cut Civilization towns (tools/civ_sheets.py knows page, figure and palette)."""
+def resident(area, sub, seq, first, anims, order=None):
+    """A top-down resident of the cut Civilization towns.  The table that cuts the frames is lost: seq says which figure of the page (tools/civ_anim.py,
+    negative = mirrored) each frame from `first` on is; order = the figures to number, when seq does not use the page's own numbers."""
     def draw():
         """Draws the entry."""
         import civ_sheets as C
-        pic = Pic()
-        for (area, sub), label in keys.items():
-            im = C._pers_sprite(area, sub)[0]
-            pg, ci, (cf, row), conf = C.PERS_SPRITES[(area, sub)][:4]
-            pic.add(label, im)
-            bb = C._PAGES[pg][1][ci]
-            blob = A.read_resource(cf)
-            # the CLUT rows of civ_sheets count 16-colour strips along the 256 word wide file
-            r, k = row // 16, row % 16
-            word = (480 + r) << 6 | (8 + k)
-            src = "%s row %d column %d" % (cf + ".GAM", r, k)
-            pic.meta.append(dict(frame=label, file="AREA02/B300.000" if pg == "B300" else "SYSTEM/%s.000" % pg, page=None, uv=[bb[0], bb[1]],
-                                 size=[im.width, im.height], bpp=4, clut="0x%04X" % word, clut_xy=[128 + k * 16, 480 + r], clut_src=src))
-            pic.pal(word, struct.unpack_from("<16H", blob, row * 32), src, "match" if (area, sub) in KNOWN_RESIDENTS else "guess")
+        from civ_anim import anchor
+        from PIL import ImageOps
+        pic, (pg, ci, (cf, strip), _) = Pic(), C.PERS_SPRITES[(area, sub)][:4]
+        p = C.page(pg)
+        cs = C.comps(p)
+        if order == "rows":
+            cs = [None] + sorted(cs, key=lambda c: (c[1] // 40, c[0]))
+        elif order:
+            cs = [None] + sorted((cs[i] for i in order), key=lambda c: (c[1] // 40, c[0]))
+        r, k = strip // 16, strip % 16
+        word, src = (480 + r) << 6 | (8 + k), "%s row %d column %d" % (cf + ".GAM", r, k)
+        ws = struct.unpack_from("<16H", A.read_resource(cf), strip * 32)
+        P = [rgba(w) for w in ws]
+        for n, fig in enumerate(seq):
+            flip, bb = isinstance(fig, str) or fig < 0, cs[abs(int(fig))]
+            w, h, ax = bb[2] - bb[0] + 1, bb[3] - bb[1] + 1, anchor(p, bb)
+            im = Image.new("RGBA", (w, h))
+            im.putdata([P[p[y][x]] for y in range(bb[1], bb[3] + 1) for x in range(bb[0], bb[2] + 1)])
+            if (pg, abs(int(fig))) == ("A07600", 2) and not flip and sub == 2:
+                # the strong man's back is stored in two parts, split at v 208: the head is 8 pixels to the left of where it joins the body
+                # (the ears' rows run on exactly); page marks and the boy's head touch it
+                head, body = im.crop((5, 10, 31, 22)), im.crop((0, 22, 50, h))
+                im = Image.new("RGBA", (50, h - 10))
+                im.paste(head, (13, 0))
+                im.paste(body, (0, 12))
+                bb = [bb[0], bb[1] + 10, bb[0] + 49, bb[3]]
+                w, h, ax = 50, h - 10, 25
+            if flip:
+                im, ax = ImageOps.mirror(im), w - 1 - ax
+            pic.add(first + n, im, (-ax, -h))
+            pic.meta.append(dict(frame="%d%s" % (first + n, " (mirrored)" if flip else ""), file="SYSTEM/%s.000" % pg, page=None, uv=[bb[0], bb[1]],
+                                 size=[w, h], bpp=4, clut="0x%04X" % word, clut_xy=clut_xy(word), clut_src=src))
+        pic.pal(word, ws, src, "match" if (area, sub) in KNOWN_RESIDENTS else "guess")
+        pic.anims = [script("i0nfo2", *a) for a in anims]
         return pic
     draw.disc = "pal"
     return draw
 
 
 def bird():
-    """The flying enemy of PrePre 8: every part of the sprite bank AREA00/DATA000.GAM that uses its CLUT (480,496), cut from TIM000."""
+    """The flying enemy of PrePre 8: the 18-frame sprite table at +0x74F0 of AREA00/DATA000.GAM, its texture TIM000 and its seven scripts (table 0x80013DE4)."""
     fs, pic = disc("pp8"), Pic()
-    bank, page, clut = load(fs, "AREA00/DATA000.GAM"), load(fs, "AREA00/TIM000.GAM"), load(fs, "AREA00/CLUT00.GAM")
+    bank, page, clut = load(fs, "AREA00/DATA000.GAM")[0x74F0:], load(fs, "AREA00/TIM000.GAM"), load(fs, "AREA00/CLUT00.GAM")
     ws = struct.unpack_from("<16H", clut, (16 * 640 + 96) * 2)
-    P, seen = [rgba(w) for w in ws], set()
-    for o in range(0, len(bank) - 16, 4):
-        u, v, cl, u1, _, tp, _, v2, w, h = struct.unpack_from("<BBHBBHBBBB", bank, o)
-        if cl != 0x7C1E or not (8 <= w <= 128 and 8 <= h <= 128) or abs(u1 - u) not in (w, w - 1) or abs(v2 - v) not in (h, h - 1) or (u, v, w, h) in seen:
-            continue
-        seen.add((u, v, w, h))
-        im = Image.new("RGBA", (w, h))
-        im.putdata([P[page[y * 1024 + (1792 + x) // 2] >> 4 * (x & 1) & 15] for y in range(v, v + h) for x in range(u, u + w)])
-        pic.add(len(seen) - 1, im)
-        pic.meta.append(dict(frame="pose %d" % (len(seen) - 1), file="AREA00/TIM000.GAM", page=None, uv=[1792 + u, v], size=[w, h], bpp=4, clut="0x7C1E",
-                             clut_xy=[480, 496], clut_src="AREA00/CLUT00.GAM row 16 column 6"))
+    P = [rgba(w) for w in ws]
+    for f in range(18):
+        n, off = struct.unpack_from("<HH", bank, 4 * f)
+        ps = []
+        for k in range(n):
+            u, v = struct.unpack_from("<BB", bank, off + 16 * k)
+            w, h = bank[off + 16 * k + 10], bank[off + 16 * k + 11]
+            ps.append((u, v, w, h) + struct.unpack_from("<bb", bank, off + 16 * k + 14))
+            pic.meta.append(dict(frame="frame %d" % f, file="AREA00/TIM000.GAM", page=None, uv=[1792 + u, v], size=[w, h], bpp=4, clut="0x7C1E",
+                                 clut_xy=[480, 496], clut_src="AREA00/CLUT00.GAM row 16 column 6"))
+        x0, y0 = min(q[4] for q in ps), min(q[5] for q in ps)
+        out = Image.new("RGBA", (max(q[4] + q[2] for q in ps) - x0, max(q[5] + q[3] for q in ps) - y0))
+        for u, v, w, h, x, y in reversed(ps):
+            im = Image.new("RGBA", (w, h))
+            im.putdata([P[page[yy * 1024 + (1792 + xx) // 2] >> 4 * (xx & 1) & 15] for yy in range(v, v + h) for xx in range(u, u + w)])
+            out.alpha_composite(im, (x - x0, y - y0))
+        pic.add(f, out, (x0, y0))
     pic.pal(0x7C1E, ws, "AREA00/CLUT00.GAM row 16 column 6", "table")
+    pic.anims = [script("pp8", *a) for a in ((0x80013E14, "flying"), (0x80013E58, "hit"), (0x80013E7C, "spinning"))]
     return pic
 
 
@@ -370,15 +454,17 @@ def glide():
     fs, pic = disc("jpdemo"), Pic()
     t, fe = W.topdown_frames(fs), W.feather_frames(fs)
     cyc = [fe[159], fe[160], fe[161], ImageOps.mirror(fe[160]), ImageOps.mirror(fe[159]), ImageOps.mirror(fe[160]), fe[161], fe[160]]
-    for s in range(W.SPIN_STEPS):
-        f = W.TOMBA_FRAMES[s // 2 % len(W.TOMBA_FRAMES)]
+    own = [f for f, t in script("jpdemo", 0x800119FC, "")[2] for _ in range(t)]      # Tomba's frame on every tick of his script (36 ticks)
+    steps = 2 * len(own)                    # of 2 ticks: four turns of his script, nine of the feather
+    for s in range(steps):
+        f = own[2 * s % len(own)]
         ft, cv = cyc[s % 8], Image.new("RGBA", (72, 84))
-        x, y = 16, 30 + round(W.FLOAT_PX * math.sin(2 * math.pi * s / W.SPIN_STEPS))
+        x, y = 16, 30 + round(W.FLOAT_PX * math.sin(4 * math.pi * s / steps))
         (hx, hy), (qx, qy) = W.hand_top(t[f]), W.quill(ft)
         cv.alpha_composite(ft, (x + hx - qx, y + hy - 1 - qy))
         cv.alpha_composite(t[f], (x, y))
         pic.add(s, cv)
-    pic.anims = [("reconstruction", "spin order and timing are ours", [(s, 2) for s in range(W.SPIN_STEPS)], True)]
+    pic.anims = [("0x800119FC", "Tomba as in his script; the feather's turn is ours", [(s, 2) for s in range(steps)], True)]
     pic.frames_hidden = True
     return pic
 
@@ -405,17 +491,33 @@ def R(a, b):
     return list(range(a, b + 1))
 
 
+PROGRAMS = {"pp9": ("pp9", "TOMBA.EXE", None), "pp8": ("pp8", "TOMBA.EXE", None), "jpdemo": ("jpdemo", "SLPM_801.65", None),
+            "i0nfo2": ("pal", "SYSTEM/I0NFO2.BIN", 0x800E8028), "i0nfo3": ("pal", "SYSTEM/I0NFO3.BIN", 0x800E8028)}     # disc, file, load address (None: in the PS-X EXE header)
+
+
 def script(src, addr, note):
-    """The animation script at `addr`, read from an overlay (its number) or from the PrePre 9 program: (address, note, [(frame, ticks)], loops)."""
-    if src == "pp9":
-        d = open(os.path.join(disc("pp9"), "TOMBA.EXE"), "rb").read()
+    """The animation script at `addr`, read from an area's overlay (its number) or from one of PROGRAMS: (address, note, [(frame, ticks)], loops).
+    A list instead of an address is an order of our own."""
+    if isinstance(addr, list):
+        return "ours", note + " (order and timing are ours)", addr, True
+    if src in PROGRAMS:
+        name, rel, base = PROGRAMS[src]
+        d = open(os.path.join(disc(name), rel), "rb").read()
+        if base is None:
+            base, d = struct.unpack_from("<I", d, 0x18)[0], d[0x800:]
         ov = M.Overlay.__new__(M.Overlay)
-        base = struct.unpack_from("<I", d, 0x18)[0]
-        ov.d, ov.u16, ov.u32 = d[0x800:], lambda a: struct.unpack_from("<H", d, a - base + 0x800)[0], lambda a: struct.unpack_from("<I", d, a - base + 0x800)[0]
-        ov.inside = lambda a, n=1: base <= a and a + n - base + 0x800 <= len(d)
+        ov.d, ov.u16, ov.u32 = d, lambda a: struct.unpack_from("<H", d, a - base)[0], lambda a: struct.unpack_from("<I", d, a - base)[0]
+        ov.inside = lambda a, n=1: base <= a and a + n - base <= len(d)
     else:
         ov = M.overlay(src)
     s = M.script_at(ov, addr)
+    if s is None:       # the last step jumps to an address that is not a script (JP demo 0x80011A20): the steps up to it
+        fr, a = [], addr
+        while True:
+            fr.append((ov.u16(a), ov.u16(a + 6) & 0x3FFF))
+            if ov.u16(a + 6) & 0xC000:
+                return "0x%08X" % addr, note, fr, False
+            a += 8
     return "0x%08X" % addr, note, [(e["frame"], e["dur"]) for e in s["entries"]], s["end"] == "loop"
 
 
@@ -445,6 +547,37 @@ ORPHANS = [
 DWARF = [(480 + r) << 6 | 0x13 for r in (17, 18, 19)]
 EV = "table"
 
+
+def dwarf_walks():
+    """The walks of the two dwarfs of PrePre 9's sheet, cut out of its 32-pixel cells.  The demo has no table for them: order and timing are ours."""
+    fs, pic, word = disc("pp9"), Pic(), DWARF[2]
+    d, ws = load(fs, "AREA02/B000.GAM"), struct.unpack_from("<16H", load(fs, "AREA01/CLUT01.GAM"), (19 * 256 + 176) * 2)
+    P = [rgba(w) for w in ws]
+    for who, x0, rows in (("big", 0, ((0, 37), (39, 39))), ("small", 256, ((0, 30), (32, 30)))):
+        for way, cells in (("away", (3, 4, 5, 6)), ("side", (7, 8, 9, 10)), ("front", (11, 12, 13, 14))):
+            for n, c in enumerate(cells):
+                (y, h), x = rows[c // 8], x0 + 32 * (c % 8)
+                im = Image.new("RGBA", (32, h))
+                im.putdata([P[d[yy * 256 + xx // 2] >> 4 * (xx & 1) & 15] for yy in range(y, y + h) for xx in range(x, x + 32)])
+                bb = im.getbbox()
+                pic.add("%s %s %d" % (who, way, n + 1), im.crop((0, bb[1], 32, bb[3])), (0, bb[1] - bb[3]))
+                pic.meta.append(dict(frame="%s %s %d" % (who, way, n + 1), file="AREA02/B000.GAM", page=[0, 0], uv=[x, y + bb[1]], size=[32, bb[3] - bb[1]], bpp=4,
+                                     clut="0x%04X" % word, clut_xy=list(clut_xy(word)), clut_src="AREA01/CLUT01.GAM row 19 column 11"))
+            pic.anims.append(script(None, [("%s %s %d" % (who, way, n), 8) for n in (1, 2, 3, 4)],
+                                    who + " dwarf " + {"away": "walks away", "side": "walks sideways", "front": "walks towards us"}[way]))
+    pic.pal(word, ws, "AREA01/CLUT01.GAM row 19 column 11", "match")
+    return pic
+
+
+dwarf_walks.disc = "pp9"
+
+
+def WALK_TALK(*a):
+    """The six moving scripts every resident has."""
+    return list(zip(a, ("walks away", "walks sideways", "walks towards us", "talks, from behind", "talks, sideways", "talks, facing us")))
+
+
+
 # id -> drawing function.  Animations: (address, what it shows, [(frame, ticks)], loops)
 PICS = {
     "funga-chief": spr((J, 3, 0x32), K(3), 3, R(0, 13), [
@@ -466,7 +599,7 @@ PICS = {
         (10, 0x80131FCC, "orange"), (10, 0x80131FEC, "green"),
         (10, 0x8013200C, "blue"), (10, 0x8013202C, "pink")]),
     "electric-eel": spr((J, 0, 0x33), K(1), 12, R(33, 35), [(10, 0x80131F1C, "swim, last frame held")]),
-    "jungle-decor": spr((J, 0, 0x33), K(1), 12, R(5, 9)),
+    "jungle-decor": spr((J, 0, 0x33), K(1), 12, R(5, 9), [(10, [(5, 10), (6, 10)], "swaying plant"), (10, [(7, 4), (8, 4), (9, 4)], "falling water")]),
     "green-guide": spr(("AR04", 0, 0x33), ("AR04", 1, 28), 6, R(141, 149) + [152, 153], [
         (4, 0x8013536C, "walk"),
         (4, 0x8013539C, "talk"),
@@ -475,14 +608,15 @@ PICS = {
     "jellyfish": spr(("AR09", 1, 0x3A), ("AR09", 1), 4, R(42, 50), [
         (9, 0x8012F144, "squash"), (9, 0x8012F164, "spring up"),
         (9, 0x8012F17C, "stand on the tentacles")], clut=30930, sure="code"),
-    "octopus": spr(("AR09", 1, 0x3A), ("AR09", 1), 4, R(42, 50), clut=31058, sure="code"),
+    "octopus": spr(("AR09", 1, 0x3A), ("AR09", 1), 4, R(42, 50), [
+        (11, 0x8011C6E4, "squash"), (11, 0x8011C704, "spring up"), (11, 0x8011C71C, "stand on the tentacles")], clut=31058, sure="code"),
     "wind-villagers": spr(("AR03", 1, 0x32), ("AR03", 1), 1, R(24, 27) + R(29, 35) + R(38, 44) + [46, 47],
                           [(3, 0x8013A074, "brown hat"), (3, 0x8013A0A4, "brown hat"), (3, 0x8013A0E4, "sombrero"), (3, 0x8013A114, "sombrero"),
                            (3, 0x8013A194, "old dwarf"), (3, 0x8013A1A4, "old dwarf"), (3, 0x8013A1B4, "old dwarf")]),
     "mansion-sombrero": spr(("AR04", 5, 0x32), ("AR04", 5), 1, R(185, 192) + [195, 196],
                              [(4, 0x801354EC, "gesture 1"), (4, 0x8013551C, "gesture 2"), (4, 0x8013554C, "gesture 3")]),
     "hop-plant-tuft": spr(("AR03", 0, 0x33), ("AR03", 1), 8, R(12, 15), [(3, 0x80139130, "swaying")]),
-    "stone-slab": spr(("AR04", 0, 0x33), ("AR04", 1), 8, R(16, 19), [(4, 0x80134E7C, "turning one way"), (4, 0x80134E9C, "and back")]),
+    "stone-slab": spr(("AR04", 0, 0x33), ("AR04", 1), 8, R(16, 19), [(4, 0x80134E7C, "opens"), (4, 0x80134E9C, "closes")]),
     "question-bubble": spr(("AR01", 0, 0x34), ("AR01", 1), 0x15, [48, 49]),
     "berries": berries,
     "gokart-cacti": crop(("AR06", 1), [("cactus 1", 0x12, 0, 0, 64, 56, 0x7C10), ("cactus 2", 0x12, 64, 0, 57, 56, 0x7C10),
@@ -497,22 +631,37 @@ PICS = {
     "event-icons": event_icons("pal", {f: "%d" % f for f in (
         116, 127, 129, 133, 137, 140, 156, 168, 173, 196, 198, 248, 253, 255, 266, 107, 115, 139, 159, 172, 183, 192, 193, 194, 197, 199,
         200, 201, 203, 205, 209, 210, 213, 214, 216, 226, 227, 230, 249, 202)}),
+    "event-icons-table": event_icons("pal", {f: "%d" % f for f in RIGHT_CLUT}, fix=False),
     "event-icons-jpdemo": event_icons("jpdemo", {f: "%d" % f for f in (79, 87, 110, 111, 112, 136, 144, 151)}),
     "event-icons-prepre8": event_icons("pp8", {f: "%d" % f for f in (59, 67, 72)}),
     "items-unused": item_icons([52, 57, 58, 59, 61, 90, 91, 97, 108, 109, 110, 111, 112, 113, 114, 119, 122, 123, 137, 140, 147]),
     "items-jpdemo": item_icons([24, 34, 36, 44, 45, 52, 61], "jpdemo"),
     "item-pipe": item_icons([64]),
+    "item-pipe-painted": pipe_painted,
+    "item-pipe-rows": pipe_rows,
+    "item-pipe-pickup": spr(("AR08", 2, 0x33), ("AR08", 2), 15, [2]),
     "item-iron-wheel": item_icons([62]),
-    "civ-residents": residents({(11, 0): "Wood town: factory worker", (11, 4): "Wood town: green fortune teller", (16, 0): "Stone town: woman",
-                                (16, 1): "Stone town: boy", (16, 2): "Stone town: man", (17, 0): "Iron town: resident"}),
+    "civ-worker": resident(11, 0, civ_anim.WORKER, 0, WALK_TALK(0x80107780, 0x801077B4, 0x801077E8, 0x8010781C, 0x80107848, 0x80107874)),
+    "civ-teller": spr(("AR02", 4, 0x33), ("AR02", 4), 3, R(10, 46), [("i0nfo3", a, t) for a, t in (
+        (0x800F16D8, "walks away"), (0x800F170C, "walks sideways"), (0x800F1740, "walks towards us"), (0x800F15F4, "talks, from behind"), (0x800F1640, "talks, sideways"),
+        (0x800F168C, "talks, facing us"), (0x800F177C, "extra 1"), (0x800F17E8, "extra 2"))], clut={0x780D: 0x784D}, sure="guess"),
+    "civ-woman": resident(16, 0, civ_anim.WOMAN, 30, WALK_TALK(0x80108D98, 0x80108DCC, 0x80108E00, 0x80108E34, 0x80108E48, 0x80108E5C)),
+    "civ-boy": resident(16, 1, civ_anim.BOY, 60, [(0x80108ED4, "walks sideways"), (0x80108F08, "walks towards us")], civ_anim.BOY_COMPS),
+    "civ-man": resident(16, 2, [1, 2, 3], 90, [], [29, 32, 34]),
+    "civ-iron": resident(17, 0, civ_anim.IRON, 0, WALK_TALK(0x801084E8, 0x8010851C, 0x80108550, 0x80108584, 0x801085B8, 0x801085EC), "rows"),
     "pp9-tombi": wpp_frames(*PP9, None, ORPHANS),
     "jpdemo-topdown": wpp_frames("jpdemo", "AREA08/D002.000", 0x3FA28, "AREA08/D003.GAM", 0, "AREA08/CLUT01.GAM",
-                                 R(25, 29) + R(31, 35) + R(77, 85) + [89, 96, 97]),
+                                 R(25, 36) + R(77, 85) + [88, 89, 95, 96, 97], [("jpdemo", a, t) for a, t in (
+                                     (0x80011848, "pushes, from behind"), (0x80011858, "pushes, sideways"), (0x80011868, "pushes, facing us"),
+                                     (0x80011878, "shrugs, from behind"), (0x80011888, "shrugs, sideways"), (0x80011898, "shrugs, facing us"),
+                                     (0x80011A20, "reaches down, from behind"), (0x80011A30, "reaches down, sideways"), (0x80011A40, "reaches down, facing us"),
+                                     (0x80011A68, "nod"), (0x80011AC0, "looks around"))]),
     "wings-glide": glide,
     "pp9-dwarf-sheet": flat("pp9", "AREA02/B000.GAM", None, [("CLUT 0x%04X" % c, 0, 0, 512, 160, c) for c in DWARF], "AREA01/CLUT01.GAM", 256, (128, 480), (0, 0), "match"),
     "jpdemo-small-tomba": flat("jpdemo", "SYSTEM/A00012.000", 768, [("small Tomba", 10, 67, 28, 36, (489 << 6) | 0x12)], "SYSTEM/DSPCLUT.TIM", 48, (288, 480), (0, 0), "match"),
     "jpdemo-notice": disclaimer,
     "pp8-title": early_title,
+    "pp9-dwarf-walk": dwarf_walks,
     "pp8-bird": bird,
 }
 
@@ -555,8 +704,8 @@ def sheet(pic, path):
     return [W, H]
 
 
-def gif(pic, an, path):
-    """One animation script with its own timing."""
+def gif(pic, an, path, hz):
+    """One animation script with its own timing, at hz ticks per second.  GIF times are hundredths of a second: the rounding never adds up."""
     by = {la: (im, off) for la, im, off in pic.frames}
     fr = [(by[str(n)], t) for n, t in an[2]]
     x0, y0 = min(o[0] for (_, o), _ in fr), min(o[1] for (_, o), _ in fr)
@@ -566,7 +715,11 @@ def gif(pic, an, path):
         c = Image.new("RGBA", (x1 - x0 + 8, y1 - y0 + 8), BG)
         c.alpha_composite(im, (o[0] - x0 + 4, o[1] - y0 + 4))
         seq.append(c.resize((c.width * ZOOM, c.height * ZOOM), Image.NEAREST).convert("RGB").quantize(128))
-    seq[0].save(path, save_all=True, append_images=seq[1:], duration=[t * TICK_MS for _, t in fr], loop=0, optimize=False)
+    ends, n = [0], 0
+    for _, t in fr:
+        n += min(t, 2 * hz)         # a pose held for longer than 2 s is cut to that
+        ends.append(round(100 * n / hz))
+    seq[0].save(path, save_all=True, append_images=seq[1:], duration=[10 * max(b - a, 2) for a, b in zip(ends, ends[1:])], loop=0, optimize=False)
     return list(seq[0].size)
 
 
@@ -620,7 +773,7 @@ def main(argv):
                 e["icons"][la.split()[-1]] = fn
         for i, an in enumerate(pic.anims):
             fn = "%s_%02d.gif" % (k, i)
-            e["anims"].append(dict(src=fn, size=gif(pic, an, os.path.join(OUT, fn)), name=an[0], note=an[1]))
+            e["anims"].append(dict(src=fn, size=gif(pic, an, os.path.join(OUT, fn), HZ.get(f.disc, 60)), name=an[0], note=an[1]))
         e["pals"] = [dict(clut="0x%04X" % w, colours=["#%02x%02x%02x" % rgba(c)[:3] if c else "" for c in cols]) for w, (cols, _, _) in pic.pals.items()]
         man[k] = e
         meta[k] = dict(parts=pic.meta, pals=[dict(clut="0x%04X" % w, xy=clut_xy(w), src=s, sure=q) for w, (_, s, q) in pic.pals.items()],

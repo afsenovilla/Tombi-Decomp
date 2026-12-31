@@ -3,68 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Debug leftovers - Tombi! unused content</title>
+<title>Debug leftovers - Tomba! unused content</title>
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body data-page="debug">
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="home" href="index.html">Tombi! unused content</a>
+<header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html" class="on" aria-current="page">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html" class="on" aria-current="page">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
 <main id="main">
 <h1>Debug leftovers</h1>
 <p class="lead">Test menus, flags and the debug font.</p>
+<p class="filter" hidden>Show: <button data-disc="" aria-pressed="true">All (5)</button><button data-disc="pal" aria-pressed="false">European game (4)</button><button data-disc="jp" aria-pressed="false">Japanese game (1)</button></p>
 <section id="s-menus"><h2>Menus</h2>
-<article id="area-select" data-sure="verified">
+<article id="area-select" data-disc="pal">
 <h3><a href="#area-select">Area select</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Lists the areas and sections and jumps to one. Thirteen of the rooms crash in the real game too.</p>
 <dl>
 <dt>Code</dt><dd>MAIN0 <code>displayDebugScreen</code></dd>
 <dt>Flag</dt><dd>0x1F8001B4</dd>
-<dt>Why it is unused</dt><dd>Reached only with the debug flag, which nothing sets.</dd>
-<dt>In the native port</dt><dd>Opened with <code>--title-debug</code>.</dd>
-<dt>Full study</dt><dd><a href="../AGENT_GUIDE.md">AGENT_GUIDE.md</a> (AGENT_GUIDE)</dd></dl></article>
-<article id="build-stamp" data-sure="verified">
+<dt>Why it is unused</dt><dd>Reached only with the debug flag, which nothing sets.</dd></dl></article>
+<article id="build-stamp" data-disc="pal">
 <h3><a href="#build-stamp">Build date</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Text with the date and time of the build: 98/8/26 14:10 in PAL, 98/3/22 in USA.</p>
 <dl>
 <dt>Text</dt><dd>MAIN0 0x80019448</dd>
 <dt>Code</dt><dd><code>bootStartupTask</code></dd>
-<dt>Why it is unused</dt><dd>Belongs to start-up states 2 and 3; state 1 jumps straight to 4.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (The debug font)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Belongs to start-up states 2 and 3; state 1 jumps straight to 4.</dd></dl></article>
 </section>
 <section id="s-text"><h2>Text</h2>
-<article id="debug-font" data-sure="verified">
+<article id="debug-font" data-disc="pal">
 <h3><a href="#debug-font">Debug font</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>An 8x8 font with capitals, lower case and digits in four colours.</p>
 <dl>
 <dt>Texture</dt><dd>SYSTEM/A00000.GAM, left half (128x128)</dd>
 <dt>Palettes</dt><dd>VRAM (368,496) to (368,499)</dd>
 <dt>Code</dt><dd>MAIN0 <code>drawDebugText</code> 0x80020F14</dd>
-<dt>Why it is unused</dt><dd>PAL and USA only use it in the two screens above. The Japanese version uses it in the open: NOW LOADING, GAME OVER, the ending's statistics.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (The debug font)</dd></dl></article>
-<article id="jp-collision" data-sure="verified">
+<dt>Why it is unused</dt><dd>PAL and USA only use it in the two screens above. The Japanese version uses it in the open: NOW LOADING, GAME OVER, the ending's statistics.</dd></dl></article>
+<article id="jp-collision" data-disc="jp">
 <h3><a href="#jp-collision">Collision readout</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">Japan (SLPS-01144)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></p>
 <p>Prints whether Tomba touches the ground, the contact position and the direction.</p>
 <dl>
 <dt>Code</dt><dd>Japan MAIN 0x8002FB98..0x8002FCF4</dd>
-<dt>Why it is unused</dt><dd>Only in the Japanese program; the texts were removed from PAL and USA.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (The debug font)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Only in the Japanese program; the texts were removed from PAL and USA.</dd></dl></article>
 </section>
 <section id="s-flags"><h2>Flags</h2>
-<article id="debug-flags" data-sure="verified">
+<article id="debug-flags" data-disc="pal">
 <h3><a href="#debug-flags">Debug flags in the scratchpad</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
-<p>Bytes that the code tests and nothing sets. 1B4: area select. 1AB: a new game starts with a test loadout. 1B3: skips the starting loadout. 1BD: moves the picture with R2 and the D-pad. 1BE / 1BF: pause and frame step with L1 / L2. 1BB: stops a countdown. 1B8: ignores the buttons in a menu. 1BA: read, purpose unknown.</p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>Bytes that the code tests and nothing sets. 1B4: area select. 1AB: a new game starts with a test loadout. 1B3: skips the starting loadout. 1BD: moves the picture with R2 and the D-pad. 1BE / 1BF: pause and frame step with L1 / L2. 1BB: stops a countdown. 1B8: ignores the buttons in a menu. 1BA: at a save sign, the button no longer opens the save screen.</p>
 <dl>
 <dt>Addresses</dt><dd>0x1F800000 plus the numbers above</dd>
-<dt>Why it is unused</dt><dd>No instruction writes them in a static search.</dd>
-<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (secrets.md)</dd></dl></article>
+<dt>Why it is unused</dt><dd>No instruction writes them in a static search.</dd></dl></article>
 </section>
 </main></div>
 <script src="img/manifest.js"></script>

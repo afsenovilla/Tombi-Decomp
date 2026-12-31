@@ -2109,11 +2109,11 @@ shows those in place of the disc's picture; the game still plays the disc's stre
 the end of each movie are unchanged.
 
 - `gpu.c` `present_window`: while one plays (`port_lrgv_active`), the display area is read out (`port_gpu_frame`)
-  and `port_lrgv_present` gives a substitute RGB frame 1080/224 times as high and 4:3 (1646x1234 PAL; 1558x1168
-  for an NTSC frame, where the picture's width sets the size): the HD picture (1558x1080) centred in its own shape, as
-  Limited Run shows it (the disc's 224 lines in 240 of a 4:3 NTSC screen; scaling the disc frame's width instead made
-  it 5.5 % too wide on PAL and 7.6 % too narrow on the USA disc), black round it, shown by the backend's
-  `present_rgb` (GL: linear filtering for such a frame).
+  and `port_lrgv_present` gives a substitute RGB frame, the HD picture alone (1558x1080), shown by the backend's
+  `present_rgb` (GL: linear filtering for such a frame) in its own shape over the whole height of the window, whatever
+  the aspect option (`port_window_fit_w`, `runtime/sdl.c`).  Until 2026-12-31 the frame was a 4:3 one with black round
+  the picture (1646x1234), so bands stayed above and below, and with `--aspect square` its 1234 lines went to a
+  320-wide frame: a narrow strip (dimx, Steam forum).
 - The HD frame shown is the one at the movie's time: the disc frame the game took last (`StGetNext`, 15 per second,
   tracked by `movie_subs.c`) plus the vblanks since; the decoder only goes forward.
 - Which disc movie is which file: `LRG_MOVIES`. Left on the disc's picture: the ending (Limited Run's has the
@@ -3059,6 +3059,12 @@ else exact aspect-preserving fit, centred, never stretched.  Default on Android 
 Checked: 1920x1080 -> 426 columns, 2400x1080 -> 534, 1280x960 and 1240x1080 -> 320, 3840x1080 -> 854; default PC
 frames byte-identical.
 
+**`--pixels tv|square`** (2026-12-31; dimx, Steam forum): `tv` (default) gives the wide frame the pixels of the 4:3 one, the
+shape of an old TV, in every version.  `square`: lines * W / H columns shown one to one (224 lines: 398 at 16:9, 796 at
+32:9; PAL's 256: 456, and at 32:9 the 267 limit leaves a bar at each side).  It does nothing at `--aspect 4:3`; at `auto` on a
+4:3 display it is `--aspect square`.  Settings: PC launcher and Android "Square pixels in widescreen", Steam patcher
+`square_pixels=1`; all off by default.
+
 Off by default (with it off the standard regression stays byte-identical).  Done in the GPU shim and at the game's
 culls, not in the GTE: the projection keeps its scale, so nothing is stretched; the frame just gets wider.
 
@@ -3209,6 +3215,15 @@ culls, not in the GTE: the projection keeps its scale, so nothing is stretched; 
   translation with a title logo of its own (Armenian, Russian) keeps it; the pale logos behind the load / save screens
   and the Japanese discs are not changed.  Launchers: PC "Patches and mods", Android "Extras", in one
   section with Tombi! 2's 3D models.
+- **Scenery across a section change** (`runtime/ws_scenery.c`, 2026-12-31; dimx, Steam forum): the Village of All
+  Beginnings and the Forest of 100 Flowers are one scrolling room cut in sections; walking over a boundary removes the objects of
+  one section and creates the next one's.  Records with a negative section (~s) live in both s and s + 1: the game marks so
+  what a 4:3 frame shows from the other side, so in a wider or zoomed-out frame a tower, pumpkins or plants vanished or
+  popped up at the crossing.  With extra columns the scenery (layers 3, 4, 8, whole chains) within 230 + 1.5 * pad of a
+  boundary lives in both sections too; the neighbour's part is created a vblank later and only while the pool
+  keeps 24 objects free.  Boundaries: area 0 0|1 (X 0x4ED), area 1 0|1 (X 0xB6E).  Left out: area 0 1|2 (section 1 leaves 14
+  objects free of 200), so vines can still pop there at 32:9 or zoomed out; actors and pickups anywhere.  Nothing
+  changes at 4:3.  `-v` logs the free objects at each crossing; `--log-pop` compares what is drawn.
 - **Background blocks** (`callAreaModelLinkHook`, fixes.txt -> `port_ws_area_model_link` in
   `runtime/main0_handwritten.c`): the area background is one model in RAM split into 80-unit-wide blocks; a per-area
   hook picks the blocks around the camera X each frame (nothing streams from CD).  The hook is run again with the camera
@@ -6343,7 +6358,8 @@ identical frames on both.
 The game logic keeps advancing once per vblank (50 Hz PAL; `--hz 60` = NTSC speed), so audio, physics and every timer
 are unchanged; only the *presents* get their own clock: `--fps auto` = the display's refresh rate (60 if unknown or
 headless), `--fps 60|90|120|144|N` = that many per second, `--fps unlimited` = as fast as they go with vsync off. 50 or
-less, or `off`, is the old one-present-per-vblank path (the default). `--fps60` (the earlier experimental OpenGL-only
+less, or `off`, is the old one-present-per-vblank path (the default). `--vsync off` (default on; PC launcher *VSync*, Steam patcher
+`vsync=0`) presents without waiting for the display at any of these; the game keeps its speed (it is paced by a clock, not by the swap). `--fps60` (the earlier experimental OpenGL-only
 switch) is now `--fps auto`. Launchers: PC *Graphics* page, card *Frame rate* (50 (original) / Auto / 60 / 90 / 120 /
 144 / Unlimited); Android *Opciones → Gráficos → Frame rate* (same list; the old *60 fps* switch reads as Auto). The
 code is `port2/shims/hfr.inc` (included by `gpu.c`) plus the snapshot / work-target helpers at the end of `gpu_gl.c`.
@@ -6616,8 +6632,11 @@ draft) and `runtime/titlebg.c`. The console build is unchanged (port-only substi
 | Sub-screen item / event lists (D0SPSUB Select, D0SPSUB3 Triangle item screen: `subScreenItemListStep`, `subScreenDrawItemGrid` / `Names`, `subScreenMoveGridCursor`, event list...; slot tables patched as the menu opens, `port_ntsc_subscreen` in `runtime/ntsc.c`) | 10 rows a page (the 10th at 216 / 224), footer / arrows at 248, list backdrop at 128 | 8 rows a page, footer / arrows at 216, backdrop at 112 (the USA DSPSUB / DSPSUB3 tables); the port's event-page counter in the left column at 184, its arrows at 168 |
 | Movies (`moviePlayerTask`) | VRAM rows 272.. | rows 256.. |
 
-The window shows the 224 lines as 224 of the 240 lines of a 4:3 NTSC screen (`port_window_fit`, `runtime/sdl.c`: a
-224-line frame is 320 wide, the window opens at 320x240 times the scale, with 8-line borders as on an NTSC TV); the
+The window shows the 224 lines as a 4:3 picture (`port_window_fit`, `runtime/sdl.c`; the window opens at 320x240 times
+the scale and the picture fills it).  Until 2026-12-31 it was 320 wide for 224 of 240 lines, 10:7, the same as square
+pixels (dimx, Steam forum); on a TV the 320x224 dots are about 1.31:1 (320 dots take 48 of the line's 53 us, 224 of its
+243 lines are drawn) and PAL's 320x256 about 1.39:1, both shown 4:3 here.  Its wide frames have the same pixels as the 4:3 one, like PAL's (426 columns at 16:9; until
+2026-12-31 square ones, 398 columns): `--pixels square` below.  The
 OpenGL blit, `--widescreen` (426x224 at 16:9), `--fps` and `--internal-res` take the frame size as it is. Not changed
 (no visible effect or no USA counterpart): the off-screen culls (`y < 256` -> `y < 224` in the model / sprite
 drawers), the memory card screens (top-anchored, they fit), the PAL

@@ -81,7 +81,7 @@ void port_rw_add(void *p, unsigned long n, int kind, const char *name) {
 /* Lists all the memory that has to be kept. */
 static void setup(void) {
     extern void port_threads_rw(void), port_psyq_rw(void), port_gpu_rw(void), port_sound_rw(void), port_card_rw(void),
-        port_gte_rw(void), port_libc_rw(void), port_leftovers_rw(void);
+        port_gte_rw(void), port_libc_rw(void), port_leftovers_rw(void), port_ws_scenery_rw(void);
     ready = 1;
     port_rw_add(port_ram, 0x200000, PORT_RW_PLAIN, "RAM");
     port_rw_add(port_scratch, 0x400, PORT_RW_PLAIN, "scratchpad");
@@ -93,6 +93,7 @@ static void setup(void) {
     port_gte_rw();
     port_libc_rw();
     port_leftovers_rw();
+    port_ws_scenery_rw();
     port_sound_rw();   /* (last: the regions under the audio lock) */
     ring_cap = (size_t)port_rewind_mb << 20;
     tmp_cap = total + total / 16 + 4096;

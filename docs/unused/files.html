@@ -3,72 +3,67 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Files and data - Tombi! unused content</title>
+<title>Files and data - Tomba! unused content</title>
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body data-page="files">
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="bar"><a class="home" href="index.html">Tombi! unused content</a>
+<header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html" class="on" aria-current="page">Files and data</a><a href="debug.html">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html" class="on" aria-current="page">Files and data</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
 <main id="main">
 <h1>Files and data</h1>
 <p class="lead">Files the game never loads, and tables with entries nothing reads.</p>
+<p class="filter" hidden>Show: <button data-disc="" aria-pressed="true">All (6)</button><button data-disc="pal" aria-pressed="false">European game (5)</button><button data-disc="jp" aria-pressed="false">Japanese game (1)</button></p>
 <section id="s-files"><h2>Files</h2>
-<article id="file-x019" data-sure="verified">
+<article id="file-x019" data-disc="pal">
 <h3><a href="#file-x019">A separate program for the purified Dwarf Village</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>AREA19 ships its own overlay, X019.BIN (and one per language), 190,180 bytes.</p>
 <dl>
 <dt>Files</dt><dd>AREA19/X019.BIN..X819.BIN and the copies in SYSTEM/</dd>
 <dt>Why it is unused</dt><dd>No file table lists it. AREA19 loads the ordinary village's X002.BIN instead; the Japanese disc does the same.</dd>
-<dt>Notes</dt><dd>What it does differently has not been studied.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Possible)</dd></dl></article>
-<article id="file-infocopies" data-sure="verified">
+<dt>Notes</dt><dd>Compared function by function: all of its 307 functions are also in X002, the ordinary village's program, and 306 of them have the same code. It lacks 34 functions of X002, those of the pig gate, the Seven Friends and the flower garden, and its version of the one that scrolls the area (<code>updateAreaScroll</code>) is shorter, 348 bytes instead of 644. So it was a program for the purified village alone, before one program served both.</dd></dl></article>
+<article id="file-infocopies" data-disc="pal">
 <h3><a href="#file-infocopies">Copies of the towns' program in the area folders</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>I0NFO2.BIN to I8NFO2.BIN, repeated in the folders of areas 11, 16, 17 and 18.</p>
 <dl>
 <dt>Files</dt><dd>AREA11, AREA16, AREA17, AREA18 / I?NFO2.BIN</dd>
-<dt>Why it is unused</dt><dd>No file table lists them, and they are identical to the ones in SYSTEM.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Files and load lists)</dd></dl></article>
-<article id="file-cluts" data-sure="verified">
+<dt>Why it is unused</dt><dd>No file table lists them, and they are identical to the ones in SYSTEM.</dd></dl></article>
+<article id="file-cluts" data-disc="pal">
 <h3><a href="#file-cluts">Filler palettes</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>22 palette files with no real content: 13 are the same file, and the other 9 too.</p>
 <dl>
 <dt>Files</dt><dd>AREA11/CLUT01, 04, 05; AREA16/CLUT01-03; AREA17/CLUT01, 07-11; AREA18/CLUT01; AREA15/CLUT01-09</dd>
-<dt>Why it is unused</dt><dd>No file table lists them.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Files and load lists)</dd></dl></article>
-<article id="file-dummy" data-sure="verified">
+<dt>Why it is unused</dt><dd>No file table lists them.</dd></dl></article>
+<article id="file-dummy" data-disc="pal">
 <h3><a href="#file-dummy">ZZZ/DUMMY.DAT</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Padding at the end of the disc.</p>
 <dl>
 <dt>File</dt><dd>ZZZ/DUMMY.DAT</dd>
-<dt>Why it is unused</dt><dd>Not in any file table.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Files and load lists)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Not in any file table.</dd></dl></article>
 </section>
 <section id="s-areas"><h2>Areas</h2>
-<article id="jp-folders" data-sure="verified">
+<article id="jp-folders" data-disc="jp">
 <h3><a href="#jp-folders">Folders for areas 20 to 24</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">Japan (SLPS-01144)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></p>
 <p>Empty folders on the Japanese disc.</p>
 <dl>
 <dt>Folders</dt><dd>AREA20..AREA24</dd>
-<dt>Why it is unused</dt><dd>Nothing in them, and nothing loads from them.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (JP-only text survey)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Nothing in them, and nothing loads from them.</dd></dl></article>
 </section>
 <section id="s-tables"><h2>Tables</h2>
-<article id="sign-rows" data-sure="verified">
+<article id="sign-rows" data-disc="pal">
 <h3><a href="#sign-rows">Rows of the sign table without a sign</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Several kinds of sign exist only as a row that names a text.</p>
 <dl>
 <dt>Table</dt><dd>MAIN0 0x80079EBC</dd>
-<dt>Why it is unused</dt><dd>No room places those kinds.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
+<dt>Why it is unused</dt><dd>No room places those kinds.</dd></dl></article>
 </section>
 </main></div>
 <script src="img/manifest.js"></script>

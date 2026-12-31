@@ -5,8 +5,7 @@
  * picture (all of its 320x224, not cropped) stretched over the full height, pillarboxed, in columns LRG_X0..LRG_X1.
  * The game still plays the disc's stream (its timing, the XA sound and the end of the movie stay the game's); this
  * file only swaps the picture shown: gpu.c's 24-bit present asks port_lrgv_present for a substitute of the frame,
- * the same display area at 1080/224 times the size, the HD picture on the movie's 224 rows and black elsewhere (so no
- * leftover of the last game frame above and below the movie).  The HD frame is the one at the movie's time: the
+ * the HD picture alone, shown in its own shape as big as the window lets.  The HD frame is the one at the movie's time: the
  * disc frame the game took last (15 per second, movie_subs.c tracks it) plus the vblanks since.
  *
  * Which disc movie is which file: LRG_MOVIES.  Left on the disc's: the ending (LRG's has the Japanese credits),
@@ -451,14 +450,10 @@ const unsigned char *port_lrgv_present(const unsigned char *rgb, int w, int h, i
             k = decoded;                        /* (the file is shorter: its last frame stays) */
         }
     }
-    /* the frame is shown 4:3 (sdl.c port_window_fit): nh * 4 / 3 wide keeps LRG's picture (1558 x 1080, the 224
-       lines in 240 of a 4:3 NTSC screen) in its own shape, with bands at its sides; the disc frame's width scaled
-       (PAL: 224 of 256 lines) stretched it 5.5 % wider than LRG shows it */
-    int pw = LRG_X1 - LRG_X0, nh = (int)((long)h * LRG_H / 224), nw = (nh * 4 / 3 + 1) & ~1;
-    if (nw < pw) {                             /* (an NTSC frame, 224 or 240 lines: the picture's width sets the size) */
-        nw = pw;
-        nh = (pw * 3 / 4 + 1) & ~1;
-    }
+    /* the picture alone, 1558 x 1080: shown in its own shape as big as fits (sdl.c port_window_fit, port_window_fit_w),
+       so it reaches the top and bottom of a wide screen as in Limited Run's version.  (Until 2026-12-31 it had the disc
+       frame's bands round it, and --aspect square squeezed it: dimx, Steam forum) */
+    int pw = LRG_X1 - LRG_X0, nh = LRG_H, nw = pw;
     if (!hd || hd_w != nw || hd_h != nh || hd_src_w != w || hd_src_h != h) {
         free(hd);
         hd = malloc((size_t)nw * nh * 3);
@@ -472,7 +467,6 @@ const unsigned char *port_lrgv_present(const unsigned char *rgb, int w, int h, i
         hd_src_h = h;
         pic_w = pw;
         pic_x = (nw - pw) / 2;
-        memset(hd, 0, (size_t)nw * nh * 3);     /* the rows above and below the movie: black */
         hd_frame = -2;
     }
     int y0 = (nh - LRG_H) / 2;

@@ -107,7 +107,7 @@ static char opt_mode[16] = "port", opt_aspect[16] = "auto", opt_prompts[16] = "a
    its parameter values, NAME=VALUE;... (docs/PORT.md "RetroArch shaders") */
 static char opt_shader[512], opt_shparams[2048];
 static int opt_res = 4, opt_spanish = 1, opt_gfx = 1, opt_fixvid = 0, opt_overlay = 1, opt_hook_ach = 0,
-           opt_popup = 1, opt_fast = 0, opt_jp_list = 1;
+           opt_popup = 1, opt_fast = 0, opt_jp_list = 1, opt_vsync = 1, opt_sqpix = 0;
 /* Reads the patcher's options. */
 static void read_ini(void) {
     wchar_t p[MAX_PATH];
@@ -136,6 +136,8 @@ static void read_ini(void) {
         else if (!strcmp(k, "aa")) snprintf(opt_aa, sizeof opt_aa, "%s", v);
         else if (!strcmp(k, "texture_filter")) snprintf(opt_tf, sizeof opt_tf, "%s", v);
         else if (!strcmp(k, "fps")) snprintf(opt_fps, sizeof opt_fps, "%s", v);   /* docs/PORT.md "High frame rates" */
+        else if (!strcmp(k, "square_pixels")) opt_sqpix = atoi(v);
+        else if (!strcmp(k, "vsync")) opt_vsync = atoi(v);
         else if (!strcmp(k, "spanish")) opt_spanish = atoi(v);
         else if (!strcmp(k, "gfx")) opt_gfx = atoi(v);
         else if (!strcmp(k, "videos")) snprintf(opt_videos, sizeof opt_videos, "%s", v);
@@ -542,6 +544,8 @@ static int run_port(const char *code) {
        one by one hold every fifth picture twice, a jerk five times a second (the Steam forum's "stuttering"); the
        default, also for an ini of an older patcher (no fps= line) */
     if (clean(opt_fps) && strcmp(opt_fps, "off")) n += _snwprintf(cmd + n, 8191 - n, L" --fps %hs", opt_fps);
+    if (opt_sqpix) n += _snwprintf(cmd + n, 8191 - n, L" --pixels square");
+    if (!opt_vsync) n += _snwprintf(cmd + n, 8191 - n, L" --vsync off");
     if (clean(opt_prompts) && strcmp(opt_prompts, "auto")) n += _snwprintf(cmd + n, 8191 - n, L" --prompts %hs", opt_prompts);
     if (lang >= 0) n += _snwprintf(cmd + n, 8191 - n, L" --lang %d", lang);
     if (lang > 0 && !opt_gfx) n += _snwprintf(cmd + n, 8191 - n, L" --no-gfx-es");

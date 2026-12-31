@@ -17,7 +17,7 @@ anywhere writes the debug flags**: they stay 0 unless set from outside (GameShar
 | `0x1F8001BE` / `0x1F8001BF` | main loop (0x80016824 / 0x80016790) | frame control through `0x1F8001F0` / `0x1F8001EE`: with 1BE: L1 (0x400) toggles pause (1EE), L2 (0x100) held steps / freezes (`1F0 ^= 0x4000`, the thread table is not run when 1F0 > 0x4000); with 1BF: L1 flips `0x8000 - 1F0`. Needs 0x1CC == 0, 0x1CE == 1 and 0x1D0/0x1D1 != 0. | partly: poke 1BE = 1 in AREA00, L2 sets `1F0` to 0x4001 (freeze); L1 toggle did not change 1EE in the test (not understood) |
 | `0x1F8001BB` | area task step (0x8001A810, `FUN_8001A64C`) | != 0 stops the countdown `0x8009C980` that ends the mode (timer / auto exit of a state). | no |
 | `0x1F8001B8` | `FUN_8001CA58` (0x8001CBD8) | != 0 blocks the button-mask check (`0x1F8003CA & pad`) in a menu = disables that input. | no |
-| `0x1F8001BA` | 0x8002D89C | read only, purpose unknown. | no |
+| `0x1F8001BA` | message box step (0x8002D89C; JP source `src/func_8002DA3C_slps01144.c`, `debugNoSaveScreen`) | != 0: in a box with a choice (save sign), Cross no longer calls `openMenuScreen(4)` (the save screen). | no (static) |
 
 `fontDebugPrintf`, `SetGraphDebug(0)`, `CdSetDebug` are Psy-Q leftovers (printf into a stub); the debug screen text is drawn by the game's own font.
 No other debug menu or unreachable screen found: `displayDebugScreen` / `debugSelectHandler` are the only ones named.
@@ -53,6 +53,10 @@ pointers to it). Layout record list = area-overlay table `[e]`.
 - The other cut-town events are titled in PAL already: 0x3E #89 "Tree of Knowledge Knows", 0x4F #98, 0x67 #100 "The Cute Witch", 0x69 #94 "I Need a Bomb".
 - Port candidates: 0x61 -> new string "The Clock Tower That Won't Move" (started by Stonetown npcSet0ESceneStep1, the stopped-clock talk); 0x63 -> "Where's the Material?!" (npcSet0FSceneStep2, the smith / iron gear item 0x3E); 0x62 "An Unbreakable Gear?"; 76 -> #90, 83 -> #126 (existing PAL strings). No version gives English text for 0x61/0x63.
 - Still 0xFF everywhere checked: 48, 66, 68-72, 75, 84, 91-93, 101, 106-110, 117, 122, 130, 131, 136, 137, 141-143, 147-149, 152, 154, 155, 158, 162, 163, 165, 192-199.
+- **None of those 45 numbers is a silent flag (2026-12-31)** [V]: `tools/event_flags_scan.py` follows the number of every call to the four event routines and every load / store in `SCRIPT_FLAGS` through the registers, reads
+  the WSS operands and decodes the tables that hold numbers (scene steps of X000 / X002 / X004 / X006 / X013, X014 boss rooms, D0SPSUB item conditions). In PAL 65 of the 200 numbers have no hit: these 45 and the 20 titled dead ids
+  (6 18 32 45 52 59 60 67 74 83 89 94 95 96 100 138 139 140 184 186); the other 135 all have one, which is the control. `--disc usa|jp|beta`: no hit for the 65 either (code only, data tables not decoded there).
+  Hints exist for 75 91 106 109 117 122 143 165 (PAL and JP) and 130 136 137 198 199 (JP only). Icons of their own: 75 (frame 200), 122 (249); 143's slot (205) has event 88's drawing.
 - CI run 41058469474 (report.yml): beta 980203 table == PAL (confirmed on CI too); jpdemo SLPM-80165 and PrePre8: no table found by event_titles.py (PrePre8 draws titles from a TIM strip; the jpdemo titles are mostly イベント０xx placeholders); USA SCUS-94236 (run 41059231331, secret now set): one table at exe 0x67C28, byte-identical to PAL (90/126 unreferenced); USA adds nothing. PrePre8's TIM title strip (docs/PREPRE8.md) adds 少年旅立ち and あれま大きな水たまり (= event 6).
 
 ### Port: titles for the 0xFF events (with --cut-content; console untouched)
