@@ -155,9 +155,9 @@ E("berries", "sprites", S, "Silver and golden berries", "verified",
 E("hop-plant-tuft", "sprites", S, "Swaying grass tuft", "verified", "A small tuft of dry grass bending in the wind, next to the plants of Phoenix Mountain that do sway.",
   "No reference; never selected in the run-time check.", [("Sprite table", "SPR 0x33 of AREA03 load list 0, frames 12-15"), ("Script", "X003 0x80139130")], ["hop-plant-tuft"],
   docs=("Unreferenced animation scripts", CUT))
-E("stone-slab", "sprites", S, "Turning stone slab", "verified", "A stone panel turning edge-on, with one script to open and one to close.",
-  "No reference; never selected in the run-time check.", [("Sprite table", "SPR 0x33 of AREA04 load list 0, frames 16-19"), ("Scripts", "X004 0x80134E7C and 0x80134E9C")], ["stone-slab"],
-  docs=("Unreferenced animation scripts", CUT), purpose="A revolving door or wall of the Haunted Mansion, by its looks.")
+E("stone-slab", "sprites", S, "Stone door of the Civilization Room, drawn as sprites", "verified", "The two-panel stone door on the right of the Civilization Room, sliding open and shut. The game has that door, but builds it from textured 3D panels; these are flat drawings of the same door, with the same stone and the same mark in the middle.",
+  "No reference to the two scripts, and never selected in the run-time check. The room was also run with its door opening and closing: it draws the panels from another texture and never these.", [("Sprite table", "SPR 0x33 of AREA04 load list 0, frames 16-19"), ("Scripts", "X004 0x80134E7C (opens) and 0x80134E9C (closes)"), ("The door in use", "AREA04 section 11, layer 4 type 7, subtypes 22 and 23; `stepAreaEventDoor`")], ["stone-slab"],
+  docs=("Unreferenced animation scripts", CUT), purpose="Probably the door's first version, replaced by the 3D one.")
 E("jungle-decor", "sprites", S, "Jungle bush and waterfall strips", "uncertain", "Two bush frames and three strips of falling water next to the jungle's animated scenery. The two scripts run 5-6-7 and 8-9-10, 4 ticks each, across the bush and the water, so the animations here group the drawings by what they show.",
   "The two scripts that use them have no reference and never ran in the check. The strips themselves could still be drawn by another path.",
   [("Sprite table", "SPR 0x33 of AREA10 load list 0, frames 5-9"), ("Scripts", "X010 0x80131DFC (5-7) and 0x80131E14 (8-10)")], ["jungle-decor"], docs=("Unreferenced animation scripts", CUT))

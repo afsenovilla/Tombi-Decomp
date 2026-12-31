@@ -564,7 +564,7 @@ PICS = {
     "mansion-sombrero": spr(("AR04", 5, 0x32), ("AR04", 5), 1, R(185, 192) + [195, 196],
                              [(4, 0x801354EC, "gesture 1"), (4, 0x8013551C, "gesture 2"), (4, 0x8013554C, "gesture 3")]),
     "hop-plant-tuft": spr(("AR03", 0, 0x33), ("AR03", 1), 8, R(12, 15), [(3, 0x80139130, "swaying")]),
-    "stone-slab": spr(("AR04", 0, 0x33), ("AR04", 1), 8, R(16, 19), [(4, 0x80134E7C, "turning one way"), (4, 0x80134E9C, "and back")]),
+    "stone-slab": spr(("AR04", 0, 0x33), ("AR04", 1), 8, R(16, 19), [(4, 0x80134E7C, "opens"), (4, 0x80134E9C, "closes")]),
     "question-bubble": spr(("AR01", 0, 0x34), ("AR01", 1), 0x15, [48, 49]),
     "berries": berries,
     "gokart-cacti": crop(("AR06", 1), [("cactus 1", 0x12, 0, 0, 64, 56, 0x7C10), ("cactus 2", 0x12, 64, 0, 57, 56, 0x7C10),
