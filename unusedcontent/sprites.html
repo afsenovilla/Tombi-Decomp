@@ -29,8 +29,7 @@
 <dt>Scripts</dt><dd>X010 0x801323AC..0x8013243C</dd>
 <dt>Rooms that load him</dt><dd>AREA10 sections 2 and 6 (the Noble Tree)</dd>
 <dt>Why it is unused</dt><dd>The parrot's table at <code>0x801322F4</code> has seven animations. All the code that reads it (<code>updateParrot</code> and the six <code>nobleTree...</code> functions) only ever takes entry 0, the parrot flying. Entries 1 to 6 are the chief. No other pointer or address in X010 or MAIN0 reaches his scripts, and no other handler uses frames 0-13.</dd>
-<dt>Notes</dt><dd>His judgement speech also survives without a caller (see Text), as do the items and events of a Masakari / Funga story: the chief's lost spear, the drum, the language learned by biting. The palette in the table is only right in lists 3 and 7: with the palette of the other jungle rooms he comes out brown and yellow.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Jungle (AREA10))</dd></dl></article>
+<dt>Notes</dt><dd>His judgement speech also survives without a caller (see Text), as do the items and events of a Masakari / Funga story: the chief's lost spear, the drum, the language learned by biting. The palette in the table is only right in lists 3 and 7: with the palette of the other jungle rooms he comes out brown and yellow.</dd></dl></article>
 <article id="green-guide" data-sure="verified">
 <h3><a href="#green-guide">Second Haunted Mansion guide, with a green sombrero</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -51,8 +50,7 @@
 <dt>Sprite table</dt><dd>SPR 0x32 of AREA03 load list 1, frames 24-27, 29-35, 38-44, 46, 47</dd>
 <dt>Scripts</dt><dd>X003 0x8013A074, A0A4, A0E4, A114, A194, A1A4, A1B4</dd>
 <dt>Why it is unused</dt><dd>Not referenced, and never selected in the run-time check, even with every state of the villagers forced.</dd>
-<dt>Notes</dt><dd>The frames belong to characters that are in the game; what is unused is these scripts.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unreferenced animation scripts)</dd></dl></article>
+<dt>Notes</dt><dd>The frames belong to characters that are in the game; what is unused is these scripts.</dd></dl></article>
 <article id="mansion-sombrero" data-sure="verified">
 <h3><a href="#mansion-sombrero">Haunted Mansion: sombrero dwarf set</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -61,8 +59,7 @@
 <dl>
 <dt>Sprite table</dt><dd>SPR 0x32 of AREA04 load list 5, frames 185-192, 195, 196</dd>
 <dt>Scripts</dt><dd>X004 0x801354E4, 0x801354EC, 0x8013551C, 0x8013554C</dd>
-<dt>Why it is unused</dt><dd>The table that would select this second character does not exist. Never seen in the run-time check.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unreferenced animation scripts)</dd></dl></article>
+<dt>Why it is unused</dt><dd>The table that would select this second character does not exist. Never seen in the run-time check.</dd></dl></article>
 <article id="civ-residents" data-sure="inferred">
 <h3><a href="#civ-residents">Residents of the three cut towns, seen from above</a></h3>
 <p class="tags"><span class="tag inferred" title="The facts are checked; what it was for, or part of its look, is our reading">Unused, meaning inferred</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -78,8 +75,7 @@
 <dt>Code</dt><dd>I0NFO2, sets 0x0D (AREA11), 0x0E (AREA16), 0x0F (AREA17)</dd>
 <dt>Actor tables</dt><dd>I0NFO2 0x800FEEB8 (AREA11), 0x800FEEF4 (AREA16), 0x800FEF64 (AREA17)</dd>
 <dt>Why it is unused</dt><dd>The overhead rooms of AREA11, 16 and 17 have empty load lists: the code that places these people is complete and never runs. The sprite tables that say how to cut the pages and which palette to use are lost, so each figure was cut by its outline and matched to the frame numbers of the scripts.</dd>
-<dt>Notes</dt><dd>Animations: the timing and the frame numbers are the disc's own scripts; which drawing each number means is rebuilt (some poses were completed by mirroring another one). The fortune-teller is complete: his frames are those of the blue fortune-teller of the underground tunnels, played with that one's scripts in the green palette. The boy has no drawing from behind, and the strong man only three poses. Palettes: known for the stone man (pixel for pixel) and the iron resident (the side view uses the same row). For the others it is a real row of the right palette file, chosen because it matches the colours of the community's sheets.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CIVILIZATION.md">CIVILIZATION.md</a> (Civilization towns)</dd></dl></article>
+<dt>Notes</dt><dd>Animations: the timing and the frame numbers are the disc's own scripts; which drawing each number means is rebuilt (some poses were completed by mirroring another one). The fortune-teller is complete: his frames are those of the blue fortune-teller of the underground tunnels, played with that one's scripts in the green palette. The boy has no drawing from behind, and the strong man only three poses. Palettes: known for the stone man (pixel for pixel) and the iron resident (the side view uses the same row). For the others it is a real row of the right palette file, chosen because it matches the colours of the community's sheets.</dd></dl></article>
 <article id="old-lumberjack" data-sure="inferred">
 <h3><a href="#old-lumberjack">Wood town: extra frames of the old man</a></h3>
 <p class="tags"><span class="tag inferred" title="The facts are checked; what it was for, or part of its look, is our reading">Unused, meaning inferred</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -87,8 +83,7 @@
 <dl>
 <dt>Page</dt><dd>SYSTEM/A06100</dd>
 <dt>Palette</dt><dd>AREA11/CLUT02 strip 36</dd>
-<dt>Why it is unused</dt><dd>They are on the page of the cut wood town and belong to a sprite table that is lost.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Community notes, checked)</dd></dl></article>
+<dt>Why it is unused</dt><dd>They are on the page of the cut wood town and belong to a sprite table that is lost.</dd></dl></article>
 </section>
 <section id="s-creatures"><h2>Creatures</h2>
 <article id="whelk" data-sure="verified">
@@ -103,8 +98,7 @@
 <dt>Texture</dt><dd>AREA10/B300.GAM</dd>
 <dt>Rooms</dt><dd>AREA10 sections 3 and 7</dd>
 <dt>Why it is unused</dt><dd>The room's fish handler (<code>updateFlyingBug</code>, a misleading name) picks its animations from <code>D_8012F3A8[subtype]</code>, which has two entries: the striped fish and the needle fish. Those are also the only subtypes the rooms place (7 and 8 times). The whelk's own table at <code>0x80132A08</code> sits right before the fish tables and nothing points at it.</dd>
-<dt>Notes</dt><dd>An enemy of the underwater room. The community already listed it as cut; this is the proof.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (community claim)</dd></dl></article>
+<dt>Notes</dt><dd>An enemy of the underwater room. The community already listed it as cut; this is the proof.</dd></dl></article>
 <article id="puffer-fish" data-sure="verified">
 <h3><a href="#puffer-fish">Puffer fish</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -116,8 +110,7 @@
 <dt>Scripts</dt><dd>X010 0x80132BE0..0x80132C3B</dd>
 <dt>Texture</dt><dd>AREA10/B300.GAM</dd>
 <dt>Rooms</dt><dd>AREA10 sections 3 and 7</dd>
-<dt>Why it is unused</dt><dd>Same case as the whelk: its animation table at <code>0x80132A48</code> follows the two fish that are used, and no pointer or code reaches it. The fish handler's table stops at two kinds.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (community claim)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Same case as the whelk: its animation table at <code>0x80132A48</code> follows the two fish that are used, and no pointer or code reaches it. The fish handler's table stops at two kinds.</dd></dl></article>
 <article id="small-fish" data-sure="verified">
 <h3><a href="#small-fish">Shoal of small fish in four colours</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -140,8 +133,7 @@
 <dt>Script</dt><dd>X010 0x80131F1C</dd>
 <dt>Texture</dt><dd>AREA10/B003.GAM</dd>
 <dt>Why it is unused</dt><dd>Its only pointer is the table cell <code>0x80131CE8</code>, which nothing reads. The item Electric Eel (108) does not use it either: that item borrows the generic berry sprite.</dd>
-<dt>Notes</dt><dd>The jungle event Catch the Electric Eel! (74) has a title and an icon but no code. The script was first pointed out by SiergiejW (TombaEdit research).</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Jungle (AREA10))</dd></dl></article>
+<dt>Notes</dt><dd>The jungle event Catch the Electric Eel! (74) has a title and an icon but no code. The script was first pointed out by SiergiejW (TombaEdit research).</dd></dl></article>
 <article id="jellyfish" data-sure="verified">
 <h3><a href="#jellyfish">Jellyfish: landing sequence</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -152,8 +144,7 @@
 <dt>Scripts</dt><dd>X009 0x8012F144, 0x8012F164, 0x8012F17C</dd>
 <dt>CLUT</dt><dd>30930 (0x78D2), set by the object</dd>
 <dt>Why it is unused</dt><dd>No reference to the three scripts. Also checked at run time: with an animation log, 447,200 frames over 62 rooms, including forcing every state of the jellyfish, never showed frames 42-50.</dd>
-<dt>Notes</dt><dd>It reads as a set for landing and standing on the ground.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unreferenced animation scripts)</dd></dl></article>
+<dt>Notes</dt><dd>It reads as a set for landing and standing on the ground.</dd></dl></article>
 <article id="octopus" data-sure="verified">
 <h3><a href="#octopus">Flying octopus: the same landing sequence</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -163,8 +154,7 @@
 <dt>Sprite table</dt><dd>SPR 0x3A of AREA11 load list 2, frames 42-50</dd>
 <dt>Scripts</dt><dd>X011 0x8011C6E4, 0x8011C704, 0x8011C71C</dd>
 <dt>CLUT</dt><dd>31058 (0x7952), set by the object</dd>
-<dt>Why it is unused</dt><dd>Its handler only ever selects the first entry of the copied table. The room does not even load the part of the texture page that frames 37-50 need, so the pictures here take the pixels from AREA09 and the palette the octopus sets.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unreferenced animation scripts)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Its handler only ever selects the first entry of the copied table. The room does not even load the part of the texture page that frames 37-50 need, so the pictures here take the pixels from AREA09 and the palette the octopus sets.</dd></dl></article>
 </section>
 <section id="s-scenery-and-textures"><h2>Scenery and textures</h2>
 <article id="gokart-cacti" data-sure="verified">
@@ -176,8 +166,7 @@
 <dt>Texture</dt><dd>AREA06/A001.GAM, texels (0,0), (64,0), (121,0) and (68,92)</dd>
 <dt>Room</dt><dd>AREA06 section 0, the go-kart race</dd>
 <dt>Why it is unused</dt><dd>No sprite part and no polygon of any AREA06 model samples these rectangles; the course uses all 60 models of its file and none has them.</dd>
-<dt>Notes</dt><dd>Nothing says which palette they use. Six neighbouring rows of the course's palette file (0x7C10 to 0x7D50) are greens with a sand colour in the right place; the first one is shown. The sign's brown is only our choice.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Possible)</dd></dl></article>
+<dt>Notes</dt><dd>Nothing says which palette they use. Six neighbouring rows of the course's palette file (0x7C10 to 0x7D50) are greens with a sand colour in the right place; the first one is shown. The sign's brown is only our choice.</dd></dl></article>
 <article id="tunnel-glyphs" data-sure="verified">
 <h3><a href="#tunnel-glyphs">Underground maze: numeral and symbol tiles</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -187,8 +176,7 @@
 <dt>Texture</dt><dd>AREA02/B301.000, texels (256,72) size 240x72</dd>
 <dt>Room</dt><dd>AREA02 section 3, the tunnels</dd>
 <dt>Why it is unused</dt><dd>No reference in code or data. Also checked at run time: walking through the whole maze, with every backdrop variant forced, never drew that part of the page.</dd>
-<dt>Notes</dt><dd>Probably the tiles of a floor puzzle that guarded the underground treasure. The PrePre 8 demo has an event title, The Riddle of the Graffiti Floor, and a Japanese hint line sends the player to six graffiti rocks for the solution.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Tunnel glyph sheet)</dd></dl></article>
+<dt>Notes</dt><dd>Probably the tiles of a floor puzzle that guarded the underground treasure. The PrePre 8 demo has an event title, The Riddle of the Graffiti Floor, and a Japanese hint line sends the player to six graffiti rocks for the solution.</dd></dl></article>
 <article id="graffiti-rocks" data-sure="verified">
 <h3><a href="#graffiti-rocks">Graffiti rock plaques 18, 139 and 59</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -201,8 +189,7 @@
 <dt>139</dt><dd>AREA10/B004.GAM and seven copies</dd>
 <dt>59</dt><dd>AREA11/B100.GAM</dd>
 <dt>Why it is unused</dt><dd>Every polygon of the rooms and every object model of the areas involved was tested against the plaques: only the 2 and the 5 are sampled. The rocks have no event, line or check.</dd>
-<dt>Notes</dt><dd>The clues of the maze puzzle above: a Stonetown villager says there are six in all. The sixth has not been found. 18, 139 and 59 have no palette of their own, so they are shown with the one of the 2 (the stone is the same drawing). In the PrePre 9 demo the 2 can be examined.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Graffiti rocks)</dd></dl></article>
+<dt>Notes</dt><dd>The clues of the maze puzzle above: a Stonetown villager says there are six in all. The sixth has not been found. 18, 139 and 59 have no palette of their own, so they are shown with the one of the 2 (the stone is the same drawing). In the PrePre 9 demo the 2 can be examined.</dd></dl></article>
 <article id="question-bubble" data-sure="verified">
 <h3><a href="#question-bubble">Big and small "?" speech bubbles</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -212,8 +199,7 @@
 <dt>Sprite table</dt><dd>SPR 0x34 (resident item table), frames 48 and 49</dd>
 <dt>Animation table</dt><dd>MAIN0 0x80079D34, entry 1</dd>
 <dt>Why it is unused</dt><dd>The function that shows the balloon (<code>spawnItemPickupObject</code>) is always called with 0, the "!". Entry 1 of its table is never asked for.</dd>
-<dt>Notes</dt><dd>Its first use is still in the PrePre 9 demo: Tomba examines the graffiti rock and the "?" appears.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Study of the cut content)</dd></dl></article>
+<dt>Notes</dt><dd>Its first use is still in the PrePre 9 demo: Tomba examines the graffiti rock and the "?" appears.</dd></dl></article>
 <article id="berries" data-sure="verified">
 <h3><a href="#berries">Silver and golden berries</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -222,8 +208,7 @@
 <dl>
 <dt>Sprite table</dt><dd>SPR 0x34, frame 0</dd>
 <dt>Palettes</dt><dd>VRAM (352,503) and (352,504)</dd>
-<dt>Why it is unused</dt><dd><code>initItemObject</code> adds the object's variant to the palette row, and <code>rewardHeart</code> pays double for variants, but no drop table and no room uses variants 2 or 3.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Study of the cut content)</dd></dl></article>
+<dt>Why it is unused</dt><dd><code>initItemObject</code> adds the object's variant to the palette row, and <code>rewardHeart</code> pays double for variants, but no drop table and no room uses variants 2 or 3.</dd></dl></article>
 <article id="hop-plant-tuft" data-sure="verified">
 <h3><a href="#hop-plant-tuft">Swaying grass tuft</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -232,8 +217,7 @@
 <dl>
 <dt>Sprite table</dt><dd>SPR 0x33 of AREA03 load list 0, frames 12-15</dd>
 <dt>Script</dt><dd>X003 0x80139130</dd>
-<dt>Why it is unused</dt><dd>No reference; never selected in the run-time check.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unreferenced animation scripts)</dd></dl></article>
+<dt>Why it is unused</dt><dd>No reference; never selected in the run-time check.</dd></dl></article>
 <article id="stone-slab" data-sure="verified">
 <h3><a href="#stone-slab">Turning stone slab</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -243,8 +227,7 @@
 <dt>Sprite table</dt><dd>SPR 0x33 of AREA04 load list 0, frames 16-19</dd>
 <dt>Scripts</dt><dd>X004 0x80134E7C and 0x80134E9C</dd>
 <dt>Why it is unused</dt><dd>No reference; never selected in the run-time check.</dd>
-<dt>Notes</dt><dd>A revolving door or wall of the Haunted Mansion, by its looks.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unreferenced animation scripts)</dd></dl></article>
+<dt>Notes</dt><dd>A revolving door or wall of the Haunted Mansion, by its looks.</dd></dl></article>
 <article id="jungle-decor" data-sure="uncertain">
 <h3><a href="#jungle-decor">Jungle bush and waterfall strips</a></h3>
 <p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -253,8 +236,7 @@
 <dl>
 <dt>Sprite table</dt><dd>SPR 0x33 of AREA10 load list 0, frames 5-9</dd>
 <dt>Scripts</dt><dd>X010 0x80131DFC (5-7) and 0x80131E14 (8-10)</dd>
-<dt>What we checked</dt><dd>The two scripts that use them have no reference and never ran in the check. The strips themselves could still be drawn by another path.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unreferenced animation scripts)</dd></dl></article>
+<dt>What we checked</dt><dd>The two scripts that use them have no reference and never ran in the check. The strips themselves could still be drawn by another path.</dd></dl></article>
 <article id="other-scripts" data-sure="verified">
 <h3><a href="#other-scripts">Other animation scripts without a reference</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -263,16 +245,14 @@
 <dt>Pipe item</dt><dd>X008 0x80118504, 0x8011853C</dd>
 <dt>AREA14</dt><dd>X014 0x8012A090 and 19 scripts in 0x8012A58C..0x8012A780</dd>
 <dt>AREA02 / 19</dt><dd>X002 0x8011F2BC, 0x8011F2CC (same in X019)</dd>
-<dt>Why it is unused</dt><dd>No pointer or address reaches them, and none was selected in the run-time check.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Unreferenced animation scripts)</dd></dl></article>
+<dt>Why it is unused</dt><dd>No pointer or address reaches them, and none was selected in the run-time check.</dd></dl></article>
 <article id="golden-flower" data-sure="verified">
 <h3><a href="#golden-flower">Growing golden flower: empty frames</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>Six frames of a flower that grows. The table is there, the picture is not: the rectangles are blank.</p>
 <dl>
 <dt>Sprite table</dt><dd>SPR 0x3B of AREA02, frames 27-32</dd>
-<dt>Why it is unused</dt><dd>The texels the frames point at are zero in every load list of AREA02.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Lost)</dd></dl></article>
+<dt>Why it is unused</dt><dd>The texels the frames point at are zero in every load list of AREA02.</dd></dl></article>
 </section>
 <section id="s-icons"><h2>Icons</h2>
 <article id="event-icons" data-sure="verified">
@@ -284,8 +264,7 @@
 <dt>Sprite table</dt><dd>SPR 0x39 (AREAnn/A1nn.GAM), frame = <code>*ICONS[event]</code>, table at D0SPSUB 0x800FE974</dd>
 <dt>Texture</dt><dd>SYSTEM/A00300.000</dd>
 <dt>Why it is unused</dt><dd>The list only shows the 130 events of <code>SUBSCREEN_EVENT_ORDER</code>, and only once completed. These icons belong to events outside that list, or to no event; 202 is in the list but its event is never awarded. 214, 216 and 230 are assigned to an event but still hold placeholder boxes.</dd>
-<dt>Notes</dt><dd>Which event each one belongs to is in the Events page.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Event icons)</dd></dl></article>
+<dt>Notes</dt><dd>Which event each one belongs to is in the Events page.</dd></dl></article>
 <article id="item-pipe" data-sure="inferred">
 <h3><a href="#item-pipe">The Pipe drawn as a valve</a></h3>
 <p class="tags"><span class="tag inferred" title="The facts are checked; what it was for, or part of its look, is our reading">Unused, meaning inferred</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -293,8 +272,7 @@
 <div class="pic" data-pic="item-pipe"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><table class="pals"><caption>Palettes (CLUT)</caption><tr><th>CLUT</th><th>VRAM x, y</th><th>File and row</th><th>How we know</th><th>Colours</th></tr><tr data-clut="0x7853"><td><code>0x7853</code></td><td>304, 481</td><td>SYSTEM/D0SPSUB.BIN +0x98B8 (48x31 block) row 1 column 1</td><td>given by the game's sprite or icon table</td><td class="sw"></td></tr></table><details><summary>Where the pixels are (1 part)</summary><div class="scroll"><table><tr><th>Frame</th><th>File</th><th>VRAM page</th><th>u, v</th><th>Size</th><th>Depth</th><th>CLUT</th></tr><tr><td>item 64</td><td>SYSTEM/A00300.000</td><td>192, 0</td><td>72, 72</td><td>16 x 16</td><td>4 bpp</td><td><code>0x7853</code></td></tr></table></div></details></div>
 <dl>
 <dt>Texture</dt><dd>SYSTEM/A00300.000 cell 64</dd>
-<dt>Why it is unused</dt><dd>The item is in the game, but the picture does not match its name. That it is older art is our reading.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (Community notes, checked)</dd></dl></article>
+<dt>Why it is unused</dt><dd>The item is in the game, but the picture does not match its name. That it is older art is our reading.</dd></dl></article>
 </section>
 </main></div>
 <script src="img/manifest.js"></script>

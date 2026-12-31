@@ -24,8 +24,7 @@
 <dl>
 <dt>Code</dt><dd>MAIN0 <code>displayDebugScreen</code></dd>
 <dt>Flag</dt><dd>0x1F8001B4</dd>
-<dt>Why it is unused</dt><dd>Reached only with the debug flag, which nothing sets.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/AGENT_GUIDE.md">AGENT_GUIDE.md</a> (AGENT_GUIDE)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Reached only with the debug flag, which nothing sets.</dd></dl></article>
 <article id="build-stamp" data-sure="verified">
 <h3><a href="#build-stamp">Build date</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
@@ -33,8 +32,7 @@
 <dl>
 <dt>Text</dt><dd>MAIN0 0x80019448</dd>
 <dt>Code</dt><dd><code>bootStartupTask</code></dd>
-<dt>Why it is unused</dt><dd>Belongs to start-up states 2 and 3; state 1 jumps straight to 4.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (The debug font)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Belongs to start-up states 2 and 3; state 1 jumps straight to 4.</dd></dl></article>
 </section>
 <section id="s-text"><h2>Text</h2>
 <article id="debug-font" data-sure="verified">
@@ -45,16 +43,14 @@
 <dt>Texture</dt><dd>SYSTEM/A00000.GAM, left half (128x128)</dd>
 <dt>Palettes</dt><dd>VRAM (368,496) to (368,499)</dd>
 <dt>Code</dt><dd>MAIN0 <code>drawDebugText</code> 0x80020F14</dd>
-<dt>Why it is unused</dt><dd>PAL and USA only use it in the two screens above. The Japanese version uses it in the open: NOW LOADING, GAME OVER, the ending's statistics.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (The debug font)</dd></dl></article>
+<dt>Why it is unused</dt><dd>PAL and USA only use it in the two screens above. The Japanese version uses it in the open: NOW LOADING, GAME OVER, the ending's statistics.</dd></dl></article>
 <article id="jp-collision" data-sure="verified">
 <h3><a href="#jp-collision">Collision readout</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">Japan (SLPS-01144)</span></p>
 <p>Prints whether Tomba touches the ground, the contact position and the direction.</p>
 <dl>
 <dt>Code</dt><dd>Japan MAIN 0x8002FB98..0x8002FCF4</dd>
-<dt>Why it is unused</dt><dd>Only in the Japanese program; the texts were removed from PAL and USA.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/docs/CUT_CONTENT.md">CUT_CONTENT.md</a> (The debug font)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Only in the Japanese program; the texts were removed from PAL and USA.</dd></dl></article>
 </section>
 <section id="s-flags"><h2>Flags</h2>
 <article id="debug-flags" data-sure="verified">
@@ -63,8 +59,7 @@
 <p>Bytes that the code tests and nothing sets. 1B4: area select. 1AB: a new game starts with a test loadout. 1B3: skips the starting loadout. 1BD: moves the picture with R2 and the D-pad. 1BE / 1BF: pause and frame step with L1 / L2. 1BB: stops a countdown. 1B8: ignores the buttons in a menu. 1BA: read, purpose unknown.</p>
 <dl>
 <dt>Addresses</dt><dd>0x1F800000 plus the numbers above</dd>
-<dt>Why it is unused</dt><dd>No instruction writes them in a static search.</dd>
-<dt>Full study</dt><dd><a href="https://github.com/afsenovilla/Tombi-Decomp/blob/master/notes/secrets.md">secrets.md</a> (secrets.md)</dd></dl></article>
+<dt>Why it is unused</dt><dd>No instruction writes them in a static search.</dd></dl></article>
 </section>
 </main></div>
 <script src="img/manifest.js"></script>
