@@ -11,166 +11,150 @@
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html" class="on" aria-current="page">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html" class="on" aria-current="page">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
 <main id="main">
 <h1>Text</h1>
 <p class="lead">Dialogue lines, signs and save-point names no code shows. Quotes are kept short.</p>
+<p class="filter" hidden>Show: <button data-disc="" aria-pressed="true">All (18)</button><button data-disc="pal" aria-pressed="false">European game (17)</button><button data-disc="jp" aria-pressed="false">Japanese game (1)</button></p>
 <p class="toc"><a href="#s-cut-scenes">Cut scenes (10)</a><a href="#s-signs-and-boards">Signs and boards (6)</a><a href="#s-japanese-only">Japanese only (1)</a><a href="#s-filler">Filler (1)</a></p>
 <section id="s-cut-scenes"><h2>Cut scenes</h2>
-<article id="chief-speech" data-sure="verified">
+<article id="chief-speech" data-disc="pal">
 <h3><a href="#chief-speech">The Funga chief's judgement</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>He judges whether Tomba hurt his people. Good: he would dance if he had a Funga drum. Bad: he reads his fate and, if he was good, forgives him. Two copies are in the Masakari tongue, as gibberish, for a Tomba who does not speak it yet.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT100 group 2, lines 11-18 (AREA10)</dd>
 <dt>Why it is unused</dt><dd>No static call reaches them. The computed calls of X010 resolve to other lines and the nine scene scripts do not use them.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Jungle (AREA10))</dd></dl></article>
-<article id="graffiti-lines" data-sure="verified">
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The trial of a cut jungle story, probably event 184, Am I a Bad Kid?. Its Japanese hint says that friends are important, and the speech judges whether Tomba hurt the chief's friends.</p><p>Related: <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="events.html#event-184">Am I a Bad Kid?</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd></dl></article>
+<article id="graffiti-lines" data-disc="pal">
 <h3><a href="#graffiti-lines">Hints about the graffiti rocks</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>A villager has seen a rock with odd dots and lines, and says there are six and that a dot is 1 and a bar is 5, in base twenty. The digger's hint about a contraption guarding the treasure is only in Japanese; PAL has "···???".</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT160 group 2, lines 3-4 (AREA16); MFNT020 group 6, line 16</dd>
 <dt>Why it is unused</dt><dd>No reference in X016. The digger's code shows lines 15 and 17 and skips 16 in every version.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Tunnel glyph sheet)</dd></dl></article>
-<article id="woodcutter-lines" data-sure="verified">
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut puzzle of the graffiti floor: read the numbers on six rocks and use them in the underground maze.</p><p>Related: <a href="sprites.html#tunnel-glyphs">Underground maze: numeral and symbol tiles</a>, <a href="sprites.html#graffiti-rocks">Graffiti rock plaques 18, 139 and 59</a>, <a href="events.html#event-67">Decipher? The Graffiti Rock</a>, <a href="demos.html#pp9-rock">Examining the graffiti rock</a>, <a href="sprites.html#question-bubble">Big and small "?" speech bubbles</a></p></dd></dl></article>
+<article id="woodcutter-lines" data-disc="pal">
 <h3><a href="#woodcutter-lines">The lumberjack dwarf's offer</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Japanese only: dwarves are good at cutting trees; do you want one cut?; stand back. PAL has rows of exclamation marks.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT020 group 2, lines 54-56</dd>
 <dt>Why it is unused</dt><dd>Line 54 is prepared for a villager whose talk code is missing; nothing reaches 55 and 56.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (The village woodcutter)</dd></dl></article>
-<article id="thief-wire" data-sure="verified">
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> He would have cut the tree of event 18, The Dwarves' Help. The wood was probably for a raft: a craftsman of the cut wood town asks for it.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="events.html#event-18">The Dwarves' Help</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd></dl></article>
+<article id="thief-wire" data-disc="pal">
 <h3><a href="#thief-wire">The thief's wire</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>"The thief's wire broke!" and "It sounds like something moved..."</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT020 group 8, lines 0-2</dd>
-<dt>Why it is unused</dt><dd>No call in the area's code, tables or scene scripts reaches these lines.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
-<article id="digger-lines" data-sure="verified">
+<dt>Why it is unused</dt><dd>No call in the area's code, tables or scene scripts reaches these lines.</dd></dl></article>
+<article id="digger-lines" data-disc="pal">
 <h3><a href="#digger-lines">The digger dwarf finishes the tunnel</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>He asks about an invincible wire, announces that the path is clear and says he deserves a pat on the back.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT020 group 6, lines 11, 18, 19</dd>
-<dt>Why it is unused</dt><dd><code>tunnelActorOpenDialogue</code> opens lines 0-10, 12, 15 and 17 only.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
-<article id="friends-lines" data-sure="verified">
+<dt>Why it is unused</dt><dd><code>tunnelActorOpenDialogue</code> opens lines 0-10, 12, 15 and 17 only.</dd></dl></article>
+<article id="friends-lines" data-disc="pal">
 <h3><a href="#friends-lines">Being pushed back</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Short shouts such as "We're being pushed back!" and "Big brother... hurry!"</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT020 groups 3, 4 and 6 (AREA02)</dd>
-<dt>Why it is unused</dt><dd>X002 calls only groups 2, 3 (lines 0-4), 7 and 9.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
-<article id="lunch-lines" data-sure="verified">
+<dt>Why it is unused</dt><dd>X002 calls only groups 2, 3 (lines 0-4), 7 and 9.</dd></dl></article>
+<article id="lunch-lines" data-disc="pal">
 <h3><a href="#lunch-lines">The food basket</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>A resident of the Hidden Village recognises their father's basket, and then notices that Tomba ate the lunch.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT190 group 3, lines 7-8</dd>
-<dt>Why it is unused</dt><dd>The two functions that talk for AREA19 use lines 4, 6 and 10-13.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
-<article id="iron-found" data-sure="verified">
+<dt>Why it is unused</dt><dd>The two functions that talk for AREA19 use lines 4, 6 and 10-13.</dd></dl></article>
+<article id="iron-found" data-disc="pal">
 <h3><a href="#iron-found">"Found me again, eh?"</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Somebody in the cut iron town who hides from Tomba.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT170 group 4, line 0</dd>
 <dt>Why it is unused</dt><dd>No call in the area's code, tables or scene scripts reaches these lines.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
-<article id="boatman" data-sure="verified">
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut towns of the Village of Civilization.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd></dl></article>
+<article id="boatman" data-disc="pal">
 <h3><a href="#boatman">The boatman's three extra lines</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>He goes on talking about the Mushroom Forest beach.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT000 lines 162-164</dd>
-<dt>Why it is unused</dt><dd><code>a00Variant0EventScene</code> moves on without opening the box; the Japanese version does the same.</dd>
-<dt>In the native port</dt><dd>Shown with <code>--cut-content</code>.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Restored)</dd></dl></article>
-<article id="civ-lines" data-sure="verified">
+<dt>Why it is unused</dt><dd><code>a00Variant0EventScene</code> moves on without opening the box; the Japanese version does the same.</dd></dl></article>
+<article id="civ-lines" data-disc="pal">
 <h3><a href="#civ-lines">Dialogue of the Civilization towns</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Residents of the wood, stone and iron towns: gears, a generator, a lift that does not move, rivalry between the peoples.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT110, 160, 170, 180</dd>
 <dt>Why it is unused</dt><dd>Called by the towns' code, which never runs. Many lines are placeholders in PAL and complete in Japanese.</dd>
-<dt>Full study</dt><dd><a href="../CIVILIZATION.md">CIVILIZATION.md</a> (Civilization towns)</dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut towns of the Village of Civilization.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd></dl></article>
 </section>
 <section id="s-signs-and-boards"><h2>Signs and boards</h2>
-<article id="motocross" data-sure="verified">
+<article id="motocross" data-disc="pal">
 <h3><a href="#motocross">Dirt motocross race sign</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>"DIRT MOTOCROSS RACE  Let's challenge it!!"</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT000 line 165</dd>
-<dt>Why it is unused</dt><dd>No sign of the table maps to it. Motocross Course is also an event title in PrePre 8.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Possible)</dd></dl></article>
-<article id="baccus-letter" data-sure="verified">
+<dt>Why it is unused</dt><dd>No sign of the table maps to it. Motocross Course is also an event title in PrePre 8.</dd></dl></article>
+<article id="baccus-letter" data-disc="pal">
 <h3><a href="#baccus-letter">Letter in Baccus Village</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>A letter meant to be read like a sign.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT030 line 208</dd>
-<dt>Why it is unused</dt><dd>The sign table has it as kind 27, and no room places that kind.</dd>
-<dt>In the native port</dt><dd>Placed with <code>--cut-content</code>.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Restored)</dd></dl></article>
-<article id="baccus-board" data-sure="verified">
+<dt>Why it is unused</dt><dd>The sign table has it as kind 27, and no room places that kind.</dd></dl></article>
+<article id="baccus-board" data-disc="pal">
 <h3><a href="#baccus-board">Baccus notice board</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Missing mouse, congratulations and adventurer wanted.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT050 group 1, lines 5-7</dd>
-<dt>Why it is unused</dt><dd>The board is created by code but out of Tomba's reach, so reading it, which should start events 46 and 49, never happens. The congratulations line is in no table at all.</dd>
-<dt>In the native port</dt><dd>Moved within reach with <code>--cut-content</code>.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Restored)</dd></dl></article>
-<article id="save-names" data-sure="verified">
+<dt>Why it is unused</dt><dd>The board is created by code but out of Tomba's reach, so reading it, which should start events 46 and 49, never happens. The congratulations line is in no table at all.</dd></dl></article>
+<article id="save-names" data-disc="pal">
 <h3><a href="#save-names">Save signs that no room has</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Mushroom Forest, Dwarf Elder's Hut, The Mermaid's Singing Rock, Hidden Village and Dwarf Village.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT010 line (1,4), MFNT020 (1,2), MFNT060 (1,0), MFNT190 (1,0..2)</dd>
-<dt>Why it is unused</dt><dd>No sign object with those texts is placed.</dd>
-<dt>In the native port</dt><dd>The Singing Rock one is placed with <code>--cut-content</code>.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
-<article id="leaf-slider" data-sure="verified">
+<dt>Why it is unused</dt><dd>No sign object with those texts is placed.</dd></dl></article>
+<article id="leaf-slider" data-disc="pal">
 <h3><a href="#leaf-slider">Leaf Slider sign</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The name of a place.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT010 line (1,5)</dd>
-<dt>Why it is unused</dt><dd>Only in entries of the sign table that no room places.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
-<article id="button-hints" data-sure="verified">
+<dt>Why it is unused</dt><dd>Only in entries of the sign table that no room places.</dd></dl></article>
+<article id="button-hints" data-disc="pal">
 <h3><a href="#button-hints">Tutorial signs for other button layouts</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Variants of the hints on the first island.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT000 group 1, lines 8, 10, 14, 15, 21, 22, 24-29</dd>
-<dt>Why it is unused</dt><dd>The table by button layout never selects them.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Possible)</dd></dl></article>
+<dt>Why it is unused</dt><dd>The table by button layout never selects them.</dd></dl></article>
 </section>
 <section id="s-japanese-only"><h2>Japanese only</h2>
-<article id="jp-only" data-sure="uncertain">
-<h3><a href="#jp-only">Lines that lost their text outside Japan</a></h3>
-<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag build">Japan (SLPS-01144)</span></p>
-<p>A mailbox that says not to open it, and a message saying "not enough potential".</p>
+<article id="jp-only" data-disc="jp">
+<h3><a href="#jp-only">Not enough potential</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></p>
+<p>A message for when Tomba lacks the potential, his level of fire, water or another power, to do something. It is in the texts of Phoenix Mountain and the jungle.</p>
 <dl>
-<dt>Text bank</dt><dd>MFNT000 JP 111; MFNT030 JP 174; MFNT100 JP 171</dd>
-<dt>What we checked</dt><dd>The PAL slots are missing or filler. In Japanese no use was traced either.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (JP-only text survey)</dd></dl></article>
+<dt>Text bank</dt><dd>MFNT030 JP 174; MFNT100 JP 171</dd>
+<dt>Why it is unused</dt><dd>No call of the Japanese program shows it. The European game has filler in its place.</dd></dl></article>
 </section>
 <section id="s-filler"><h2>Filler</h2>
-<article id="place-holders" data-sure="verified">
+<article id="place-holders" data-disc="pal">
 <h3><a href="#place-holders">Placeholder lines</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Rows of dots and question marks that hold a line's place.</p>
 <dl>
 <dt>Text bank</dt><dd>MFNT020, 030, 110, 130, 140, 170</dd>
-<dt>Why it is unused</dt><dd>They have no content; listed so that nobody searches for them again.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Dialogue)</dd></dl></article>
+<dt>Why it is unused</dt><dd>They have no content; listed so that nobody searches for them again.</dd></dl></article>
 </section>
 </main></div>
 <script src="img/manifest.js"></script>

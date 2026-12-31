@@ -30,7 +30,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   (git-ignored; only coordinates in `docs/unused/tables/`).  New finds: docs/CUT_CONTENT.md "Found while building the index".  Checked in Chromium from
   `file://`, with and without pictures, desktop and phone width.
   Public copy (the user, 2026-12-31: "monta una web como la de las salas de guardado"): https://afsenovilla.github.io/Tombi-Decomp/unusedcontent/,
-  `python3 tools/unused_wiki.py --site DIR/unusedcontent`, no game pictures or sounds in it (the visitor can load the `img` folder of their own disc),
+  `python3 tools/unused_wiki.py --site DIR/unusedcontent`, with the pictures, GIFs and sounds (the user's decision the same day; on gh-pages only) and no mention of the port (his rule),
   not linked from the players' site; keep the folder when the site is rebuilt (AGENT_GUIDE section 7).  Every sprite set that moves has its GIF, with
   the disc's own scripts where they exist: the towns' residents, PrePre 8's bird, the JP demo's overhead Tomba (his glide too, script 0x800119FC).
 - **Every function has an English comment that says what it is for (2026-12-31, the user: "Comenta el código explicando para

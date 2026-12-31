@@ -225,7 +225,7 @@ The players' site is GitHub Pages from the `gh-pages` branch: English at the roo
 - Publish: a worktree of `gh-pages`, replace its contents with `build/site/`, commit, push (no force):
   `git worktree add -B gh-pages /tmp/ghp origin/gh-pages && (cd /tmp/ghp && git rm -rfq . && git checkout -q HEAD -- unusedsaves unusedcontent && cp -a ../../path/to/repo/build/site/. . && git add -A)`
   (`unusedsaves/` is a page of its own, made by `tools/save_names_page.py`: keep it, and never link it from the site; the user, 2026-12-31.
-  `unusedcontent/` is the same kind of page: `python3 tools/unused_wiki.py --site DIR/unusedcontent`, no pictures in it, the visitor can load their own)
+  `unusedcontent/` is the same kind of page: `python3 tools/unused_wiki.py --site DIR/unusedcontent`, with the pictures, GIFs and sounds `tools/unused_gfx.py` made; its text never mentions the port (the user, 2026-12-31))
   (no rsync in the container; give `cp` the repo's real path)
   (`git add -A` is fine there: the worktree holds nothing but the site), then `git worktree remove /tmp/ghp`.
 - After a release nothing needs rebuilding: site.js points every download button (the Steam patcher's included) at

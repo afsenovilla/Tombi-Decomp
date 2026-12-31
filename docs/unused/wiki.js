@@ -2,8 +2,6 @@
 (function () {
   'use strict';
   var man = window.UNUSED_IMG;
-  /* Where a picture is: img/ in the repository's copy; the pictures the visitor gave to their own browser on the public page. */
-  var address = function (name) { return 'img/' + name; };
 
   /* A small element maker: tag, properties, children. */
   function el(tag, props, kids) {
@@ -15,7 +13,7 @@
 
   /* An image from img/ with its caption. */
   function shot(src, size, alt, caption) {
-    var im = el('img', { src: address(src), alt: alt, loading: 'lazy' });
+    var im = el('img', { src: 'img/' + src, alt: alt, loading: 'lazy' });
     if (size) { im.width = size[0]; im.height = size[1]; }
     return el('figure', {}, caption ? [im, el('figcaption', { textContent: caption })] : [im]);
   }
@@ -40,11 +38,11 @@
     });
     document.querySelectorAll('[data-icon]').forEach(function (d) {
       var k = d.dataset.icon.split('/'), m = man[k[0]], src = m && m.icons && m.icons[k[1]];
-      if (src) { d.append(el('img', { src: address(src), alt: 'Icon', loading: 'lazy' })); d.removeAttribute('title'); }
+      if (src) { d.prepend(el('img', { src: 'img/' + src, alt: 'Icon', loading: 'lazy' })); d.removeAttribute('title'); }
     });
     document.querySelectorAll('[data-snd]').forEach(function (d) {
       var src = (man.sounds || {})[d.dataset.snd];
-      if (src) { d.append(el('audio', { controls: true, preload: 'none', src: address(src) })); d.classList.add('has'); }
+      if (src) { d.append(el('audio', { controls: true, preload: 'none', src: 'img/' + src })); d.classList.add('has'); }
     });
   }
 
@@ -76,51 +74,21 @@
     document.addEventListener('click', function (e) { if (!box.contains(e.target) && e.target !== q) close(); });
   }
 
-  /* The visitor's own pictures (public page only) live in the browser's database and are never sent anywhere. */
-  function store(mode, work, done) {
-    var open = indexedDB.open('unused-content', 1);
-    open.onupgradeneeded = function () { open.result.createObjectStore('files'); };
-    open.onerror = function () { done(null); };
-    open.onsuccess = function () {
-      var db = open.result, t = db.transaction('files', mode), out = work(t.objectStore('files'));
-      t.oncomplete = function () { db.close(); done(out); };
-      t.onerror = t.onabort = function () { db.close(); done(null); };
-    };
-  }
-
-  /* Reads every stored picture and gives each one an address of its own. */
-  function load(done) {
-    var files = {};
-    store('readonly', function (o) {
-      o.openCursor().onsuccess = function (e) {
-        var c = e.target.result;
-        if (c) { files[c.key] = c.value; c.continue(); }
-      };
-      return files;
-    }, function (f) {
-      if (!f || !f['manifest.json']) return done();
-      f['manifest.json'].text().then(function (t) {
-        var urls = {};
-        man = JSON.parse(t);
-        address = function (name) { return urls[name] || (urls[name] = f[name] ? URL.createObjectURL(f[name]) : ''); };
-        done();
-      }).catch(function () { man = null; done(); });
+  /* The buttons that keep only the entries of one disc. */
+  function filter() {
+    var bar = document.querySelector('.filter');
+    if (!bar) return;
+    bar.hidden = false;
+    function show(disc) {
+      bar.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.disc === disc)); });
+      document.querySelectorAll('article').forEach(function (a) { a.hidden = !!disc && a.dataset.disc !== disc; });
+      document.querySelectorAll('main > section').forEach(function (s) { s.hidden = !s.querySelector('article:not([hidden])'); });
+    }
+    bar.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) show(b.dataset.disc); });
+    window.addEventListener('hashchange', function () {     /* a link to a hidden entry or group shows everything again */
+      var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (t && t.closest('[hidden]')) { show(''); t.scrollIntoView(); }
     });
-  }
-
-  /* The folder chooser of the overview. */
-  function chooser() {
-    var pick = document.getElementById('folder'), forget = document.getElementById('forget'), say = document.getElementById('state');
-    if (!pick) return;
-    forget.hidden = !man;
-    pick.addEventListener('change', function () {
-      var ours = [].filter.call(pick.files, function (f) { return /^(manifest\.json|.*\.(png|gif|wav))$/.test(f.name); });
-      if (!ours.some(function (f) { return f.name === 'manifest.json'; })) { say.textContent = 'That folder has no manifest.json. Choose docs/unused/img.'; return; }
-      say.textContent = 'Reading ' + ours.length + ' files.';
-      store('readwrite', function (o) { o.clear(); ours.forEach(function (f) { o.put(new Blob([f], { type: f.type }), f.name); }); return true; },
-        function (ok) { if (ok) location.reload(); else say.textContent = 'This browser did not let the page keep the files.'; });
-    });
-    forget.addEventListener('click', function () { store('readwrite', function (o) { o.clear(); return true; }, function () { location.reload(); }); });
   }
 
   function start() {
@@ -128,7 +96,6 @@
     var st = document.getElementById('state');
     if (st) st.textContent = man ? 'Pictures found: ' + Object.keys(man).filter(function (k) { return k !== 'sounds'; }).length + ' sheets, ' + Object.keys(man.sounds || {}).length + ' samples.'
       : st.dataset.none;
-    chooser();
     /* the pictures move the page: go again to the entry of the address */
     if (location.hash) {
       var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -138,5 +105,6 @@
   }
 
   search();
-  if (document.body.dataset.site && window.indexedDB) load(start); else start();
+  filter();
+  start();
 }());

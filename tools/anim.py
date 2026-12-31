@@ -27,7 +27,7 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import area000 as A
 
-TICK_MS = 40            # assumed: one game tick = 2 VSyncs at 50 Hz (PAL); only used for the preview speed
+TICK_MS = 20            # one game tick = 1 VSync at 50 Hz (PAL), measured 2026-12-31; only used for the preview speed
 TABLE_ADDR = 0x800E8404  # pointer table in the overlay (ObjSetAnimFromTable)
 OVERLAY_BASE = 0x800E8028
 N_ANIMS = 90

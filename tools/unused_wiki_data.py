@@ -8,8 +8,7 @@ E(id, page, group, title, sure, what, evidence, where, ...) adds an entry.
             "uncertain" it looks unused, but a use that our tools cannot see is still possible
   where     [(label, value)] places: file, address, room...
   pics      ids of tools/unused_gfx.py; icon = "id/label" of one small picture
-  port      what the port does with it, if anything
-  docs      (text, link) for the long version
+  docs      (text, link) of the full study: checked, not shown (the owner's rule: no "Full study" links, no mention of the native port)
 Text is plain; `code` between backquotes."""
 import json
 import os
@@ -29,14 +28,24 @@ PAGES = [
     ("functions", "Code: every unused function", "The full list from a static scan of the disc: name, address, size and what it does."),
     ("files", "Files and data", "Files the game never loads, and tables with entries nothing reads."),
     ("debug", "Debug leftovers", "Test menus, flags and the debug font."),
+    ("discs", "By disc", "Every entry again, sorted by the disc it was taken from."),
     ("demos", "Only in the demos", "Art, moves and objects that the 1997-1998 demo discs have and the final game dropped."),
 ]
 
+# the discs things come from: build of an entry -> (short id, name on the label, serial, what it is)
+DISCS = {
+    "PAL retail (SCES-01331)": ("pal", "European game", "SCES-01331", "The finished European game in English. The main source of this index: every section was searched on it."),
+    "Japan (SLPS-01144)": ("jp", "Japanese game", "SLPS-01144", "The finished Japanese game. Listed only for what the European disc does not have."),
+    "Japanese demo (SLPM-80165)": ("jpdemo", "Japanese demo", "SLPM-80165", "A playable demo given out before the Japanese release."),
+    "PrePre Vol. 9 (PCPX-96093)": ("pp9", "PrePre Vol. 9 demo", "PCPX-96093", "The demo of the game on the PrePre Vol. 9 sampler disc."),
+    "PrePre Vol. 8 (PCPX-96084)": ("pp8", "PrePre Vol. 8 demo", "PCPX-96084", "The demo of the game on the PrePre Vol. 8 sampler disc, older than the one of Vol. 9."),
+}
 
-def E(id, page, group, title, sure, what, evidence, where=(), pics=(), icon=None, port=None, docs=None, build="PAL retail (SCES-01331)", purpose=None):
+
+def E(id, page, group, title, sure, what, evidence, where=(), pics=(), icon=None, docs=None, build="PAL retail (SCES-01331)", purpose=None, table=None):
     """Adds one entry."""
     ENTRIES.append(dict(id=id, page=page, group=group, title=title, sure=sure, what=what, evidence=evidence, where=list(where), pics=list(pics),
-                        icon=icon, port=port, docs=docs, build=build, purpose=purpose))
+                        icon=icon, docs=docs, build=build, purpose=purpose, table=table))
 
 
 # ================================================================== sprites
@@ -48,7 +57,7 @@ E("funga-chief", "sprites", C, "The Funga chief", "verified",
   "parrot flying. Entries 1 to 6 are the chief. No other pointer or address in X010 or MAIN0 reaches his scripts, and no other handler uses frames 0-13.",
   [("Sprite table", "SPR 0x32 of AREA10 load lists 3 and 7, frames 0-13"), ("Animation table", "X010 0x801322F8..0x8013230C"), ("Scripts", "X010 0x801323AC..0x8013243C"),
    ("Rooms that load him", "AREA10 sections 2 and 6 (the Noble Tree)")],
-  ["funga-chief"], docs=("Jungle (AREA10)", CUT), port="walks on the Funga stage with `--cut-content=funga`",
+  ["funga-chief"], docs=("Jungle (AREA10)", CUT),
   purpose="His judgement speech also survives without a caller (see Text), as do the items and events of a Masakari / Funga story: the chief's lost spear, the drum, the "
   "language learned by biting. The palette in the table is only right in lists 3 and 7: with the palette of the other jungle rooms he comes out brown and yellow.")
 E("green-guide", "sprites", C, "Second Haunted Mansion guide, with a green sombrero", "verified",
@@ -87,7 +96,7 @@ E("electric-eel", "sprites", T, "Electric eel", "verified",
 E("jellyfish", "sprites", T, "Jellyfish: landing sequence", "verified",
   "The purple jellyfish of the Mushroom Forest has eight extra frames in three scripts: it curls and squashes flat twice, springs up with the tentacles thrown down, then "
   "stands upright on them. Frame 42 is in no script at all.",
-  "No reference to the three scripts. Also checked at run time: with an animation log in the port, 447,200 frames over 62 rooms, including forcing every state of the jellyfish, "
+  "No reference to the three scripts. Also checked at run time: with an animation log, 447,200 frames over 62 rooms, including forcing every state of the jellyfish, "
   "never showed frames 42-50.",
   [("Sprite table", "SPR 0x3A of AREA09 load list 1, frames 42-50"), ("Scripts", "X009 0x8012F144, 0x8012F164, 0x8012F17C"), ("CLUT", "30930 (0x78D2), set by the object")],
   ["jellyfish"], docs=("Unreferenced animation scripts", CUT), purpose="It reads as a set for landing and standing on the ground.")
@@ -113,13 +122,13 @@ E("civ-residents", "sprites", C, "Residents of the three cut towns, seen from ab
   "and which palette to use are lost, so each figure was cut by its outline and matched to the frame numbers of the scripts.",
   [("Pages", "SYSTEM/A06100, A07600, A08000 and AREA02/B300"), ("Code", "I0NFO2, sets 0x0D (AREA11), 0x0E (AREA16), 0x0F (AREA17)"),
    ("Actor tables", "I0NFO2 0x800FEEB8 (AREA11), 0x800FEEF4 (AREA16), 0x800FEF64 (AREA17)")],
-  ["civ-worker", "civ-teller", "civ-woman", "civ-boy", "civ-man", "civ-iron"], docs=("Civilization towns", CIV), port="`--civ-test` runs rebuilt versions of the towns",
+  ["civ-worker", "civ-teller", "civ-woman", "civ-boy", "civ-man", "civ-iron"], docs=("Civilization towns", CIV),
   purpose="Animations: the timing and the frame numbers are the disc's own scripts; which drawing each number means is rebuilt (some poses were completed by mirroring another one). The fortune-teller is complete: his frames are those of the blue fortune-teller of the underground tunnels, played with that one's scripts in the green palette. The boy has no drawing from behind, and the strong man only three poses. Palettes: known for the stone man (pixel for pixel) and the iron resident (the side view uses the same row). For the others it is a real row of the right palette "
   "file, chosen because it matches the colours of the community's sheets.")
 E("old-lumberjack", "sprites", C, "Wood town: extra frames of the old man", "inferred",
   "About twenty more overhead frames on the wood town's page, matching the character the community calls the Old Lumberjack Town Man.",
   "They are on the page of the cut wood town and belong to a sprite table that is lost.",
-  [("Page", "SYSTEM/A06100"), ("Palette", "AREA11/CLUT02 strip 36")], docs=("Folkin's notes, checked", CUT))
+  [("Page", "SYSTEM/A06100"), ("Palette", "AREA11/CLUT02 strip 36")], docs=("Community notes, checked", CUT))
 E("gokart-cacti", "sprites", S, "Go-kart race: three cacti and a wooden sign", "verified",
   "Three big cacti and a wooden signpost, drawn at a scale that suits the race course.",
   "No sprite part and no polygon of any AREA06 model samples these rectangles; the course uses all 60 models of its file and none has them.",
@@ -146,19 +155,19 @@ E("question-bubble", "sprites", S, "Big and small \"?\" speech bubbles", "verifi
   "A question mark balloon in two sizes, the partner of the \"!\" that pops up over Tomba when he gets something.",
   "The function that shows the balloon (`spawnItemPickupObject`) is always called with 0, the \"!\". Entry 1 of its table is never asked for.",
   [("Sprite table", "SPR 0x34 (resident item table), frames 48 and 49"), ("Animation table", "MAIN0 0x80079D34, entry 1")],
-  ["question-bubble"], port="shown by the port with `--cut-content`", docs=("Restored", CUT),
+  ["question-bubble"], docs=("Study of the cut content", CUT),
   purpose="Its first use is still in the PrePre 9 demo: Tomba examines the graffiti rock and the \"?\" appears.")
 E("berries", "sprites", S, "Silver and golden berries", "verified",
   "The berry that restores vitality can come in four palettes. The third and fourth, silver and gold, never appear.",
   "`initItemObject` adds the object's variant to the palette row, and `rewardHeart` pays double for variants, but no drop table and no room uses variants 2 or 3.",
   [("Sprite table", "SPR 0x34, frame 0"), ("Palettes", "VRAM (352,503) and (352,504)")],
-  ["berries"], port="dropped now and then by the port with `--cut-content`", docs=("Restored", CUT))
+  ["berries"], docs=("Study of the cut content", CUT))
 E("hop-plant-tuft", "sprites", S, "Swaying grass tuft", "verified", "A small tuft of dry grass bending in the wind, next to the plants of Phoenix Mountain that do sway.",
   "No reference; never selected in the run-time check.", [("Sprite table", "SPR 0x33 of AREA03 load list 0, frames 12-15"), ("Script", "X003 0x80139130")], ["hop-plant-tuft"],
   docs=("Unreferenced animation scripts", CUT))
-E("stone-slab", "sprites", S, "Turning stone slab", "verified", "A stone panel turning edge-on, with one script to open and one to close.",
-  "No reference; never selected in the run-time check.", [("Sprite table", "SPR 0x33 of AREA04 load list 0, frames 16-19"), ("Scripts", "X004 0x80134E7C and 0x80134E9C")], ["stone-slab"],
-  docs=("Unreferenced animation scripts", CUT), purpose="A revolving door or wall of the Haunted Mansion, by its looks.")
+E("stone-slab", "sprites", S, "Stone door of the Civilization Room, drawn as sprites", "verified", "The two-panel stone door on the right of the Civilization Room, sliding open and shut. The game has that door, but builds it from textured 3D panels; these are flat drawings of the same door, with the same stone and the same mark in the middle.",
+  "No reference to the two scripts, and never selected in the run-time check. The room was also run with its door opening and closing: it draws the panels from another texture and never these.", [("Sprite table", "SPR 0x33 of AREA04 load list 0, frames 16-19"), ("Scripts", "X004 0x80134E7C (opens) and 0x80134E9C (closes)"), ("The door in use", "AREA04 section 11, layer 4 type 7, subtypes 22 and 23; `stepAreaEventDoor`")], ["stone-slab"],
+  docs=("Unreferenced animation scripts", CUT), purpose="Probably the door's first version, replaced by the 3D one.")
 E("jungle-decor", "sprites", S, "Jungle bush and waterfall strips", "uncertain", "Two bush frames and three strips of falling water next to the jungle's animated scenery. The two scripts run 5-6-7 and 8-9-10, 4 ticks each, across the bush and the water, so the animations here group the drawings by what they show.",
   "The two scripts that use them have no reference and never ran in the check. The strips themselves could still be drawn by another path.",
   [("Sprite table", "SPR 0x33 of AREA10 load list 0, frames 5-9"), ("Scripts", "X010 0x80131DFC (5-7) and 0x80131E14 (8-10)")], ["jungle-decor"], docs=("Unreferenced animation scripts", CUT))
@@ -175,10 +184,16 @@ E("event-icons", "sprites", "Icons", "Event list icons that are never shown", "v
   "The list only shows the 130 events of `SUBSCREEN_EVENT_ORDER`, and only once completed. These icons belong to events outside that list, or to no event; 202 is in the list but "
   "its event is never awarded. 214, 216 and 230 are assigned to an event but still hold placeholder boxes.",
   [("Sprite table", "SPR 0x39 (AREAnn/A1nn.GAM), frame = `*ICONS[event]`, table at D0SPSUB 0x800FE974"), ("Texture", "SYSTEM/A00300.000")],
-  ["event-icons"], docs=("Event icons", CUT), purpose="Which event each one belongs to is in the Events page.")
-E("item-pipe", "sprites", "Icons", "The Pipe drawn as a valve", "inferred", "The icon of the Pipe (item 64) is a round valve handle, and it looks grey because it only uses the grey colours of the row it is given.",
-  "The item is in the game, but the picture does not match its name. That it is older art is our reading.", [("Texture", "SYSTEM/A00300.000 cell 64")], ["item-pipe"],
-  port="the port colours it like rusty brass", docs=("Folkin's notes, checked", CUT))
+  ["event-icons", "event-icons-table"], docs=("Event icons", CUT), purpose="Which event each one belongs to is in the Events page. The wrong palettes have an explanation: the slots of several cut events were "
+  "reused for the icons of other events, and the table kept the palette of the old drawing. The Japanese demo still has some of the old drawings, and there the same palettes are right: a puddle, an axe, a slot machine.")
+E("item-pipe", "sprites", "Icons", "The Pipe that is really a valve", "not unused",
+  "The icon of the Pipe (item 64) is a round valve handle, and it is grey. It is often taken for older art, but the drawing is right: in Japanese the item is called Valve, a handy valve that does not leak. Only the English name is wrong. "
+  "Lying in the game world, the same item is a copper-brown valve wheel, drawn in full colour.",
+  "The grey comes from the game's own table, which gives this icon palette `0x7853`, a row of greys. We tried the ten rows that item icons use (last picture) and none gives the copper brown, so the disc has no right palette for the icon. The first picture is painted by us with the colours of the wheel in the game world.",
+  [("Icon", "SYSTEM/A00300.000 cell 64"), ("Icon palette", "0x7853, VRAM (304, 481), from the game's icon table: grey"), ("Object in the world", "SPR 0x33 of AREA08 load list 2, frame 2"),
+   ("Right colours", "0x7893, VRAM (304, 482), AREA08/CLUT02.GAM row 2 column 11: they fit the object only. The menu keeps another row at that place, which gives a grey icon with dark red marks"),
+   ("Japanese text", "SYSTEM/DSPSUB.BIN, description of item 64")],
+  ["item-pipe-painted", "item-pipe-pickup", "item-pipe", "item-pipe-rows"], docs=("Community notes, checked", CUT))
 
 # ================================================================== items
 N = "no code gives it, no room places it and no enemy or reward table drops it"
@@ -209,7 +224,7 @@ for n, name, g, what, purpose, sure in (
 E("item-62", "items", "Civilization towns", "Iron Wheel", "verified", "Mends the stone gears of the Clock Tower (AREA16). The code that uses it is complete.",
   "The only code that gives it is the smith of the cut iron town (`npcSet0FSceneStep4`, I0NFO2), so it can never be obtained.", [("Item number", "62 (0x3E)"), ("Icon", "SYSTEM/A00300.000, cell 62"),
   ("Used by", "X016 `brokenStoneGearsRepair` 0x80117710")], icon="item-iron-wheel/62", docs=("Events with no PAL title", CUT))
-E("item-placeholders", "items", "Placeholders", "Empty item slots", "verified", "Ids 77-86 were math beads above 10 and number balls (in Japanese their use text is an error message), 107 is empty, 131 is an underground maze map in Japanese, "
+E("item-placeholders", "items", "Placeholders", "Empty item slots", "verified", "Ids 77-86 were math beads above 10 and number balls (in Japanese their use text is an error message), 107 is a letter from the 10,000 Year Old Man in Japanese, 131 is an underground maze map in Japanese, "
   "and 133 / 134 are two Chick slots whose Japanese texts say 1UP and maximum gauge +1.", "Named ITEM (133 and 134: Chick) in the PAL table, with no giver and no use.", [("Item numbers", "77-86, 107, 131, 133, 134")], docs=("Jungle (AREA10)", CUT))
 
 # ================================================================== events
@@ -217,7 +232,7 @@ EVENTS = [
     # id, title, icon frame, group, state, note
     (6, "A Big Puddle?", 107, "Jungle", "dead", "A jungle event about a rumour: the Japanese demo's hint says Tomba heard about a big puddle. The demos Hyper 12 and PrePre 8 still have the title."),
     (18, "The Dwarves' Help", 115, "Dwarf Village", "dead", "The Japanese hint tells the player to have the lumberjack dwarf cut a tree. His lines survive too (see Text), and so does an item called Wood."),
-    (32, "Miniature Making Trumpets", 172, "Other", "uncertain", "The title and its reward (1,000 or 2,000 AP) are set in the retail tables, but no trigger was found."),
+    (32, "Miniature Making Trumpets", 172, "Other", "dead", "The title and its reward (1,000 or 2,000 AP) are set in the retail tables, but nothing ever starts it."),
     (45, "AP Slot Machine", 139, "Other", "dead", "The Japanese hint describes a slot machine where more AP means a better prize."),
     (52, "No Way Across...", 183, "Other", "dead", "The Japanese hint: there is no bridge, so Tomba is stuck."),
     (59, "The Chief's Favor?", 192, "Jungle", "dead", "The chief asks Tomba to find the spear he lost. The Chief's Spear (item 140) is on the disc."),
@@ -231,29 +246,77 @@ EVENTS = [
     (89, "The Green Fortune Teller", 227, "Civilization towns", "dead", "The red and the blue ones are in the game. The green one lived in the cut wood town."),
     (94, "Let's Get Along", 159, "Civilization towns", "dead", "The Japanese hint: do not compete, get along. It fits the rivalry between the peoples of the three towns."),
     (95, "The Wood Village's Big Rock", 230, "Civilization towns", "dead", "In the Japanese title a big rock blocks the way near the wood town. Its icon is still a placeholder."),
-    (96, "The Unfinished Bridge...", 213, "Civilization towns", "dead", "Only the title and an icon with an orange gear are left."),
+    (96, "The Unfinished Bridge...", 213, "Civilization towns", "dead", "Only the title is left."),
     (97, "The Stopped Clock Tower", 214, "Civilization towns", "town", "Started in the cut stone town; completed at the Clock Tower's gears with the Iron Wheel, which nobody can get."),
     (98, "An Unbreakable Gear?", 210, "Civilization towns", "town", "Started by looking at the broken gears of the Clock Tower; completed by the cut iron town's smith."),
     (99, "Where's the Material!?", 216, "Civilization towns", "town", "Started only in the cut iron town, completed nowhere."),
-    (100, "The Iron Keyhole", 209, "Civilization towns", "dead", "Only the title and the icon are left. It is taken for a locked door of the Iron Castle, but no door was found."),
+    (100, "The Iron Keyhole", 209, "Civilization towns", "dead", "Only the title is left. It is taken for a locked door of the Iron Castle, but no door was found."),
     (138, "Catch Me If You Can", None, "Three sisters", "dead", "One of the three events of the three sisters. Only the title is left."),
     (139, "Three Sisters' Hide and Seek", None, "Three sisters", "dead", "One of the three events of the three sisters. Only the title is left."),
     (140, "A Letter to the Three Sisters", 226, "Three sisters", "dead", "The Letter (item 90) is addressed to them."),
     (184, "Am I a Bad Kid?", 193, "Jungle", "dead", "Fits the Funga chief's judgement speech."),
-    (186, "The Masakari Village?", 203, "Jungle", "dead", "Only the title and the icon are left. No Masakari settlement was found on the disc."),
+    (186, "The Masakari Village?", 203, "Jungle", "dead", "Only the title is left. No Masakari settlement was found on the disc."),
 ]
 STATE = {"dead": ("verified", "Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos."),
          "town": ("verified", "The code that uses it is in the cut Civilization towns, which cannot be entered."),
-         "partly": ("verified", "Partly alive: see above."), "uncertain": ("uncertain", "No start or completion was found, but the search is not proof.")}
+         "partly": ("verified", "Partly alive: see above.")}
+# frame of the event's original icon in the Japanese demo
+DEMO_ICON = {6: 79, 18: 87, 32: 144, 45: 111, 60: 112}
+# icon frame -> the event that uses the same drawing in the game; the cut event's own drawing was overwritten
+TAKEN = {107: "Underground Treasure", 172: "What the Witch Lost...", 183: "Power Up for Tools?!", 192: "Take Out", 193: "Seven Friends", 194: "The 8th Evil Pig Bag?", 197: "The Flower Tower",
+         199: "Healing Herbs for Baron", 203: "Delicious Knowledge Fruit", 209: "Take Two of These", 159: "The Mouse Pig Bag"}
+SAME = {115: "The Rusty Steel Car", 139: "an icon that no event uses", 210: "an icon that no event uses", 213: "The Civilization Machine"}
+
+
+def icon_note(n, fr):
+    """What is known about the drawing in a cut event's icon slot."""
+    old = "The original icon is still in the Japanese demo (shown first). " if n in DEMO_ICON else ""
+    if fr in TAKEN:
+        return old + "The slot of this event now holds the icon of another event, %s%s." % (TAKEN[fr], "" if n in DEMO_ICON else ", so its own drawing is lost")
+    if fr in SAME:
+        return old + "The slot of this event now holds the same drawing as %s%s." % (SAME[fr], "" if n in DEMO_ICON else ", so it may not be its own icon")
+    return old or None
+
+
 for n, title, fr, g, st, note in EVENTS:
     E("event-%d" % n, "events", g, title, STATE[st][0], note or "Only the number, the title and the Japanese hint are left.", STATE[st][1],
       [("Event number", "%d (flag byte 0x%08X)" % (n, 0x8009CDA4 + n))] + ([("Icon", "frame %d" % fr)] if fr else []),
-      icon="event-icons/%d" % fr if fr else None, docs=("where each one is started", "../../notes/secrets.md"),
-      port=None if st in ("partly", "uncertain") else "titled in the port's event list with `--cut-content`")
-E("event-empty", "events", "Numbers with no trace", "Event numbers with neither title nor text", "uncertain",
-  "These numbers have no title in any version that we could read. Most are free slots; a few drive hidden flags of rooms that work.",
-  "The PAL title table holds 0xFF for them. Whether each one is used as a silent flag was not checked one by one.",
-  [("Numbers", "48, 66, 68-72, 75, 84, 91-93, 101, 106-110, 117, 122, 130, 131, 136, 137, 141-143, 147-149, 152, 154, 155, 158, 162, 163, 165, 192-199")])
+      icon=([("event-icons-jpdemo/%d" % DEMO_ICON[n], "Original icon, Japanese demo")] if n in DEMO_ICON else [])
+      + ([("event-icons/%d" % fr, "In the slot now" if n in DEMO_ICON or fr in TAKEN or fr in SAME else "Icon")] if fr else []), purpose=icon_note(n, fr), docs=("where each one is started", "../../notes/secrets.md"))
+# Numbers without a title in any final version.  (number, title in PrePre 8 at the same place of the list, European hint, Japanese hint if it says more, icon frame, level, theory, related)
+UNTITLED = [
+    (75, "Incident! Find the Culprit!", "Find the stolen Evil Pig Bag.", None, 200, "disc", "A theft: somebody takes one of the Evil Pig Bags and Tomba has to find the culprit. The icon is a footprint, the clue to follow.", ()),
+    (91, "Pig Town", "Those who are too light will float into the air.", None, None, "guess", "PrePre 8 calls it Pig Town, a place that is on no disc. The hint about weight goes better with events 136 and 137, so the number may have changed hands.", ("event-109", "event-136", "event-137", "pig-island")),
+    (106, "The Forest Guide", "Who's the fastest of them all?", "I won't lose a footrace!", None, "guess", "A race on foot, perhaps against the forest guide of the old title.", ()),
+    (109, "The Pig Glasses of Pig Town", "Glasses that see through everything and anything.", None, None, "disc", "An item: glasses from Pig Town that see through anything. Neither the glasses nor the town are on the disc.", ("event-91", "pig-island")),
+    (117, "Where's the Tunnel?", "Where does the new road lead...", None, None, "disc", "Finding a tunnel that opens a new road. Nothing says which tunnel.", ()),
+    (122, "Treasure of the Sea Folk", "Find the thief's treasures!!", "Let's find the pirates' treasure!!", 249, "disc", "A treasure hunt at sea: pirates in Japanese, a thief in English. The icon is a heap of gold. "
+     "PrePre 8 has more sea titles that came to nothing: How to Cross the Sea (149), Save the Mermaid King (154) and Where the Undersea Passage Leads (155).", ("event-empty",)),
+    (130, "Careful! Fall and You Die", None, "Make up your mind and cross!", None, "disc", "A dangerous crossing, where a fall means death. The place is not known.", ("event-52",)),
+    (136, "Heavy to the Earth, Light to the Sky", None, "Does weight decide the way?", None, "disc", "A place where weight decides the way: the heavy go down, the light go up to the sky. Event 137, in the clouds, comes right after it, and the hint of event 91 says that the light ones float.", ("event-91", "event-137")),
+    (137, "What's Inside the Cloud", None, "Somebody important in the clouds!?", None, "disc", "Somebody important lives in the clouds. Event 136, just before it, looks like the way up.", ("event-136", "event-91")),
+    (143, "The Crystal Cave", "Three towns come together when the spell is broken.", "The magic fades and the three towns become one.", 205, "disc", "The happy end of the Civilization towns: the spell breaks and the wood, stone and iron towns become one. In June 1997 the number was a crystal cave, so it was given a new meaning later.", ("event-94", "town-11", "town-16", "town-17", "town-18")),
+    (165, "Grand Finale 1", "We are all happy now!", "Before you know it, everyone is happy!", None, "disc", "The ending was going to count as an event. PrePre 8 has three in a row: Grand Finale 1, 2 and 3.", ()),
+    (198, None, None, "A terrible worry that I can't tell anybody...", None, "guess", "Somebody with a secret problem. The list of PrePre 8 is shorter, so this event was thought of after June 1997.", ("event-199",)),
+    (199, None, None, "The precious thing I was keeping, lost again.", None, "guess", "An errand for somebody who loses, once more, what others left in their care. Added after June 1997, like 198.", ("event-198",)),
+]
+for n, old, en, jp, fr, level, text, see in UNTITLED:
+    E("event-%d" % n, "events", "No title, but a hint", "Event %d%s" % (n, ": %s" % old if old else ""), "verified",
+      "No final version has a title for it. %s" % ("The name shown here is the one in the PrePre 8 demo, June 1997. " if old else "")
+      + ("Hint in the European game: \"%s\"%s" % (en, " In Japanese: \"%s\"" % jp if jp else "") if en else "The hint is only in the Japanese game: \"%s\" The European game has dots in its place." % jp),
+      STATE["dead"][1], [("Event number", "%d (flag byte 0x%08X)" % (n, 0x8009CDA4 + n))] + ([("Icon", "frame %d" % fr)] if fr else []), icon="event-icons/%d" % fr if fr else None,
+      docs=("PrePre 8 events", "../PREPRE8_EVENTS.md"), purpose="The slot of this event now holds the icon of another event, Seaweed for Your Health, so its own drawing is lost." if fr == 205 else None)
+BLANK = [(48, "Joe of the Points?"), (66, "The Stolen Island Picture Book"), (68, "Secret of the Island, Part 1"), (69, "Secret of the Island, Part 2"), (70, "Secret of the Island, Part 3"),
+         (71, "Secret of the Island, Part 4"), (72, "Secret of the Island, Part 5"), (84, "I Want Light"), (92, "The House of White Smoke"), (93, "Let's Learn the Language! III"), (101, "How Do I Get It?"),
+         (107, "Tasty Fruit, Nasty Fruit"), (108, "Challenge! The Great Tree of Courage"), (110, "The King's True Nature"), (131, "What's in the Shrine?"), (141, "When the Snow Falls..."),
+         (142, "Riddle of the Poison Cave"), (147, "I Have to Stop the Water!"), (148, "The Tower Keeper"), (149, "How to Cross the Sea"), (152, "Find the Glowing Stone"), (154, "Save the Mermaid King"),
+         (155, "Where the Undersea Passage Leads"), (158, "The Golden Corridor"), (162, "Riddle of the Graffiti Floor"), (163, "The Hidden Entrance")] + [(n, None) for n in range(192, 198)]
+E("event-empty", "events", "Numbers with nothing left", "%d event numbers with neither title nor hint" % len(BLANK), "verified",
+  "Empty numbers: no title, no icon, and dots instead of a hint. None of them is a hidden flag. For %d of them the PrePre 8 demo, June 1997, still has the title that was planned." % sum(1 for _, t in BLANK if t),
+  "Checked one by one in the European game: every call that starts, completes or reads an event, every direct access to the flags, the nine scene scripts and the tables that hold event numbers. Nothing touches any of them, "
+  "and the same search does find every event that the game uses. The code of the American and Japanese games, the beta and the demos does not name them either.",
+  [("Flag bytes", "0x8009CDA4 plus the number"), ("Titles", "PrePre 8, TOMBA.EXE; its list is numbered one higher")], docs=("PrePre 8 events", "../PREPRE8_EVENTS.md"),
+  table=(("Number", "Title planned in June 1997"), [(str(n), t or "None: the demo's list is shorter") for n, t in BLANK]))
 
 # ================================================================== rooms
 V = "Civilization towns"
@@ -262,7 +325,7 @@ for i, a, name, n in ((11, "0x0D", "Wood town (Lumberjack Town)", 12), (16, "0x0
       "An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.",
       "Section 0 of AREA%d has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game." % i,
       [("Room", "AREA%d section 0" % i), ("Code", "SYSTEM/I0NFO2.BIN, NPC set %s" % a), ("Text", "MFNT%d0" % i)],
-      docs=("Civilization towns", CIV), port="`--civ-test` runs a rebuilt version, with maps of our own")
+      docs=("Civilization towns", CIV))
 E("town-18", "rooms", V, "The reunited town of the Village of Civilization", "verified", "An overhead square where the three peoples would live together. It never got past test data: ten figures without patrols or props, and a routine that only flips through their poses while a button is held.",
   "Section 0 of AREA18 has an empty load list, and the dialogue written for it (complete in Japanese) has no caller.", [("Room", "AREA18 section 0"), ("Code", "I0NFO2, NPC set 0x10; `topdownA18ActorHandler` 0x800F548C")], docs=("AREA18 section 0", CIV),
   purpose="Its ten figures stand exactly where the residents are in the movie MOVIE/BUNMEI.STR.")
@@ -278,12 +341,12 @@ E("name-mismatch", "rooms", P, "Names that do not match their room", "verified",
 E("funga-stage", "rooms", "Closed areas", "The Funga stage behind the palisade", "verified",
   "On the hill of the Noble Tree the path ends at a palisade with a round emblem. Behind it there is a finished place: ground to walk on, torches, drums to bounce on and a straw stand.",
   "The gate never opens (nothing moves its object) and the camera stops before it, at 1,038; the ground goes on to 1,920. The torches and drums are placed objects of the room.",
-  [("Room", "AREA10 section 2, x 1,300 to 1,920"), ("Gate", "layer 4 type 7 subtype 2 at (1288, -187, 180)")], port="opened with `--cut-content=funga`; what happens there is ours", docs=("Funga stage", "../STATUS.md"),
+  [("Room", "AREA10 section 2, x 1,300 to 1,920"), ("Gate", "layer 4 type 7 subtype 2 at (1288, -187, 180)")], docs=("Funga stage", "../STATUS.md"),
   purpose="The chief's drawings and animations are loaded in this same room (see Sprites), so this is most likely where he was to be met.")
 O = "Objects and routes"
 E("caterpillar-route", "rooms", O, "The green caterpillar's first route", "verified", "On Wobbly Wharf the caterpillars loop for ever on two lanes. An older routine makes a single trip instead: down from the tree, right, turn, left, and then stop for good.",
   "`segmentedCrawlerWander` has no reference in PAL, USA or Japan. Its limits are the same as those of the live routine, so it was written for the same room.",
-  [("Code", "X001 0x801334DC, 1,352 bytes"), ("Room", "AREA01 section 2")], port="`--crawler-patrol` runs it", docs=("Unused patrol routes", CUT))
+  [("Code", "X001 0x801334DC, 1,352 bytes"), ("Room", "AREA01 section 2")], docs=("Unused patrol routes", CUT))
 E("flower-seeker-walk", "rooms", O, "The flower-tears seeker leaves", "verified", "The visitor who looks for Flower Tears paces up and down in the game. An unused routine makes them walk off to the left and vanish.",
   "`flowerTearsSeekerWalkOff` has no reference in PAL, USA or Japan.", [("Code", "X009 0x80128B4C, 248 bytes")], docs=("Unused patrol routes", CUT))
 E("seven-friends-fly", "rooms", O, "One of the Seven Friends flies away", "verified", "Waits, rises out of the screen and is removed.", "`sevenFriendsMemberFlyUp` has no reference in PAL, USA or Japan.",
@@ -322,19 +385,18 @@ L("lunch-lines", "Cut scenes", "The food basket", "MFNT190 group 3, lines 7-8", 
   "The two functions that talk for AREA19 use lines 4, 6 and 10-13.")
 L("iron-found", "Cut scenes", "\"Found me again, eh?\"", "MFNT170 group 4, line 0", "Somebody in the cut iron town who hides from Tomba.", NC)
 L("boatman", "Cut scenes", "The boatman's three extra lines", "MFNT000 lines 162-164", "He goes on talking about the Mushroom Forest beach.",
-  "`a00Variant0EventScene` moves on without opening the box; the Japanese version does the same.", port="shown with `--cut-content`", docs=("Restored", CUT))
+  "`a00Variant0EventScene` moves on without opening the box; the Japanese version does the same.", docs=("Study of the cut content", CUT))
 W = "Signs and boards"
 L("motocross", W, "Dirt motocross race sign", "MFNT000 line 165", "\"DIRT MOTOCROSS RACE  Let's challenge it!!\"", "No sign of the table maps to it. Motocross Course is also an event title in PrePre 8.", docs=("Possible", CUT))
-L("baccus-letter", W, "Letter in Baccus Village", "MFNT030 line 208", "A letter meant to be read like a sign.", "The sign table has it as kind 27, and no room places that kind.", port="placed with `--cut-content`", docs=("Restored", CUT))
+L("baccus-letter", W, "Letter in Baccus Village", "MFNT030 line 208", "A letter meant to be read like a sign.", "The sign table has it as kind 27, and no room places that kind.", docs=("Study of the cut content", CUT))
 L("baccus-board", W, "Baccus notice board", "MFNT050 group 1, lines 5-7", "Missing mouse, congratulations and adventurer wanted.",
-  "The board is created by code but out of Tomba's reach, so reading it, which should start events 46 and 49, never happens. The congratulations line is in no table at all.",
-  port="moved within reach with `--cut-content`", docs=("Restored", CUT))
+  "The board is created by code but out of Tomba's reach, so reading it, which should start events 46 and 49, never happens. The congratulations line is in no table at all.", docs=("Study of the cut content", CUT))
 L("save-names", W, "Save signs that no room has", "MFNT010 line (1,4), MFNT020 (1,2), MFNT060 (1,0), MFNT190 (1,0..2)", "Mushroom Forest, Dwarf Elder's Hut, The Mermaid's Singing Rock, Hidden Village and Dwarf Village.",
-  "No sign object with those texts is placed.", port="the Singing Rock one is placed with `--cut-content`")
+  "No sign object with those texts is placed.")
 L("leaf-slider", W, "Leaf Slider sign", "MFNT010 line (1,5)", "The name of a place.", "Only in entries of the sign table that no room places.")
 L("button-hints", W, "Tutorial signs for other button layouts", "MFNT000 group 1, lines 8, 10, 14, 15, 21, 22, 24-29", "Variants of the hints on the first island.", "The table by button layout never selects them.", docs=("Possible", CUT))
-L("jp-only", "Japanese only", "Lines that lost their text outside Japan", "MFNT000 JP 111; MFNT030 JP 174; MFNT100 JP 171", "A mailbox that says not to open it, and a message saying \"not enough potential\".", "The PAL slots are missing or filler. In Japanese no use was traced either.", sure="uncertain",
-  docs=("JP-only text survey", CUT), build="Japan (SLPS-01144)")
+L("jp-only", "Japanese only", "Not enough potential", "MFNT030 JP 174; MFNT100 JP 171", "A message for when Tomba lacks the potential, his level of fire, water or another power, to do something. It is in the texts of Phoenix Mountain and the jungle.",
+  "No call of the Japanese program shows it. The European game has filler in its place.", docs=("JP-only text survey", CUT), build="Japan (SLPS-01144)")
 L("civ-lines", "Cut scenes", "Dialogue of the Civilization towns", "MFNT110, 160, 170, 180", "Residents of the wood, stone and iron towns: gears, a generator, a lift that does not move, rivalry between the peoples.",
   "Called by the towns' code, which never runs. Many lines are placeholders in PAL and complete in Japanese.", docs=("Civilization towns", CIV))
 L("place-holders", "Filler", "Placeholder lines", "MFNT020, 030, 110, 130, 140, 170", "Rows of dots and question marks that hold a line's place.", "They have no content; listed so that nobody searches for them again.")
@@ -387,7 +449,8 @@ E("flower-tower-gate", "mechanics", M1, "The million-point gate", "not unused", 
 
 # ================================================================== files
 E("file-x019", "files", "Files", "A separate program for the purified Dwarf Village", "verified", "AREA19 ships its own overlay, X019.BIN (and one per language), 190,180 bytes.",
-  "No file table lists it. AREA19 loads the ordinary village's X002.BIN instead; the Japanese disc does the same.", [("Files", "AREA19/X019.BIN..X819.BIN and the copies in SYSTEM/")], docs=("Possible", CUT), purpose="What it does differently has not been studied.")
+  "No file table lists it. AREA19 loads the ordinary village's X002.BIN instead; the Japanese disc does the same.", [("Files", "AREA19/X019.BIN..X819.BIN and the copies in SYSTEM/")], docs=("Possible", CUT), purpose="Compared function by function: all of its 307 functions are also in X002, the ordinary village's program, and 306 of them have the same code. It lacks 34 functions of X002, those of the pig gate, the Seven Friends and the flower garden, "
+  "and its version of the one that scrolls the area (`updateAreaScroll`) is shorter, 348 bytes instead of 644. So it was a program for the purified village alone, before one program served both.")
 E("file-infocopies", "files", "Files", "Copies of the towns' program in the area folders", "verified", "I0NFO2.BIN to I8NFO2.BIN, repeated in the folders of areas 11, 16, 17 and 18.", "No file table lists them, and they are identical to the ones in SYSTEM.",
   [("Files", "AREA11, AREA16, AREA17, AREA18 / I?NFO2.BIN")], docs=("Files and load lists", CUT))
 E("file-cluts", "files", "Files", "Filler palettes", "verified", "22 palette files with no real content: 13 are the same file, and the other 9 too.", "No file table lists them.",
@@ -399,11 +462,11 @@ E("sign-rows", "files", "Tables", "Rows of the sign table without a sign", "veri
 # ================================================================== debug
 D1 = ("The debug font", CUT)
 E("area-select", "debug", "Menus", "Area select", "verified", "Lists the areas and sections and jumps to one. Thirteen of the rooms crash in the real game too.", "Reached only with the debug flag, which nothing sets.",
-  [("Code", "MAIN0 `displayDebugScreen`"), ("Flag", "0x1F8001B4")], port="opened with `--title-debug`", docs=("AGENT_GUIDE", "../AGENT_GUIDE.md"))
+  [("Code", "MAIN0 `displayDebugScreen`"), ("Flag", "0x1F8001B4")], docs=("AGENT_GUIDE", "../AGENT_GUIDE.md"))
 E("build-stamp", "debug", "Menus", "Build date", "verified", "Text with the date and time of the build: 98/8/26 14:10 in PAL, 98/3/22 in USA.", "Belongs to start-up states 2 and 3; state 1 jumps straight to 4.", [("Text", "MAIN0 0x80019448"), ("Code", "`bootStartupTask`")], docs=D1)
 E("debug-font", "debug", "Text", "Debug font", "verified", "An 8x8 font with capitals, lower case and digits in four colours.", "PAL and USA only use it in the two screens above. The Japanese version uses it in the open: NOW LOADING, GAME OVER, the ending's statistics.",
   [("Texture", "SYSTEM/A00000.GAM, left half (128x128)"), ("Palettes", "VRAM (368,496) to (368,499)"), ("Code", "MAIN0 `drawDebugText` 0x80020F14")], docs=D1)
-E("debug-flags", "debug", "Flags", "Debug flags in the scratchpad", "verified", "Bytes that the code tests and nothing sets. 1B4: area select. 1AB: a new game starts with a test loadout. 1B3: skips the starting loadout. 1BD: moves the picture with R2 and the D-pad. 1BE / 1BF: pause and frame step with L1 / L2. 1BB: stops a countdown. 1B8: ignores the buttons in a menu. 1BA: read, purpose unknown.",
+E("debug-flags", "debug", "Flags", "Debug flags in the scratchpad", "verified", "Bytes that the code tests and nothing sets. 1B4: area select. 1AB: a new game starts with a test loadout. 1B3: skips the starting loadout. 1BD: moves the picture with R2 and the D-pad. 1BE / 1BF: pause and frame step with L1 / L2. 1BB: stops a countdown. 1B8: ignores the buttons in a menu. 1BA: at a save sign, the button no longer opens the save screen.",
   "No instruction writes them in a static search.", [("Addresses", "0x1F800000 plus the numbers above")], docs=("secrets.md", "../../notes/secrets.md"))
 E("jp-collision", "debug", "Text", "Collision readout", "verified", "Prints whether Tomba touches the ground, the contact position and the direction.", "Only in the Japanese program; the texts were removed from PAL and USA.", [("Code", "Japan MAIN 0x8002FB98..0x8002FCF4")], build="Japan (SLPS-01144)", docs=D1)
 
@@ -417,20 +480,20 @@ E("pp9-dwarfs", "demos", PP9, "Dwarf sprite sheet", "verified", "About forty pos
   [("Texture", "TOMBA/AREA02/B000.GAM (0,0) to (512,160); copies in A00061, A00064, A00067, A00069")], ["pp9-dwarf-sheet", "pp9-dwarf-walk"], build=PP9, docs=("VRAM sweep", CUT),
   purpose="Shown with the three palettes of the final game's forest dwarfs, which fit the dwarfs exactly. Both dwarfs have a full four-step walk in three directions; the demo has no script for them, so the order and timing of the animations are ours. The elders' own palette is not known.")
 E("pp9-rock", "demos", PP9, "Examining the graffiti rock", "dropped", "Pressing Up at the plaque with two dots brings it close to the camera and Tomba wonders \"?\".", "Works in the demo (run in an emulator). In the final game the same rock is plain decoration.",
-  [("Code", "X01.BIN 0x800F1980"), ("Object", "layer 4 type 0x13 at (4110, -399, 48)")], build=PP9, docs=("The \"2\" rock", CUT), port="part of the port's Leftovers achievement")
+  [("Code", "X01.BIN 0x800F1980"), ("Object", "layer 4 type 0x13 at (4110, -399, 48)")], build=PP9, docs=("The \"2\" rock", CUT))
 E("wings-glide", "demos", JD, "Gliding with the Charity Wings, seen from above", "inferred", "Overhead Tomba hanging from one raised arm, and the feather of the Charity Wings.",
-  "The demo's table of overhead player animations ends with this one (entry 30, script 0x800119FC: frames 78, 79, 78, 77). No code that asks for it was found, and the final game has neither the drawings nor the script.", [("Script", "SLPM_801.65 0x800119FC, pointer at 0x80010878"), ("Frames", "AREA08/D002.000 +0x3FA28, frames 77-79"), ("Feather", "SYSTEM/A00000.GAM")], ["wings-glide"], build=JD, port="`--wings-glide`", docs=("Charity Wings glide", CUT),
+  "The demo's table of overhead player animations ends with this one (entry 30, script 0x800119FC: frames 78, 79, 78, 77). No code that asks for it was found, and the final game has neither the drawings nor the script.", [("Script", "SLPM_801.65 0x800119FC, pointer at 0x80010878"), ("Frames", "AREA08/D002.000 +0x3FA28, frames 77-79"), ("Feather", "SYSTEM/A00000.GAM")], ["wings-glide"], build=JD, docs=("Charity Wings glide", CUT),
   purpose="Tomba's drawings, order and timing are the disc's. The feather is our reconstruction: nothing on the disc says that it goes in the hand, but the wings are the item used to leave these places; its spin and the gentle float are ours.")
-E("jpdemo-topdown", "demos", JD, "Overhead Tomba: 22 frames that were redrawn or dropped", "verified", "Earlier drawings of pushing, shrugging, reaching down, nodding and looking around, seen from above.", "None of the 22 is in any table of the final game. All of them are in the demo's own animation scripts; which of those the demo really plays was not traced. Frames 30, 36, 88 and 95, which survived, are included to complete the animations. What each move is for is our reading of the drawings.",
+E("jpdemo-topdown", "demos", JD, "Overhead Tomba: 22 frames that were redrawn or dropped", "verified", "Earlier drawings of pushing, shrugging, reaching down, nodding and looking around, seen from above.", "None of the 22 is in any table of the final game. All of them are in the demo's own animation scripts, but the demo never plays them: none of its programs holds the address of the table of those scripts. Frames 30, 36, 88 and 95, which survived, are included to complete the animations. What each move is for is our reading of the drawings.",
   [("Scripts", "SLPM_801.65, 31 pointers at 0x80010800"), ("Frames", "AREA08/D002.000 +0x3FA28 (106 frames)")], ["jpdemo-topdown"], build=JD, docs=("Top-down Tomba", CUT))
 E("jpdemo-items", "demos", JD, "Item icons that were replaced", "dropped", "A corkscrew, a curly key, a bottle, a powder and rocks, a leaf, and one generic pig bag.", "The final game has other icons in those slots. Except the bag, their descriptions are placeholders in the demo.",
   [("Texture", "SYSTEM/A00012.000, slots 24, 34, 36, 44, 45, 52, 61")], ["items-jpdemo"], build=JD, docs=("Items of the JP demo", CUT), purpose="Slot 24 is described as the precious bag that seals an Evil Pig: a single bag, before there were seven.")
 E("jpdemo-eventicons", "demos", JD, "Earlier event icons", "dropped", "Puddle, axe, red-hat dwarf, slot machine, a bowl with a II, pig, coin and jar.", "Their pictures are not on the final disc, which has other icons for the same event numbers.", [("Texture", "SYSTEM/A00012.000")], ["event-icons-jpdemo"], build=JD, docs=("Event icons", CUT))
-E("jpdemo-tomba", "demos", JD, "Small Tomba of the menu", "inferred", "A little standing Tomba next to the map label.", "Not on any other disc. Which part of the demo's menu draws it was not traced.", [("Texture", "SYSTEM/A00012.000 (10,67) 28x36")], ["jpdemo-small-tomba"], build=JD, docs=("VRAM sweep", CUT),
+E("jpdemo-tomba", "demos", JD, "Small Tomba of the menu", "inferred", "A little standing Tomba next to the map label.", "Not on any other disc. The menu's table of sprites has no piece for it, and no program of the demo has its place in the texture as a fixed number.", [("Texture", "SYSTEM/A00012.000 (10,67) 28x36")], ["jpdemo-small-tomba"], build=JD, docs=("VRAM sweep", CUT),
   purpose="Probably the extra-life icon.")
 E("jpdemo-notice", "demos", JD, "Start-up notice", "dropped", "A Japanese notice: the software is in development and may misbehave, and the disc cannot be exchanged.", "Shown by the demo only.", [("Texture", "SYSTEM/A00007.000, 4 bpp, 256x256: the left half above the right half"), ("Palette", "SYSTEM/A00006.000")], ["jpdemo-notice"], build=JD, docs=("VRAM sweep", CUT))
 E("jpdemo-baron", "demos", JD, "Baron lying on the ground", "dropped", "The dog Baron placed as an item to pick up.", "No final disc places item 14; there he joins through an event.", [("Placement", "AREA00 section 2, layer 5 type 4 subtype 14 at (3020,-512)")], build=JD, docs=("Items of the JP demo", CUT))
-E("pp8-title", "demos", PP8, "The first title landscape", "dropped", "A rock spire over a river and green plains, behind the title.", "The final game has another landscape in the same format.", [("Picture", "SYSTEM/SYS005.GAM"), ("Palette", "SYSTEM/SYS006.000")], ["pp8-title"], build=PP8, port="`--early-title`", docs=("Restored", CUT))
+E("pp8-title", "demos", PP8, "The first title landscape", "dropped", "A rock spire over a river and green plains, behind the title.", "The final game has another landscape in the same format.", [("Picture", "SYSTEM/SYS005.GAM"), ("Palette", "SYSTEM/SYS006.000")], ["pp8-title"], build=PP8, docs=("Study of the cut content", CUT))
 E("pp8-bird", "demos", PP8, "Flying enemy", "dropped", "A purple bird with bat wings, yellow beak and claws: perched, flying, hit and spinning.", "It is in no later disc. Its palette comes from the demo's own sprite data.",
   [("Texture", "AREA00/TIM000.GAM, x 1792 to 2047"), ("Sprite table", "AREA00/DATA000.GAM +0x74F0, 18 frames"), ("Scripts", "TOMBA.EXE, seven, table at 0x80013DE4")], ["pp8-bird"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"),
   purpose="Earlier notes call it the grey bird: it had only been seen without its palette. No behaviour for it was identified in the final game.")
@@ -442,3 +505,108 @@ E("pp8-samples", "demos", PP8, "Fifteen sound samples", "dropped", "Samples that
 E("pp8-events", "demos", PP8, "Event titles that never came back", "dropped", "The demo's table has 169 titles. Among those the final game lacks: The Riddle of the Graffiti Floor, a great blackout, saving the king of the mermaids.",
   "Read from the title table of the demo's program.", [("Table", "TOMBA.EXE, string bank near 0x800AB038")], build=PP8, docs=("PrePre 8 events", "../PREPRE8_EVENTS.md"))
 E("pp8-rooms", "demos", PP8, "Two early rooms", "dropped", "A group of thatched houses with a watch tower and a river, and a house with a pig sign.", "Reachable by the demo's code; the models are not in later discs.", [("Files", "AREA00/DATA003.GAM and DATA004.GAM")], build=PP8, docs=("PrePre 8 code findings", CUT))
+
+# ================================================================== theories
+THEORY = {}
+
+
+def TH(ids, level, text, see=(), note="keep"):
+    """Adds the theory of one or more entries: what the thing was for, or which cut event it belongs to.
+    level  "disc"  a text, title or script on a disc says it, or nearly      "guess"  our reading, with nothing on a disc to confirm it
+    see    ids of the other entries of the same story;  note: replaces the entry's own notes"""
+    for i in ids.split():
+        THEORY[i] = (level, text, [x for x in see if x != i])
+        if note != "keep":
+            next(e for e in ENTRIES if e["id"] == i)["purpose"] = note
+
+
+CHIEF = ("funga-chief", "chief-speech", "event-59", "item-140", "event-184", "funga-stage")
+DRUM = ("item-119", "item-122", "item-123", "item-137", "chief-speech")
+BOMB = ("item-108", "item-59", "item-109", "event-74", "event-76", "electric-eel")
+GRAF = ("tunnel-glyphs", "graffiti-rocks", "graffiti-lines", "event-67", "pp9-rock", "question-bubble")
+SIS = ("item-90", "event-138", "event-139", "event-140")
+RAFT = ("item-91", "event-18", "woodcutter", "woodcutter-lines", "event-52", "event-96")
+GEAR = ("item-61", "item-62", "event-97", "event-98", "event-99", "clock-gears")
+TOWNS = ("town-11", "town-16", "town-17", "town-18")
+
+# the Funga chief
+TH("funga-chief", "disc", "Part of a cut jungle story. The chief would judge whether Tomba had hurt his people, and ask him to find the spear he had lost (event 59). His speech, the spear and the place "
+   "behind the palisade where he was most likely met are all still on the disc.", CHIEF,
+   "The palette in the table is only right in lists 3 and 7: with the palette of the other jungle rooms he comes out brown and yellow.")
+TH("funga-stage", "guess", "Most likely where the Funga chief was to be met: his drawings and animations are loaded in this same room, and his speech is in this area's text.", CHIEF, None)
+TH("chief-speech", "disc", "The trial of a cut jungle story, probably event 184, Am I a Bad Kid?. Its Japanese hint says that friends are important, and the speech judges whether Tomba hurt the chief's friends.", CHIEF)
+TH("event-184", "guess", "The chief's trial: its Japanese hint says that friends are important, and his speech judges whether Tomba hurt his friends.", CHIEF)
+TH("event-59 item-140", "disc", "The spear is the goal of event 59: its hint reads \"Find the Masakari Chief's spear\". What the chief gave in return is not known.", CHIEF, None)
+TH("event-60 event-61 event-186", "disc", "Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.", ("event-60", "event-61", "event-186") + CHIEF[:3])
+TH("event-6", "guess", "In the Japanese jungle's title list it stands next to The Old Man in the Puddle, so the rumour is probably about the big pool above the waterfall, where the 10,000 Year Old Man lives. "
+   "In the Japanese text the iron town's people call that pool \"the big puddle\".", ("event-77",))
+# the drum
+TH("item-119 item-122 item-123", "disc", "One of the three materials of the great Funga drum. The Japanese descriptions call them drum materials: leather that sounds good, hard wood, and glue that joins the two. A Civilization "
+   "craftsman offers to build the drum if Tomba brings them, and the chief says he would dance if he had one.", DRUM, None)
+TH("item-137", "guess", "Its Japanese name is simply Small Drum: \"small, but it sounds good\". It may be a practice or toy version of the great Funga drum, whose drawing it shares.", DRUM)
+# the bomb
+TH("item-108 event-74 electric-eel", "disc", "An ingredient of a bomb. In the Japanese text Dr. Gantetsu, of the cut iron town, needs a little electricity to run the machine in his hut and asks for an electric eel from the jungle, plus black "
+   "water, to blow up the rusted door of the Iron Castle.", BOMB)
+TH("electric-eel", "disc", "The animal to catch in event 74. In the Japanese text Dr. Gantetsu, of the cut iron town, asks for an electric eel from the jungle to run the machine that makes a bomb.", BOMB,
+   "The script was first pointed out by SiergiejW (TombaEdit research).")
+TH("item-59", "disc", "To catch the electric eel. In the Japanese text Dr. Gantetsu stops Tomba: \"Are you going to catch an electric eel with your bare hands? Here, take this.\" The gloves are described as safe for holding dangerous things.", BOMB, None)
+TH("item-109 event-76", "disc", "The base of the bomb that Dr. Gantetsu, of the cut iron town, would make to blow up the rusted door of the Iron Castle. By its description (a strange, dangerous black water) it is most likely oil.", BOMB, None)
+TH("event-100", "guess", "Its Japanese hint speaks of a door with a keyhole that will not open. It may be the rusted door of the Iron Castle, first opened with a key and later with a bomb.", ("town-17",) + BOMB[:1])
+TH("item-147", "guess", "Fuel for the generator of the cut towns: their Japanese dialogue talks about fuel and coal, and the item is described as \"it seems there are stones that burn\".", TOWNS, None)
+# the graffiti
+TH("tunnel-glyphs", "disc", "The tiles of a floor puzzle that guarded the treasure of the underground maze. The PrePre 8 demo has an event called The Riddle of the Graffiti Floor, and a Japanese line sends the player to the graffiti rocks "
+   "for the solution.", GRAF, None)
+TH("graffiti-rocks", "disc", "The clues of that floor puzzle: a villager says there are six rocks in all, and that a dot is 1 and a bar is 5, in base twenty. The sixth has not been found.", GRAF,
+   "18, 139 and 59 have no palette of their own, so they are shown with the one of the 2 (the stone is the same drawing).")
+TH("event-67 graffiti-lines pp9-rock", "disc", "Part of the cut puzzle of the graffiti floor: read the numbers on six rocks and use them in the underground maze.", GRAF)
+TH("question-bubble", "disc", "For examining things Tomba does not understand. It is still used that way in the PrePre 9 demo: Tomba looks at the graffiti rock and the \"?\" appears.", GRAF, None)
+# the three sisters
+TH("item-90 event-140", "disc", "The letter of event 140, A Letter to the Three Sisters. The Japanese description says it is addressed to them and that its content is strange. Who wrote it is not known.", SIS, None)
+TH("event-138 event-139", "guess", "Games of the three sisters of the Trick Village: PrePre 8 calls them the three sisters of the Trick Fort. The Japanese hint of Catch Me If You Can says to keep calm and look for the exit, so it may have been a chase in a maze.", SIS)
+# raft and bridge
+TH("item-91 event-18", "guess", "Wood for a raft. The Japanese description says it is just the wood to make one, the hint of event 18 says to ask the lumberjack dwarf for wood, and a craftsman of the cut wood town offers to build a raft if "
+   "Tomba brings the wood. No single text joins all three.", RAFT, None)
+TH("woodcutter woodcutter-lines", "guess", "He would have cut the tree of event 18, The Dwarves' Help. The wood was probably for a raft: a craftsman of the cut wood town asks for it.", RAFT, None)
+TH("event-52", "guess", "Only the Japanese Phoenix Mountain has this title, so the missing bridge was probably there. PrePre 8 calls it Baby Bridge?.", RAFT)
+TH("event-95 event-96", "guess", "Two halves of the same obstacle on the way to the wood town. The hint of event 95 says that a broken bridge blocks the way, and a resident complains about a big rock. The raft may have been the way round.", ("event-95", "event-96", "town-11", "item-91"), "keep")
+# gears
+TH("item-61 event-99", "disc", "The raw material of the Iron Wheel. The Japanese text calls it a lump of iron that could make a strong tool, and the smith of the cut iron town looks for something harder than stone.", GEAR, None)
+TH("item-62 event-97 event-98 clock-gears", "disc", "Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.", GEAR)
+# towns
+TH("town-11 town-16 town-17 town-18", "disc", "The three peoples of wood, stone and iron had fallen out. Tomba would mend the clock tower and the generator, and the towns would become one, as the movie BUNMEI.STR still shows.", TOWNS + ("event-94", "event-77"))
+TH("event-94", "disc", "Making peace between the three towns: the residents say they were better friends in the past, and blame the wall for their quarrel.", TOWNS)
+TH("event-77", "guess", "The machine of the reunited towns: its Japanese hint reads \"the machine that came back to life\".", TOWNS)
+TH("event-89", "disc", "A visit to the green fortune-teller's hut. A resident of the cut wood town says a fortune-teller lives there, but has a condition.", ("civ-residents", "town-11"))
+TH("event-83", "guess", "Its Japanese hint wonders how an iron car can be made to run, and the title list of the Dwarf Village has it too, as The Iron Car That Won't Move. It may be the mine cart of the tunnels, where some lines talk of burning water.", ("item-109",))
+TH("civ-residents old-lumberjack iron-found civ-lines town-patrols", "disc", "Part of the cut towns of the Village of Civilization.", TOWNS)
+# single items
+TH("item-52", "guess", "Putting out the flames of the Lava Caves: the only place where it can be used. The Japanese description calls it a miracle item that calls the clouds and makes it rain. No code joins the two.", (), None)
+TH("item-57 item-58", "guess", "Two halves to join into one map. The Japanese description says each is half of a large map that shows the world, so together they may have given a world map. Who had them is not known. The Japanese names also call number 57 "
+   "the right half and number 58 the left, the opposite of what the drawings suggest.", ("item-57", "item-58"))
+TH("item-97", "guess", "For digging something up: the Japanese text only says it is very good for digging the ground. The disc does not say where.")
+TH("item-110 item-114", "guess", "One of a set of candies with a surprise effect: every one of them is described as \"you will know when you eat it\". This one's effect was never written.", tuple("item-%d" % i for i in range(110, 115)))
+TH("item-111 item-112 item-113", "disc", "Healing items. The green candy shares its code with the Lunch Box and the black one with the Large Lunch Box, so those may have made the candies unnecessary.", tuple("item-%d" % i for i in range(110, 115)), None)
+TH("berries", "guess", "Rarer berries that heal more: the reward code already gives them twice as much vitality. Perhaps left out to keep the game from being too easy.")
+TH("item-placeholders", "disc", "The Japanese names give some of them away: an extra life (133), one more point of maximum vitality (134), a map of the underground maze (131) and a letter from the 10,000 Year Old Man (107).")
+# creatures and scenery
+TH("green-guide", "guess", "A second guide to choose from, or one for another part of the mansion: the ten-entry table suggests that the guide was once picked by a number, 0 or 1.", ("mansion-sombrero",), None)
+TH("mansion-sombrero", "guess", "A second worker with the same lines and moves. The green guide of the same mansion is another sombrero copy of a brown-hat character, so there may have been a pair of each.", ("green-guide",))
+TH("whelk", "guess", "An enemy of the jungle's underwater room, able to hide in its shell.", ("puffer-fish", "small-fish"), None)
+TH("puffer-fish", "guess", "An enemy of the jungle's underwater room: it has a defeated pose. The room only keeps two kinds of fish.", ("whelk", "small-fish"))
+TH("small-fish", "guess", "Living background for the same underwater room, one loop per colour.", ("whelk", "puffer-fish"), None)
+TH("jellyfish octopus", "guess", "A way to come down and stand on the ground. In the game both only fly, so probably an attack or a rest that was dropped.", ("jellyfish", "octopus"), None)
+TH("wind-villagers", "guess", "More lively conversations: talking and waving while the wind blows. In the game these villagers keep one pose while they talk.")
+TH("hop-plant-tuft", "guess", "Decoration for Phoenix Mountain, to show that the wind blows.")
+TH("golden-flower", "guess", "A flower that would open little by little, probably replaced by another way of drawing it before the picture was made.")
+TH("stone-slab", "guess", "The first version of the door of this room, replaced by the 3D one.", (), None)
+TH("gokart-cacti", "guess", "Roadside scenery for the go-kart race.")
+TH("jungle-decor", "guess", "Moving scenery for the jungle.")
+TH("event-45", "disc", "A slot machine whose prizes get better the more AP Tomba has. The Japanese lists of Baccus Village and of the Dwarf Village both have the title, so it may have stood in either.", ("jpdemo-eventicons",))
+TH("event-32", "guess", "Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.", ("wind-villagers",))
+TH("pig-island", "guess", "An island of the Evil Pigs that would have been a place of its own. Only the name is left, given to the walls at the top of the tower.")
+TH("caterpillar-route flower-seeker-walk seven-friends-fly water-level", "guess", "An earlier version, or the end of a scene, that was replaced by the behaviour the game has now.")
+TH("jpdemo-tomba", "guess", "Probably the extra-life icon. The Japanese text of item 133 is still called 1UP.", ("item-placeholders",), None)
+TH("pp9-tombi", "guess", "Moves for a stronger Tomba who fights with his fists and moves heavy things. The final game does it all with bites, throws and weapons.")
+TH("pp8-bird", "guess", "An enemy of the first areas: it has poses for being hit and for spinning away.")
+for n, old, en, jp, fr, level, text, see in UNTITLED:
+    TH("event-%d" % n, level, text, see)
