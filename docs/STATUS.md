@@ -4,6 +4,14 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Every function has an English comment that says what it is for (2026-12-31, the user: "Comenta el código explicando para
+  que sirve cada función, en inglés, y hazlo lo más legible que puedas sin romperlo"); on master.**  The game (`src/`), the port,
+  Android, 3DS, Switch, Steam and the tools; third-party code excepted.  In `src/` the `FUN_` / `D_` externs with a known name have it
+  beside them (`/* realName */`); the Spanish comments that were left are in English.  Where the purpose is not clear
+  from the code, the comment says so.  Convention for new code: docs/DECOMP.md "Comments".  Run: the PAL and USA matching builds (all OK);
+  the PAL i386 port has the same .text and .data as before; same frames as before on i386 and on the arm64 code on
+  the PC (PAL, 2400 frames), and the USA game gives the same frames on both; the 12 `tools/test_*.py`; tokens of every C, Java and
+  C++ file and the AST of every Python file equal to the base.  Not run: the JP matching build, the APK, 3DS and Switch builds, a device.
 - **The stats after the ending in the game's language (2026-12-27, the user: "Las estadísticas post créditos nunca se
   tradujeron, igual va siendo hora"); on master, released in v0.9.19.**  They were in English on every disc.  Now in the eight other
   PAL languages, Polish, Armenian and Russian (texts by us, not read by a native speaker); "AP" stays.  docs/PORT.md "Stats

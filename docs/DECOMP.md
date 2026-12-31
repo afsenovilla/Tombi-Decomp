@@ -226,6 +226,13 @@ Reference checker: copy `CC1PSX.EXE` (PSY-Q 4.3) to `/opt/psyq/cc43/` (and PSY-Q
 
 </details>
 
+### Comments
+
+Every function starts with a short English comment that says what it is for: one or two plain sentences, not how each
+line works.  If the purpose is not clear from the code, say so instead of guessing.  In Python it is the docstring.  An
+extern that still carries an address name (`FUN_8001fddc`, `D_8009C330`) gets its real name beside it when it is known:
+`extern void FUN_8001fddc(); /* realName */`.  Comments go below the `// FUNC` / `// HEADERS` lines, which the tools read.
+
 <details>
 <summary><b>Full build</b></summary>
 
