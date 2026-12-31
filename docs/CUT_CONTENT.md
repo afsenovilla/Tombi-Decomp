@@ -425,7 +425,7 @@ scripts ends in 0x8000 (play once and hold the last frame); none loops. Images: 
 | X004 | 0x801354E4 (single frame 185, missed by the first scan), 0x801354EC, 0x8013551C, 0x8013554C | 185; 195 187 188 196 188 187; 186-189-187; 190-192-185 | AREA04 s4 SPR 0x32 base 1: the **sombrero dwarf** again (three talk / nod gestures). **Follow-up:** the four scripts are a copy of the town-hall-worker / painting-hint NPC set (table 0x8013540C = 0x80135430 frame 173, 0x80135438, 0x8013546C, 0x801354A0, read through `D_801311B8[subtype]` and `D_801311D0[subtype]`) with every frame number +12 and the loop jumps replaced by stops. The table that would select this second character does not exist |
 | X008 | 0x80118504, 0x8011853C | 26-29-26, 30-33 | not rendered. **Owner found (follow-up): the Pipe item.** The block 0x801184DC.. is a run of item scripts drawn from `SPR_DATA[3]` (frames 2-4, 24-35, 13-15, 0-5). 0x801184C8 is not unreferenced: MAIN0 item descriptor 81 (0x8007AF44, item 64 = Pipe through `DAT_8007b084[64]`) points at it, and `initItemObject` takes `anims[0]` (descriptor byte 7 = 0) = 0x801184DC, the wooden wheel (frame 2) seen in AREA08 s1. The other words of 0x801184C8 are not pointers, so nothing selects the rest of the block |
 | X010 | 0x80131DFC, 0x80131E14 | 5-7, 8-10 | AREA10 s0 decor (base 12): jungle bush frames and waterfall / foam strips |
-| X014 | 0x8012A090; 19 scripts in 0x8012A58C..0x8012A780 | 12-20; 9-33, 47-62 | not rendered: in the boss room (s7) and s2 the page areas of those frames are not resident at the bases the room uses (only frames 0-8, 18-21, 26-29 are) |
+| X014 | 0x8012A090; 19 scripts in 0x8012A58C..0x8012A780 | 12-20; 9-33, 47-62 | not rendered: in the boss room (s7) and s2 the page areas of those frames are not resident at the bases the room uses (only frames 0-8, 18-21, 26-29 are) **2026-12-31: frames 9-20 found and drawn (swaying bulbs and mushrooms): see "Finds in the video memory".** |
 | X002 = X019 | 0x8011F2BC, 0x8011F2CC (X019 0x80116178/88) | 6-7, 8-9 | not rendered: not resident in AREA02 s1 at base 4 or 10 |
 
 Restorable only as decoration or extra talk poses: no code selects them. The jellyfish/octopus sequence is the most complete one.
@@ -1414,3 +1414,22 @@ fight (AREA14 s3) sets it.
   runs. The frames are the same apart from the flames (first screens), the steam (low path) and one enemy hit
   timing. Enemies hit Tombi and AP was collected in the cursed flight. The retail flow (bag, AREA14 fight, HONOO2
   movie) was not played.
+
+## Finds in the video memory (2026-12-31)
+
+Every texture page of the PAL disc was compared with three things: a recording of every textured draw of the running game in every room (`tools/gfx_capture.py run`), the polygons of the room models, and
+the sprite tables placed on the page offset that the recording shows. What none of them touches, and is not a copy of something in use elsewhere, is listed here. Pictures: the unused content index
+(`tools/unused_gfx.py`).
+
+| What | File and position (x, y in 4 bpp pixels) | CLUT |
+|---|---|---|
+| Swaying bulbs and mushrooms, AREA14 s5 (Deep Jungle pig), SPR 0x33 f9-20, scripts X014 0x8012A58C / 5AC / 5CC / 5EC | AREA14/B501.GAM 0-200, 0-121 | the table asks for 0x7811 / 0x7851 / 0x7891 / 0x78D1, empty in CLUT06 (also in USA and beta 980203); drawn with 0x7812 / 0x7852 (our choice) |
+| 17 more angles of the Evil Pigs' staffs | AREA14/B000, B100, B200, B300, B500, B600 | 0x7C4C / 0x7C4D / 0x7C4F, as the used ones |
+| 3 angles of the 10,000 Year Old Man's staff | AREA10/B800.GAM 179,113; 188,188; 225,188 | 0x7853 |
+| 6 angles of the Million Year Old Man's staff, one pose of him | AREA02/B501.GAM 517-670, 193; 674,1 | 0x784C; body 0x780C (0x7C53 / 0x7C13 in B401) |
+| 15 angles of the T-shaped stick of the old man in red (AREA19 s2) | AREA19/B201.000, x 257-436 y 224-254 and x 499-511 | 0x790A |
+| Three-quarter view of the jungle people's mask | AREA10/B000.GAM 491,56 | 0x784B |
+| Upright pitchfork | AREA00/B000.GAM 1008,120 | 0x7C13 |
+| Log post, tall grass, stone ring, twig, bucket, broken block, garland, small animal | AREA03/A002, AREA04/A003, AREA02/B503 | not known |
+
+Ruled out: the smoke columns of AREA03/B202 (SPR 0x33 f41-52) are drawn by `updateL3Type3EObject`; the front mask at AREA10/B000 290,200 and the puddles of AREA04/A003 are copies of drawings in use.

@@ -732,3 +732,9 @@ una roca perdida, la respuesta buscada no se puede recuperar.
 ## PrePre Vol. 9: animaciones de Tombi que retail no tiene (2026-11-10)
 
 Ver la sección "PrePre Vol. 9 (PCPX-96093): Tombi animations and art retail does not have" de [CUT_CONTENT.md](CUT_CONTENT.md) (la documentación nueva se escribe en inglés).
+
+## Hallazgos en la memoria de vídeo (2026-12-31)
+
+Dibujos del disco PAL que ninguna sala, tabla de sprites ni modelo usa: bulbos y setas que se mecen (AREA14/B501, sala del cerdo de la Selva Profunda), 17 ángulos más de los bastones de los cerdos malvados,
+24 ángulos más de los bastones de tres ancianos, una pose más del Anciano millonario, la máscara de la selva en tres cuartos, un tridente vertical y ocho texturas sueltas. Posiciones, CLUT y descartes:
+`docs/CUT_CONTENT.md`, "Finds in the video memory".

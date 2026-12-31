@@ -578,6 +578,11 @@ def WALK_TALK(*a):
 
 
 
+def boxes(name, page, clut, rects):
+    """Boxes for crop(): several pieces of one kind on one texture page with one CLUT, numbered from 1."""
+    return [("%s %d" % (name, k + 1), page) + tuple(r) + (clut,) for k, r in enumerate(rects)]
+
+
 # id -> drawing function.  Animations: (address, what it shows, [(frame, ticks)], loops)
 PICS = {
     "funga-chief": spr((J, 3, 0x32), K(3), 3, R(0, 13), [
@@ -628,6 +633,33 @@ PICS = {
         crop(("AR03", 1), [("18", 17, 142, 24, 42, 51, 0x7849)], "borrowed", ("AR01", 1)),
         crop(("AR10", 1), [("139", 17, 10, 176, 42, 51, 0x7849)], "borrowed", ("AR01", 1)),
         crop(("AR11", 2), [("59", 8, 10, 136, 42, 51, 0x7849)], "borrowed", ("AR01", 1))),
+    "stone-plants": spr(("AR14", 0, 0x33), ("AR14", 6), 11, R(9, 20), [
+        (14, 0x8012A58C, "tall bulbs, swaying"), (14, 0x8012A5AC, "tall bulbs, second plant"), (14, 0x8012A5CC, "squat bulbs, swaying"),
+        (14, 0x8012A5EC, "mushrooms, swaying")], clut={0x7851: 0x7852, 0x7891: 0x7852, 0x78D1: 0x7812, 0x7811: 0x7812}, sure="guess"),
+    "old-men-sticks": join(
+        crop(("AR10", 9), boxes("crystal ball staff", 7, 0x7853, [(179, 113, 20, 71), (188, 188, 35, 64), (225, 188, 30, 67)]), "table"),
+        crop(("AR02", 6), boxes("blue crystal staff", 8, 0x784C, [(5, 195, 15, 53), (57, 195, 14, 53), (75, 195, 12, 53), (92, 194, 11, 53), (129, 193, 13, 60),
+                                                                 (145, 193, 14, 60)]), "table"),
+        crop(("AR19", 3), boxes("walking stick", 9, 0x790A, [
+            (1, 231, 27, 17), (34, 230, 30, 10), (35, 245, 24, 9), (64, 224, 6, 31), (78, 224, 10, 31), (88, 224, 6, 31), (101, 225, 10, 30), (113, 225, 9, 30),
+            (130, 224, 4, 31), (136, 224, 9, 30), (155, 224, 10, 29), (170, 226, 10, 26), (243, 4, 11, 27), (245, 33, 10, 31), (244, 96, 10, 32)]), "table")),
+    "million-man-pose": crop(("AR02", 5), [("unused pose", 7, 162, 1, 51, 47, 0x7C13)], "table"),
+    "evil-pig-weapons": join(
+        crop(("AR14", 1), boxes("pig 1, no.", 5, 0x7C4D, [(93, 216, 24, 35)]), "table"),
+        crop(("AR14", 2), boxes("pig 2, no.", 5, 0x7C4D, [(17, 244, 36, 8), (43, 213, 26, 27), (106, 184, 28, 19)]), "table"),
+        crop(("AR14", 3), boxes("pig 3, no.", 7, 0x7C4F, [(4, 124, 27, 43), (5, 19, 49, 27), (117, 6, 50, 10), (205, 41, 34, 39)]), "table"),
+        crop(("AR14", 4), boxes("pig 4, no.", 5, 0x7C4D, [(75, 233, 51, 22), (225, 66, 30, 28)]), "table"),
+        crop(("AR14", 6), boxes("pig 6, no.", 4, 0x7C4C, [(4, 219, 23, 26), (188, 10, 17, 34)]), "table"),
+        crop(("AR14", 6), [("pig 6, no. 3", 5, 148, 186, 17, 36, 0x7C4D), ("pig 6, no. 4", 5, 170, 187, 18, 35, 0x7C4D)], "table"),
+        crop(("AR14", 7), boxes("pig 7, no.", 5, 0x7C4D, [(111, 68, 15, 44), (173, 96, 42, 15)]), "table"),
+        crop(("AR14", 7), [("pig 7, no. 3", 7, 6, 52, 32, 32, 0x7C4F)], "table")),
+    "jungle-mask": crop(("AR10", 1), [("three-quarter view", 2, 235, 56, 19, 40, 0x784B)], "table"),
+    "spare-pitchfork": crop(("AR00", 1), [("upright pitchfork", 4, 240, 120, 13, 47, 0x7C13)], "table"),
+    "loose-textures": join(
+        crop(("AR03", 1), [("log post", 17, 243, 1, 11, 55, 0x78CF), ("tall grass", 17, 160, 140, 96, 116, 0x7848)], "guess"),
+        crop(("AR04", 1), [("stone ring", 14, 6, 169, 41, 36, 0x7DCF), ("twig", 15, 91, 237, 23, 18, 0x7908)], "guess"),
+        crop(("AR02", 6), [("bucket", 15, 217, 83, 21, 19, 0x784A), ("broken block", 15, 120, 153, 23, 20, 0x784A), ("garland", 15, 153, 116, 22, 11, 0x784A),
+                           ("small animal", 15, 156, 129, 19, 15, 0x784A)], "guess")),
     "event-icons": event_icons("pal", {f: "%d" % f for f in (
         116, 127, 129, 133, 137, 140, 156, 168, 173, 196, 198, 248, 253, 255, 266, 107, 115, 139, 159, 172, 183, 192, 193, 194, 197, 199,
         200, 201, 203, 205, 209, 210, 213, 214, 216, 226, 227, 230, 249, 202)}),

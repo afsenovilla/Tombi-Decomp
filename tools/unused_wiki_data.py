@@ -171,11 +171,53 @@ E("stone-slab", "sprites", S, "Stone door of the Civilization Room, drawn as spr
 E("jungle-decor", "sprites", S, "Jungle bush and waterfall strips", "uncertain", "Two bush frames and three strips of falling water next to the jungle's animated scenery. The two scripts run 5-6-7 and 8-9-10, 4 ticks each, across the bush and the water, so the animations here group the drawings by what they show.",
   "The two scripts that use them have no reference and never ran in the check. The strips themselves could still be drawn by another path.",
   [("Sprite table", "SPR 0x33 of AREA10 load list 0, frames 5-9"), ("Scripts", "X010 0x80131DFC (5-7) and 0x80131E14 (8-10)")], ["jungle-decor"], docs=("Unreferenced animation scripts", CUT))
+E("stone-plants", "sprites", S, "Swaying bulbs and mushrooms", "verified",
+  "Three plants for one of the Evil Pig rooms: a tuft of tall bulbs, a tuft of squat bulbs and a clump of mushrooms, twelve frames in all, each with a finished swaying animation. "
+  "The pig's room in the Deep Jungle loads the drawings and never shows them.",
+  "No pointer or address in X014 or MAIN0 reaches the four scripts, no object of the eight Evil Pig rooms selects frames 9-20, and the drawings never appeared in a run through every room that recorded each "
+  "picture drawn. Wrong CLUT on the disc: the sprite table asks for the CLUTs `0x7811`, `0x7851`, `0x7891` and `0x78D1`, and the palette file of the room leaves those four places empty. The plants are "
+  "painted here with the CLUTs one column to the right, `0x7812` and `0x7852`, which the same room uses for its grapes and its sprout and which fit the shading of the drawings.",
+  [("Texture", "AREA14/B501.GAM, x 0-200, y 0-121"), ("Sprite table", "SPR 0x33 of AREA14 load list 0, frames 9-20"),
+   ("Scripts", "X014 0x8012A58C, 0x8012A5AC (tall bulbs), 0x8012A5CC (squat bulbs), 0x8012A5EC (mushrooms)"), ("Room that loads them", "AREA14 section 5, the Evil Pig of the Deep Jungle")],
+  ["stone-plants"], docs=("Unreferenced animation scripts", CUT))
+E("evil-pig-weapons", "sprites", T, "Extra angles of the Evil Pigs' staffs", "verified",
+  "Seventeen drawings of the weapons of six Evil Pigs, turned to angles no frame uses: the blue orb, the striped rod, the skull, the crescent axe, the red flame and the wooden crook. "
+  "The pigs do carry these weapons in their battles; these particular drawings are the ones left over.",
+  "Each pig is built from a body piece and a weapon piece. No piece in the sprite table of any of these rooms covers these rectangles, and none was drawn in the recorded run. The CLUT of each one is the one "
+  "its room's table gives to that pig's weapon.",
+  [("Textures", "AREA14/B000, B100, B200, B300, B500 and B600.GAM"), ("Rooms", "AREA14 sections 0, 1, 2, 3, 5 and 6 (pigs 1, 2, 3, 4, 6 and 7)")], ["evil-pig-weapons"], docs=("Finds in the video memory", CUT))
+E("old-men-sticks", "sprites", C, "Extra angles of three old men's sticks", "verified",
+  "Twenty-four spare drawings of the sticks that three old men lean on: the crystal ball staff of the 10,000 Year Old Man, the blue crystal staff of the Million Year Old Man and the T-shaped "
+  "walking stick of the old man in red of the Hidden Village.",
+  "The body and the stick are separate pieces. In the game the Million Year Old Man holds one drawing of his staff in all his frames, the 10,000 Year Old Man two, and the old man in red five. No sprite "
+  "table of the rooms where they appear uses the others, and none was drawn in the recorded run.",
+  [("Crystal ball staff", "AREA10/B800.GAM (also in AREA13/B302.000)"), ("Blue crystal staff", "AREA02/B501.GAM (also in AREA02/B401.GAM and AREA13/B302.000)"), ("Walking stick", "AREA19/B201.000")],
+  ["old-men-sticks"], docs=("Finds in the video memory", CUT))
+E("million-man-pose", "sprites", C, "Million Year Old Man, one more pose", "verified",
+  "The Million Year Old Man turned to the right, with a hand on his beard. It stands on the same texture page as his other poses.",
+  "No frame of any sprite table of the rooms that load the page uses this rectangle, and it was not drawn in the recorded run.",
+  [("Texture", "AREA02/B401.GAM (also in AREA02/B501.GAM and AREA13/B302.000)"), ("Position", "x 418, y 1, 51x47 pixels")], ["million-man-pose"], docs=("Finds in the video memory", CUT))
+E("jungle-mask", "sprites", S, "Three-quarter view of the jungle people's mask", "verified",
+  "The large grinning mask of the blue jungle people, turned a little to one side. The game shows the same mask, but from its other drawings.",
+  "No sprite table of the jungle rooms uses this rectangle, and it was not drawn in the recorded run. The mask from the front, on the same page, is a copy of one that is in use, so it is not listed.",
+  [("Texture", "AREA10/B000.GAM (the same in B200, B400 and B600)"), ("Position", "x 491, y 56, 19x40 pixels")], ["jungle-mask"], docs=("Finds in the video memory", CUT))
+E("spare-pitchfork", "sprites", S, "Upright pitchfork", "verified",
+  "A pig's pitchfork standing straight up, next to the pigs of the Village of All Beginnings.",
+  "No sprite table of the rooms that load the page uses it. It was not drawn in the recorded run.",
+  [("Texture", "AREA00/B000.GAM (the same in B100 and B200)"), ("Position", "x 1008, y 120")], ["spare-pitchfork"], docs=("Finds in the video memory", CUT))
+E("loose-textures", "sprites", S, "Loose drawings in the scenery textures", "uncertain",
+  "Small pieces that sit alone among the textures of three areas: a log post and a block of tall grass (Phoenix Mountain), a stone ring and a twig (Haunted Mansion), and a bucket, a broken block, a "
+  "garland and a small animal (Dwarf Village).",
+  "No room model and no sprite table that we can read touches them, and none was drawn in the recorded run. Nothing on the disc says which CLUT they had, so the colours are the closest match "
+  "among those the room loads.",
+  [("Phoenix Mountain", "AREA03/A002.GAM, x 499, y 1 (the log is also on pages of AREA04, 10 and 12) and x 416, y 140"), ("Haunted Mansion", "AREA04/A003.GAM, x 262, y 169 and x 603, y 237 (the same in AREA12/A003.GAM)"),
+   ("Dwarf Village", "AREA02/B503.000 (the same in B103.000), x 217, y 83; x 120, y 153; x 153, y 116; x 156, y 129")],
+  ["loose-textures"], docs=("Finds in the video memory", CUT))
 E("other-scripts", "sprites", S, "Other animation scripts without a reference", "verified",
-  "Scripts whose pictures were not rendered, because the texture they need is not in memory in the rooms that own them: the block of the Pipe item (AREA08), twenty decor scripts of the last "
-  "Evil Pig's area (AREA14) and two of the Dwarf Village (AREA02).",
+  "Scripts whose pictures cannot be shown, because no room that owns them loads the texture they ask for: the block of the Pipe item (AREA08), the rest of the decor scripts of the Evil Pig rooms (AREA14) "
+  "and two of the Dwarf Village (AREA02).",
   "No pointer or address reaches them, and none was selected in the run-time check.",
-  [("Pipe item", "X008 0x80118504, 0x8011853C"), ("AREA14", "X014 0x8012A090 and 19 scripts in 0x8012A58C..0x8012A780"), ("AREA02 / 19", "X002 0x8011F2BC, 0x8011F2CC (same in X019)")],
+  [("Pipe item", "X008 0x80118504, 0x8011853C"), ("AREA14", "X014 0x8012A090 and the scripts from 0x8012A60C to 0x8012A780"), ("AREA02 / 19", "X002 0x8011F2BC, 0x8011F2CC (same in X019)")],
   docs=("Unreferenced animation scripts", CUT))
 E("golden-flower", "sprites", S, "Growing golden flower: empty frames", "verified", "Six frames of a flower that grows. The table is there, the picture is not: the rectangles are blank.",
   "The texels the frames point at are zero in every load list of AREA02.", [("Sprite table", "SPR 0x3B of AREA02, frames 27-32")], docs=("Lost", CUT))
@@ -530,6 +572,10 @@ GEAR = ("item-61", "item-62", "event-97", "event-98", "event-99", "clock-gears")
 TOWNS = ("town-11", "town-16", "town-17", "town-18")
 
 # the Funga chief
+TH("stone-plants", "guess", "Ground plants that would have moved in the pig's jungle room, like the swaying plants of Masakari Jungle. The empty CLUT places suggest that they were dropped before the room was coloured.")
+TH("evil-pig-weapons", "guess", "The weapons look drawn as a full turn, one picture per angle, and each pig's attacks then used only some of the angles.")
+TH("old-men-sticks", "guess", "The sticks were probably drawn in many angles so that they could move with the hand. In the end the old men keep them almost still.")
+TH("million-man-pose", "guess", "Perhaps for a moment in which he turns away to think.")
 TH("funga-chief", "disc", "Part of a cut jungle story. The chief would judge whether Tomba had hurt his people, and ask him to find the spear he had lost (event 59). His speech, the spear and the place "
    "behind the palisade where he was most likely met are all still on the disc.", CHIEF,
    "The palette in the table is only right in lists 3 and 7: with the palette of the other jungle rooms he comes out brown and yellow.")
