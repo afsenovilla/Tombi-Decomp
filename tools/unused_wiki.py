@@ -10,6 +10,7 @@ Input: tools/unused_wiki_data.py (the entries), docs/unused/tables/gfx.json (whe
 docs/unused/tables/functions.json (tools/unused_functions.py).  The pages hold no game graphics: they show docs/unused/img/ when
 tools/unused_gfx.py has filled it from the reader's own disc."""
 import html
+import hashlib
 import json
 import os
 import re
@@ -209,6 +210,24 @@ def site_page(page, text):
     return text
 
 
+def version(path):
+    """Short fingerprint of a file's content."""
+    return hashlib.sha1(open(path, "rb").read()).hexdigest()[:8]
+
+
+def site_versions(out):
+    """Adds each script's and style sheet's fingerprint to its address in the public pages."""
+    for f in sorted(os.listdir(out)):
+        if f.endswith(".html"):
+            p = os.path.join(out, f)
+            text = open(p).read()
+            for n in ("wiki.css", "wiki.js", "search.js", "img/manifest.js"):
+                assert '"%s"' % n in text, (f, n)
+                text = text.replace('"%s"' % n, '"%s?v=%s"' % (n, version(os.path.join(out, n))))
+            with open(p, "w") as fh:
+                fh.write(text)
+
+
 def site_pictures(out, gfx):
     """Copies the pictures, GIFs and sounds of the manifest to the public copy.  It goes to gh-pages only."""
     man = json.load(open(os.path.join(OUT, "img", "manifest.json")))
@@ -220,8 +239,11 @@ def site_pictures(out, gfx):
     os.makedirs(os.path.join(out, "img"), exist_ok=True)
     for n in names:
         shutil.copyfile(os.path.join(OUT, "img", n), os.path.join(out, "img", n))
+    text = json.dumps(man)
+    for n in names:         # the address changes with the content, so a browser never mixes old pictures with new ones
+        text = text.replace('"%s"' % n, '"%s?v=%s"' % (n, version(os.path.join(out, "img", n))))
     with open(os.path.join(out, "img", "manifest.js"), "w") as fh:
-        fh.write("window.UNUSED_IMG = %s;\n" % json.dumps(man))
+        fh.write("window.UNUSED_IMG = %s;\n" % text)
     print("%d pictures and sounds" % len(names))
 
 
@@ -274,6 +296,8 @@ def main(argv):
     idx += [[f["name"], names["functions"], "functions.html#f-%s" % f["name"], f["note"] + " " + " ".join("0x" + a for _, a in f["at"][:1])] for f in fns]
     with open(os.path.join(out, "search.js"), "w") as fh:
         fh.write("window.UNUSED_INDEX = [\n" + ",\n".join(json.dumps(x) for x in idx) + "\n];\n")
+    if out != OUT:
+        site_versions(out)
     print("%d pages, %d entries, %d functions" % (len(pages), len(D.ENTRIES), len(fns)))
     return 0
 
