@@ -27,7 +27,12 @@ SURE = {"verified": "Verified unused", "inferred": "Unused, meaning inferred", "
 SURE_TIP = {"verified": "Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading", "inferred": "The facts are checked; what it was for, or part of its look, is our reading",
             "dropped": "Present in a demo disc and missing from the finished game", "uncertain": "It looks unused, but a use our tools cannot see is still possible", "not unused": "Listed because it is often taken for cut content"}
 CLUT_SURE = {"table": "given by the game's sprite or icon table", "code": "set by the object's code", "model": "given by the 3D model that draws it",
-             "match": "same drawing as one with a known palette", "guess": "chosen by eye among the palettes loaded with it"}
+             "match": "same drawing as one that the game shows with this palette", "guess": "chosen by eye among the palettes loaded with it", "borrowed": "taken from another room: the one that holds the drawing has none for it",
+             "wrong": "what the game's table says, but wrong for this drawing",
+             "tried": "only a test: the game does not use it here"}
+PIC_TITLE = {"item-pipe-painted": "The icon in its right colours, painted by us", "item-pipe-pickup": "The object in the game world", "item-pipe": "The icon as the game's table colours it",
+             "item-pipe-rows": "The icon with each of the menu's icon palettes", "event-icons": "In their right colours", "event-icons-table": "The wrong ones, as the game's table colours them"}
+THEORY_LEVEL = {"disc": "Backed by the disc", "guess": "Our guess"}
 GROUPS = [
     ("engine", "Engine", "Tasks, objects, collisions, camera and drawing helpers in the main program."),
     ("player", "Player library", "Tomba's own helpers. The library is linked into every area, so most appear 17 times."),
@@ -81,10 +86,72 @@ def shell(page, title, lead, body):
 """ % (attr(title if page == "index" else title + " - Tomba! unused content"), page, nav, esc(title), esc(lead), body)
 
 
-def picture(pid, gfx):
+def chip(build):
+    """The label that says which disc something comes from."""
+    d = D.DISCS[build]
+    return '<span class="tag disc %s" title="Disc it was taken from">%s <small>%s</small></span>' % d[:3]
+
+
+def source(build, files):
+    """The line under a picture or beside a sound: its disc and its files there."""
+    names = list(dict.fromkeys(files))
+    return '<p class="src">Taken from: %s %s</p>' % (chip(build), ", ".join("<code>%s</code>" % esc(n) for n in names[:3]) + (" and %d more" % (len(names) - 3) if len(names) > 3 else ""))
+
+
+def clut_line(pals, icon=False):
+    """The palettes to use, in one line: number, place in VRAM, file, and how we know."""
+    use = [p for p in pals if p["sure"] not in ("tried", "wrong")]
+    if not use:
+        return ""
+    lab = "Icon CLUT" if icon else "Best CLUT we found" if all(p["sure"] == "guess" for p in use) else "Right CLUT" if len(use) == 1 else "Right CLUTs"
+    one = ["<code>%s</code>%s, %s" % (p["clut"], " at VRAM (%d, %d)" % tuple(p["xy"]) if p["xy"] else "", esc(p["src"])) for p in use]
+    how = "; ".join(dict.fromkeys(CLUT_SURE[p["sure"]] for p in use))
+    return '<p class="src">%s: %s%s (%s)</p>' % (lab, "; ".join(one[:4]), "; and %d more in the table" % (len(one) - 4) if len(one) > 4 else "", how)
+
+
+def icons(e):
+    """[(picture/frame, caption)] of an entry's small icons."""
+    return [(e["icon"], "")] if isinstance(e["icon"], str) else e["icon"] or []
+
+
+def icon_clut(icon, caption, gfx):
+    """The palette line of an icon; says so when the disc's own table points at a wrong one."""
+    pid, n = icon.split("/")
+    g = gfx[pid]
+    part = [p for p in g["parts"] if str(p["frame"]).split()[-1] == n]
+    line = clut_line([dict(p, sure=part[0].get("clut_how", p["sure"])) for p in g["pals"] if p["clut"] == part[0]["clut"]], True) if part else ""
+    if caption:
+        line = line.replace("Icon CLUT", "%s: CLUT" % esc(caption))
+    if part and "clut_table" in part[0]:
+        line += '<p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game\'s table points at <code>%s</code> for this icon. It is shown here with the right one.</p>' % part[0]["clut_table"]
+    return line
+
+
+def discs_page(fns):
+    """Every entry, sorted by the disc it comes from."""
+    o = ['<p class="note">The label is the disc a thing was taken from and studied on. The same leftover can also be on other versions of the game; an entry says so when we compared them.</p>',
+         '<p class="toc">%s</p>' % "".join('<a href="#d-%s">%s (%d)</a>' % (d[0], esc(d[1]), sum(e["build"] == b for e in D.ENTRIES)) for b, d in D.DISCS.items())]
+    for b, d in D.DISCS.items():
+        o.append('<section id="d-%s"><h2>%s <small>%s</small></h2><p class="lead">%s</p><dl class="bydisc">' % (d[0], esc(d[1]), d[2], esc(d[3])))
+        for p, t, _ in D.PAGES:
+            es = [e for e in D.ENTRIES if e["build"] == b and e["page"] == p]
+            if es:
+                o.append('<dt>%s (%d)</dt><dd><ul>%s</ul></dd>' % (esc(t), len(es), "".join('<li><a href="%s.html#%s">%s</a></li>' % (p, e["id"], esc(e["title"])) for e in es)))
+            if p == "functions" and d[0] == "pal":
+                o.append('<dt>%s (%d)</dt><dd><a href="functions.html">The full list</a></dd>' % (esc(t), len(fns)))
+        o.append("</dl></section>")
+    return "\n".join(o)
+
+
+def picture(pid, gfx, build):
     """One picture block: the sheet, its animations and where every part and palette is."""
     g = gfx[pid]
-    o = ['<div class="pic" data-pic="%s"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div>' % pid]
+    o = ["<h4>%s</h4>" % esc(PIC_TITLE[pid]) if pid in PIC_TITLE else "", '<div class="pic" data-pic="%s"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div>' % pid,
+         source(build, [p["file"] for p in g["parts"]]) if g["parts"] else "", clut_line(g["pals"], pid == "item-pipe")]
+    bad = [p for p in g["parts"] if "clut_table" in p]
+    if bad:
+        o.append('<p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> %d of these are shown with the right palette, not with the one of the game\'s table: %s.</p>'
+                 % (len(bad), "; ".join("%s: %s, the table says %s" % (str(p["frame"]).split()[-1], p["clut"], p["clut_table"]) for p in bad)))
     if g["pals"]:
         o.append('<table class="pals"><caption>Palettes (CLUT)</caption><tr><th>CLUT</th><th>VRAM x, y</th><th>File and row</th><th>How we know</th><th>Colours</th></tr>')
         for p in g["pals"]:
@@ -108,22 +175,33 @@ def picture(pid, gfx):
     return "".join(o) + "</div>"
 
 
+def related(ids):
+    """Links to the other entries of the same story."""
+    by = {e["id"]: e for e in D.ENTRIES}
+    return "<p>Related: %s</p>" % ", ".join('<a href="%s.html#%s">%s</a>' % (by[i]["page"], i, esc(by[i]["title"])) for i in ids) if ids else ""
+
+
 def entry(e, gfx):
     """One entry."""
-    o = ['<article id="%s" data-sure="%s">' % (e["id"], e["sure"])]
+    o = ['<article id="%s" data-disc="%s">' % (e["id"], D.DISCS[e["build"]][0])]
     if e["icon"]:
-        o.append('<div class="icon" data-icon="%s" title="Run tools/unused_gfx.py to see it"></div>' % attr(e["icon"]))
+        o.append('<div class="icons">%s</div>' % "".join('<figure class="icon" data-icon="%s" title="Run tools/unused_gfx.py to see it">%s</figure>'
+                                                         % (attr(i), "<figcaption>%s</figcaption>" % esc(c) if c and len(icons(e)) > 1 else "") for i, c in icons(e)))
     o.append('<h3><a href="#%s">%s</a></h3>' % (e["id"], esc(e["title"])))
-    o.append('<p class="tags"><span class="tag %s" title="%s">%s</span><span class="tag build">%s</span></p>'
-             % (e["sure"].replace(" ", "-"), SURE_TIP[e["sure"]], SURE[e["sure"]], esc(e["build"])))
+    o.append('<p class="tags"><span class="tag %s" title="%s">%s</span>%s</p>'
+             % (e["sure"].replace(" ", "-"), SURE_TIP[e["sure"]], SURE[e["sure"]], chip(e["build"])))
     o.append("<p>%s</p>" % esc(e["what"]))
-    o += [picture(p, gfx) for p in e["pics"]]
+    o += [icon_clut(i, c if len(icons(e)) > 1 else "", gfx) for i, c in icons(e)]
+    o += [picture(p, gfx, e["build"]) for p in e["pics"]]
     for k in e.get("sounds", ()):
-        o.append('<div class="snd" data-snd="%s"><span>Sample %s</span><span class="missing">not generated: run <code>python3 tools/unused_gfx.py</code></span></div>' % (attr(k), k.split(":")[1]))
+        o.append('<div class="snd" data-snd="%s"><span>Sample %s</span><span class="missing">not generated: run <code>python3 tools/unused_gfx.py</code></span>%s</div>' % (attr(k), k.split(":")[1], source(e["build"], ["SOUND/" + k.split(":")[0]])))
     o.append("<dl>")
     for k, v in e["where"]:
         o.append("<dt>%s</dt><dd>%s</dd>" % (esc(k), esc(v)))
     o.append("<dt>%s</dt><dd>%s</dd>" % ("Evidence" if e["sure"] in ("not unused", "dropped") else "Why it is unused" if e["sure"] != "uncertain" else "What we checked", esc(e["evidence"])))
+    if e["id"] in D.THEORY:
+        level, text, see = D.THEORY[e["id"]]
+        o.append('<dt>Theory</dt><dd class="theory"><p><span class="tag %s">%s</span> %s</p>%s</dd>' % ({"disc": "disc-backed"}.get(level, level), THEORY_LEVEL[level], esc(text), related(see)))
     for k, lab in (("purpose", "Notes"),):
         if e[k]:
             v = e[k][0].upper() + e[k][1:] if e[k][0].isalpha() else e[k]
@@ -133,7 +211,8 @@ def entry(e, gfx):
 
 def functions_page(fns):
     """The list of functions, by group."""
-    o = ['<p class="note">These are finished functions that no code calls and no table points at. Most are not cut features: the compiler copied them into the function that used them, or the '
+    o = ['<p class="src">All of them taken from: %s</p>' % chip("PAL retail (SCES-01331)"),
+         '<p class="note">These are finished functions that no code calls and no table points at. Most are not cut features: the compiler copied them into the function that used them, or the '
          "linker brought a whole library. The interesting ones are explained in <a href=\"mechanics.html\">Code: mechanics and leftovers</a>. A call through a computed address would be invisible to this scan.</p>",
          '<p class="toc">%s</p>' % "".join('<a href="#g-%s">%s (%d)</a>' % (g, esc(t), sum(f["group"] == g for f in fns)) for g, t, _ in GROUPS)]
     for g, t, what in GROUPS:
@@ -155,6 +234,12 @@ def section_page(page, gfx):
     es = [e for e in D.ENTRIES if e["page"] == page]
     groups = list(dict.fromkeys(e["group"] for e in es))
     o = []
+    builds = [b for b in D.DISCS if any(e["build"] == b for e in es)]
+    if len(builds) > 1:
+        o.append('<p class="filter" hidden>Show: <button data-disc="" aria-pressed="true">All (%d)</button>%s</p>' % (len(es), "".join(
+            '<button data-disc="%s" aria-pressed="false">%s (%d)</button>' % (D.DISCS[b][0], esc(D.DISCS[b][1]), sum(e["build"] == b for e in es)) for b in builds)))
+    else:
+        o.append('<p class="src">Everything on this page was taken from: %s</p>' % chip(builds[0]))
     if len(es) > 6:
         o.append('<p class="toc">%s</p>' % "".join('<a href="#%s">%s (%d)</a>' % (slug(g), esc(g), sum(e["group"] == g for e in es)) for g in groups))
     for g in groups:
@@ -172,14 +257,19 @@ def slug(s):
 def index_body(fns):
     """The overview."""
     n = {p: sum(e["page"] == p for e in D.ENTRIES) for p, _, _ in D.PAGES}
-    n["functions"] = len(fns)
+    n["functions"], n["discs"] = len(fns), len(D.DISCS)
     o = ['<div class="cards">']
     for p, t, what in D.PAGES:
         o.append('<a class="card" href="%s.html"><b>%s</b><span class="n">%s</span><span>%s</span></a>' % (p, esc(t), n[p], esc(what)))
-    o.append("</div><section><h2>How sure each entry is</h2><dl class=\"legend\">")
+    o.append('</div><section><h2>Where everything comes from</h2><p>Every entry, picture and sound carries the label of the disc it was taken from.</p><dl class="legend">')
+    for b, d in D.DISCS.items():
+        k = sum(e["build"] == b for e in D.ENTRIES)
+        o.append('<dt>%s</dt><dd><a href="discs.html#d-%s">%d entries</a>%s. %s</dd>' % (chip(b), d[0], k, " and the %d functions" % len(fns) if d[0] == "pal" else "", esc(d[3])))
+    o.append("</dl></section><section><h2>How sure each entry is</h2><dl class=\"legend\">")
     for k in SURE:
         o.append('<dt><span class="tag %s">%s</span></dt><dd>%s.</dd>' % (k.replace(" ", "-"), SURE[k], SURE_TIP[k]))
-    o.append("""</dl></section>
+    o.append("""</dl><p>An entry can also have a <b>Theory</b>: what the thing was for, or which cut event it belonged to. <span class="tag disc-backed">Backed by the disc</span> means that a text, title or script
+on one of the discs says so; <span class="tag guess">Our guess</span> means that nothing confirms it.</p></section>
 <section><h2>Pictures and sounds</h2>
 <p>This repository ships no game graphics or audio. The pages say where everything is (file, position, size, colour depth and palette), and a script draws it from your own disc:</p>
 <pre>python3 tools/unused_gfx.py</pre>
@@ -253,16 +343,18 @@ def check(gfx, fns):
     assert len(ids) == len(set(ids)), "repeated id"
     pages = {p for p, _, _ in D.PAGES}
     for e in D.ENTRIES:
-        assert e["page"] in pages and e["sure"] in SURE, e["id"]
+        assert e["page"] in pages and e["sure"] in SURE and e["build"] in D.DISCS, e["id"]
         for p in e["pics"]:
             assert p in gfx, (e["id"], p)
-        if e["icon"]:
-            pid, n = e["icon"].split("/")
-            assert pid in gfx, e["icon"]
-            assert any(str(p["frame"]).split()[-1] == n for p in gfx[pid]["parts"]) or pid == "item-iron-wheel", e["icon"]
+        for i, _ in icons(e):
+            pid, n = i.split("/")
+            assert pid in gfx, i
+            assert any(str(p["frame"]).split()[-1] == n for p in gfx[pid]["parts"]) or pid == "item-iron-wheel", i
         if e["docs"]:
             assert os.path.exists(os.path.join(OUT, e["docs"][1])), (e["id"], e["docs"])
-    used = {p for e in D.ENTRIES for p in e["pics"]} | {e["icon"].split("/")[0] for e in D.ENTRIES if e["icon"]}
+    for i, (level, _, see) in D.THEORY.items():
+        assert i in ids and level in THEORY_LEVEL and set(see) <= set(ids), (i, set(see) - set(ids))
+    used = {p for e in D.ENTRIES for p in e["pics"]} | {i.split("/")[0] for e in D.ENTRIES for i, _ in icons(e)}
     assert not set(gfx) - used, ("pictures no entry shows", set(gfx) - used)
     assert {f["group"] for f in fns} <= {g for g, _, _ in GROUPS}
     for f in fns:
@@ -278,7 +370,7 @@ def main(argv):
         return 0
     pages = {"index": shell("index", "Tomba! unused content", "Everything found on the discs of Tombi! / Tomba! that the finished game never uses: what it is, where it is and how we know.", index_body(fns))}
     for p, t, lead in D.PAGES:
-        pages[p] = shell(p, t, lead, functions_page(fns) if p == "functions" else section_page(p, gfx))
+        pages[p] = shell(p, t, lead, functions_page(fns) if p == "functions" else discs_page(fns) if p == "discs" else section_page(p, gfx))
     out = OUT
     if "--site" in argv:
         out = argv[argv.index("--site") + 1]
@@ -291,9 +383,9 @@ def main(argv):
         with open(os.path.join(out, p + ".html"), "w") as fh:
             fh.write(text)
     names = {p: t for p, t, _ in D.PAGES}
-    idx = [[e["title"], names[e["page"]], "%s.html#%s" % (e["page"], e["id"]), " ".join([e["what"], e["evidence"], e["purpose"] or "", " ".join("%s %s" % w for w in e["where"])]).replace("`", "")]
+    idx = [[e["title"], names[e["page"]] + ", " + D.DISCS[e["build"]][1], "%s.html#%s" % (e["page"], e["id"]), " ".join([e["what"], e["evidence"], e["purpose"] or "", " ".join("%s %s" % w for w in e["where"]), e["build"], D.THEORY.get(e["id"], ("", ""))[1]]).replace("`", "")]
            for e in D.ENTRIES]
-    idx += [[f["name"], names["functions"], "functions.html#f-%s" % f["name"], f["note"] + " " + " ".join("0x" + a for _, a in f["at"][:1])] for f in fns]
+    idx += [[f["name"], names["functions"] + ", European game", "functions.html#f-%s" % f["name"], f["note"] + " " + " ".join("0x" + a for _, a in f["at"][:1])] for f in fns]
     with open(os.path.join(out, "search.js"), "w") as fh:
         fh.write("window.UNUSED_INDEX = [\n" + ",\n".join(json.dumps(x) for x in idx) + "\n];\n")
     if out != OUT:

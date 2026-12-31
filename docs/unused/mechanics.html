@@ -11,73 +11,75 @@
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html" class="on" aria-current="page">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html" class="on" aria-current="page">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
 <main id="main">
 <h1>Code: mechanics and leftovers</h1>
 <p class="lead">Pieces of game logic that survive without a caller, explained.</p>
+<p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p class="toc"><a href="#s-game-logic">Game logic (7)</a><a href="#s-script-engine">Script engine (2)</a></p>
 <section id="s-game-logic"><h2>Game logic</h2>
-<article id="koma-wall" data-sure="verified">
+<article id="koma-wall" data-disc="pal">
 <h3><a href="#koma-wall">Koma pigs that test walls in the first forest</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p><code>komaPigCheckWall</code> lets a koma pig notice a wall. In AREA03 and AREA04 it is used; in AREA01 nobody calls it, so its pigs never test walls.</p>
 <dl>
 <dt>Code</dt><dd>X001 0x8012BC84</dd>
 <dt>Why it is unused</dt><dd>No reference in X001; the copies in X003 and X004 are alive.</dd></dl></article>
-<article id="golden-flower-code" data-sure="verified">
+<article id="golden-flower-code" data-disc="pal">
 <h3><a href="#golden-flower-code">One-shot creators and triggers</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>About 25 functions named <code>check...Trigger</code> and <code>spawn...</code> that start an event or create an object once: the wind's end, the big key pieces, the lost dwarf child, the puppy rumour, broken pig bags.</p>
 <dl>
 <dt>Overlays</dt><dd>X000 to X018; see the function list</dd>
 <dt>Why it is unused</dt><dd>They have no caller because the compiler copied them into the function that used them. The events themselves are in the game.</dd></dl></article>
-<article id="step-copies" data-sure="verified">
+<article id="step-copies" data-disc="pal">
 <h3><a href="#step-copies">Stand-alone copies of object steps</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>About 60 <code>step...</code> functions, mostly conversations. Each has a living twin inside the object's main function.</p>
 <dl>
 <dt>Overlays</dt><dd>X001 to X018; see the function list</dd>
 <dt>Why it is unused</dt><dd>Same reason: inlined by the compiler, and the original was left in the file. Twelve were read side by side and match.</dd></dl></article>
-<article id="player-helpers" data-sure="verified">
+<article id="player-helpers" data-disc="pal">
 <h3><a href="#player-helpers">Player helpers</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Tilting towards a slope, timed air control, aiming with the pad, starting bites and spins. The player's code is linked into every area, so each unused helper is on the disc 17 times.</p>
 <dl>
 <dt>Overlays</dt><dd>every X0nn; see the function list</dd>
 <dt>Why it is unused</dt><dd>Unused in every copy.</dd></dl></article>
-<article id="area-dispatch" data-sure="verified">
+<article id="area-dispatch" data-disc="pal">
 <h3><a href="#area-dispatch">Per-area dispatchers</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>A family of functions that would call the loaded area's version of an actor, NPC or collision routine (<code>dispatchArea...</code>), and object attach and overlap helpers.</p>
 <dl>
 <dt>Code</dt><dd>MAIN0; see the function list</dd>
 <dt>Why it is unused</dt><dd>No caller: the main loop calls the tables directly.</dd></dl></article>
-<article id="clock-gears" data-sure="verified">
+<article id="clock-gears" data-disc="pal">
 <h3><a href="#clock-gears">Mending the Clock Tower's gears</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Examining the broken stone gears works. Using the Iron Wheel on them would mend them and complete event 97.</p>
 <dl>
 <dt>Code</dt><dd>X016 <code>brokenStoneGearsTalk</code> 0x801175E0, <code>brokenStoneGearsRepair</code> 0x80117710</dd>
-<dt>Why it is unused</dt><dd>The wheel is only given in the cut iron town.</dd></dl></article>
-<article id="flower-tower-gate" data-sure="not unused">
+<dt>Why it is unused</dt><dd>The wheel is only given in the cut iron town.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a></p></dd></dl></article>
+<article id="flower-tower-gate" data-disc="pal">
 <h3><a href="#flower-tower-gate">The million-point gate</a></h3>
-<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The Flower Tower opens with 1,000,000 AP, and its top holds one item, the Sacred Fish. It is listed here because it is often taken for cut content.</p>
 <dl>
 <dt>Code</dt><dd>X001 <code>updateAreaScroll</code> 0x80116990</dd>
 <dt>Evidence</dt><dd>The check and the room are alive in PAL and Japan.</dd></dl></article>
 </section>
 <section id="s-script-engine"><h2>Script engine</h2>
-<article id="script-old-runner" data-sure="verified">
+<article id="script-old-runner" data-disc="pal">
 <h3><a href="#script-old-runner">An older runner of the scene scripts</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p><code>runScript</code>, <code>runScriptContext</code>, <code>scriptRunOpcode</code> and <code>scriptLoadHeader</code>, with 49 opcodes written as separate functions.</p>
 <dl>
 <dt>Code</dt><dd>MAIN0 0x80038184..0x8003B000</dd>
 <dt>Why it is unused</dt><dd>The live runner has the same opcodes built in and never calls these.</dd></dl></article>
-<article id="wss-orphans" data-sure="verified">
+<article id="wss-orphans" data-disc="pal">
 <h3><a href="#wss-orphans">Scene script routines nobody calls</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Small routines inside the scene files: turn and walk helpers for a character, and a fade-in.</p>
 <dl>
 <dt>0130.WSS</dt><dd>entry 4 (empty)</dd>

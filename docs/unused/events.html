@@ -11,253 +11,323 @@
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html" class="on" aria-current="page">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html" class="on" aria-current="page">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
 <main id="main">
 <h1>Events</h1>
 <p class="lead">Event numbers that the retail game never starts, never finishes, or finishes only in code nobody reaches.</p>
+<p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p class="toc"><a href="#s-jungle">Jungle (7)</a><a href="#s-dwarf-village">Dwarf Village (1)</a><a href="#s-other">Other (4)</a><a href="#s-civilization-towns">Civilization towns (11)</a><a href="#s-three-sisters">Three sisters (3)</a><a href="#s-numbers-with-no-trace">Numbers with no trace (1)</a></p>
 <section id="s-jungle"><h2>Jungle</h2>
-<article id="event-6" data-sure="verified">
-<div class="icon" data-icon="event-icons/107" title="Run tools/unused_gfx.py to see it"></div>
+<article id="event-6" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/79" title="Run tools/unused_gfx.py to see it"><figcaption>Original icon, Japanese demo</figcaption></figure><figure class="icon" data-icon="event-icons/107" title="Run tools/unused_gfx.py to see it"><figcaption>In the slot now</figcaption></figure></div>
 <h3><a href="#event-6">A Big Puddle?</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>A jungle event about a rumour: the Japanese demo's hint says Tomba heard about a big puddle. The demos Hyper 12 and PrePre 8 still have the title.</p>
+<p class="src">Original icon, Japanese demo: CLUT: <code>0x7814</code> at VRAM (320, 480), DSPCLUT.TIM (block at (288,480)) row 0 column 2 (given by the game's sprite or icon table)</p>
+<p class="src">In the slot now: CLUT: <code>0x7BD4</code> at VRAM (320, 495), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 15 column 2 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7814</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>6 (flag byte 0x8009CDAA)</dd>
 <dt>Icon</dt><dd>frame 107</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-59" data-sure="verified">
-<div class="icon" data-icon="event-icons/192" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> In the Japanese jungle's title list it stands next to The Old Man in the Puddle, so the rumour is probably about the big pool above the waterfall, where the 10,000 Year Old Man lives. In the Japanese text the iron town's people call that pool "the big puddle".</p><p>Related: <a href="events.html#event-77">The Civilization Machine</a></p></dd>
+<dt>Notes</dt><dd>The original icon is still in the Japanese demo (shown first). The slot of this event now holds the icon of another event, Underground Treasure.</dd></dl></article>
+<article id="event-59" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/192" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-59">The Chief's Favor?</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The chief asks Tomba to find the spear he lost. The Chief's Spear (item 140) is on the disc.</p>
+<p class="src">Icon CLUT: <code>0x7A93</code> at VRAM (304, 490), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 10 column 1 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7854</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>59 (flag byte 0x8009CDDF)</dd>
 <dt>Icon</dt><dd>frame 192</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-60" data-sure="verified">
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The spear is the goal of event 59: its hint reads "Find the Masakari Chief's spear". What the chief gave in return is not known.</p><p>Related: <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="events.html#event-184">Am I a Bad Kid?</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd></dl></article>
+<article id="event-60" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/112" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-60">Masakari Language</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>In Japanese the title is Suck Up the Words! II: Tomba would learn the Masakari language by biting.</p>
+<p class="src">Icon CLUT: <code>0x7854</code> at VRAM (320, 481), DSPCLUT.TIM (block at (288,480)) row 1 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>60 (flag byte 0x8009CDE0)</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-61" data-sure="verified">
-<div class="icon" data-icon="event-icons/194" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-61">The Masakari Secret</a>, <a href="events.html#event-186">The Masakari Village?</a>, <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Notes</dt><dd>The original icon is still in the Japanese demo (shown first). .</dd></dl></article>
+<article id="event-61" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/194" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-61">The Masakari Secret</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The Japanese hint only says to solve the Masakari's secret. A resident of the cut stone town checks whether it is done.</p>
+<p class="src">Icon CLUT: <code>0x7B13</code> at VRAM (304, 492), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 12 column 1 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7914</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>61 (flag byte 0x8009CDE1)</dd>
 <dt>Icon</dt><dd>frame 194</dd>
-<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd></dl></article>
-<article id="event-74" data-sure="verified">
-<div class="icon" data-icon="event-icons/199" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-60">Masakari Language</a>, <a href="events.html#event-186">The Masakari Village?</a>, <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, The 8th Evil Pig Bag?, so its own drawing is lost.</dd></dl></article>
+<article id="event-74" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/199" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-74">Catch the Electric Eel!</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The Japanese hint warns that the electric eel is dangerous. The item Electric Eel (108) would be the prize.</p>
+<p class="src">Icon CLUT: <code>0x7D12</code> at VRAM (288, 500), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 20 column 0 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x78D4</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>74 (flag byte 0x8009CDEE)</dd>
 <dt>Icon</dt><dd>frame 199</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-184" data-sure="verified">
-<div class="icon" data-icon="event-icons/193" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> An ingredient of a bomb. In the Japanese text Dr. Gantetsu, of the cut iron town, needs a little electricity to run the machine in his hut and asks for an electric eel from the jungle, plus black water, to blow up the rusted door of the Iron Castle.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-76">The Black Water</a>, <a href="sprites.html#electric-eel">Electric eel</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Healing Herbs for Baron, so its own drawing is lost.</dd></dl></article>
+<article id="event-184" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/193" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-184">Am I a Bad Kid?</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Fits the Funga chief's judgement speech.</p>
+<p class="src">Icon CLUT: <code>0x7AD3</code> at VRAM (304, 491), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 11 column 1 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7954</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>184 (flag byte 0x8009CE5C)</dd>
 <dt>Icon</dt><dd>frame 193</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-186" data-sure="verified">
-<div class="icon" data-icon="event-icons/203" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> The chief's trial: its Japanese hint says that friends are important, and his speech judges whether Tomba hurt his friends.</p><p>Related: <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Seven Friends, so its own drawing is lost.</dd></dl></article>
+<article id="event-186" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/203" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-186">The Masakari Village?</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
-<p>Only the title and the icon are left. No Masakari settlement was found on the disc.</p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>Only the title is left. No Masakari settlement was found on the disc.</p>
+<p class="src">Icon CLUT: <code>0x7D52</code> at VRAM (288, 501), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 21 column 0 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7814</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>186 (flag byte 0x8009CE5E)</dd>
 <dt>Icon</dt><dd>frame 203</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-60">Masakari Language</a>, <a href="events.html#event-61">The Masakari Secret</a>, <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Delicious Knowledge Fruit, so its own drawing is lost.</dd></dl></article>
 </section>
 <section id="s-dwarf-village"><h2>Dwarf Village</h2>
-<article id="event-18" data-sure="verified">
-<div class="icon" data-icon="event-icons/115" title="Run tools/unused_gfx.py to see it"></div>
+<article id="event-18" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/87" title="Run tools/unused_gfx.py to see it"><figcaption>Original icon, Japanese demo</figcaption></figure><figure class="icon" data-icon="event-icons/115" title="Run tools/unused_gfx.py to see it"><figcaption>In the slot now</figcaption></figure></div>
 <h3><a href="#event-18">The Dwarves' Help</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The Japanese hint tells the player to have the lumberjack dwarf cut a tree. His lines survive too (see Text), and so does an item called Wood.</p>
+<p class="src">Original icon, Japanese demo: CLUT: <code>0x7854</code> at VRAM (320, 481), DSPCLUT.TIM (block at (288,480)) row 1 column 2 (given by the game's sprite or icon table)</p>
+<p class="src">In the slot now: CLUT: <code>0x7BD4</code> at VRAM (320, 495), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 15 column 2 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7854</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>18 (flag byte 0x8009CDB6)</dd>
 <dt>Icon</dt><dd>frame 115</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Wood for a raft. The Japanese description says it is just the wood to make one, the hint of event 18 says to ask the lumberjack dwarf for wood, and a craftsman of the cut wood town offers to build a raft if Tomba brings the wood. No single text joins all three.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd></dl></article>
 </section>
 <section id="s-other"><h2>Other</h2>
-<article id="event-32" data-sure="uncertain">
-<div class="icon" data-icon="event-icons/172" title="Run tools/unused_gfx.py to see it"></div>
+<article id="event-32" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/144" title="Run tools/unused_gfx.py to see it"><figcaption>Original icon, Japanese demo</figcaption></figure><figure class="icon" data-icon="event-icons/172" title="Run tools/unused_gfx.py to see it"><figcaption>In the slot now</figcaption></figure></div>
 <h3><a href="#event-32">Miniature Making Trumpets</a></h3>
-<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The title and its reward (1,000 or 2,000 AP) are set in the retail tables, but no trigger was found.</p>
+<p class="src">Original icon, Japanese demo: CLUT: <code>0x7854</code> at VRAM (320, 481), DSPCLUT.TIM (block at (288,480)) row 1 column 2 (given by the game's sprite or icon table)</p>
+<p class="src">In the slot now: CLUT: <code>0x7914</code> at VRAM (320, 484), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 4 column 2 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7854</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>32 (flag byte 0x8009CDC4)</dd>
 <dt>Icon</dt><dd>frame 172</dd>
-<dt>What we checked</dt><dd>No start or completion was found, but the search is not proof.</dd></dl></article>
-<article id="event-45" data-sure="verified">
-<div class="icon" data-icon="event-icons/139" title="Run tools/unused_gfx.py to see it"></div>
+<dt>What we checked</dt><dd>No start or completion was found, but the search is not proof.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.</p><p>Related: <a href="sprites.html#wind-villagers">Phoenix Mountain villagers: unused gestures</a></p></dd>
+<dt>Notes</dt><dd>The original icon is still in the Japanese demo (shown first). The slot of this event now holds the icon of another event, What the Witch Lost....</dd></dl></article>
+<article id="event-45" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/111" title="Run tools/unused_gfx.py to see it"><figcaption>Original icon, Japanese demo</figcaption></figure><figure class="icon" data-icon="event-icons/139" title="Run tools/unused_gfx.py to see it"><figcaption>In the slot now</figcaption></figure></div>
 <h3><a href="#event-45">AP Slot Machine</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The Japanese hint describes a slot machine where more AP means a better prize.</p>
+<p class="src">Original icon, Japanese demo: CLUT: <code>0x7854</code> at VRAM (320, 481), DSPCLUT.TIM (block at (288,480)) row 1 column 2 (given by the game's sprite or icon table)</p>
+<p class="src">In the slot now: CLUT: <code>0x7BD4</code> at VRAM (320, 495), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 15 column 2 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7854</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>45 (flag byte 0x8009CDD1)</dd>
 <dt>Icon</dt><dd>frame 139</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-52" data-sure="verified">
-<div class="icon" data-icon="event-icons/183" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A slot machine whose prizes get better the more AP Tomba has. The Japanese lists of Baccus Village and of the Dwarf Village both have the title, so it may have stood in either.</p><p>Related: <a href="demos.html#jpdemo-eventicons">Earlier event icons</a></p></dd>
+<dt>Notes</dt><dd>The original icon is still in the Japanese demo (shown first). The slot of this event now holds the same drawing as an icon that no event uses.</dd></dl></article>
+<article id="event-52" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/183" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-52">No Way Across...</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The Japanese hint: there is no bridge, so Tomba is stuck.</p>
+<p class="src">Icon CLUT: <code>0x7DD2</code> at VRAM (288, 503), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 23 column 0 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x78D4</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>52 (flag byte 0x8009CDD8)</dd>
 <dt>Icon</dt><dd>frame 183</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-67" data-sure="verified">
-<div class="icon" data-icon="event-icons/197" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Only the Japanese Phoenix Mountain has this title, so the missing bridge was probably there. PrePre 8 calls it Baby Bridge?.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="events.html#event-18">The Dwarves' Help</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Power Up for Tools?!, so its own drawing is lost.</dd></dl></article>
+<article id="event-67" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/197" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-67">Decipher? The Graffiti Rock</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The player had to work out the numbers on the graffiti rocks (see Sprites, plaques and maze tiles).</p>
+<p class="src">Icon CLUT: <code>0x7B53</code> at VRAM (304, 493), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 13 column 1 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x78D4</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>67 (flag byte 0x8009CDE7)</dd>
 <dt>Icon</dt><dd>frame 197</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut puzzle of the graffiti floor: read the numbers on six rocks and use them in the underground maze.</p><p>Related: <a href="sprites.html#tunnel-glyphs">Underground maze: numeral and symbol tiles</a>, <a href="sprites.html#graffiti-rocks">Graffiti rock plaques 18, 139 and 59</a>, <a href="text.html#graffiti-lines">Hints about the graffiti rocks</a>, <a href="demos.html#pp9-rock">Examining the graffiti rock</a>, <a href="sprites.html#question-bubble">Big and small "?" speech bubbles</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, The Flower Tower, so its own drawing is lost.</dd></dl></article>
 </section>
 <section id="s-civilization-towns"><h2>Civilization towns</h2>
-<article id="event-76" data-sure="verified">
-<div class="icon" data-icon="event-icons/201" title="Run tools/unused_gfx.py to see it"></div>
+<article id="event-76" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/201" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-76">The Black Water</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Started only in the cut iron town, completed nowhere. The English title is on the disc (string 90) but not linked.</p>
+<p class="src">Icon CLUT: <code>0x7854</code> at VRAM (320, 481), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 1 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>76 (flag byte 0x8009CDF0)</dd>
 <dt>Icon</dt><dd>frame 201</dd>
-<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd></dl></article>
-<article id="event-77" data-sure="verified">
-<div class="icon" data-icon="event-icons/202" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The base of the bomb that Dr. Gantetsu, of the cut iron town, would make to blow up the rusted door of the Iron Castle. By its description (a strange, dangerous black water) it is most likely oil.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="sprites.html#electric-eel">Electric eel</a></p></dd></dl></article>
+<article id="event-77" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/202" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-77">The Civilization Machine</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Completed by a direct write in the 10,000 Year Old Man's scene (X017 0x80119250), without an award, so its icon never shows.</p>
+<p class="src">Icon CLUT: <code>0x78D4</code> at VRAM (320, 483), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 3 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>77 (flag byte 0x8009CDF1)</dd>
 <dt>Icon</dt><dd>frame 202</dd>
-<dt>Why it is unused</dt><dd>Partly alive: see above.</dd></dl></article>
-<article id="event-83" data-sure="verified">
-<div class="icon" data-icon="event-icons/253" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Partly alive: see above.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> The machine of the reunited towns: its Japanese hint reads "the machine that came back to life".</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd></dl></article>
+<article id="event-83" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/253" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-83">The Rusty Steel Car</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The English title is on the disc (string 126) but not linked.</p>
+<p class="src">Icon CLUT: <code>0x7BD4</code> at VRAM (320, 495), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 15 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>83 (flag byte 0x8009CDF7)</dd>
 <dt>Icon</dt><dd>frame 253</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-89" data-sure="verified">
-<div class="icon" data-icon="event-icons/227" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint wonders how an iron car can be made to run, and the title list of the Dwarf Village has it too, as The Iron Car That Won't Move. It may be the mine cart of the tunnels, where some lines talk of burning water.</p><p>Related: <a href="items.html#item-109">Black Water</a></p></dd></dl></article>
+<article id="event-89" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/227" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-89">The Green Fortune Teller</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The red and the blue ones are in the game. The green one lived in the cut wood town.</p>
+<p class="src">Icon CLUT: <code>0x7814</code> at VRAM (320, 480), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 0 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>89 (flag byte 0x8009CDFD)</dd>
 <dt>Icon</dt><dd>frame 227</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-94" data-sure="verified">
-<div class="icon" data-icon="event-icons/159" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A visit to the green fortune-teller's hut. A resident of the cut wood town says a fortune-teller lives there, but has a condition.</p><p>Related: <a href="sprites.html#civ-residents">Residents of the three cut towns, seen from above</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a></p></dd></dl></article>
+<article id="event-94" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/159" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-94">Let's Get Along</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The Japanese hint: do not compete, get along. It fits the rivalry between the peoples of the three towns.</p>
+<p class="src">Icon CLUT: <code>0x7854</code> at VRAM (320, 481), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 1 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>94 (flag byte 0x8009CE02)</dd>
 <dt>Icon</dt><dd>frame 159</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-95" data-sure="verified">
-<div class="icon" data-icon="event-icons/230" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Making peace between the three towns: the residents say they were better friends in the past, and blame the wall for their quarrel.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, The Mouse Pig Bag, so its own drawing is lost.</dd></dl></article>
+<article id="event-95" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/230" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-95">The Wood Village's Big Rock</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>In the Japanese title a big rock blocks the way near the wood town. Its icon is still a placeholder.</p>
+<p class="src">Icon CLUT: <code>0x78D4</code> at VRAM (320, 483), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 3 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>95 (flag byte 0x8009CE03)</dd>
 <dt>Icon</dt><dd>frame 230</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-96" data-sure="verified">
-<div class="icon" data-icon="event-icons/213" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Two halves of the same obstacle on the way to the wood town. The hint of event 95 says that a broken bridge blocks the way, and a resident complains about a big rock. The raft may have been the way round.</p><p>Related: <a href="events.html#event-96">The Unfinished Bridge...</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="items.html#item-91">Wood</a></p></dd></dl></article>
+<article id="event-96" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/213" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-96">The Unfinished Bridge...</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
-<p>Only the title and an icon with an orange gear are left.</p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>Only the title is left.</p>
+<p class="src">Icon CLUT: <code>0x78D4</code> at VRAM (320, 483), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 3 column 2 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x79D4</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>96 (flag byte 0x8009CE04)</dd>
 <dt>Icon</dt><dd>frame 213</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-97" data-sure="verified">
-<div class="icon" data-icon="event-icons/214" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Two halves of the same obstacle on the way to the wood town. The hint of event 95 says that a broken bridge blocks the way, and a resident complains about a big rock. The raft may have been the way round.</p><p>Related: <a href="events.html#event-95">The Wood Village's Big Rock</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="items.html#item-91">Wood</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the same drawing as The Civilization Machine, so it may not be its own icon.</dd></dl></article>
+<article id="event-97" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/214" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-97">The Stopped Clock Tower</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Started in the cut stone town; completed at the Clock Tower's gears with the Iron Wheel, which nobody can get.</p>
+<p class="src">Icon CLUT: <code>0x7854</code> at VRAM (320, 481), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 1 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>97 (flag byte 0x8009CE05)</dd>
 <dt>Icon</dt><dd>frame 214</dd>
-<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd></dl></article>
-<article id="event-98" data-sure="verified">
-<div class="icon" data-icon="event-icons/210" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd></dl></article>
+<article id="event-98" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/210" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-98">An Unbreakable Gear?</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Started by looking at the broken gears of the Clock Tower; completed by the cut iron town's smith.</p>
+<p class="src">Icon CLUT: <code>0x7B92</code> at VRAM (288, 494), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 14 column 0 (chosen by eye among the palettes loaded with it)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x78D4</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>98 (flag byte 0x8009CE06)</dd>
 <dt>Icon</dt><dd>frame 210</dd>
-<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd></dl></article>
-<article id="event-99" data-sure="verified">
-<div class="icon" data-icon="event-icons/216" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the same drawing as an icon that no event uses, so it may not be its own icon.</dd></dl></article>
+<article id="event-99" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/216" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-99">Where's the Material!?</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>Started only in the cut iron town, completed nowhere.</p>
+<p class="src">Icon CLUT: <code>0x7A14</code> at VRAM (320, 488), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 8 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>99 (flag byte 0x8009CE07)</dd>
 <dt>Icon</dt><dd>frame 216</dd>
-<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd></dl></article>
-<article id="event-100" data-sure="verified">
-<div class="icon" data-icon="event-icons/209" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The raw material of the Iron Wheel. The Japanese text calls it a lump of iron that could make a strong tool, and the smith of the cut iron town looks for something harder than stone.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd></dl></article>
+<article id="event-100" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/209" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-100">The Iron Keyhole</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
-<p>Only the title and the icon are left. It is taken for a locked door of the Iron Castle, but no door was found.</p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>Only the title is left. It is taken for a locked door of the Iron Castle, but no door was found.</p>
+<p class="src">Icon CLUT: <code>0x7BD4</code> at VRAM (320, 495), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 15 column 2 (same drawing as one that the game shows with this palette)</p><p class="src wrong"><span class="tag wrongclut">Wrong CLUT on the disc</span> The game's table points at <code>0x7994</code> for this icon. It is shown here with the right one.</p>
 <dl>
 <dt>Event number</dt><dd>100 (flag byte 0x8009CE08)</dd>
 <dt>Icon</dt><dd>frame 209</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint speaks of a door with a keyhole that will not open. It may be the rusted door of the Iron Castle, first opened with a key and later with a bomb.</p><p>Related: <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="items.html#item-108">Electric Eel</a></p></dd>
+<dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Take Two of These, so its own drawing is lost.</dd></dl></article>
 </section>
 <section id="s-three-sisters"><h2>Three sisters</h2>
-<article id="event-138" data-sure="verified">
+<article id="event-138" data-disc="pal">
 <h3><a href="#event-138">Catch Me If You Can</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>One of the three events of the three sisters. Only the title is left.</p>
 <dl>
 <dt>Event number</dt><dd>138 (flag byte 0x8009CE2E)</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-139" data-sure="verified">
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Games of the three sisters of the Trick Village: PrePre 8 calls them the three sisters of the Trick Fort. The Japanese hint of Catch Me If You Can says to keep calm and look for the exit, so it may have been a chase in a maze.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a>, <a href="events.html#event-140">A Letter to the Three Sisters</a></p></dd></dl></article>
+<article id="event-139" data-disc="pal">
 <h3><a href="#event-139">Three Sisters' Hide and Seek</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>One of the three events of the three sisters. Only the title is left.</p>
 <dl>
 <dt>Event number</dt><dd>139 (flag byte 0x8009CE2F)</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
-<article id="event-140" data-sure="verified">
-<div class="icon" data-icon="event-icons/226" title="Run tools/unused_gfx.py to see it"></div>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Games of the three sisters of the Trick Village: PrePre 8 calls them the three sisters of the Trick Fort. The Japanese hint of Catch Me If You Can says to keep calm and look for the exit, so it may have been a chase in a maze.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-140">A Letter to the Three Sisters</a></p></dd></dl></article>
+<article id="event-140" data-disc="pal">
+<div class="icons"><figure class="icon" data-icon="event-icons/226" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-140">A Letter to the Three Sisters</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>The Letter (item 90) is addressed to them.</p>
+<p class="src">Icon CLUT: <code>0x7B94</code> at VRAM (320, 494), D0SPSUB.BIN+0x98B8 (block at (288,480)) row 14 column 2 (given by the game's sprite or icon table)</p>
 <dl>
 <dt>Event number</dt><dd>140 (flag byte 0x8009CE30)</dd>
 <dt>Icon</dt><dd>frame 226</dd>
-<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd></dl></article>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The letter of event 140, A Letter to the Three Sisters. The Japanese description says it is addressed to them and that its content is strange. Who wrote it is not known.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a></p></dd></dl></article>
 </section>
 <section id="s-numbers-with-no-trace"><h2>Numbers with no trace</h2>
-<article id="event-empty" data-sure="uncertain">
+<article id="event-empty" data-disc="pal">
 <h3><a href="#event-empty">Event numbers with neither title nor text</a></h3>
-<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>These numbers have no title in any version that we could read. Most are free slots; a few drive hidden flags of rooms that work.</p>
 <dl>
 <dt>Numbers</dt><dd>48, 66, 68-72, 75, 84, 91-93, 101, 106-110, 117, 122, 130, 131, 136, 137, 141-143, 147-149, 152, 154, 155, 158, 162, 163, 165, 192-199</dd>
