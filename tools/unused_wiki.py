@@ -127,8 +127,6 @@ def entry(e, gfx):
         if e[k]:
             v = e[k][0].upper() + e[k][1:] if e[k][0].isalpha() else e[k]
             o.append("<dt>%s</dt><dd>%s</dd>" % (lab, esc(v if v.endswith((".", ")", "?")) else v + ".")))
-    if e["docs"]:
-        o.append('<dt>Full study</dt><dd><a href="%s">%s</a> (%s)</dd>' % (attr(e["docs"][1]), esc(os.path.basename(e["docs"][1])), esc(e["docs"][0])))
     return "\n".join(o) + "</dl></article>"
 
 

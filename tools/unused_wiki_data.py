@@ -8,8 +8,7 @@ E(id, page, group, title, sure, what, evidence, where, ...) adds an entry.
             "uncertain" it looks unused, but a use that our tools cannot see is still possible
   where     [(label, value)] places: file, address, room...
   pics      ids of tools/unused_gfx.py; icon = "id/label" of one small picture
-  (the owner's rule: these pages never mention the native port)
-  docs      (text, link) for the long version
+  docs      (text, link) of the full study: checked, not shown (the owner's rule: no "Full study" links, no mention of the native port)
 Text is plain; `code` between backquotes."""
 import json
 import os

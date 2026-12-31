@@ -26,8 +26,7 @@
 <dt>Frames</dt><dd>TOMBA/AREA01/A007.000 (379 frames)</dd>
 <dt>Scripts</dt><dd>TOMBA.EXE 0x80011A50..0x800125E8</dd>
 <dt>Why it is unused</dt><dd>The scripts sit between the used ones of the demo's program and nothing points at them. No object they could act on is left. The Japanese demo has the same frames and scripts.</dd>
-<dt>Notes</dt><dd>What each move is for is read from the pose. Frames 317-320 carry placeholder boxes, so that move was never finished. Frame 285 has pink shorts because its lower half uses the upper body's palette, as on the disc.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Tombi animations)</dd></dl></article>
+<dt>Notes</dt><dd>What each move is for is read from the pose. Frames 317-320 carry placeholder boxes, so that move was never finished. Frame 285 has pink shorts because its lower half uses the upper body's palette, as on the disc.</dd></dl></article>
 <article id="pp9-dwarfs" data-sure="verified">
 <h3><a href="#pp9-dwarfs">Dwarf sprite sheet</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PrePre Vol. 9 (PCPX-96093)</span></p>
@@ -37,8 +36,7 @@
 <dl>
 <dt>Texture</dt><dd>TOMBA/AREA02/B000.GAM (0,0) to (512,160); copies in A00061, A00064, A00067, A00069</dd>
 <dt>Why it is unused</dt><dd>No sprite part and no polygon of the demo samples the page. The final game keeps the dwarfs as another set of drawings.</dd>
-<dt>Notes</dt><dd>Shown with the three palettes of the final game's forest dwarfs, which fit the dwarfs exactly. Both dwarfs have a full four-step walk in three directions; the demo has no script for them, so the order and timing of the animations are ours. The elders' own palette is not known.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (VRAM sweep)</dd></dl></article>
+<dt>Notes</dt><dd>Shown with the three palettes of the final game's forest dwarfs, which fit the dwarfs exactly. Both dwarfs have a full four-step walk in three directions; the demo has no script for them, so the order and timing of the animations are ours. The elders' own palette is not known.</dd></dl></article>
 <article id="pp9-rock" data-sure="dropped">
 <h3><a href="#pp9-rock">Examining the graffiti rock</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">PrePre Vol. 9 (PCPX-96093)</span></p>
@@ -46,8 +44,7 @@
 <dl>
 <dt>Code</dt><dd>X01.BIN 0x800F1980</dd>
 <dt>Object</dt><dd>layer 4 type 0x13 at (4110, -399, 48)</dd>
-<dt>Evidence</dt><dd>Works in the demo (run in an emulator). In the final game the same rock is plain decoration.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (The "2" rock)</dd></dl></article>
+<dt>Evidence</dt><dd>Works in the demo (run in an emulator). In the final game the same rock is plain decoration.</dd></dl></article>
 </section>
 <section id="s-japanese-demo-slpm-80165"><h2>Japanese demo (SLPM-80165)</h2>
 <article id="wings-glide" data-sure="inferred">
@@ -60,8 +57,7 @@
 <dt>Frames</dt><dd>AREA08/D002.000 +0x3FA28, frames 77-79</dd>
 <dt>Feather</dt><dd>SYSTEM/A00000.GAM</dd>
 <dt>Why it is unused</dt><dd>The demo's table of overhead player animations ends with this one (entry 30, script 0x800119FC: frames 78, 79, 78, 77). No code that asks for it was found, and the final game has neither the drawings nor the script.</dd>
-<dt>Notes</dt><dd>Tomba's drawings, order and timing are the disc's. The feather is our reconstruction: nothing on the disc says that it goes in the hand, but the wings are the item used to leave these places; its spin and the gentle float are ours.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Charity Wings glide)</dd></dl></article>
+<dt>Notes</dt><dd>Tomba's drawings, order and timing are the disc's. The feather is our reconstruction: nothing on the disc says that it goes in the hand, but the wings are the item used to leave these places; its spin and the gentle float are ours.</dd></dl></article>
 <article id="jpdemo-topdown" data-sure="verified">
 <h3><a href="#jpdemo-topdown">Overhead Tomba: 22 frames that were redrawn or dropped</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">Japanese demo (SLPM-80165)</span></p>
@@ -70,8 +66,7 @@
 <dl>
 <dt>Scripts</dt><dd>SLPM_801.65, 31 pointers at 0x80010800</dd>
 <dt>Frames</dt><dd>AREA08/D002.000 +0x3FA28 (106 frames)</dd>
-<dt>Why it is unused</dt><dd>None of the 22 is in any table of the final game. All of them are in the demo's own animation scripts; which of those the demo really plays was not traced. Frames 30, 36, 88 and 95, which survived, are included to complete the animations. What each move is for is our reading of the drawings.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Top-down Tomba)</dd></dl></article>
+<dt>Why it is unused</dt><dd>None of the 22 is in any table of the final game. All of them are in the demo's own animation scripts; which of those the demo really plays was not traced. Frames 30, 36, 88 and 95, which survived, are included to complete the animations. What each move is for is our reading of the drawings.</dd></dl></article>
 <article id="jpdemo-items" data-sure="dropped">
 <h3><a href="#jpdemo-items">Item icons that were replaced</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">Japanese demo (SLPM-80165)</span></p>
@@ -80,8 +75,7 @@
 <dl>
 <dt>Texture</dt><dd>SYSTEM/A00012.000, slots 24, 34, 36, 44, 45, 52, 61</dd>
 <dt>Evidence</dt><dd>The final game has other icons in those slots. Except the bag, their descriptions are placeholders in the demo.</dd>
-<dt>Notes</dt><dd>Slot 24 is described as the precious bag that seals an Evil Pig: a single bag, before there were seven.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Items of the JP demo)</dd></dl></article>
+<dt>Notes</dt><dd>Slot 24 is described as the precious bag that seals an Evil Pig: a single bag, before there were seven.</dd></dl></article>
 <article id="jpdemo-eventicons" data-sure="dropped">
 <h3><a href="#jpdemo-eventicons">Earlier event icons</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">Japanese demo (SLPM-80165)</span></p>
@@ -89,8 +83,7 @@
 <div class="pic" data-pic="event-icons-jpdemo"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><table class="pals"><caption>Palettes (CLUT)</caption><tr><th>CLUT</th><th>VRAM x, y</th><th>File and row</th><th>How we know</th><th>Colours</th></tr><tr data-clut="0x7814"><td><code>0x7814</code></td><td>320, 480</td><td>DSPCLUT.TIM (block at (288,480)) row 0 column 2</td><td>given by the game's sprite or icon table</td><td class="sw"></td></tr><tr data-clut="0x7854"><td><code>0x7854</code></td><td>320, 481</td><td>DSPCLUT.TIM (block at (288,480)) row 1 column 2</td><td>given by the game's sprite or icon table</td><td class="sw"></td></tr><tr data-clut="0x7994"><td><code>0x7994</code></td><td>320, 486</td><td>DSPCLUT.TIM (block at (288,480)) row 6 column 2</td><td>given by the game's sprite or icon table</td><td class="sw"></td></tr></table><details><summary>Where the pixels are (8 parts)</summary><div class="scroll"><table><tr><th>Frame</th><th>File</th><th>VRAM page</th><th>u, v</th><th>Size</th><th>Depth</th><th>CLUT</th></tr><tr><td>79</td><td>SYSTEM/A00012.000</td><td>256, 0</td><td>8, 24</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7814</code></td></tr><tr><td>87</td><td>SYSTEM/A00012.000</td><td>256, 0</td><td>32, 8</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7854</code></td></tr><tr><td>110</td><td>SYSTEM/A00012.000</td><td>256, 0</td><td>176, 56</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7994</code></td></tr><tr><td>111</td><td>SYSTEM/A00012.000</td><td>256, 0</td><td>200, 56</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7854</code></td></tr><tr><td>112</td><td>SYSTEM/A00012.000</td><td>256, 0</td><td>224, 56</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7854</code></td></tr><tr><td>136</td><td>SYSTEM/A00012.000</td><td>256, 0</td><td>104, 104</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7994</code></td></tr><tr><td>144</td><td>SYSTEM/A00012.000</td><td>256, 0</td><td>56, 120</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7854</code></td></tr><tr><td>151</td><td>SYSTEM/A00012.000</td><td>256, 0</td><td>200, 120</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7854</code></td></tr></table></div></details></div>
 <dl>
 <dt>Texture</dt><dd>SYSTEM/A00012.000</dd>
-<dt>Evidence</dt><dd>Their pictures are not on the final disc, which has other icons for the same event numbers.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Event icons)</dd></dl></article>
+<dt>Evidence</dt><dd>Their pictures are not on the final disc, which has other icons for the same event numbers.</dd></dl></article>
 <article id="jpdemo-tomba" data-sure="inferred">
 <h3><a href="#jpdemo-tomba">Small Tomba of the menu</a></h3>
 <p class="tags"><span class="tag inferred" title="The facts are checked; what it was for, or part of its look, is our reading">Unused, meaning inferred</span><span class="tag build">Japanese demo (SLPM-80165)</span></p>
@@ -99,8 +92,7 @@
 <dl>
 <dt>Texture</dt><dd>SYSTEM/A00012.000 (10,67) 28x36</dd>
 <dt>Why it is unused</dt><dd>Not on any other disc. Which part of the demo's menu draws it was not traced.</dd>
-<dt>Notes</dt><dd>Probably the extra-life icon.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (VRAM sweep)</dd></dl></article>
+<dt>Notes</dt><dd>Probably the extra-life icon.</dd></dl></article>
 <article id="jpdemo-notice" data-sure="dropped">
 <h3><a href="#jpdemo-notice">Start-up notice</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">Japanese demo (SLPM-80165)</span></p>
@@ -109,16 +101,14 @@
 <dl>
 <dt>Texture</dt><dd>SYSTEM/A00007.000, 4 bpp, 256x256: the left half above the right half</dd>
 <dt>Palette</dt><dd>SYSTEM/A00006.000</dd>
-<dt>Evidence</dt><dd>Shown by the demo only.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (VRAM sweep)</dd></dl></article>
+<dt>Evidence</dt><dd>Shown by the demo only.</dd></dl></article>
 <article id="jpdemo-baron" data-sure="dropped">
 <h3><a href="#jpdemo-baron">Baron lying on the ground</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">Japanese demo (SLPM-80165)</span></p>
 <p>The dog Baron placed as an item to pick up.</p>
 <dl>
 <dt>Placement</dt><dd>AREA00 section 2, layer 5 type 4 subtype 14 at (3020,-512)</dd>
-<dt>Evidence</dt><dd>No final disc places item 14; there he joins through an event.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Items of the JP demo)</dd></dl></article>
+<dt>Evidence</dt><dd>No final disc places item 14; there he joins through an event.</dd></dl></article>
 </section>
 <section id="s-prepre-vol-8-pcpx-96084"><h2>PrePre Vol. 8 (PCPX-96084)</h2>
 <article id="pp8-title" data-sure="dropped">
@@ -129,8 +119,7 @@
 <dl>
 <dt>Picture</dt><dd>SYSTEM/SYS005.GAM</dd>
 <dt>Palette</dt><dd>SYSTEM/SYS006.000</dd>
-<dt>Evidence</dt><dd>The final game has another landscape in the same format.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Study of the cut content)</dd></dl></article>
+<dt>Evidence</dt><dd>The final game has another landscape in the same format.</dd></dl></article>
 <article id="pp8-bird" data-sure="dropped">
 <h3><a href="#pp8-bird">Flying enemy</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">PrePre Vol. 8 (PCPX-96084)</span></p>
@@ -141,8 +130,7 @@
 <dt>Sprite table</dt><dd>AREA00/DATA000.GAM +0x74F0, 18 frames</dd>
 <dt>Scripts</dt><dd>TOMBA.EXE, seven, table at 0x80013DE4</dd>
 <dt>Evidence</dt><dd>It is in no later disc. Its palette comes from the demo's own sprite data.</dd>
-<dt>Notes</dt><dd>Earlier notes call it the grey bird: it had only been seen without its palette. No behaviour for it was identified in the final game.</dd>
-<dt>Full study</dt><dd><a href="../PREPRE8.md">PREPRE8.md</a> (PrePre 8)</dd></dl></article>
+<dt>Notes</dt><dd>Earlier notes call it the grey bird: it had only been seen without its palette. No behaviour for it was identified in the final game.</dd></dl></article>
 <article id="pp8-eventicons" data-sure="dropped">
 <h3><a href="#pp8-eventicons">Earliest event icons</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">PrePre Vol. 8 (PCPX-96084)</span></p>
@@ -150,32 +138,28 @@
 <div class="pic" data-pic="event-icons-prepre8"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><table class="pals"><caption>Palettes (CLUT)</caption><tr><th>CLUT</th><th>VRAM x, y</th><th>File and row</th><th>How we know</th><th>Colours</th></tr><tr data-clut="0x7826"><td><code>0x7826</code></td><td>608, 480</td><td>AREA00/CLUT00.GAM (block at (384,480)) row 0 column 14</td><td>given by the game's sprite or icon table</td><td class="sw"></td></tr><tr data-clut="0x7866"><td><code>0x7866</code></td><td>608, 481</td><td>AREA00/CLUT00.GAM (block at (384,480)) row 1 column 14</td><td>given by the game's sprite or icon table</td><td class="sw"></td></tr><tr data-clut="0x78A6"><td><code>0x78A6</code></td><td>608, 482</td><td>AREA00/CLUT00.GAM (block at (384,480)) row 2 column 14</td><td>given by the game's sprite or icon table</td><td class="sw"></td></tr></table><details><summary>Where the pixels are (3 parts)</summary><div class="scroll"><table><tr><th>Frame</th><th>File</th><th>VRAM page</th><th>u, v</th><th>Size</th><th>Depth</th><th>CLUT</th></tr><tr><td>59</td><td>SYSTEM/SYS008.000</td><td>256, 0</td><td>8, 24</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7826</code></td></tr><tr><td>67</td><td>SYSTEM/SYS008.000</td><td>256, 0</td><td>32, 8</td><td>24 x 16</td><td>4 bpp</td><td><code>0x7866</code></td></tr><tr><td>72</td><td>SYSTEM/SYS008.000</td><td>256, 0</td><td>8, 40</td><td>24 x 16</td><td>4 bpp</td><td><code>0x78A6</code></td></tr></table></div></details></div>
 <dl>
 <dt>Texture</dt><dd>SYSTEM/SYS008.000</dd>
-<dt>Evidence</dt><dd>Their pictures are not on the final disc.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Event icons)</dd></dl></article>
+<dt>Evidence</dt><dd>Their pictures are not on the final disc.</dd></dl></article>
 <article id="pp8-menus" data-sure="verified">
 <h3><a href="#pp8-menus">Test menus</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PrePre Vol. 8 (PCPX-96084)</span></p>
 <p>Sound output, music player, memory card and CD loading tests, and an enemy counter.</p>
 <dl>
 <dt>Code</dt><dd>TOMBA.EXE 0x800854B4, 0x80083D88</dd>
-<dt>Why it is unused</dt><dd>Code without a caller in the demo.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (PrePre 8 code findings)</dd></dl></article>
+<dt>Why it is unused</dt><dd>Code without a caller in the demo.</dd></dl></article>
 <article id="pp8-house" data-sure="dropped">
 <h3><a href="#pp8-house">The elder's house as a flat picture</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">PrePre Vol. 8 (PCPX-96084)</span></p>
 <p>An interior seen as a single painted background.</p>
 <dl>
 <dt>Files</dt><dd>AREA00/TIM007.GAM (8 bpp), DATA002.GAM (collision)</dd>
-<dt>Evidence</dt><dd>The final game has no room of that kind for this house.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Possible)</dd></dl></article>
+<dt>Evidence</dt><dd>The final game has no room of that kind for this house.</dd></dl></article>
 <article id="pp8-script" data-sure="dropped">
 <h3><a href="#pp8-script">An earlier dialogue script</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">PrePre Vol. 8 (PCPX-96084)</span></p>
 <p>The first talks of the village and a forest scene: a lost dwarf child, a dwarf nurse who gives Baron his name, a trapped thief.</p>
 <dl>
 <dt>File</dt><dd>TOMBA.EXE</dd>
-<dt>Evidence</dt><dd>Decoded from the demo's program (<code>tools/prepre8_text.py</code>). The characters for the forest part are missing from the disc.</dd>
-<dt>Full study</dt><dd><a href="../PREPRE8.md">PREPRE8.md</a> (PrePre 8)</dd></dl></article>
+<dt>Evidence</dt><dd>Decoded from the demo's program (<code>tools/prepre8_text.py</code>). The characters for the forest part are missing from the disc.</dd></dl></article>
 <article id="pp8-samples" data-sure="dropped">
 <h3><a href="#pp8-samples">Fifteen sound samples</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">PrePre Vol. 8 (PCPX-96084)</span></p>
@@ -183,24 +167,21 @@
 <dl>
 <dt>JOCHU</dt><dd>1, 5, 11, 12, 19-21, 23-25, 27</dd>
 <dt>S_AREA01</dt><dd>0, 25, 28, 29</dd>
-<dt>Evidence</dt><dd>Compared with the final sound banks.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Possible)</dd></dl></article>
+<dt>Evidence</dt><dd>Compared with the final sound banks.</dd></dl></article>
 <article id="pp8-events" data-sure="dropped">
 <h3><a href="#pp8-events">Event titles that never came back</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">PrePre Vol. 8 (PCPX-96084)</span></p>
 <p>The demo's table has 169 titles. Among those the final game lacks: The Riddle of the Graffiti Floor, a great blackout, saving the king of the mermaids.</p>
 <dl>
 <dt>Table</dt><dd>TOMBA.EXE, string bank near 0x800AB038</dd>
-<dt>Evidence</dt><dd>Read from the title table of the demo's program.</dd>
-<dt>Full study</dt><dd><a href="../PREPRE8_EVENTS.md">PREPRE8_EVENTS.md</a> (PrePre 8 events)</dd></dl></article>
+<dt>Evidence</dt><dd>Read from the title table of the demo's program.</dd></dl></article>
 <article id="pp8-rooms" data-sure="dropped">
 <h3><a href="#pp8-rooms">Two early rooms</a></h3>
 <p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag build">PrePre Vol. 8 (PCPX-96084)</span></p>
 <p>A group of thatched houses with a watch tower and a river, and a house with a pig sign.</p>
 <dl>
 <dt>Files</dt><dd>AREA00/DATA003.GAM and DATA004.GAM</dd>
-<dt>Evidence</dt><dd>Reachable by the demo's code; the models are not in later discs.</dd>
-<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (PrePre 8 code findings)</dd></dl></article>
+<dt>Evidence</dt><dd>Reachable by the demo's code; the models are not in later discs.</dd></dl></article>
 </section>
 </main></div>
 <script src="img/manifest.js"></script>
