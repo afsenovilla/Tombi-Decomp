@@ -22,7 +22,7 @@ sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "docs", "unused", "img")
 META = os.path.join(ROOT, "docs", "unused", "tables", "gfx.json")
-TICK_MS = 40            # one game tick (25 pictures per second)
+HZ = {"pal": 50}        # AnimAdvance runs once per screen refresh (measured in five rooms, 2026-12-31): 1/50 s on PAL, 1/60 s on the Japanese demos
 ZOOM = 3
 ICON_SETS = ("event-icons", "items-unused", "item-iron-wheel")     # sheets whose cells are also saved one by one
 BG = (54, 58, 74, 255)
@@ -511,7 +511,7 @@ def dwarf_walks():
                 pic.add("%s %s %d" % (who, way, n + 1), im.crop((0, bb[1], 32, bb[3])), (0, bb[1] - bb[3]))
                 pic.meta.append(dict(frame="%s %s %d" % (who, way, n + 1), file="AREA02/B000.GAM", page=[0, 0], uv=[x, y + bb[1]], size=[32, bb[3] - bb[1]], bpp=4,
                                      clut="0x%04X" % word, clut_xy=list(clut_xy(word)), clut_src="AREA01/CLUT01.GAM row 19 column 11"))
-            pic.anims.append(script(None, [("%s %s %d" % (who, way, n), 6) for n in (1, 2, 3, 4)],
+            pic.anims.append(script(None, [("%s %s %d" % (who, way, n), 8) for n in (1, 2, 3, 4)],
                                     who + " dwarf " + {"away": "walks away", "side": "walks sideways", "front": "walks towards us"}[way]))
     pic.pal(word, ws, "AREA01/CLUT01.GAM row 19 column 11", "match")
     return pic
@@ -648,8 +648,8 @@ def sheet(pic, path):
     return [W, H]
 
 
-def gif(pic, an, path):
-    """One animation script with its own timing."""
+def gif(pic, an, path, hz):
+    """One animation script with its own timing, at hz ticks per second.  GIF times are hundredths of a second: the rounding never adds up."""
     by = {la: (im, off) for la, im, off in pic.frames}
     fr = [(by[str(n)], t) for n, t in an[2]]
     x0, y0 = min(o[0] for (_, o), _ in fr), min(o[1] for (_, o), _ in fr)
@@ -659,7 +659,11 @@ def gif(pic, an, path):
         c = Image.new("RGBA", (x1 - x0 + 8, y1 - y0 + 8), BG)
         c.alpha_composite(im, (o[0] - x0 + 4, o[1] - y0 + 4))
         seq.append(c.resize((c.width * ZOOM, c.height * ZOOM), Image.NEAREST).convert("RGB").quantize(128))
-    seq[0].save(path, save_all=True, append_images=seq[1:], duration=[min(t, 50) * TICK_MS for _, t in fr], loop=0, optimize=False)
+    ends, n = [0], 0
+    for _, t in fr:
+        n += min(t, 2 * hz)         # a pose held for longer than 2 s is cut to that
+        ends.append(round(100 * n / hz))
+    seq[0].save(path, save_all=True, append_images=seq[1:], duration=[10 * max(b - a, 2) for a, b in zip(ends, ends[1:])], loop=0, optimize=False)
     return list(seq[0].size)
 
 
@@ -713,7 +717,7 @@ def main(argv):
                 e["icons"][la.split()[-1]] = fn
         for i, an in enumerate(pic.anims):
             fn = "%s_%02d.gif" % (k, i)
-            e["anims"].append(dict(src=fn, size=gif(pic, an, os.path.join(OUT, fn)), name=an[0], note=an[1]))
+            e["anims"].append(dict(src=fn, size=gif(pic, an, os.path.join(OUT, fn), HZ.get(f.disc, 60)), name=an[0], note=an[1]))
         e["pals"] = [dict(clut="0x%04X" % w, colours=["#%02x%02x%02x" % rgba(c)[:3] if c else "" for c in cols]) for w, (cols, _, _) in pic.pals.items()]
         man[k] = e
         meta[k] = dict(parts=pic.meta, pals=[dict(clut="0x%04X" % w, xy=clut_xy(w), src=s, sure=q) for w, (_, s, q) in pic.pals.items()],

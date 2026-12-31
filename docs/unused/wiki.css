@@ -49,7 +49,6 @@ article::after { content: ""; display: block; clear: both; }
 .tag.uncertain { background: #86411a; color: #fff; }
 .tag.dropped { background: #27557c; color: #fff; }
 .tag.not-unused { background: #45525c; color: #fff; }
-.tag.port { background: #7a2149; color: #fff; }
 dl { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 5px 16px; margin: 12px 0 0; font-size: 15px; }
 dt { color: var(--dim); }
 dd { margin: 0; overflow-wrap: anywhere; max-width: 78ch; }

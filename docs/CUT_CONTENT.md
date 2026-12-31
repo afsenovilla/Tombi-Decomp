@@ -999,7 +999,7 @@ Ids 56-89 exist only in retail.
 Brute scan of the exe data for 8-byte animation entries (tools/anim.py format) that use the new frames. **20 scripts** sit in
 the player-script region (0x80011928..0x8001271C, between the 56 referenced ones); nothing points at them: no data word in
 TOMBA.EXE, X01.BIN, X02.BIN, DSPSUB*.BIN or INFO.BIN, no lui/addiu pair. They were dropped from the table before Pre9
-(1997-11) and the data stayed. Ticks are game ticks (40 ms); every one ends in `hold` (last frame kept, caller signalled),
+(1997-11) and the data stayed. Ticks are screen refreshes (1/60 s on this disc, 1/50 s on PAL; measured 2026-12-31, an earlier note said 40 ms); every one ends in `hold` (last frame kept, caller signalled),
 the shape of retail's multi-stage actions.
 
 | script (vram) | frames / ticks | end | reading of the pose |
