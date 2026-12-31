@@ -73,3 +73,5 @@ ach_scenes/
 tools/fonts/
 data_rev0/
 game_rev0
+# pictures and sounds of the unused content index, decoded from the disc by tools/unused_gfx.py: never committed
+docs/unused/img/

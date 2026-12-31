@@ -136,6 +136,12 @@ Start with [AGENTS.md](AGENTS.md) (how to check and install a function, compiler
 (project rules); the decompilation guide is [docs/DECOMP.md](docs/DECOMP.md), the port's reference
 [docs/PORT.md](docs/PORT.md). The website's sources are `site/` and `tools/site_build.py`.
 
+## Unused content
+
+[docs/unused/index.html](docs/unused/index.html) is a browsable index of everything the discs hold and the game never uses: sprites with their
+palettes, items, events, rooms, text, sound and code. Download the repository and open it in a browser. It ships no game graphics:
+`python3 tools/unused_gfx.py` draws them from your own disc.
+
 ## Related projects
 
 - [psx_tomba](https://github.com/hansbonini/psx_tomba) — decompilation of the NTSC-U release

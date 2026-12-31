@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rooms, places and objects - Tombi! unused content</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body data-page="rooms">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="home" href="index.html">Tombi! unused content</a>
+<input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
+<div id="results" hidden></div>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html" class="on" aria-current="page">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<main id="main">
+<h1>Rooms, places and objects</h1>
+<p class="lead">Towns, place names, object types and patrol routes that no playable room uses.</p>
+<p class="toc"><a href="#s-civilization-towns">Civilization towns (4)</a><a href="#s-place-names">Place names (3)</a><a href="#s-closed-areas">Closed areas (1)</a><a href="#s-objects-and-routes">Objects and routes (7)</a></p>
+<section id="s-civilization-towns"><h2>Civilization towns</h2>
+<article id="town-11" data-sure="verified">
+<h3><a href="#town-11">Wood town (Lumberjack Town)</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
+<dl>
+<dt>Room</dt><dd>AREA11 section 0</dd>
+<dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0D</dd>
+<dt>Text</dt><dd>MFNT110</dd>
+<dt>Why it is unused</dt><dd>Section 0 of AREA11 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
+<dt>In the native port</dt><dd><code>--civ-test</code> runs a rebuilt version, with maps of our own.</dd>
+<dt>Full study</dt><dd><a href="../CIVILIZATION.md">CIVILIZATION.md</a> (Civilization towns)</dd></dl></article>
+<article id="town-16" data-sure="verified">
+<h3><a href="#town-16">Stone town (Stonetown)</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
+<dl>
+<dt>Room</dt><dd>AREA16 section 0</dd>
+<dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0E</dd>
+<dt>Text</dt><dd>MFNT160</dd>
+<dt>Why it is unused</dt><dd>Section 0 of AREA16 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
+<dt>In the native port</dt><dd><code>--civ-test</code> runs a rebuilt version, with maps of our own.</dd>
+<dt>Full study</dt><dd><a href="../CIVILIZATION.md">CIVILIZATION.md</a> (Civilization towns)</dd></dl></article>
+<article id="town-17" data-sure="verified">
+<h3><a href="#town-17">Iron town (Iron Town)</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
+<dl>
+<dt>Room</dt><dd>AREA17 section 0</dd>
+<dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0F</dd>
+<dt>Text</dt><dd>MFNT170</dd>
+<dt>Why it is unused</dt><dd>Section 0 of AREA17 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
+<dt>In the native port</dt><dd><code>--civ-test</code> runs a rebuilt version, with maps of our own.</dd>
+<dt>Full study</dt><dd><a href="../CIVILIZATION.md">CIVILIZATION.md</a> (Civilization towns)</dd></dl></article>
+<article id="town-18" data-sure="verified">
+<h3><a href="#town-18">The reunited town of the Village of Civilization</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>An overhead square where the three peoples would live together. It never got past test data: ten figures without patrols or props, and a routine that only flips through their poses while a button is held.</p>
+<dl>
+<dt>Room</dt><dd>AREA18 section 0</dd>
+<dt>Code</dt><dd>I0NFO2, NPC set 0x10; <code>topdownA18ActorHandler</code> 0x800F548C</dd>
+<dt>Why it is unused</dt><dd>Section 0 of AREA18 has an empty load list, and the dialogue written for it (complete in Japanese) has no caller.</dd>
+<dt>Notes</dt><dd>Its ten figures stand exactly where the residents are in the movie MOVIE/BUNMEI.STR.</dd>
+<dt>Full study</dt><dd><a href="../CIVILIZATION.md">CIVILIZATION.md</a> (AREA18 section 0)</dd></dl></article>
+</section>
+<section id="s-place-names"><h2>Place names</h2>
+<article id="name-towns" data-sure="verified">
+<h3><a href="#name-towns">Save-list names of rooms that cannot be played</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>Lumberjack Town, Stonestown, Iron Town and, for area 15, Village of All Beginnings (question marks in the Japanese version).</p>
+<dl>
+<dt>Table</dt><dd>SYSTEM/D0SPSUB2.BIN <code>MEMCARD_LOCATION_STRINGS</code></dd>
+<dt>Why it is unused</dt><dd>The save list looks names up by area and section. These sections cannot be entered; checked by forcing a save in every room that loads.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Place names of the save list)</dd></dl></article>
+<article id="pig-island" data-sure="verified">
+<h3><a href="#pig-island">Pig Island</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>Outer Walls of Pig Island is the save-list name of the top of the Flower Tower, and the same file has a plain Pig Island too.</p>
+<dl>
+<dt>Room</dt><dd>AREA13 section 0</dd>
+<dt>Table</dt><dd>SYSTEM/D0SPSUB2.BIN</dd>
+<dt>Why it is unused</dt><dd>The tower's top has no save sign, so the name cannot show in normal play. No dialogue mentions an island. The Japanese version calls the same place The Million Tower, so Pig Island first appears in the English text.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (The Flower Tower area)</dd></dl></article>
+<article id="name-mismatch" data-sure="verified">
+<h3><a href="#name-mismatch">Names that do not match their room</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>The ending's hut would show Evil Pig Area One, and the beach with the cave (AREA09 section 1) shows Mansion.</p>
+<dl>
+<dt>Rooms</dt><dd>13:1 and 9:1</dd>
+<dt>Why it is unused</dt><dd>Checked on screen by forcing a save there. The first happens because area 13 has a single name and the index runs into area 14's list.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Place names of the save list)</dd></dl></article>
+</section>
+<section id="s-closed-areas"><h2>Closed areas</h2>
+<article id="funga-stage" data-sure="verified">
+<h3><a href="#funga-stage">The Funga stage behind the palisade</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>On the hill of the Noble Tree the path ends at a palisade with a round emblem. Behind it there is a finished place: ground to walk on, torches, drums to bounce on and a straw stand.</p>
+<dl>
+<dt>Room</dt><dd>AREA10 section 2, x 1,300 to 1,920</dd>
+<dt>Gate</dt><dd>layer 4 type 7 subtype 2 at (1288, -187, 180)</dd>
+<dt>Why it is unused</dt><dd>The gate never opens (nothing moves its object) and the camera stops before it, at 1,038; the ground goes on to 1,920. The torches and drums are placed objects of the room.</dd>
+<dt>Notes</dt><dd>The chief's drawings and animations are loaded in this same room (see Sprites), so this is most likely where he was to be met.</dd>
+<dt>In the native port</dt><dd>Opened with <code>--cut-content=funga</code>; what happens there is ours.</dd>
+<dt>Full study</dt><dd><a href="../STATUS.md">STATUS.md</a> (Funga stage)</dd></dl></article>
+</section>
+<section id="s-objects-and-routes"><h2>Objects and routes</h2>
+<article id="caterpillar-route" data-sure="verified">
+<h3><a href="#caterpillar-route">The green caterpillar's first route</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>On Wobbly Wharf the caterpillars loop for ever on two lanes. An older routine makes a single trip instead: down from the tree, right, turn, left, and then stop for good.</p>
+<dl>
+<dt>Code</dt><dd>X001 0x801334DC, 1,352 bytes</dd>
+<dt>Room</dt><dd>AREA01 section 2</dd>
+<dt>Why it is unused</dt><dd><code>segmentedCrawlerWander</code> has no reference in PAL, USA or Japan. Its limits are the same as those of the live routine, so it was written for the same room.</dd>
+<dt>In the native port</dt><dd><code>--crawler-patrol</code> runs it.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Unused patrol routes)</dd></dl></article>
+<article id="flower-seeker-walk" data-sure="verified">
+<h3><a href="#flower-seeker-walk">The flower-tears seeker leaves</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>The visitor who looks for Flower Tears paces up and down in the game. An unused routine makes them walk off to the left and vanish.</p>
+<dl>
+<dt>Code</dt><dd>X009 0x80128B4C, 248 bytes</dd>
+<dt>Why it is unused</dt><dd><code>flowerTearsSeekerWalkOff</code> has no reference in PAL, USA or Japan.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Unused patrol routes)</dd></dl></article>
+<article id="seven-friends-fly" data-sure="verified">
+<h3><a href="#seven-friends-fly">One of the Seven Friends flies away</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>Waits, rises out of the screen and is removed.</p>
+<dl>
+<dt>Code</dt><dd>X002 0x80119088, 240 bytes</dd>
+<dt>Why it is unused</dt><dd><code>sevenFriendsMemberFlyUp</code> has no reference in PAL, USA or Japan.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Unused patrol routes)</dd></dl></article>
+<article id="town-patrols" data-sure="verified">
+<h3><a href="#town-patrols">Patrol boxes of the cut towns</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>Vertical, horizontal and diagonal walks for the towns' residents. Of all these overhead patrols only one runs in the game, in the purified Hidden Village.</p>
+<dl>
+<dt>Code</dt><dd>I0NFO2, sets 0x0D, 0x0E, 0x0F</dd>
+<dt>Why it is unused</dt><dd>They hang from the NPC sets of rooms that cannot be entered.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Unused patrol routes)</dd></dl></article>
+<article id="unplaced-slots" data-sure="verified">
+<h3><a href="#unplaced-slots">Object types no room places</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>Layer 4 type 8 and layer 8 type 7 are empty handlers. Layer 2 type 0x30 draws scenery of the overhead towns.</p>
+<dl>
+<dt>Tables</dt><dd>MAIN0 handler tables</dd>
+<dt>Why it is unused</dt><dd>All 6,533 placement records were compared with the handler tables, and no code creates these types.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Object handler slots)</dd></dl></article>
+<article id="water-level" data-sure="inferred">
+<h3><a href="#water-level">An older water surface for the jungle</a></h3>
+<p class="tags"><span class="tag inferred" title="The facts are checked; what it was for, or part of its look, is our reading">Unused, meaning inferred</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>An object that would set the water level, push the current and bring a swimming Tomba back to the surface.</p>
+<dl>
+<dt>Code</dt><dd>X010 0x8012E9E0, 388 bytes</dd>
+<dt>Why it is unused</dt><dd><code>updateWaterCurrent</code> and its two helpers have no reference in PAL or Japan. The player's own code now does the same job with other heights, so it reads as an earlier version.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (Zombie sweep)</dd></dl></article>
+<article id="woodcutter" data-sure="verified">
+<h3><a href="#woodcutter">The chopping dwarf nobody can reach</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>At the top left of the Dwarf Village a dwarf chops wood while one event is done and another is not. He is drawn, but he stands inside solid cells 40 to 56 units from the nearest walkable spot.</p>
+<dl>
+<dt>Script</dt><dd>AREA15/0200.WSS object 16</dd>
+<dt>Room</dt><dd>AREA02 section 0, position (8, 154)</dd>
+<dt>Why it is unused</dt><dd>The scene script prepares a line for him (he offers to cut trees), but the talk code has no case for that villager.</dd>
+<dt>Notes</dt><dd>Event 18, The Dwarves' Help.</dd>
+<dt>Full study</dt><dd><a href="../CUT_CONTENT.md">CUT_CONTENT.md</a> (The village woodcutter)</dd></dl></article>
+</section>
+</main></div>
+<script src="img/manifest.js"></script>
+<script src="search.js"></script>
+<script src="wiki.js"></script>
+</body>
+</html>

@@ -4,6 +4,12 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Index of all the unused content (2026-12-31, the user: "Tienes que indexar todo el contenido sin uso en algún tipo de wiki o HTML
+  en el repo que se pueda abrir y consultar"); on master.**  `docs/unused/index.html`, static pages that open from disk, by type, with search.
+  Text: `tools/unused_wiki_data.py` (one `E(...)` per entry), pages: `python3 tools/unused_wiki.py` (never edit the HTML by hand); functions:
+  `tools/unused_functions.py` (582 without a live reference); pictures and WAVs: `tools/unused_gfx.py` from the reader's disc into `docs/unused/img/`
+  (git-ignored; only coordinates in `docs/unused/tables/`).  New finds: docs/CUT_CONTENT.md "Found while building the index".  Checked in Chromium from
+  `file://`, with and without pictures, desktop and phone width.
 - **Every function has an English comment that says what it is for (2026-12-31, the user: "Comenta el código explicando para
   que sirve cada función, en inglés, y hazlo lo más legible que puedas sin romperlo"); on master.**  The game (`src/`), the port,
   Android, 3DS, Switch, Steam and the tools; third-party code excepted.  In `src/` the `FUN_` / `D_` externs with a known name have it
@@ -2121,7 +2127,8 @@ draft cleared HUD_STATE+0x74..0x76 (past the 0x68-byte HUD state) where the game
    user's verdict per room (`approved` in its ROOMS).  Not in the launcher / Android options yet.
 
 -2. **WIP (owner's request): restore the Funga Chief's cut event** on the Funga stage (`--cut-content=funga`, AREA10 s2,
-   chief already walking there: runtime/funga.c).  What survives (docs/CUT_CONTENT.md "Jungle (AREA10)", "Funga Chief"):
+   chief already walking there: runtime/funga.c).  **2026-12-31: his real sprite table (0x32, frames 0-13) and six animation scripts are already loaded in this
+   section** (docs/CUT_CONTENT.md "Jungle (AREA10)"): use them instead of the port's own rectangles.  What survives (docs/CUT_CONTENT.md "Jungle (AREA10)", "Funga Chief"):
    the judgement dialogue MFNT100S group 2 dx 11-18 (PAL #222-#229: "It's you! Our friend!...", "If I had a **Funga
    drum** I would dance", "You may go!", "You hurt my friends!... I'll look into your fate... Fungaaa! Hongaaa!",
    "You were good, I forgive you", "You were wicked! You'll pay!"; dx 14 / 18 are the same speeches in Masakari

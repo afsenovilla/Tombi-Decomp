@@ -1,0 +1,23 @@
+[
+{"file": "SND0000.WVD", "vags": [20]},
+{"file": "SND001_.WVD", "vags": [22]},
+{"file": "SND0023.WVD", "vags": [2]},
+{"file": "SND0030.WVD", "vags": [8]},
+{"file": "SND0030X.WVD", "vags": [2, 6]},
+{"file": "SND0032.WVD", "vags": [5]},
+{"file": "SND0050.WVD", "vags": [4, 5]},
+{"file": "SND0060.WVD", "vags": [5]},
+{"file": "SND0062.WVD", "vags": [7]},
+{"file": "SND0090.WVD", "vags": [4, 5]},
+{"file": "SND0103.WVD", "vags": [6]},
+{"file": "SND0103X.WVD", "vags": [7]},
+{"file": "SND010_X.WVD", "vags": [3]},
+{"file": "SND0110.WVD", "vags": [4]},
+{"file": "SND0130.WVD", "vags": [4, 7, 12]},
+{"file": "SND0140.WVD", "vags": [8]},
+{"file": "SND0170.WVD", "vags": [2, 7]},
+{"file": "SND0181.WVD", "vags": [5]},
+{"file": "SND_SYS.WVD", "vags": [6]},
+{"file": "SND0003.WVD", "vags": [2]},
+{"file": "SND004_X.WVD", "vags": [6]}
+]

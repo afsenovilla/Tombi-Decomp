@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tombi! unused content</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body data-page="index">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="home" href="index.html">Tombi! unused content</a>
+<input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
+<div id="results" hidden></div>
+<div class="cols"><nav aria-label="Sections"><a href="index.html" class="on" aria-current="page">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<main id="main">
+<h1>Tombi! unused content</h1>
+<p class="lead">Everything found on the discs of Tombi! / Tomba! that the finished game never uses: what it is, where it is and how we know.</p>
+<div class="cards">
+<a class="card" href="sprites.html"><b>Sprites and textures</b><span class="n">24</span><span>Characters, creatures, scenery and textures that are on the disc but never drawn, each with its own palette.</span></a>
+<a class="card" href="items.html"><b>Items</b><span class="n">23</span><span>Inventory entries nobody can get, with their icon and what is left of their purpose.</span></a>
+<a class="card" href="events.html"><b>Events</b><span class="n">27</span><span>Event numbers that the retail game never starts, never finishes, or finishes only in code nobody reaches.</span></a>
+<a class="card" href="rooms.html"><b>Rooms, places and objects</b><span class="n">15</span><span>Towns, place names, object types and patrol routes that no playable room uses.</span></a>
+<a class="card" href="text.html"><b>Text</b><span class="n">18</span><span>Dialogue lines, signs and save-point names no code shows. Quotes are kept short.</span></a>
+<a class="card" href="sound.html"><b>Sound</b><span class="n">23</span><span>Instrument samples loaded with a song that no note plays.</span></a>
+<a class="card" href="mechanics.html"><b>Code: mechanics and leftovers</b><span class="n">9</span><span>Pieces of game logic that survive without a caller, explained.</span></a>
+<a class="card" href="functions.html"><b>Code: every unused function</b><span class="n">582</span><span>The full list from a static scan of the disc: name, address, size and what it does.</span></a>
+<a class="card" href="files.html"><b>Files and data</b><span class="n">6</span><span>Files the game never loads, and tables with entries nothing reads.</span></a>
+<a class="card" href="debug.html"><b>Debug leftovers</b><span class="n">5</span><span>Test menus, flags and the debug font.</span></a>
+<a class="card" href="demos.html"><b>Only in the demos</b><span class="n">19</span><span>Art, moves and objects that the 1997-1998 demo discs have and the final game dropped.</span></a>
+</div><section><h2>How sure each entry is</h2><dl class="legend">
+<dt><span class="tag verified">Verified unused</span></dt><dd>Checked in the disc's code and data: nothing reaches it.</dd>
+<dt><span class="tag inferred">Unused, meaning inferred</span></dt><dd>The facts are checked; what it was for, or part of its look, is our reading.</dd>
+<dt><span class="tag uncertain">Uncertain</span></dt><dd>It looks unused, but a use our tools cannot see is still possible.</dd>
+<dt><span class="tag dropped">Dropped after the demo</span></dt><dd>Present in a demo disc and missing from the finished game.</dd>
+<dt><span class="tag not-unused">Not unused</span></dt><dd>Listed because it is often taken for cut content.</dd>
+</dl></section>
+<section><h2>Pictures and sounds</h2>
+<p>This repository ships no game graphics or audio. The pages say where everything is (file, position, size, colour depth and palette), and a script draws it from your own disc:</p>
+<pre>python3 tools/unused_gfx.py</pre>
+<p>It needs Python with Pillow and the European disc extracted as the <a href="../../README.md">README</a> explains. The demo pictures appear when those discs are there too (<code>tools/disc_fetch.sh</code>). Reload the page afterwards.</p>
+<p id="state" class="note"></p></section>
+<section><h2>Reading a palette</h2>
+<p>A CLUT is the row of 16 colours a sprite is drawn with. <code>0x780A</code> means VRAM x = (value &amp; 0x3F) x 16 and y = value &gt;&gt; 6, here 160, 480. Each area loads its own rows, so the same drawing takes other colours in another room.
+Every entry says which file the row comes from and how we know it is the right one.</p></section>
+<section><h2>What was searched</h2>
+<p>The European disc (SCES-01331): every program file, the room placement records, the scene scripts, the dialogue banks, the sprite tables of the 20 areas and the sound banks. A thing is listed when no code, table or script reaches it.
+References built at run time are the limit of the method, which is why some entries stay uncertain. The other discs were used to compare and for the demo section.</p></section>
+</main></div>
+<script src="img/manifest.js"></script>
+<script src="search.js"></script>
+<script src="wiki.js"></script>
+</body>
+</html>

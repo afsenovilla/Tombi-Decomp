@@ -2,6 +2,9 @@
 
 Spanish twin: [CONTENIDO_RECORTADO.md](CONTENIDO_RECORTADO.md).
 
+**Browsable index: [unused/index.html](unused/index.html)** (open it from disk): every find by type, with its palette, location and evidence, and the 582
+unused functions. Pictures and sounds come from your own disc with `python3 tools/unused_gfx.py`. This document keeps the long studies.
+
 Other builds surveyed for cut content: [PREPRE8.md](PREPRE8.md) (PrePre Vol. 8, 1997-06), [JPDEMO.md](JPDEMO.md)
 (SLPM-80165) and the English preview CD-R of 1998-02-03, [BETA_980203.md](BETA_980203.md) ([español](BETA_980203_ES.md)):
 early English script, a subtitled 100US movie and an instrumental opening, but no cut Civilization data.
@@ -45,7 +48,7 @@ logo.
 | Port: titles for the 0xFF events | Done in the port with `--cut-content`: 76->#90, 83->#126 and 22 titles translated from JP (list in notes/secrets.md; tools/port_event_titles.py). USA and beta 980203 have the PAL table. | Sub-screen event list not changed. |
 | PrePre8 event titles 少年旅立ち / あれま大きな水たまり | TIM000 16x16 glyph strip (x 0..224, y 104..232). | Text only: a WFM3 event-title string (the encoder exists). Needs an event to carry it (see event 6). In TOMBA.EXE only the first 25 titles have a pointer (list slots 0..23); the rest (島のヒミツ, 大停電, 人魚の王を救え, 大団円...) are bare strings with no area/icon/AP/flag data (PREPRE8.md "Event data behind the titles"). |
 | PrePre8 elder's-house 2D interior | `TIM007` 8 bpp + CLUT00 row 20, `DATA002` (collision only). | A 2D-room path PAL does not have for that house; best as a gallery. Medium-hard. |
-| PrePre8 grey bird enemy | TIM000 (~16 poses); candidate type 15, `func_8003D40C` in TOMBA.EXE. | No PAL AI matched; decoration or gallery only. Hard for gameplay. |
+| PrePre8 bird enemy (purple-pink, yellow beak: 19 poses with their palette, CLUT 0x7C1E in `DATA000.GAM`, 2026-12-31; called "grey" while it had only been seen without it) | TIM000; candidate type 15, `func_8003D40C` in TOMBA.EXE. | No PAL AI matched; decoration or gallery only. Hard for gameplay. |
 | PrePre8 15 sound samples | JOCHU 1, 5, 11, 12, 19-21, 23-25, 27; S_AREA01 0, 25, 28, 29. | Easy to bank; no evidence of where they played. |
 | PrePre8 OPTION MODE / enemy viewer | 0x800854B4 (`OPTION MODE`, music/sound/CD/memory-card tests), 0x80083D88 (`enemy=%01d`), dead code in that build. | Port-only re-implementation; PAL has no such code. |
 | PrePre9 Tombi animations retail dropped (lift, pull, punches, somersault, carry-walk...) | PCPX-96093 `TOMBA/AREA01/A007.000` (379 frames, 106 not in retail) + 20 orphan scripts in `TOMBA/TOMBA.EXE` 0x80011A50..0x800125E8 with their tick counts (section "PrePre Vol. 9" below). | Gallery / port-only: the frames and SPR parts are on the demo disc (read at run time like the Pre8 title), the scripts give the timing, but no state code and no object they act on survive in Pre9 (placements, pages and code checked: nothing demo-only), so a mechanic cannot be rebuilt. |
@@ -147,7 +150,7 @@ AREA10 (overlay `X010`, text `MFNT100*`, JP `X10` + `AREA10/A003.GAM`) is the wh
 - Also in the bank, unreferenced: group 5 dx 15 ("you look tired, you need energy"),
   group 1 save prompts (data-driven, not cut). JP #171 ポテンシャルが　たりない ("not enough potential") is empty in PAL.
 - **Sprites:** AREA10 SPR tables have 37 candidate frames, all Tomba's own swim/fight poses (code-driven, false positives).
-  JP AREA10 SPR 0x33 has 3 frames not in PAL (f41, f42, f45: plain coloured bars, no art). No separate drum sprite found. **Correction: the Funga chief does have a sprite.** AREA10 load lists 1 and 5 carry SPR table 0x37 (`SPR_DATA[7]`, from `SYS/LD0SYS.BIN`); its frames 31 and 47-58 (53 is a mis-cut atlas block) are the chief: big flame-like headdress, cape, sitting / standing-up / talking / walking poses, 56x64 px. The pixels live on the SYS reload page `SYSTEM/A05700.000` (SYS load list 57, loaded together with `X010.BIN`; the Funga villagers of frames 59+ share it). The extractor shows them with CLUT 0x780A (brown/yellow); the real palette is set at run time (a community rip shows a blue body, red cape and orange robe). No X010 code reads `SPR_DATA[7]` (no `lw 0x2E4`, no AREA10 handler in `tools/animobj.py` uses table 0x37) and no X010 animation script runs only those frames, so the art is loaded but never drawn (PAL; JP/beta not checked). **Correction: the eel was too broad.** An unreferenced 3-frame
+  JP AREA10 SPR 0x33 has 3 frames not in PAL (f41, f42, f45: plain coloured bars, no art). No separate drum sprite found. **Update 2026-12-31: the chief's real table is SPR 0x32 of load lists 3 and 7 (section 2 / 6), frames 0-13**, tpage offset 3, page `AREA10/B200.GAM` (= `B600.GAM`), CLUT 0x780A of `CLUT03` / `CLUT07` = blue body, red cape, orange robe. His six animations survive whole in X010: `D_801322F4[1..6]` -> 0x801323AC stand, 0x801323B4 walk, 0x801323F4 talk, 0x80132404 sit, 0x8013240C talk sitting, 0x8013241C get up; the code (`updateParrot`, `nobleTree*`) only uses entry 0, the parrot. The 0x37 rectangles described next cut the same art badly. **Earlier correction: the Funga chief does have a sprite.** AREA10 load lists 1 and 5 carry SPR table 0x37 (`SPR_DATA[7]`, from `SYS/LD0SYS.BIN`); its frames 31 and 47-58 (53 is a mis-cut atlas block) are the chief: big flame-like headdress, cape, sitting / standing-up / talking / walking poses, 56x64 px. The pixels live on the SYS reload page `SYSTEM/A05700.000` (SYS load list 57, loaded together with `X010.BIN`; the Funga villagers of frames 59+ share it). The extractor shows them with CLUT 0x780A (brown/yellow); the real palette is set at run time (a community rip shows a blue body, red cape and orange robe). No X010 code reads `SPR_DATA[7]` (no `lw 0x2E4`, no AREA10 handler in `tools/animobj.py` uses table 0x37) and no X010 animation script runs only those frames, so the art is loaded but never drawn (PAL; JP/beta not checked). **Correction: the eel was too broad.** An unreferenced 3-frame
   script survives: JP X10 cell 0x8012DEB8 → 0x8012E0E0 = frames 33, 34, 35 of SPR slot 3, 8 ticks each, the last
   one held (0x8008), no loop; PAL X010 has the same 24 bytes at 0x80131F1C (cell 0x80131CE8). SiergiejW decoded the
   frames as a 32x16 eel with its own palette (texture in `AREA10/B003.GAM`); we checked the script and its lack of
@@ -178,7 +181,7 @@ These are the rest, checked only where it was cheap. **Unverified** means we did
 | Green Fortune Teller completely cut | **partly** | Event 89 has its own icon (frame 227, "green fortune teller", see Event icons) but is not in `SUBSCREEN_EVENT_ORDER` and no code starts it. Retail has "The Red Fortune Teller" (CFNT #69) and "The Blue Fortune Teller" (#125). The unused item 90 is a letter "addressed to the three sisters". No sprite checked. |
 | Funga Chief completely cut; punishment, drum and spear events | **partly** | Unused items: Funga Leather / Tree / Sap (119/122/123, JP "drum material"), Small Drum (137) and Chief's Spear (140). Their use-check lists are `subScreenCondFalse` (D0SPSUB `D_800FECE8`) and no code gives them. The chief's **sprite survives** unused (AREA10 SPR 0x37 frames 31, 47-58, page `SYSTEM/A05700.000`; see "Jungle (AREA10)"). The chief's **judgement dialogue does exist** (AREA10 `MFNT100S` group 2 dx 11-18, unreferenced; see "Jungle (AREA10)" below). |
 | Old Lumberjack Town Man completely cut | **confirmed** | His top-down frames are on `SYSTEM/A06100` (AREA11 subtype 0 extra frames 30..50, AREA11/CLUT02 row 36). They belong to the cut AREA11 s0 "Lumberjack Town" ([CIVILIZATION.md](CIVILIZATION.md)). |
-| Puffer Fish, Whelk completely cut | unverified | |
+| Puffer Fish, Whelk completely cut | **confirmed** (2026-12-31) | AREA10 SPR 0x35 of load lists 4 / 8 (sections 3 / 7), page `AREA10/B300.GAM`: whelk frames 0-12 (CLUT 0x7C11, X010 table 0x80132A08, scripts 0x80132A54..0x80132AF0), puffer fish 34-43 and 48 (CLUT 0x7CCD, table 0x80132A48, scripts 0x80132BE0 / C0C / C34). No reference to either table; `updateFlyingBug` picks from `D_8012F3A8[2]` = the two fish that are used. |
 | Masakari language learned by biting | **partly** | JP title of event 60 is コトバを吸いとろう！Ⅱ "Suck up the words! II" (JP AREA10 table), and the cut chief lines come in pairs: translated text plus a ◆★ gibberish copy (JP #191/#195, PAL `?????`). No code: 59-61 have no start/complete/read in X010 (see "Jungle (AREA10)"). |
 | Navy Evil Pig Bag from the chief | unverified | |
 | GoGoCar cacti and an extra track piece | **partly** | The cacti are confirmed (see "GoGoCart cacti / sign" above). The track piece was not checked. |
@@ -274,6 +277,15 @@ Source: [PREPRE8.md](PREPRE8.md), "Functions vs PAL". All absent from PAL, JP re
 Not found (2026-10-30, do not re-search): no dialogue line or room record starts events 20 (5つの箱の忘れもの) or 22
 (地下ロウの大ドロボウ), or any id outside 1-4, 6, 9-11, 13; DATA003/DATA004 spawn no object type absent from the village;
 no debug room select in TOMBA.EXE; area 1 has no load list. Details: PREPRE8.md "Event ids from data, and the rooms".
+
+## Found while building the index (2026-12-31)
+
+All of them: reference scan over X0nn and MAIN0 (raw pointers and `lui` pairs), drawn with their table's own CLUT (`tools/unused_gfx.py`).
+- **Second carried guide of the Haunted Mansion, green sombrero**: AREA04 list 0 SPR 0x33 frames 141-149, 152, 153. X004 0x80134CB8 is a 10-entry table (5 scripts of
+  the brown hat + 5 of the green one, 0x80135364..0x801353DC) that nothing reads; the code uses the 5-entry table 0x80134CE0.
+- **Shoal of small fish in four colours**: AREA10 list 0 SPR 0x33 frames 78-89, table 0x80131C50..5C -> 0x80131FCC / FEC / 200C / 202C, no reference; texture resident in lists 4 / 8.
+- **Instrument samples no note plays**: 27 samples in 21 song banks (`docs/unused/tables/sounds.json`), every SEQ followed to its tones.
+- Go-kart cacti: six rows of AREA06/CLUT01 (0x7C10..0x7D50) are greens that fit; which one was meant is not known.
 
 ## Code hunt, 2 November 2026 (Flower Tower, versions, unused animation scripts)
 
@@ -1116,7 +1128,7 @@ committed. What came out as art retail does not have:
 |---|---|---|---|
 | PrePre 9 `TOMBA/AREA02/B000.GAM` (0,0)-(512,170); byte-identical copies in the sub-screen pages `A00061`/`A00064`/`A00067`/`A00069` | **An unused dwarf sprite sheet**: about 24 poses of the forest dwarf (idle, walk, kick, knocked back), six 36x40 robed, bearded elders (front / side / back), five pennants on poles, two small dark silhouettes. 0 % sampled by any Pre9 part or polygon; 5-25 % block matches with PAL/JP (noise level). | The retail forest dwarfs (AREA01 list 1, SPR 0x32) use CLUT 0x7C13 / 0x7C53 / 0x7C93 / 0x7CD3 = `CLUT01` rows 16-19 col 11 (pink, tan, light tan, green); the same four rows are in Pre9 `TOMBA/AREA01/CLUT01.GAM` and colour the sheet exactly like the retail dwarfs. | Cut art: an SPR-page version of the dwarfs retail only keeps as WPP / the AREA01 table. |
 | JP demo `SYSTEM/A00012.000` (10,67) 28x36 | A small full-body Tomba (pink hair, green shorts) on the sub-screen page, next to the マップ label. Not in PAL, JP retail or Pre9 (3-4 % block matches). Probably the extra-life icon of the demo's sub-screen, drawn by DSPSUB code (not modelled); the user notes retail's extra-life icon differs. | `SYSTEM/DSPCLUT.TIM` row 9 col 0. | Demo-only sub-screen art. |
-| JP demo `SYSTEM/A00007.000` (8 bpp, 64x256 words at (0,256), CLUT `A00006.000`) | Eight strips of Japanese text: the demo's start-up disclaimer ("this software is under development, unexpected bugs may occur... the disc cannot be exchanged"). | `A00006.000` | Demo-only. |
+| JP demo `SYSTEM/A00007.000` (4 bpp, 64x256 words at (0,256), left half of the notice above the right half, CLUT `A00006.000`) | Eight strips of Japanese text: the demo's start-up disclaimer ("this software is under development, unexpected bugs may occur... the disc cannot be exchanged"). | `A00006.000` | Demo-only. |
 
 Not new, after checking: the Pre9 scarf runner in `TOMBA/AREA01/B001.GAM` (255,118), two 35x43 frames of a running
 figure with a red cap, goggles and a brown scarf (`CLUT01` row 0 col 11) is the thief who is in the retail game (user

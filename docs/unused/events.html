@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Events - Tombi! unused content</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body data-page="events">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="home" href="index.html">Tombi! unused content</a>
+<input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
+<div id="results" hidden></div>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html" class="on" aria-current="page">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="demos.html">Only in the demos</a></nav>
+<main id="main">
+<h1>Events</h1>
+<p class="lead">Event numbers that the retail game never starts, never finishes, or finishes only in code nobody reaches.</p>
+<p class="toc"><a href="#s-jungle">Jungle (7)</a><a href="#s-dwarf-village">Dwarf Village (1)</a><a href="#s-other">Other (4)</a><a href="#s-civilization-towns">Civilization towns (11)</a><a href="#s-three-sisters">Three sisters (3)</a><a href="#s-numbers-with-no-trace">Numbers with no trace (1)</a></p>
+<section id="s-jungle"><h2>Jungle</h2>
+<article id="event-6" data-sure="verified">
+<div class="icon" data-icon="event-icons/107" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-6">A Big Puddle?</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>A jungle event about a rumour: the Japanese demo's hint says Tomba heard about a big puddle. The demos Hyper 12 and PrePre 8 still have the title.</p>
+<dl>
+<dt>Event number</dt><dd>6 (flag byte 0x8009CDAA)</dd>
+<dt>Icon</dt><dd>frame 107</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-59" data-sure="verified">
+<div class="icon" data-icon="event-icons/192" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-59">The Chief's Favor?</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The chief asks Tomba to find the spear he lost. The Chief's Spear (item 140) is on the disc.</p>
+<dl>
+<dt>Event number</dt><dd>59 (flag byte 0x8009CDDF)</dd>
+<dt>Icon</dt><dd>frame 192</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-60" data-sure="verified">
+<h3><a href="#event-60">Masakari Language</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>In Japanese the title is Suck Up the Words! II: Tomba would learn the Masakari language by biting.</p>
+<dl>
+<dt>Event number</dt><dd>60 (flag byte 0x8009CDE0)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-61" data-sure="verified">
+<div class="icon" data-icon="event-icons/194" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-61">The Masakari Secret</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The Japanese hint only says to solve the Masakari's secret. A resident of the cut stone town checks whether it is done.</p>
+<dl>
+<dt>Event number</dt><dd>61 (flag byte 0x8009CDE1)</dd>
+<dt>Icon</dt><dd>frame 194</dd>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-74" data-sure="verified">
+<div class="icon" data-icon="event-icons/199" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-74">Catch the Electric Eel!</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The Japanese hint warns that the electric eel is dangerous. The item Electric Eel (108) would be the prize.</p>
+<dl>
+<dt>Event number</dt><dd>74 (flag byte 0x8009CDEE)</dd>
+<dt>Icon</dt><dd>frame 199</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-184" data-sure="verified">
+<div class="icon" data-icon="event-icons/193" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-184">Am I a Bad Kid?</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>Fits the Funga chief's judgement speech.</p>
+<dl>
+<dt>Event number</dt><dd>184 (flag byte 0x8009CE5C)</dd>
+<dt>Icon</dt><dd>frame 193</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-186" data-sure="verified">
+<div class="icon" data-icon="event-icons/203" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-186">The Masakari Village?</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>Only the title and the icon are left. No Masakari settlement was found on the disc.</p>
+<dl>
+<dt>Event number</dt><dd>186 (flag byte 0x8009CE5E)</dd>
+<dt>Icon</dt><dd>frame 203</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+</section>
+<section id="s-dwarf-village"><h2>Dwarf Village</h2>
+<article id="event-18" data-sure="verified">
+<div class="icon" data-icon="event-icons/115" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-18">The Dwarves' Help</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The Japanese hint tells the player to have the lumberjack dwarf cut a tree. His lines survive too (see Text), and so does an item called Wood.</p>
+<dl>
+<dt>Event number</dt><dd>18 (flag byte 0x8009CDB6)</dd>
+<dt>Icon</dt><dd>frame 115</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+</section>
+<section id="s-other"><h2>Other</h2>
+<article id="event-32" data-sure="uncertain">
+<div class="icon" data-icon="event-icons/172" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-32">Miniature Making Trumpets</a></h3>
+<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>The title and its reward (1,000 or 2,000 AP) are set in the retail tables, but no trigger was found.</p>
+<dl>
+<dt>Event number</dt><dd>32 (flag byte 0x8009CDC4)</dd>
+<dt>Icon</dt><dd>frame 172</dd>
+<dt>What we checked</dt><dd>No start or completion was found, but the search is not proof.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-45" data-sure="verified">
+<div class="icon" data-icon="event-icons/139" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-45">AP Slot Machine</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The Japanese hint describes a slot machine where more AP means a better prize.</p>
+<dl>
+<dt>Event number</dt><dd>45 (flag byte 0x8009CDD1)</dd>
+<dt>Icon</dt><dd>frame 139</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-52" data-sure="verified">
+<div class="icon" data-icon="event-icons/183" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-52">No Way Across...</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The Japanese hint: there is no bridge, so Tomba is stuck.</p>
+<dl>
+<dt>Event number</dt><dd>52 (flag byte 0x8009CDD8)</dd>
+<dt>Icon</dt><dd>frame 183</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-67" data-sure="verified">
+<div class="icon" data-icon="event-icons/197" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-67">Decipher? The Graffiti Rock</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The player had to work out the numbers on the graffiti rocks (see Sprites, plaques and maze tiles).</p>
+<dl>
+<dt>Event number</dt><dd>67 (flag byte 0x8009CDE7)</dd>
+<dt>Icon</dt><dd>frame 197</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+</section>
+<section id="s-civilization-towns"><h2>Civilization towns</h2>
+<article id="event-76" data-sure="verified">
+<div class="icon" data-icon="event-icons/201" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-76">The Black Water</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>Started only in the cut iron town, completed nowhere. The English title is on the disc (string 90) but not linked.</p>
+<dl>
+<dt>Event number</dt><dd>76 (flag byte 0x8009CDF0)</dd>
+<dt>Icon</dt><dd>frame 201</dd>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-77" data-sure="verified">
+<div class="icon" data-icon="event-icons/202" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-77">The Civilization Machine</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>Completed by a direct write in the 10,000 Year Old Man's scene (X017 0x80119250), without an award, so its icon never shows.</p>
+<dl>
+<dt>Event number</dt><dd>77 (flag byte 0x8009CDF1)</dd>
+<dt>Icon</dt><dd>frame 202</dd>
+<dt>Why it is unused</dt><dd>Partly alive: see above.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-83" data-sure="verified">
+<div class="icon" data-icon="event-icons/253" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-83">The Rusty Steel Car</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The English title is on the disc (string 126) but not linked.</p>
+<dl>
+<dt>Event number</dt><dd>83 (flag byte 0x8009CDF7)</dd>
+<dt>Icon</dt><dd>frame 253</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-89" data-sure="verified">
+<div class="icon" data-icon="event-icons/227" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-89">The Green Fortune Teller</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The red and the blue ones are in the game. The green one lived in the cut wood town.</p>
+<dl>
+<dt>Event number</dt><dd>89 (flag byte 0x8009CDFD)</dd>
+<dt>Icon</dt><dd>frame 227</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-94" data-sure="verified">
+<div class="icon" data-icon="event-icons/159" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-94">Let's Get Along</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The Japanese hint: do not compete, get along. It fits the rivalry between the peoples of the three towns.</p>
+<dl>
+<dt>Event number</dt><dd>94 (flag byte 0x8009CE02)</dd>
+<dt>Icon</dt><dd>frame 159</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-95" data-sure="verified">
+<div class="icon" data-icon="event-icons/230" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-95">The Wood Village's Big Rock</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>In the Japanese title a big rock blocks the way near the wood town. Its icon is still a placeholder.</p>
+<dl>
+<dt>Event number</dt><dd>95 (flag byte 0x8009CE03)</dd>
+<dt>Icon</dt><dd>frame 230</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-96" data-sure="verified">
+<div class="icon" data-icon="event-icons/213" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-96">The Unfinished Bridge...</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>Only the title and an icon with an orange gear are left.</p>
+<dl>
+<dt>Event number</dt><dd>96 (flag byte 0x8009CE04)</dd>
+<dt>Icon</dt><dd>frame 213</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-97" data-sure="verified">
+<div class="icon" data-icon="event-icons/214" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-97">The Stopped Clock Tower</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>Started in the cut stone town; completed at the Clock Tower's gears with the Iron Wheel, which nobody can get.</p>
+<dl>
+<dt>Event number</dt><dd>97 (flag byte 0x8009CE05)</dd>
+<dt>Icon</dt><dd>frame 214</dd>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-98" data-sure="verified">
+<div class="icon" data-icon="event-icons/210" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-98">An Unbreakable Gear?</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>Started by looking at the broken gears of the Clock Tower; completed by the cut iron town's smith.</p>
+<dl>
+<dt>Event number</dt><dd>98 (flag byte 0x8009CE06)</dd>
+<dt>Icon</dt><dd>frame 210</dd>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-99" data-sure="verified">
+<div class="icon" data-icon="event-icons/216" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-99">Where's the Material!?</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>Started only in the cut iron town, completed nowhere.</p>
+<dl>
+<dt>Event number</dt><dd>99 (flag byte 0x8009CE07)</dd>
+<dt>Icon</dt><dd>frame 216</dd>
+<dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-100" data-sure="verified">
+<div class="icon" data-icon="event-icons/209" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-100">The Iron Keyhole</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>Only the title and the icon are left. It is taken for a locked door of the Iron Castle, but no door was found.</p>
+<dl>
+<dt>Event number</dt><dd>100 (flag byte 0x8009CE08)</dd>
+<dt>Icon</dt><dd>frame 209</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+</section>
+<section id="s-three-sisters"><h2>Three sisters</h2>
+<article id="event-138" data-sure="verified">
+<h3><a href="#event-138">Catch Me If You Can</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>One of the three events of the three sisters. Only the title is left.</p>
+<dl>
+<dt>Event number</dt><dd>138 (flag byte 0x8009CE2E)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-139" data-sure="verified">
+<h3><a href="#event-139">Three Sisters' Hide and Seek</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>One of the three events of the three sisters. Only the title is left.</p>
+<dl>
+<dt>Event number</dt><dd>139 (flag byte 0x8009CE2F)</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+<article id="event-140" data-sure="verified">
+<div class="icon" data-icon="event-icons/226" title="Run tools/unused_gfx.py to see it"></div>
+<h3><a href="#event-140">A Letter to the Three Sisters</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span><span class="tag port">In the port</span></p>
+<p>The Letter (item 90) is addressed to them.</p>
+<dl>
+<dt>Event number</dt><dd>140 (flag byte 0x8009CE30)</dd>
+<dt>Icon</dt><dd>frame 226</dd>
+<dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
+<dt>In the native port</dt><dd>Titled in the port's event list with <code>--cut-content</code>.</dd>
+<dt>Full study</dt><dd><a href="../../notes/secrets.md">secrets.md</a> (where each one is started)</dd></dl></article>
+</section>
+<section id="s-numbers-with-no-trace"><h2>Numbers with no trace</h2>
+<article id="event-empty" data-sure="uncertain">
+<h3><a href="#event-empty">Event numbers with neither title nor text</a></h3>
+<p class="tags"><span class="tag uncertain" title="It looks unused, but a use our tools cannot see is still possible">Uncertain</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p>These numbers have no title in any version that we could read. Most are free slots; a few drive hidden flags of rooms that work.</p>
+<dl>
+<dt>Numbers</dt><dd>48, 66, 68-72, 75, 84, 91-93, 101, 106-110, 117, 122, 130, 131, 136, 137, 141-143, 147-149, 152, 154, 155, 158, 162, 163, 165, 192-199</dd>
+<dt>What we checked</dt><dd>The PAL title table holds 0xFF for them. Whether each one is used as a silent flag was not checked one by one.</dd></dl></article>
+</section>
+</main></div>
+<script src="img/manifest.js"></script>
+<script src="search.js"></script>
+<script src="wiki.js"></script>
+</body>
+</html>
