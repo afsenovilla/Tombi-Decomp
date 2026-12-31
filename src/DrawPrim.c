@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -305,8 +305,8 @@ OT_TYPE* ClearOTagR(OT_TYPE* ot, int n);
  */
 void DrawPrim(void* p) {
     int len = getlen(p);
-    D_80091930->sync(0);
-    D_80091930->cwb((u32*)&((P_TAG*)p)->r0, len);
+    gpu->sync(0);
+    gpu->cwb((u32*)&((P_TAG*)p)->r0, len);
 }
 
 /**

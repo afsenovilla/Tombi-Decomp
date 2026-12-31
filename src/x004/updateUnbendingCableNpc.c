@@ -2,7 +2,7 @@
 // MATCHING 8012fb4c 168
 #include "TOBJ.H"
 extern void initUnbendingCableNpc(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void unbendingCableTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
@@ -14,7 +14,7 @@ void updateUnbendingCableNpc(TObj *o)
         initUnbendingCableNpc(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         unbendingCableTalk(o);
         break;
     case 2:

@@ -4,8 +4,8 @@
 // VERSION SCUS_94236 scus94236 8004E468 296
 #if defined(VERSION_SLPS_01144)
 typedef struct { short x, y; } Pt;
-extern void FUN_8005f990(char *);
-extern void FUN_80059464(int, int);
+extern void GetDrawEnv(char *);
+extern void AddDrawMode(int, int);
 extern void drawHudLives(char *, int, int);
 extern void drawHudAP(char *, int, int);
 extern void drawHudVitality(char *, int, int);
@@ -21,8 +21,8 @@ void func_8004BA68(char *o)
 {
     char env[0x60];
     int i;
-    FUN_8005f990(env);
-    FUN_80059464(*(short *)(env + 0x14), 1);
+    GetDrawEnv(env);
+    AddDrawMode(*(short *)(env + 0x14), 1);
     drawHudLives(o, 0x18, 0xd0);
     drawHudAP(o, 0x12c, 0x10);
     drawHudVitality(o, 0x24, 0x1c);
@@ -38,8 +38,8 @@ void func_8004BA68(char *o)
 #elif defined(VERSION_SCUS_94236)
 // USA version of PAL main0 80058680 (drawHud.c): PAL C of src/drawHud.c (1.000 masked), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 typedef struct { short x, y; } Pt;
-extern void FUN_8005f990(char *);
-extern void FUN_80059464(int, int);
+extern void GetDrawEnv(char *);
+extern void AddDrawMode(int, int);
 extern void drawHudLives(char *, int, int);
 extern void drawHudAP(char *, int, int);
 extern void drawHudVitality(char *, int, int, int);
@@ -55,8 +55,8 @@ void drawHud(char *o)
 {
     char env[0x60];
     int i;
-    FUN_8005f990(env);
-    FUN_80059464(*(short *)(env + 0x14), 1);
+    GetDrawEnv(env);
+    AddDrawMode(*(short *)(env + 0x14), 1);
     drawHudLives(o, 0x18, 0xd0);
     drawHudAP(o, 0x12c, 0x10);
     drawHudVitality(o, 0x24, 0x1c, *(short *)(o + 0x52));
@@ -71,8 +71,8 @@ void drawHud(char *o)
 }
 #else
 typedef struct { short x, y; } Pt;
-extern void FUN_8005f990(char *);
-extern void FUN_80059464(int, int);
+extern void GetDrawEnv(char *);
+extern void AddDrawMode(int, int);
 extern void drawHudLives(char *, int, int);
 extern void drawHudAP(char *, int, int);
 extern void drawHudVitality(char *, int, int, int);
@@ -88,8 +88,8 @@ void drawHud(char *o)
 {
     char env[0x60];
     int i;
-    FUN_8005f990(env);
-    FUN_80059464(*(short *)(env + 0x14), 1);
+    GetDrawEnv(env);
+    AddDrawMode(*(short *)(env + 0x14), 1);
     drawHudLives(o, 0x18, 0xf0);
     drawHudAP(o, 0x12c, 0x10);
     drawHudVitality(o, 0x24, 0x1c, *(short *)(o + 0x52));

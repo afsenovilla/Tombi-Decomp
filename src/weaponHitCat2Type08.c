@@ -1,7 +1,7 @@
 // FUNC 80125c84 288 X000
 // MATCHING 80125c84 288
 #include "TOBJ.H"
-extern short FUN_8004461c(TObj *, TObj *); /* boxesOverlapSigned */
+extern short boxesOverlapSigned(TObj *, TObj *);
 extern int resolveHitResultD(TObj *, TObj *);
 extern void cloneItemPickupObject(TObj *);
 extern void awardAPByArea(int, int, int, int);
@@ -13,7 +13,7 @@ void weaponHitCat2Type08(TObj *a, TObj *o)
 {
     int r;
     unsigned short t;
-    if (FUN_8004461c(a, o) != -1) {
+    if (boxesOverlapSigned(a, o) != -1) {
         if (o->b6a == 2) {
             PLAYER = 1;
             PLAYER_STATE = 1;

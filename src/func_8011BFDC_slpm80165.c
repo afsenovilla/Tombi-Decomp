@@ -5,7 +5,7 @@
 // loses 0x200 of +0xA8 (at 0x500 it drops: +0xA5 0, +0x00 2, sound 7), other weapons call func_80049594. Impact
 // effect 0 at the weapon, scratchpad word 0x1F80019E cleared.
 #include "TOBJ.H"
-extern short func_8004ACAC(TObj *, TObj *);
+extern short boxesOverlapSigned(TObj *, TObj *);
 extern void func_80049594(TObj *, TObj *);
 extern void func_80020054(int, int, int, int);
 extern void func_8001E3D8(int);
@@ -15,7 +15,7 @@ void func_8011BFDC_slpm80165(TObj *w, TObj *o)
 {
     if (o->active & 2)
         return;
-    if (func_8004ACAC(w, o) == -1)
+    if (boxesOverlapSigned(w, o) == -1)
         return;
     o->active = 3;
     o->b68 = 1;

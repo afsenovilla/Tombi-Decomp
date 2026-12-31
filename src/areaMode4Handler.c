@@ -3,7 +3,7 @@
 // VERSION SLPM_80165 slpm80165 8001B080 480
 // VERSION SLPS_01144 slps01144 8001AF3C 444
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8001B49C (areaMode4Handler.c): func_80018254 calls, no pad reset, exits to mode 7 (PAL 8).
+// Demo version of PAL main0 8001B49C (areaMode4Handler.c): clearMenuState calls, no pad reset, exits to mode 7 (PAL 8).
 typedef struct G { char pad[0x4c]; unsigned short w4c, w4e; } G;
 extern G *TASK_C;
 extern int GAME_TOTAL_TIME_PLAYED[];
@@ -16,9 +16,9 @@ extern unsigned char DAT_1f8001cf;
 extern unsigned char GAME_KEEP_BGM;
 extern unsigned char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B;
 extern unsigned char DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
-extern void FUN_800175f0(void);
-extern void FUN_80017b44(void);
-extern void FUN_80021858(void);
+extern void InitSubsystems(void);
+extern void initHud(void);
+extern void initPlayerAtSpawn(void);
 extern void initSectionCamera(void);
 extern void spawnSectionUnlayeredObjects(void);
 extern void initHudState(void);
@@ -27,7 +27,7 @@ extern void areaMode4Tick(void);
 extern unsigned char *allocObjectLayer7(void);
 
 extern char D_800A2A18[];
-extern void func_80018254(char *);
+extern void clearMenuState(char *);
 
 /* Area task, mode 4: sets the area up on its first call, then runs areaMode4Tick every frame. */
 void areaMode4Handler(void)
@@ -36,14 +36,14 @@ void areaMode4Handler(void)
     char pad[8];
     switch (TASK_C->w4e) {
     case 0:
-        FUN_800175f0();
-        FUN_80017b44();
-        FUN_80021858();
+        InitSubsystems();
+        initHud();
+        initPlayerAtSpawn();
         initSectionCamera();
         spawnSectionUnlayeredObjects();
         initHudState();
         HUD_STATE = 0;
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         DAT_1f8001cf = 1;
         if (GAME_KEEP_BGM != 1)
             startAreaBgm();
@@ -66,7 +66,7 @@ void areaMode4Handler(void)
         break;
     case 2:
     case 3:
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         DISPLAY_BUFFER_0_BG_R = 0;
         DISPLAY_BUFFER_0_BG_G = 0;
         DISPLAY_BUFFER_0_BG_B = 0;
@@ -93,9 +93,9 @@ extern unsigned char DAT_1f8001cf;
 extern unsigned char GAME_KEEP_BGM;
 extern unsigned char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B;
 extern unsigned char DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
-extern void FUN_800175f0(void);
-extern void FUN_80017b44(void);
-extern void FUN_80021858(void);
+extern void InitSubsystems(void);
+extern void initHud(void);
+extern void initPlayerAtSpawn(void);
 extern void initSectionCamera(void);
 extern void spawnSectionUnlayeredObjects(void);
 extern void initHudState(void);
@@ -110,9 +110,9 @@ void func_8001AF3C(void)
     char pad[8];
     switch (TASK_C->w4e) {
     case 0:
-        FUN_800175f0();
-        FUN_80017b44();
-        FUN_80021858();
+        InitSubsystems();
+        initHud();
+        initPlayerAtSpawn();
         initSectionCamera();
         spawnSectionUnlayeredObjects();
         initHudState();
@@ -164,9 +164,9 @@ extern unsigned char DAT_1f8001cf;
 extern unsigned char GAME_KEEP_BGM;
 extern unsigned char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B;
 extern unsigned char DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
-extern void FUN_800175f0(void);
-extern void FUN_80017b44(void);
-extern void FUN_80021858(void);
+extern void InitSubsystems(void);
+extern void initHud(void);
+extern void initPlayerAtSpawn(void);
 extern void initSectionCamera(void);
 extern void spawnSectionUnlayeredObjects(void);
 extern void initHudState(void);
@@ -181,9 +181,9 @@ void areaMode4Handler(void)
     char pad[8];
     switch (TASK_C->w4e) {
     case 0:
-        FUN_800175f0();
-        FUN_80017b44();
-        FUN_80021858();
+        InitSubsystems();
+        initHud();
+        initPlayerAtSpawn();
         initSectionCamera();
         spawnSectionUnlayeredObjects();
         initHudState();

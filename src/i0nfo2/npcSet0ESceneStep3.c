@@ -3,9 +3,9 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern void topdownA16ActorSetDirAnim(TObj *o, int i, short n);
-extern void func_8005A8A8(int e, int a, int b); /* setEventStarted */
+extern void setEventStarted(int e, int a, int b);
 extern unsigned char D_8009C93E;
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
@@ -29,7 +29,7 @@ void npcSet0ESceneStep3(TObj *o)
         PLAYER_STEP = 0;
         D_8009C93F = 1;
         D_8009C942 = 1;
-        S32(n, 0x90) = func_8002DCC8(2, 1, &p);
+        S32(n, 0x90) = showMessageBoxDirect(2, 1, &p);
         topdownA16ActorSetDirAnim(n, 8, 0);
         o->state++;
         break;
@@ -37,7 +37,7 @@ void npcSet0ESceneStep3(TObj *o)
         if (((TObj *)S32(n, 0x90))->b04 == 2) {
             ((TObj *)S32(n, 0x90))->b04 = 3;
             p = *(Pos6 *)&n->a;
-            S32(n, 0x90) = func_8002DCC8(2, 2, &p);
+            S32(n, 0x90) = showMessageBoxDirect(2, 2, &p);
             o->state++;
         }
         break;
@@ -45,7 +45,7 @@ void npcSet0ESceneStep3(TObj *o)
         b = (TObj *)S32(n, 0x90);
         if (b->b04 == 2) {
             b->b04 = 3;
-            func_8005A8A8(0x3E, 0, 1);
+            setEventStarted(0x3E, 0, 1);
             o->state++;
         }
         break;

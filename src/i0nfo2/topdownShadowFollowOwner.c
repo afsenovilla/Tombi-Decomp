@@ -1,7 +1,7 @@
 // FUNC 800e9410 156 I0NFO2
 // MATCHING 800e9410 156
 #include "TOBJ.H"
-extern void func_800202B4(TObj *o); /* ObjCullRegister */
+extern void ObjCullRegister(TObj *o);
 extern signed char GAME_PLAYER_MODE[];
 extern unsigned char PLAYER_VISIBLE;
 
@@ -9,7 +9,7 @@ extern unsigned char PLAYER_VISIBLE;
 void topdownShadowFollowOwner(TObj *o)
 {
     TObj *p;
-    func_800202B4(o);
+    ObjCullRegister(o);
     p = (TObj *)o->d90;
     o->a.raw = p->a.raw;
     if (GAME_PLAYER_MODE[0] != 3) {

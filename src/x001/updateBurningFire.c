@@ -7,9 +7,9 @@ extern void **BURNING_FIRE_ANIM_SETS[];
 extern void *D_8013E674, *D_8013E680;
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern TObj *allocObjectLayer2(void);
-extern void FUN_8003e300(int, int, Fix16 *); /* ObjSpawnType0 */
+extern void ObjSpawnType0(int, int, Fix16 *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of a fire that burns until water is thrown on it, and then leaves an item. */
@@ -37,13 +37,13 @@ void updateBurningFire(TObj *o)
         v[0].p.whole = o->a.p.whole;
         v[1].p.whole = o->y.p.whole;
         v[2].p.whole = o->b.p.whole;
-        if (((unsigned char*)&GCD.bce55)[0] == 3) FUN_8003e300(0xf, 0, v);
+        if (((unsigned char*)&GCD.bce55)[0] == 3) ObjSpawnType0(0xf, 0, v);
         o->b04 = 2;
         o->step = 0;
         o->state = 0;
         break;
     case 1:
-        if (!FUN_800202b4(o)) break;
+        if (!ObjCullRegister(o)) break;
         AnimAdvance(o);
         if (((unsigned char*)&GCD.bce55)[0] != 2) break;
         n = allocObjectLayer2();
@@ -74,7 +74,7 @@ void updateBurningFire(TObj *o)
         o->state = 0;
         break;
     case 2:
-        if (!FUN_800202b4(o)) break;
+        if (!ObjCullRegister(o)) break;
         switch (o->subtype) {
         case 0:
             switch (o->state) {

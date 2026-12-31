@@ -18,7 +18,7 @@ typedef struct O {
 extern short SPAWN_AXIS_SWAP;
 extern void updateCameraFollow(O *);
 extern unsigned int stepScrollReturnY(O *);
-extern unsigned int FUN_80028a80(O *); /* stepScrollAndAngle */
+extern unsigned int stepScrollAndAngle(O *);
 extern int cameraModeHandler1Step(O *);
 extern void setPlayerAxisPointers(void);
 
@@ -31,7 +31,7 @@ void cameraModeHandler1(O *o)
     }
     switch (o->state) {
     case 0:
-        if (stepScrollReturnY(o) & FUN_80028a80(o)) {
+        if (stepScrollReturnY(o) & stepScrollAndAngle(o)) {
             o->substep = 0;
             o->state++;
         }

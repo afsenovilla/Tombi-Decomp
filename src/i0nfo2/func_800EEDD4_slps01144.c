@@ -3,8 +3,8 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 #include "spad.h"
-extern void func_80016B94(void *p, int x, int y, int w, int h);
-extern void func_8005BA48(int a);
+extern void loadImageRect(void *p, int x, int y, int w, int h);
+extern void DrawSync(int a);
 extern void func_800EE1E4(int n, void *p);
 extern void overheadBuildVisibleTileList(TObj *o);
 extern short SCREEN_ORIGIN_X[];
@@ -17,7 +17,7 @@ static __inline__ void ld(int n, int x, int y, int w, int h)
 {
     void *p = D_800FFDF8;
     func_800EE1E4(n, p);
-    func_80016B94(p, x, y, w, h);
+    loadImageRect(p, x, y, w, h);
 }
 
 /* Scrolls the map and uploads its visible part to video memory. */
@@ -30,7 +30,7 @@ void func_800EEDD4(TObj *o)
     o->y.p.whole = 0x1F - (((short)((SPADBlock *)0x1F800000)->s17a - 0xF0) & 0x1F);
     overheadBuildVisibleTileList(o);
     ld(0, 0x300, 0, 0x80, 0x100);
-    func_8005BA48(0);
+    DrawSync(0);
     ld(1, 0x380, 0, 0x40, 0x100);
     if (D_800A7BE3 == 0) {
         o->b6b = 0x80;

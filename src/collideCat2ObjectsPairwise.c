@@ -2,20 +2,20 @@
 // MATCHING 80048e68 404
 // VERSION SLPM_80165 slpm80165 8004D850 388
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80048E68 (func_80048E68.c): type 7 shares the 0xe/0x10 handler.
+// Demo version of PAL main0 80048E68 (collideCat2ObjectsPairwise.c): type 7 shares the 0xe/0x10 handler.
 #define CNT (*(short *)0x1f800246)
 extern short LIST_COUNTER;
 #define LST (*(unsigned char ***)0x1f80021c)
 extern unsigned char DAT_8007b6a4[];
-extern short func_80047F3C(void *, void *);
+extern short pushCat2ObjectOutOfType04(void *, void *);
 extern short pushObjectOutOfObjectX(void *, void *);
-extern short func_80048500(void *, void *);
-extern short func_800482EC(void *, void *);
+extern short pushCat2ObjectOutOfType07(void *, void *);
+extern short pushObjectOutOfObjectBoxB(void *, void *);
 extern void func_80121934(void *);
 extern void func_801217F8(void *);
 
 /* Tests the category 2 objects against each other and pushes them out of the solid ones. */
-void func_80048E68(void)
+void collideCat2ObjectsPairwise(void)
 {
     short n;
     unsigned char **p;
@@ -39,7 +39,7 @@ void func_80048E68(void)
                 if (q[0] != 2) {
                     switch (q[2]) {
                     case 4:
-                        v = func_80047F3C(o, q);
+                        v = pushCat2ObjectOutOfType04(o, q);
                         if (v != 0) LIST_COUNTER = 0;
                         break;
                     case 6:
@@ -47,12 +47,12 @@ void func_80048E68(void)
                         if (v != 0) LIST_COUNTER = 0;
                         break;
                     case 7:
-                        v = func_800482EC(o, q);
+                        v = pushObjectOutOfObjectBoxB(o, q);
                         if (v != 0) LIST_COUNTER = 0;
                         break;
                     case 0xe:
                     case 0x10:
-                        v = func_800482EC(o, q);
+                        v = pushObjectOutOfObjectBoxB(o, q);
                         if (v != 0) LIST_COUNTER = 0;
                         break;
                     case 0x1c:

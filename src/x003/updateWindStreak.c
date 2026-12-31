@@ -17,14 +17,14 @@ extern void windStreakRespawn(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 
 /* Handler of a streak of wind that crosses the screen. */
 void updateWindStreak(TObj *o)
 {
     switch (o->b04) {
     case 0:
-        if (D_8009E50A >= 4) {
+        if (GAME_SELECTED_SECTION >= 4) {
             o->b04 = 3;
             break;
         }

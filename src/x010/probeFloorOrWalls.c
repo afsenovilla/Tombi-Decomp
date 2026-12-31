@@ -7,7 +7,7 @@
 // Japanese version of PAL x010 801240B8 (x010/probeFloorOrWalls.c): 128 -> 120.
 #include "TOBJ.H"
 extern short TileCollideAt(TObj *, short, short);
-extern short func_8004065C(TObj *, short, short, short);
+extern short probeWallAt(TObj *, short, short, short);
 
 /* Checks if the object touches the ground, a wall or the bottom of the area. */
 int probeFloorOrWalls(TObj *o)
@@ -18,8 +18,8 @@ int probeFloorOrWalls(TObj *o)
         return 1;
     }
     if (CAMERA_SCROLL.maxY + 0x78 < o->y.p.whole) return 1;
-    if (func_8004065C(o, o->h->p.whole - 0x10, o->y.p.whole, 1)) return 0;
-    func_8004065C(o, o->h->p.whole + 0x10, o->y.p.whole, 0);
+    if (probeWallAt(o, o->h->p.whole - 0x10, o->y.p.whole, 1)) return 0;
+    probeWallAt(o, o->h->p.whole + 0x10, o->y.p.whole, 0);
     return 0;
 }
 #else

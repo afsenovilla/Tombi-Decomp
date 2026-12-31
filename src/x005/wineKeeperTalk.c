@@ -8,7 +8,7 @@
 #include "TOBJ.H"
 typedef struct { short v[6]; } V6;
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void addItemToInventory(int, int, int);
 
 /* Conversation with the keeper of the wine, who gives it to the player. */
 void wineKeeperTalk(TObj *o)
@@ -41,7 +41,7 @@ void wineKeeperTalk(TObj *o)
         p->b04 = 3;
         f = &GCD.bd008;
         if (*f == 0) {
-            FUN_80026c50(0x41, 1, 1);
+            addItemToInventory(0x41, 1, 1);
             *f = 1;
         }
         SPAD.s1c6 = 0;

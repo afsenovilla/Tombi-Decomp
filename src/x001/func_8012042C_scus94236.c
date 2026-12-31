@@ -7,8 +7,8 @@
 
 
 extern void *D_8013DA28[];
-void func_80018D40(TObj *o);
-void func_800188D0(TObj *o);
+void ObjListPush_1F80022C(TObj *o);
+void freeObjectLayer7(TObj *o);
 
 /* Handler of a background sprite that moves slower than the camera, by its depth. */
 void func_8012042C_scus94236(TObj *o)
@@ -34,7 +34,7 @@ void func_8012042C_scus94236(TObj *o)
         switch (o->subtype) {
         case 0:
             o->visible = 1;
-            func_80018D40(o);
+            ObjListPush_1F80022C(o);
             break;
         case 1: {
             short t; unsigned int u;
@@ -50,7 +50,7 @@ void func_8012042C_scus94236(TObj *o)
                 if ((short)t < o->d38) t = o->d38;
                 t = (t & 0xfff) >> 4; o->y.p.whole = t;
                 o->visible = 1;
-                func_80018D40(o);
+                ObjListPush_1F80022C(o);
             }
             break;
         }
@@ -60,7 +60,7 @@ void func_8012042C_scus94236(TObj *o)
         o->b04++;
         break;
     case 3:
-        func_800188D0(o);
+        freeObjectLayer7(o);
         break;
     }
 }

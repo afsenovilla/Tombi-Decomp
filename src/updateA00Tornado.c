@@ -3,29 +3,29 @@
 // VERSION SLPM_80165 x00 80112124 692
 // VERSION SLPS_01144 x00 80118794 692
 #if defined(VERSION_SLPM_80165) || defined(VERSION_SLPS_01144)
-// Demo version of PAL x000 801195F4 (FUN_801195f4.c): subtype 0 also takes over the player (active 4, mode 5, GVARS
+// Demo version of PAL x000 801195F4 (updateA00Tornado.c): subtype 0 also takes over the player (active 4, mode 5, GVARS
 // flags) and starts sound 0x36; subtypes 0/1 start at step 0 (PAL 10).
 #include "TOBJ.H"
 #define H(o, n) (*(short *)((char *)(o) + (n)))
 #define I(o, n) (*(int *)((char *)(o) + (n)))
 extern int DAT_1f8002d4;
-extern unsigned char DAT_8009c930;
+extern unsigned char GVARS;
 extern unsigned char D_800A57B8, D_800A57BC, D_800A57BD, D_800A57BE, D_8009A7EF, D_8009A7E0;
 extern short func_8001E3D8(int);
 extern unsigned char PLAYER_DRAW_DEPTH;
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void a00TornadoStep(TObj *);
 extern void a00TornadoOrbitStep(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_800202b4(TObj *);
-extern void FUN_80026e0c(int, int);
+extern void AnimAdvance(TObj *);
+extern void ObjCullRegister(TObj *);
+extern void removeItemFromInventory(int, int);
 extern void queueSfxKeyOff(int);
-extern void FUN_800187e4(TObj *);
+extern void ObjFree(TObj *);
 
 typedef struct P { char p[0xcc]; short cc; } P;
 
 /* Handler of the tornado of area 0 and its orbiting pieces. */
-void FUN_801195f4(TObj *o)
+void updateA00Tornado(TObj *o)
 {
     unsigned char s = o->b04;
     switch (s) {
@@ -73,7 +73,7 @@ void FUN_801195f4(TObj *o)
         case 5:
             break;
         case 6:
-            DAT_8009c930 = 2;
+            GVARS = 2;
         case 7:
             H(o, 0xc0) = 0;
             H(o, 0xc2) = 0;
@@ -85,7 +85,7 @@ void FUN_801195f4(TObj *o)
             H(o, 0xca) = H(o, 0xc4);
             break;
         }
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         if (o->subtype != 4) {
@@ -98,22 +98,22 @@ void FUN_801195f4(TObj *o)
             a00TornadoOrbitStep(o);
             o->b0f = PLAYER_DRAW_DEPTH;
         }
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (((TObj *)o->d90)->step != 5)
-            FUN_800202b4(o);
-        if (DAT_8009c930 != 0)
+            ObjCullRegister(o);
+        if (GVARS != 0)
             break;
         o->b04++;
         break;
     case 2:
         if (o->subtype == 0 || o->subtype == 6) {
-            FUN_80026e0c(4, 1);
+            removeItemFromInventory(4, 1);
             queueSfxKeyOff(*(unsigned short *)((char *)o + 0xce));
         }
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }
@@ -122,16 +122,16 @@ void FUN_801195f4(TObj *o)
 #define H(o, n) (*(short *)((char *)(o) + (n)))
 #define I(o, n) (*(int *)((char *)(o) + (n)))
 extern int DAT_1f8002d4;
-extern unsigned char DAT_8009c930;
+extern unsigned char GVARS;
 extern unsigned char PLAYER_DRAW_DEPTH;
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void a00TornadoStep(TObj *);
 extern void a00TornadoOrbitStep(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_800202b4(TObj *);
-extern void FUN_80026e0c(int, int);
+extern void AnimAdvance(TObj *);
+extern void ObjCullRegister(TObj *);
+extern void removeItemFromInventory(int, int);
 extern void queueSfxKeyOff(int);
-extern void FUN_800187e4(TObj *);
+extern void ObjFree(TObj *);
 
 typedef struct P { char p[0xcc]; short cc; } P;
 
@@ -177,7 +177,7 @@ void updateA00Tornado(TObj *o)
         case 5:
             break;
         case 6:
-            DAT_8009c930 = 2;
+            GVARS = 2;
         case 7:
             H(o, 0xc0) = 0;
             H(o, 0xc2) = 0;
@@ -189,7 +189,7 @@ void updateA00Tornado(TObj *o)
             H(o, 0xca) = H(o, 0xc4);
             break;
         }
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         if (o->subtype != 4) {
@@ -202,22 +202,22 @@ void updateA00Tornado(TObj *o)
             a00TornadoOrbitStep(o);
             o->b0f = PLAYER_DRAW_DEPTH;
         }
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (((TObj *)o->d90)->step != 5)
-            FUN_800202b4(o);
-        if (DAT_8009c930 != 0)
+            ObjCullRegister(o);
+        if (GVARS != 0)
             break;
         o->b04++;
         break;
     case 2:
         if (o->subtype == 0 || o->subtype == 6) {
-            FUN_80026e0c(4, 1);
+            removeItemFromInventory(4, 1);
             queueSfxKeyOff(*(unsigned short *)((char *)o + 0xce));
         }
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

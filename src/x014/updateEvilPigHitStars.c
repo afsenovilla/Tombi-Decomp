@@ -6,8 +6,8 @@
 extern void *ITEM_GET_ICON_ANIM;
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the stars that stay over a stunned Evil Pig. */
 void updateEvilPigHitStars(TObj *o)
@@ -50,7 +50,7 @@ void updateEvilPigHitStars(TObj *o)
                     o->b.p.whole = q->b.p.whole;
                     if (((unsigned char*)&GVARS.b42)[0] == 0)
                         AnimAdvance(o);
-                    FUN_800202b4(o);
+                    ObjCullRegister(o);
             } else
                 o->b04 = 3;
         } else
@@ -60,7 +60,7 @@ void updateEvilPigHitStars(TObj *o)
         o->b04 = b + 1;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

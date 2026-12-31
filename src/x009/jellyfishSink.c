@@ -4,10 +4,10 @@
 
 extern void *D_8012EE80[], *D_8012EE84[];
 extern char D_80077D00[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 extern short probeWallAt(TObj *, short, short, short);
 
 #define LINK(o) (*(TObj **)((char *)(o) + 0xa8))
@@ -26,7 +26,7 @@ void jellyfishSink(TObj *o)
         o->state = t + 1;
         o->wac = 0;
         o->anim = D_8012EE84[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (LINK(o)->y.p.whole > o->y.p.whole) o->w74 = 0;
         else o->w74 = 1;
         o->velV = 0x200;
@@ -36,13 +36,13 @@ void jellyfishSink(TObj *o)
         AnimAdvance(o);
         if (o->w74 == 0) o->y.raw -= o->velV << 8;
         else o->y.raw += o->velV << 8;
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
         o->velV += o->velY;
         if (o->velV > 0) break;
         o->timer = 0x18;
         o->wac = 0;
         o->anim = D_8012EE80[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->movetab = D_80077D00;
         o->state++;
         break;
@@ -60,7 +60,7 @@ void jellyfishSink(TObj *o)
         if (o->w74 == 0) o->y.raw -= o->velV << 8;
         else o->y.raw += o->velV << 8;
         if (o->velV >= -0x200) o->velV += o->velY;
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
         if (--o->timer == -1) o->state++;
         break;
     case 3:

@@ -14,14 +14,14 @@ extern short D_8007A1F0[], COS_TABLE[];
 extern short D_1F80017A[];
 extern TObj *allocObjectLayer8(void);
 extern void freeObjectLayer2(TObj *);
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void ObjCullRegister(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern void setAreaFlagBit(int);
 extern void spawnItemDropAtPos(int, int, V3 *, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 /* Handler of a rolling barrel: is pushed, rolls with its sound, breaks and gives an item. */
 void updateRollingBarrel(TObj *o)
@@ -78,7 +78,7 @@ void updateRollingBarrel(TObj *o)
         } else o->d94 = 0;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             if (o->visible) o->step++;
@@ -144,7 +144,7 @@ void updateRollingBarrel(TObj *o)
                         s = -o->velX;
                         o->d8c += s >> 2;
                         if (sb->lim < o->d8c) {
-                            FUN_8001e4f0(0x50);
+                            playSFX(0x50);
                             sb->lim = o->d8c + 0x600;
                         }
                     } else {
@@ -152,7 +152,7 @@ void updateRollingBarrel(TObj *o)
                         if (o->w98 == 0 && o->velX > 0x280) o->velX = 0x280;
                         s = -o->velX;
                         if (o->d8c < sb->lim) {
-                            FUN_8001e4f0(0x50);
+                            playSFX(0x50);
                             sb->lim = o->d8c - 0x600;
                         }
                     }
@@ -235,11 +235,11 @@ void updateRollingBarrel(TObj *o)
             }
             break;
         case 1:
-            FUN_8001e4f0(0x50);
+            playSFX(0x50);
             setEventStarted(0xb4, 0, 0);
             o->step++;
         case 2:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             o->d8c -= 8;
             o->h->raw += 0x8000;
             o->y.raw += 0x4000;
@@ -249,12 +249,12 @@ void updateRollingBarrel(TObj *o)
             }
             break;
         case 3:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             o->d8c -= 8;
             o->h->raw += 0x8000;
             if (o->h->p.whole > 0x6b8) o->h->p.whole = 0x6b8;
             o->y.raw += 0x4000;
-            if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+            if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
                 o->active = 3;
                 o->step++;
             }
@@ -276,7 +276,7 @@ void updateRollingBarrel(TObj *o)
                 }
             }
         case 5:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
         break;

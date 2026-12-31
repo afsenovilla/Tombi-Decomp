@@ -2,14 +2,14 @@
 // MATCHING 80117de0 440
 // VERSION SLPS_01144 x01 80116DB8 440
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x001 80117DE0 (x001/func_80117DE0.c): 96 -> 40.
+// Japanese version of PAL x001 80117DE0 (x001/updateL8Type06Object.c): 96 -> 40.
 #include "TOBJ.H"
 
 extern void cullObjectToDrawList(TObj *, int);
 extern void freeObjectLayer8(TObj *);
 
 /* Handler of a scenery model that can rise when its event says so. What it is is not certain. */
-void func_80117DE0(TObj *o)
+void updateL8Type06Object(TObj *o)
 {
     TObj *p;
 

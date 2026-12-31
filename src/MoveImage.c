@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -276,7 +276,7 @@ int MoveImage(RECT* rect, s32 x, s32 y)
     D_800919E8[0] = LOW(rect->x);
     D_800919E8[1] = ((u16)y << 0x10) | ((u16)x);
     D_800919E8[2] = LOW(rect->w);
-    return D_80091930->addque2(D_80091930->cwc, D_800919E8-2, sizeof(DISPENV), 0);
+    return gpu->addque2(gpu->cwc, D_800919E8-2, sizeof(DISPENV), 0);
 }
 
 /**

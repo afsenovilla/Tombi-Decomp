@@ -6,10 +6,10 @@
 extern short FRAME_BUFFER_INDEX, G1c6;
 extern unsigned short TICK_COUNT;
 extern unsigned int NEXT_PRIM;
-extern void FUN_8001ca58(void), updateAreaScreenEffect(void), FUN_8001d36c(void), updateObjectsUnlayered(void), FUN_800ec5e8(void);
+extern void updatePauseMenu(void), updateAreaScreenEffect(void), updateMainObjects(void), updateObjectsUnlayered(void), FUN_800ec5e8(void);
 extern void tickAreaScript(void);
 extern void updateInventoryOverlay(void), FUN_800ebc30(void), updateObjectsLayer8(void), updateObjectsLayer7(void);
-extern void resetDrawLists(void), drawGameplayScene(void), FUN_8001dbdc(void);
+extern void resetDrawLists(void), drawGameplayScene(void), updateSound(void);
 extern void updateMainObjects(void);
 extern void func_800EDAB8(void);
 extern void func_800ED188(void);
@@ -18,7 +18,7 @@ extern void func_800ED188(void);
 void func_8001B0F8(void)
 {
     NEXT_PRIM = (unsigned int)(LOAD_BUFFER_ALT + FRAME_BUFFER_INDEX * 0xc000) & 0xffffff;
-    FUN_8001ca58();
+    updatePauseMenu();
     if (G1c6 == 0) {
         TICK_COUNT = TICK_COUNT + 1;
         updateAreaScreenEffect();
@@ -40,7 +40,7 @@ void func_8001B0F8(void)
         drawGameplayScene();
     else
         resetDrawLists();
-    FUN_8001dbdc();
+    updateSound();
 }
 #endif
 #endif

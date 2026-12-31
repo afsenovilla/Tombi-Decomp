@@ -4,7 +4,7 @@
 extern unsigned char LOAD_COMPLETE_SYM;
 extern unsigned short DAT_801fd8e0;
 extern void queueLoadList(int);
-extern void FUN_8004eb08(void); /* cdLoadTask */
+extern void cdLoadTask(void);
 extern void ThreadCreate(int, void (*)(void));
 extern void ThreadWaitFrames(int);
 
@@ -15,13 +15,13 @@ void queueSystemLoadList(int a, int b)
         LOADED_LIST_FILE_SYM = 0;
         queueLoadList(LDSYS_LOAD_LIST);
         LOAD_COMPLETE_SYM = 0;
-        ThreadCreate(2, FUN_8004eb08);
+        ThreadCreate(2, cdLoadTask);
         while (LOAD_COMPLETE_SYM == 0 && DAT_801fd8e0 != 0)
             ThreadWaitFrames(1);
     }
     queueLoadList(SYSTEM_LOAD_LISTS[a]);
     if (b != 0) {
         LOAD_COMPLETE_SYM = 0;
-        ThreadCreate(2, FUN_8004eb08);
+        ThreadCreate(2, cdLoadTask);
     }
 }

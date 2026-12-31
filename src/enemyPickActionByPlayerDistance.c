@@ -2,13 +2,13 @@
 // MATCHING 80127720 256
 // VERSION SLPM_80165 x00 8011D83C 256
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80127720 (FUN_80127720.c): y window 0x8d (PAL 0x6f).
+// Demo version of PAL x000 80127720 (enemyPickActionByPlayerDistance.c): y window 0x8d (PAL 0x6f).
 extern unsigned short PLAYER_D_WHOLE, PLAYER_Y_WHOLE, PLAYER_H_WHOLE;
 extern unsigned char *ENEMY_DISTANCE_ACTION_TABLES[];
-extern unsigned FUN_8001f9e0(void);
+extern unsigned Rand(void);
 
 /* Picks the next action of an enemy at random, from a table that depends on the player's distance. */
-unsigned char FUN_80127720(int a)
+unsigned char enemyPickActionByPlayerDistance(int a)
 {
     short s;
     int d;
@@ -27,12 +27,12 @@ unsigned char FUN_80127720(int a)
                 if (s >= 0x52)
                     u = v + 1;
                 t = ENEMY_DISTANCE_ACTION_TABLES[u];
-    return t[FUN_8001f9e0() & 0xf];
+    return t[Rand() & 0xf];
 }
 #else
 extern unsigned short PLAYER_D_WHOLE, PLAYER_Y_WHOLE, PLAYER_H_WHOLE;
 extern unsigned char *ENEMY_DISTANCE_ACTION_TABLES[];
-extern unsigned FUN_8001f9e0(void);
+extern unsigned Rand(void);
 
 /* Picks the next action of an enemy at random, from a table that depends on the player's distance. */
 unsigned char enemyPickActionByPlayerDistance(int a)
@@ -54,6 +54,6 @@ unsigned char enemyPickActionByPlayerDistance(int a)
                 if (s >= 0x52)
                     u = v + 1;
                 t = ENEMY_DISTANCE_ACTION_TABLES[u];
-    return t[FUN_8001f9e0() & 0xf];
+    return t[Rand() & 0xf];
 }
 #endif

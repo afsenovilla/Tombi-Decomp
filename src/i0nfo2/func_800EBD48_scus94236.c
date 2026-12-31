@@ -3,9 +3,9 @@
 // USA version of PAL i0nfo 800eb384 (overheadLoadMapTiles.c)
 #include "spad.h"
 typedef struct { unsigned short w, h; unsigned char data[1]; } MapHdr;
-extern short func_8005DBCC(int addr, int a, int b);
-extern short func_8005DDA8(int a, int b, int c, int d);
-extern short func_8005DE78(int a, int b);
+extern short LoadClut(int addr, int a, int b);
+extern short GetTPage(int a, int b, int c, int d);
+extern short GetClut(int a, int b);
 extern short D_800A39D0, D_800A39D2, D_800A39D4, D_800A39D6, D_800A4670, D_800A4672;
 extern unsigned short D_800A39D8[], D_800A39DA[];
 extern short D_800A39DC[], D_800A39DE[];
@@ -28,9 +28,9 @@ void overheadLoadMapTiles(void)
     }
     D_800A39E0[0] = *(int *)0x1F800394;
     D_800A39E0[1] = D_800A39E0[0] + 0x220;
-    D_800A39D0 = func_8005DDA8(1, 0, 0x300, 0);
-    D_800A39D2 = func_8005DBCC(D_800A39E0[0] + 0x14, 0x80, 0x1FE);
-    D_800A39D4 = func_8005DDA8(1, 0, 0x380, 0);
-    D_800A39D6 = func_8005DE78(0x80, 0x1FE);
+    D_800A39D0 = GetTPage(1, 0, 0x300, 0);
+    D_800A39D2 = LoadClut(D_800A39E0[0] + 0x14, 0x80, 0x1FE);
+    D_800A39D4 = GetTPage(1, 0, 0x380, 0);
+    D_800A39D6 = GetClut(0x80, 0x1FE);
 }
 #endif

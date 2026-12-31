@@ -4,11 +4,11 @@
 // VERSION SCUS_94236 x14 80122DF0 696
 #include "camera.h"
 #if defined(VERSION_SLPS_01144) || defined(VERSION_SCUS_94236)
-// Japanese version of PAL x014 80123AAC (x014/func_80123AAC.c): 128 -> 120.
+// Japanese version of PAL x014 80123AAC (x014/lavaCavesPigShotFragmentArc.c): 128 -> 120.
 #include "spad.h"
 #include "TOBJ.H"
 extern unsigned short D_801266D4[];
-extern void FUN_800202b4(TObj *);
+extern void ObjCullRegister(TObj *);
 extern short probeSlopeWallSideAt(TObj *, int, int);
 extern short probeFloorPlaneAt(TObj *, int, int);
 
@@ -35,11 +35,11 @@ static __inline__ int Chk(TObj *o, short k)
 }
 
 /* A piece of the broken shot of the Lava Caves flies in an arc. */
-void func_80123AAC(TObj *o)
+void lavaCavesPigShotFragmentArc(TObj *o)
 {
     short v, w, s;
 
-    FUN_800202b4(o);
+    ObjCullRegister(o);
     switch (o->step) {
     case 0:
         v = o->velH;
@@ -82,7 +82,7 @@ void func_80123AAC(TObj *o)
 #include "spad.h"
 #include "TOBJ.H"
 extern unsigned short D_801266D4[];
-extern void FUN_800202b4(TObj *);
+extern void ObjCullRegister(TObj *);
 extern short probeSlopeWallSideAt(TObj *, int, int);
 extern short probeFloorPlaneAt(TObj *, int, int);
 
@@ -113,7 +113,7 @@ void lavaCavesPigShotFragmentArc(TObj *o)
 {
     short v, w, s;
 
-    FUN_800202b4(o);
+    ObjCullRegister(o);
     switch (o->step) {
     case 0:
         v = o->velH;

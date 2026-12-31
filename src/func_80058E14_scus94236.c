@@ -263,10 +263,10 @@ void func_80058E14_scus94236(GameObject *obj)
         case 0:
             switch (D_8009C361) {
             case 0:
-                func_80057C74(obj);
+                eventTakePlayerControlA(obj);
                 break;
             case 1:
-                func_800580BC(obj);
+                eventCarryPlayerB(obj);
                 break;
             }
             break;
@@ -275,10 +275,10 @@ void func_80058E14_scus94236(GameObject *obj)
         case 3:
             switch (D_8009C361) {
             case 0:
-                func_80058464(obj);
+                eventTakePlayerControlC(obj);
                 break;
             case 1:
-                func_80058960(obj);
+                eventTakePlayerControlD(obj);
                 break;
             }
             break;

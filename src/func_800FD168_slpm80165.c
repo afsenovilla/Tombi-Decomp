@@ -16,10 +16,10 @@ extern O *BITTEN_OBJECT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
 extern void playerAirAccelerateX(O *);
-extern void FUN_8001fd94(O *);
+extern void ObjAddVelY7E(O *);
 extern void playerBiteEntryCopyPos(O *);
 extern void PlayerSetAnimIfChanged(O *, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 #define PADCHK() { volatile unsigned short *pad = &PAD_PRESSED; if (*pad & 0x8000) o->w2e = 1; if (*pad & 0x2000) o->w2e = 0; }
 extern unsigned short D_1F8001FC;
@@ -38,7 +38,7 @@ void func_800FD168(O *o)
         o->vy += 8;
         if (o->vy > 0x680) o->vy = 0x680;
         if (o->vy < -0x680) o->vy = -0x680;
-        FUN_8001fd94(o);
+        ObjAddVelY7E(o);
         flag = 0;
         o->y16 += 8;
         if (o->y16 + BITTEN_OBJECT->s70 >= BITTEN_OBJECT->y16) {

@@ -3,7 +3,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern void AnimLoadDuration(TObj *);
-extern int func_800202B4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of an object of area 3 that only stays in its place. What it is is not certain. */
@@ -21,7 +21,7 @@ void updateL2Type20Object(TObj *o)
         AnimLoadDuration(o);
         break;
     case 1:
-        func_800202B4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         break;

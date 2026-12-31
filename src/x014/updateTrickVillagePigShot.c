@@ -10,9 +10,9 @@
 extern TObj PLAYER;
 extern int DAT_1f8002dc[];
 extern void *D_80129F9C[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern void despawnObjectOffscreenMargin(TObj *, int);
 extern void freeObjectLayer2(TObj *);
@@ -66,7 +66,7 @@ void updateTrickVillagePigShot(TObj *o)
         o->d8c = 0;
         o->d3c = DAT_1f8002dc[0];
         o->anim = D_80129F9C[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 20;
         if (*(unsigned short *)&o->wb4)
             o->velH = -0x200;
@@ -77,11 +77,11 @@ void updateTrickVillagePigShot(TObj *o)
         break;
     case 1:
         if (GVARS.b42 == 1) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
-        FUN_800202b4(o);
-        FUN_8001fec0(o);
+        ObjCullRegister(o);
+        AnimAdvance(o);
         if (o->step != 0)
             break;
         if (o->timer == 0) {
@@ -163,11 +163,11 @@ void updateTrickVillagePigShot(TObj *o)
         break;
     case 2:
         if (GVARS.b42 == 1) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
-        FUN_800202b4(o);
-        FUN_8001fec0(o);
+        ObjCullRegister(o);
+        AnimAdvance(o);
         o->velX -= 4;
         if (o->velX < 0) {
             o->velX = 0;
@@ -188,9 +188,9 @@ void updateTrickVillagePigShot(TObj *o)
 extern TObj PLAYER;
 extern int DAT_1f8002dc[];
 extern void *D_80129F9C[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern void despawnObjectOffscreenMargin(TObj *, int);
 extern void freeObjectLayer2(TObj *);
@@ -244,7 +244,7 @@ void updateTrickVillagePigShot(TObj *o)
         o->d8c = 0;
         o->d3c = DAT_1f8002dc[0];
         o->anim = D_80129F9C[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 20;
         if (*(unsigned short *)&o->wb4)
             o->velH = -0x200;
@@ -255,11 +255,11 @@ void updateTrickVillagePigShot(TObj *o)
         break;
     case 1:
         if (GVARS.b42 == 1) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
-        FUN_800202b4(o);
-        FUN_8001fec0(o);
+        ObjCullRegister(o);
+        AnimAdvance(o);
         if (o->step != 0)
             break;
         if (o->timer == 0) {
@@ -341,11 +341,11 @@ void updateTrickVillagePigShot(TObj *o)
         break;
     case 2:
         if (GVARS.b42 == 1) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
-        FUN_800202b4(o);
-        FUN_8001fec0(o);
+        ObjCullRegister(o);
+        AnimAdvance(o);
         o->velX -= 4;
         if (o->velX < 0) {
             o->velX = 0;

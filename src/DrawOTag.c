@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -319,7 +319,7 @@ void DrawOTag(u_long* p)
     if (GPU_INFO.level >= 2) {
         GPU_printf("DrawOTag(%08x)...\n", p);
     }
-    D_80091930->addque2(D_80091930->cwc, p, 0, 0);
+    gpu->addque2(gpu->cwc, p, 0, 0);
 }
 
 DRAWENV* PutDrawEnv(DRAWENV* env);

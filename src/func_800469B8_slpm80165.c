@@ -1,6 +1,6 @@
 // VERSION SLPM_80165 slpm80165 800469B8 412
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80057470 (FUN_80057470.c): the draw call takes no 4th argument.
+// Demo version of PAL main0 80057470 (drawObjectModelRotated.c): the draw call takes no 4th argument.
 #include "TOBJ.H"
 typedef struct { short m[3][3]; long t[3]; } MATRIX;
 typedef struct { short vx, vy, vz, pad; } SVECTOR;
@@ -15,10 +15,10 @@ extern MATRIX *MulMatrix0(MATRIX *, MATRIX *, MATRIX *);
 extern VECTOR *ApplyRotMatrix(SVECTOR *, long *);
 extern void SetRotMatrix(MATRIX *);
 extern void SetTransMatrix(MATRIX *);
-extern void FUN_80023b04(int, int, TObj *);
+extern void drawModel(int, int, TObj *);
 
 /* Draws the object's model rotated by its three angles, exchanging X and Z when the room swaps its axes. */
-void FUN_80057470(TObj *o)
+void drawObjectModelRotated(TObj *o)
 {
     getBaseMatrix(&DAT_1f800020);
     switch (DAT_1f8001c8 & 1) {
@@ -44,6 +44,6 @@ void FUN_80057470(TObj *o)
     DAT_1f800000.t[2] += DAT_1f8000c0.t[2];
     SetRotMatrix(&DAT_1f800000);
     SetTransMatrix(&DAT_1f800000);
-    FUN_80023b04(o->da0, (int)&((struct { char pad[0x10]; int a[1]; } *)DAT_1f8001e0)->a[(signed char)o->b0f], o);
+    drawModel(o->da0, (int)&((struct { char pad[0x10]; int a[1]; } *)DAT_1f8001e0)->a[(signed char)o->b0f], o);
 }
 #endif

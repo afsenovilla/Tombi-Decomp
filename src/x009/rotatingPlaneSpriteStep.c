@@ -4,7 +4,7 @@
 extern void *D_8012E9C0[];
 extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern void rotatingPlaneSpriteSetQuad(TObj *);
 
 #define SET(n)                          \
@@ -57,7 +57,7 @@ void rotatingPlaneSpriteStep(TObj *o)
                 if (o->visible) {
                     AnimAdvance(o);
                     if (++o->timer % 240 == 0)
-                        FUN_8001e4f0(0x91);
+                        playSFX(0x91);
                 }
             } else if (v == 3) {
                 o->state = 1;
@@ -89,7 +89,7 @@ void rotatingPlaneSpriteStep(TObj *o)
             if ((*(TObj **)&o->wa8)->b6a == 2 && o->visible) {
                 AnimAdvance(o);
                 if (++o->timer % 240 == 0)
-                    FUN_8001e4f0(0x92);
+                    playSFX(0x92);
             }
             v = (*(TObj **)&o->wa8)->b6a;
             if (v == 3) {

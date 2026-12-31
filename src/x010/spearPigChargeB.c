@@ -8,10 +8,10 @@ extern void *SPEAR_PIG_ANIMS[];
 extern unsigned char SPEAR_PIG_RAND_TIMERS[], D_8012F47C[], D_8012F484[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void ObjSetFacingToPlayer(TObj *);
+extern void playSFX(int);
 extern int Rand(void);
-extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern short TileCollideAt(TObj *, int, int);
 
 #define SETA(K)                                  \
     {                                            \
@@ -44,7 +44,7 @@ void spearPigChargeB(TObj *o)
 {
     int r;
 
-    FUN_8001f8e4(o);
+    ObjSetFacingToPlayer(o);
     switch (o->state) {
     case 0:
         o->state++;
@@ -54,7 +54,7 @@ void spearPigChargeB(TObj *o)
         break;
     case 1:
         if (!AnimAdvance(o)) break;
-        if (o->visible) FUN_8001e4f0(0xa4);
+        if (o->visible) playSFX(0xa4);
         o->b9c = 1;
         o->velV = -0x400;
         o->state++;
@@ -77,7 +77,7 @@ void spearPigChargeB(TObj *o)
         if (o->b69 == 1) {
             o->b69 = 0;
             r = 1;
-        } else if (FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x1a))) {
+        } else if (TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x1a))) {
             o->b69 = 0;
             r = 1;
         } else {
@@ -101,7 +101,7 @@ void spearPigChargeB(TObj *o)
             unsigned char t = D_8012F484[Rand() & 0xf];
             o->timer = t;
             if (t == 0) {
-                if (o->visible) FUN_8001e4f0(0xa4);
+                if (o->visible) playSFX(0xa4);
                 o->b9c = 1;
                 o->state = 2;
                 o->velV = -0x400;

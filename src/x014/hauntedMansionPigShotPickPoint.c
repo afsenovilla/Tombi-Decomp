@@ -8,7 +8,7 @@ typedef struct { short x, y, w4, w6; } PT;
 
 extern PT D_801265D4[], D_80126654[];
 extern int Rand(void);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern void spawnEvilPigEffectEmitter(int, int, int);
 extern void playSFX(int);
 
@@ -65,7 +65,7 @@ loop:
     x = p->x << 16;
     y = p->y << 16;
     for (in = 0; in < 2; in++) {
-        TObj *e = FUN_80018448();
+        TObj *e = ObjAlloc();
         if (e) {
             e->active = 2;
             e->type = 0x25;

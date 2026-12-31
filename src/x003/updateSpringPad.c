@@ -8,10 +8,10 @@ typedef struct A { short w0; unsigned short w2; } A;
 typedef struct B { unsigned short c[4]; } B;
 extern A *SPRING_PAD_ANIMS[];
 extern B SPRING_PAD_ANIM_BOXES[];
-extern int FUN_800202b4(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001e4f0(int);
+extern int ObjCullRegister(TObj *);
+extern int AnimAdvance(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void playSFX(int);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of a spring pad, which throws the player up with its sound. */
@@ -29,19 +29,19 @@ void func_80123E68(TObj *o)
         o->anim = 0;
         break;
     case 1:
-        if (FUN_800202b4(o)) {
+        if (ObjCullRegister(o)) {
             switch (o->step) {
             case 0:
                 if (o->b69) {
-                    FUN_8001e4f0(0x73);
+                    playSFX(0x73);
                     o->active = 2;
                     o->step++;
                     o->anim = SPRING_PAD_ANIMS[o->subtype];
-                    FUN_8001fe6c(o);
+                    AnimLoadDuration(o);
                 }
                 break;
             case 1:
-                if (FUN_8001fec0(o)) {
+                if (AnimAdvance(o)) {
                     o->active = 1;
                     o->b69 = 0;
                     o->anim = 0;
@@ -71,10 +71,10 @@ typedef struct A { short w0; unsigned short w2; } A;
 typedef struct B { unsigned short c[4]; } B;
 extern A *SPRING_PAD_ANIMS[];
 extern B SPRING_PAD_ANIM_BOXES[];
-extern int FUN_800202b4(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001e4f0(int);
+extern int ObjCullRegister(TObj *);
+extern int AnimAdvance(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void playSFX(int);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of a spring pad, which throws the player up with its sound. */
@@ -93,19 +93,19 @@ void updateSpringPad(TObj *o)
         o->anim = 0;
         break;
     case 1:
-        if (FUN_800202b4(o)) {
+        if (ObjCullRegister(o)) {
             switch (o->step) {
             case 0:
                 if (o->b69) {
-                    FUN_8001e4f0(0x73);
+                    playSFX(0x73);
                     o->active = 2;
                     o->step++;
                     o->anim = SPRING_PAD_ANIMS[o->subtype];
-                    FUN_8001fe6c(o);
+                    AnimLoadDuration(o);
                 }
                 break;
             case 1:
-                if (FUN_8001fec0(o)) {
+                if (AnimAdvance(o)) {
                     o->active = 1;
                     o->b69 = 0;
                     o->anim = 0;

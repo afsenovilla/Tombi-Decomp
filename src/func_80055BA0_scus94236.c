@@ -27,9 +27,9 @@ void func_80055BA0_scus94236(void)
     D_800A5406[0] = *p++;
     D_800A5408_S16Arr[0] = p[0];
     D_800A540A[0] = p[1];
-    func_80057044();
-    func_80056E00();
-    func_80057188();
+    collideCat2Type7WithCat5Type0B();
+    collideCat2ObjectsPairwise();
+    collideCat2WithCat4Objects();
     obj = &PLAYER.obj;
     switch (obj->active) {
     case 1:
@@ -40,13 +40,13 @@ void func_80055BA0_scus94236(void)
         case 0:
         case 5:
         case 6:
-            func_80054D60(obj);
+            collidePlayerWithCat4Objects(obj);
         }
         func_80055A44(obj);
         if (D_8009BCAA | D_8009BCA7) {
             break;
         }
-        func_8005548C(obj);
+        collidePlayerWithCat2Objects(obj);
         goto check;
     case 4:
     case 6:
@@ -66,9 +66,9 @@ void func_80055BA0_scus94236(void)
             func_80125AB4(obj);
         }
     }
-    func_80053F08();
-    func_80053DA0();
+    collideWeaponsWithCat2Objects();
+    collideWeaponsWithCat5Objects();
     resolveWeaponActorContacts();
-    func_800574BC();
+    collideCat5WithCat4Objects();
 }
 #endif

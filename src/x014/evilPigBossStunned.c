@@ -5,7 +5,7 @@
 #include "TOBJ.H"
 
 extern TObj PLAYER;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void decreaseObjectTimer(void *, int);
 
@@ -26,20 +26,20 @@ void evilPigBossStunned(TObj *o)
         o->state++;
         setBox(o, 11);
         o->anim = ANIMS(o)[11];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         if (--o->timer != -1) break;
         setBox(o, 12);
         o->anim = ANIMS(o)[12];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 8;
         o->state++;
         break;
     case 3:
         setBox(o, 12);
         o->anim = ANIMS(o)[12];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 0x78;
         o->state++;
         break;
@@ -47,7 +47,7 @@ void evilPigBossStunned(TObj *o)
         if (--o->timer != -1) break;
         setBox(o, 12);
         o->anim = ANIMS(o)[12];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 0x3c;
         o->state++;
         break;
@@ -57,7 +57,7 @@ void evilPigBossStunned(TObj *o)
         if (--o->timer != -1) break;
         setBox(o, 14);
         o->anim = ANIMS(o)[14];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         q = (unsigned char *)&PLAYER;
         o->state++;
         *q = 2;

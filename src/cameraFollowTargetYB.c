@@ -2,7 +2,7 @@
 // MATCHING 8002809c 436
 // VERSION SLPM_80165 slpm80165 800280FC 368
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8002809C (FUN_8002809c.c): no +0x44 clamp flags.
+// Demo version of PAL main0 8002809C (cameraFollowTargetYB.c): no +0x44 clamp flags.
 typedef struct {
     char p0[0x18]; int v; char p1[0x30 - 0x1c]; short s30, s32; char p2[0x44 - 0x34]; unsigned short f44;
 } O;
@@ -57,7 +57,7 @@ static __inline__ void inl(O *o)
 }
 
 /* Like cameraFollowTargetY with a smaller dead zone and a slower ramp. */
-void FUN_8002809c(O *o)
+void cameraFollowTargetYB(O *o)
 {
     inl(o);
 }

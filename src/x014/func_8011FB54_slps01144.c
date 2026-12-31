@@ -15,7 +15,7 @@ typedef struct O {
 } O;
 typedef struct { short x, y, z, w; } Pt;
 extern unsigned char D_8009E4EA;
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern Pt D_801237FC[], D_8012387C[];
 extern O *ObjAlloc(void);
 extern int Rand(void);
@@ -34,7 +34,7 @@ void func_8011FB54(O *o)
 
     if (D_8009E4EA == 1) return;
     t = D_801237FC;
-    if (D_8009E50A == 7) t = D_8012387C;
+    if (GAME_SELECTED_SECTION == 7) t = D_8012387C;
     o->hb0 = 0;
     cnt = 0;
     for (i = 0; i < 16; i++) {
@@ -68,7 +68,7 @@ void func_8011FB54(O *o)
     } else
         o->hae = 0;
     t = D_801237FC;
-    if (D_8009E50A == 7) t = D_8012387C;
+    if (GAME_SELECTED_SECTION == 7) t = D_8012387C;
     t += o->hae;
     o->u.s.h12 = o->h7c = t->x;
     o->h7e = t->y;
@@ -87,6 +87,6 @@ void func_8011FB54(O *o)
             n->d18 = 0;
         }
     }
-    playSFX(D_8009E50A == 7 ? 245 : 233);
+    playSFX(GAME_SELECTED_SECTION == 7 ? 245 : 233);
 }
 #endif

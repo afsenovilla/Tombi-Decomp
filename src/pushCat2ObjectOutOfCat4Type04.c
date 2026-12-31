@@ -6,7 +6,7 @@
 typedef struct A { char pad[2]; unsigned char b; char pad2[0x1c-3]; unsigned char c; } A;
 typedef struct B { char pad[0x94]; int f; } B;
 extern short pushObjectOutOfObjectFacingB(void);
-extern short FUN_800482ec(void);
+extern short pushObjectOutOfObjectBoxB(void);
 extern short LIST_COUNTER;
 
 /* Pushes a category 2 object out of a category 4 object. */
@@ -15,7 +15,7 @@ void pushCat2ObjectOutOfCat4Type00(A *a, B *b)
     short r;
     if (b->f == 0) {
         if (a->c == 2 && a->b == 2) r = pushObjectOutOfObjectFacingB();
-        else r = FUN_800482ec();
+        else r = pushObjectOutOfObjectBoxB();
         if (r) LIST_COUNTER = 0;
     }
 }

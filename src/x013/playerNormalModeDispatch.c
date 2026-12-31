@@ -13,7 +13,7 @@ extern unsigned char GAME_PLAYER_MODE[];  /* [0]: keeps the store before the ani
 extern unsigned char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern void playerStepIdle(TObj *);
-extern void FUN_800f1d44(TObj *); /* playerStepWalk */
+extern void playerStepWalk(TObj *);
 extern void playerTryAttack(TObj *, int);
 extern void playerStepJump(TObj *);
 extern void playerStepWeaponAttack(TObj *);
@@ -187,7 +187,7 @@ void playerNormalModeDispatch(TObj *o, int p2)
         GAME_PLAYER_MODE[0] = 1;
         dirA(o);
         dirF(o);
-        FUN_800f1d44(o);
+        playerStepWalk(o);
         if (SPAD.s1fc & SPAD.s3c6) {
             GAME_PLAYER_MODE[0] = 0;
             o->b9c = 1;
@@ -250,10 +250,10 @@ void playerNormalModeDispatch(TObj *o, int p2)
         playerStepClimb(o);
         break;
     case 14:
-        FUN_80104698(o);
+        playerStepBitten(o);
         break;
     case 15:
-        FUN_801066c4(o);
+        playerStepBittenJump(o);
         break;
     case 16:
         playerStepSlopeSlide(o);

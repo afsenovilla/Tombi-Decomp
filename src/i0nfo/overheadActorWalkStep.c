@@ -1,9 +1,9 @@
 // FUNC 800ecd14 288 I0NFO
 // MATCHING 800ecd14 288
 #include "TOBJ.H"
-extern int func_8001FE0C(int a, int r); /* MulNegSin */
-extern int func_8001FE3C(int a, int r); /* MulCosDup */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern int MulNegSin(int a, int r);
+extern int MulCosDup(int a, int r);
+extern void AnimAdvance(TObj *o);
 extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char D_8009C942;
 
@@ -16,11 +16,11 @@ void overheadActorWalkStep(TObj *o)
         o->state++;
     case 1:
         if (D_8009C942 == 0) {
-            func_8001FEC0(o);
+            AnimAdvance(o);
             if (o->b69 != o->animFrame + 1) {
                 a = o->animFrame << 6;
-                o->h->raw += (short)func_8001FE3C(a, o->velX) << 8;
-                o->y.raw += (short)func_8001FE0C(a, o->velX) << 8;
+                o->h->raw += (short)MulCosDup(a, o->velX) << 8;
+                o->y.raw += (short)MulNegSin(a, o->velX) << 8;
                 overheadCollideMapTile(o, o->h->p.whole, o->y.p.whole, o->animFrame * 2);
             } else {
                 o->b69 = 0;

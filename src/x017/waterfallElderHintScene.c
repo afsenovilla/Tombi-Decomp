@@ -11,16 +11,16 @@ extern TObj *D_8009F2DC;
 extern TObj PLAYER;
 extern unsigned char *PLAYER_EXT;
 extern char PLAYER_WALK_ANIM[];
-extern void FUN_8001d6a4(); /* moviePlayerTask */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void moviePlayerTask();
+extern void AnimLoadDuration(TObj *);
 extern void playerSetAnim(TObj *, int, int);
 extern void cdSeekStream(int);
-extern void FUN_8001f110(int); /* stopBgm */
-extern void FUN_800171b8(int, void *); /* ThreadCreate */
+extern void stopBgm(int);
+extern void ThreadCreate(int, void *);
 extern void startAreaBgm(void);
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void addItemToInventory(int, int, int);
 extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void a17NpcSetAnimB(TObj *, unsigned short, short);
 
@@ -43,7 +43,7 @@ void waterfallElderHintScene(TObj *o)
         PLAYER.step = 0x64;
         PLAYER.state = 0;
         PLAYER.anim = PLAYER_WALK_ANIM;
-        FUN_8001fe6c(&PLAYER);
+        AnimLoadDuration(&PLAYER);
         o->state++;
         break;
     case 1:
@@ -83,7 +83,7 @@ void waterfallElderHintScene(TObj *o)
         if (--o->w08 > 0) break;
         PLAYER.animFrame = 0;
         PLAYER.anim = PLAYER_WALK_ANIM;
-        FUN_8001fe6c(&PLAYER);
+        AnimLoadDuration(&PLAYER);
         PLAYER.b04 = 5;
         PLAYER.step = 0x64;
         PLAYER.state = 0;
@@ -114,8 +114,8 @@ void waterfallElderHintScene(TObj *o)
         SPAD.b1cc = 1;
         SPAD.b1cd = 0xc;
         SPAD.s1c6 = 2;
-        FUN_8001f110(0);
-        FUN_800171b8(1, FUN_8001d6a4);
+        stopBgm(0);
+        ThreadCreate(1, moviePlayerTask);
         o->state++;
         break;
     case 12:
@@ -208,7 +208,7 @@ void waterfallElderHintScene(TObj *o)
         p = (TObj *)s2->d90;
         if (p->b04 != 2) break;
         p->b04 = 3;
-        FUN_80026c50(0x9b, 1, 1);
+        addItemToInventory(0x9b, 1, 1);
         a17NpcSetAnimB(s2, 0, 0);
         o->w08 = 0x78;
         o->state++;

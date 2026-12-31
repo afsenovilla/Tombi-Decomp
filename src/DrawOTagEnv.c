@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -335,7 +335,7 @@ void DrawOTagEnv(u_long* p, DRAWENV* env)
     }
     SetDrawEnv2(&env->dr_env, env);
     setaddr(&env->dr_env, p);
-    D_80091930->addque2(D_80091930->cwc, &env->dr_env, sizeof(DR_ENV), 0);
+    gpu->addque2(gpu->cwc, &env->dr_env, sizeof(DR_ENV), 0);
     *(DRAWENV*)(&GPU_INFO.draw) = *env;
 }
 

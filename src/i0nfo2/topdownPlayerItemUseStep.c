@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 extern void topdownPlayerSetMoveAnim(TObj *o);
-extern void func_80026E0C(int item, int n); /* removeItemFromInventory */
+extern void removeItemFromInventory(int item, int n);
 extern TObj *PLAYER_EXT;
 extern unsigned char D_8009C93F[];
 extern unsigned char GVARS_USE_ITEM_PENDING, GVARS_USE_ITEM_ID;
@@ -52,7 +52,7 @@ void topdownPlayerItemUseStep(TObj *o)
         switch (GVARS_USE_ITEM_ID) {
         case 0xF:
             D_8009CE55 = 5;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 0x9A:
@@ -61,12 +61,12 @@ void topdownPlayerItemUseStep(TObj *o)
             break;
         case 0x11:
             D_8009CE57 = 4;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 9:
             if (!CHK9(o)) GAME_BITTEN_JUMP_KIND = 0;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 0x1E:
@@ -82,7 +82,7 @@ void topdownPlayerItemUseStep(TObj *o)
                 && o->h->p.whole >= 0x90 && o->h->p.whole < 0xC0 && o->y.p.whole >= 0xB6 && o->y.p.whole < 0xCA) {
                 D_8009CFC7 = 1;
             }
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 5:
@@ -107,7 +107,7 @@ void topdownPlayerItemUseStep(TObj *o)
             D_8009C93F[0] = 1;
             D_8009C942[0] = 1;
             GAME_PLAYER_MODE[0] = 3;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             break;
         case 0xE:
             o->active = 4;

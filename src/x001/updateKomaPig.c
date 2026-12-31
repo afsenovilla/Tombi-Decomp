@@ -4,7 +4,7 @@
 // VERSION SCUS_94236 x01 8012E2FC 1156
 #include "camera.h"
 #if defined(VERSION_SLPS_01144) || defined(VERSION_SCUS_94236)
-// Japanese version of PAL x001 8012EFC4 (x001/func_8012EFC4.c): 160 -> 152.
+// Japanese version of PAL x001 8012EFC4 (x001/updateKomaPig.c): 160 -> 152.
 #include "spad.h"
 #include "gvars.h"
 #include "TOBJ.H"
@@ -14,20 +14,20 @@ typedef void (*Fn)(TObj *);
 
 extern int DAT_1f8002d0[];
 extern Fn D_8013C8FC[];
-extern int FUN_800202b4(TObj *);
-extern unsigned int FUN_8001f9e0(void);
+extern int ObjCullRegister(TObj *);
+extern unsigned int Rand(void);
 extern void despawnObjectOffscreenMargin(TObj *, int);
 extern void komaPigSubtype05Step(TObj *);
-extern void func_8012C0EC(TObj *);
-extern void func_8012BD6C(TObj *);
-extern void func_8012DF98(TObj *);
-extern void func_8012D4AC(TObj *);
-extern void func_8012CA08(TObj *);
-extern void func_8012CB78(TObj *);
+extern void komaPigMove(TObj *);
+extern void komaPigLeapAtPlayer(TObj *);
+extern void komaPigHit(TObj *);
+extern void komaPigGrabbed(TObj *);
+extern void komaPigDefeated(TObj *);
+extern void komaPigGrabbedB(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of the Koma pig in area 0: start by variant, normal states, hit, held and thrown. */
-void func_8012EFC4(TObjX *e)
+void updateKomaPig(TObjX *e)
 {
     TObj *o = &e->o;
     unsigned char *q = (unsigned char *)&o->wb4;
@@ -67,7 +67,7 @@ void func_8012EFC4(TObjX *e)
     case 1:
         if (GVARS.b42 != 0) {
             if (o->visible != 0)
-                FUN_800202b4(o);
+                ObjCullRegister(o);
             break;
         }
         if (o->b9e == 0) {
@@ -80,7 +80,7 @@ void func_8012EFC4(TObjX *e)
                     break;
                 goto chk;
             case 3:
-                FUN_800202b4(o);
+                ObjCullRegister(o);
                 switch (o->state) {
                 case 0:
                     komaPigSubtype05Step(o);
@@ -93,10 +93,10 @@ void func_8012EFC4(TObjX *e)
                 case 6:
                 case 7:
                 case 8:
-                    func_8012C0EC(o);
+                    komaPigMove(o);
                     break;
                 case 9:
-                    func_8012BD6C(o);
+                    komaPigLeapAtPlayer(o);
                     break;
                 }
                 if (o->b0c == 0) {
@@ -110,13 +110,13 @@ void func_8012EFC4(TObjX *e)
                 break;
             }
         } else {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->b9f == 0) {
                 e->d2 = o->h->p.whole;
                 o->b9f = 0xf;
             } else {
                 k = 2;
-                o->h->p.whole = e->d2 - k + (FUN_8001f9e0() & 3);
+                o->h->p.whole = e->d2 - k + (Rand() & 3);
                 if (--o->b9f == 0) {
                     o->b9e = 0;
                     o->h->p.whole = e->d2;
@@ -129,26 +129,26 @@ void func_8012EFC4(TObjX *e)
         switch (o->step) {
         case 0:
             if (GVARS.b42 != 0) {
-                FUN_800202b4(o);
+                ObjCullRegister(o);
                 break;
             }
-            func_8012DF98(o);
-            FUN_800202b4(o);
+            komaPigHit(o);
+            ObjCullRegister(o);
             if (((SPAD.s1f8 + SPAD.i198) & 0xf) == 0 && CAMERA_SCROLL.maxY + 0x98 < o->y.p.whole)
                 o->b04 = 3;
             break;
         case 1:
-            func_8012D4AC(o);
-            FUN_800202b4(o);
+            komaPigGrabbed(o);
+            ObjCullRegister(o);
             break;
         case 2:
-            func_8012CA08(o);
-            if (FUN_800202b4(o) == 0)
+            komaPigDefeated(o);
+            if (ObjCullRegister(o) == 0)
                 o->b04 = 3;
             break;
         case 3:
-            func_8012CB78(o);
-            FUN_800202b4(o);
+            komaPigGrabbedB(o);
+            ObjCullRegister(o);
             break;
         }
         break;
@@ -174,8 +174,8 @@ static Fn D_8013C8FC[11] = {
     (Fn)komaPigDropIn, (Fn)komaPigDropIn, (Fn)komaPigDropIn, (Fn)komaPigDropIn,
     (Fn)komaPigDropIn, (Fn)komaPigDropIn, (Fn)komaPigDropIn,
 };
-extern int FUN_800202b4(TObj *);
-extern unsigned int FUN_8001f9e0(void);
+extern int ObjCullRegister(TObj *);
+extern unsigned int Rand(void);
 extern void despawnObjectOffscreenMargin(TObj *, int);
 extern void komaPigIdle(TObj *);
 extern void komaPigMove(TObj *);
@@ -227,7 +227,7 @@ void updateKomaPig(TObjX *e)
     case 1:
         if (GVARS.b42 != 0) {
             if (o->visible != 0)
-                FUN_800202b4(o);
+                ObjCullRegister(o);
             break;
         }
         if (o->b9e == 0) {
@@ -240,7 +240,7 @@ void updateKomaPig(TObjX *e)
                     break;
                 goto chk;
             case 3:
-                FUN_800202b4(o);
+                ObjCullRegister(o);
                 switch (o->state) {
                 case 0:
                     komaPigIdle(o);
@@ -270,13 +270,13 @@ void updateKomaPig(TObjX *e)
                 break;
             }
         } else {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->b9f == 0) {
                 e->d2 = o->h->p.whole;
                 o->b9f = 0xf;
             } else {
                 k = 2;
-                o->h->p.whole = e->d2 - k + (FUN_8001f9e0() & 3);
+                o->h->p.whole = e->d2 - k + (Rand() & 3);
                 if (--o->b9f == 0) {
                     o->b9e = 0;
                     o->h->p.whole = e->d2;
@@ -289,26 +289,26 @@ void updateKomaPig(TObjX *e)
         switch (o->step) {
         case 0:
             if (GVARS.b42 != 0) {
-                FUN_800202b4(o);
+                ObjCullRegister(o);
                 break;
             }
             komaPigHit(o);
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (((SPAD.s1f8 + SPAD.i198) & 0xf) == 0 && CAMERA_SCROLL.maxY + 0xa0 < o->y.p.whole)
                 o->b04 = 3;
             break;
         case 1:
             komaPigGrabbed(o);
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         case 2:
             komaPigDefeated(o);
-            if (FUN_800202b4(o) == 0)
+            if (ObjCullRegister(o) == 0)
                 o->b04 = 3;
             break;
         case 3:
             komaPigGrabbedB(o);
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
         break;

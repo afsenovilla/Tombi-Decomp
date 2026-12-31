@@ -14,13 +14,13 @@ typedef struct {
 extern G330 *PLAYER_EXT;
 extern short GVARS_PLAYER_DRIFT_H[2];
 extern int GRABBED_OBJECT;
-extern void FUN_8001e560(int, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fec0(TObj *);
+extern void SfxPlay2(int, int);
+extern void SfxPlay3(int, int);
+extern void AnimAdvance(TObj *);
 extern void spawnPlayerSplashEffect(int, int, int, int);
 extern void FUN_800ee680(TObj *);
 extern void playerAirSpinToFall(TObj *);
-extern void FUN_8003facc(TObj *);
+extern void ObjCheckHeadCollision(TObj *);
 extern void playerSetAnim(TObj *, int, int);
 extern int playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
@@ -41,14 +41,14 @@ void playerStepWaterJumpOut(TObj *o)
         o->wb0 = 0;
         o->velX = 0;
         PLAYER_EXT->w20 = 10;
-        FUN_8001e560(2, 4);
-        FUN_8001e5f4(0xe, 0x7f);
+        SfxPlay2(2, 4);
+        SfxPlay3(0xe, 0x7f);
         o->state++;
         break;
     case 1:
         o->h->raw += GVARS_PLAYER_DRIFT_H[0] << 8;
         o->y.raw += GVARS_PLAYER_DRIFT_H[1] << 8;
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->ba7)
             spawnPlayerSplashEffect(0, o->a.p.whole, o->y.p.whole, o->b.p.whole);
         FUN_800ee680(o);

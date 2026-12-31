@@ -20,7 +20,7 @@ static __inline__ int wingedForkPigCheckWall(TObj *o)
         d = 16;
     return probeWallAt(o, o->h->p.whole + d, o->y.p.whole, o->animFrame) != 0;
 }
-extern TObj *FUN_80018448(void);
+extern TObj *ObjAlloc(void);
 
 /* Checks if the pig has reached the end of its flight. */
 static __inline__ short past(TObj *o)
@@ -58,7 +58,7 @@ void func_8012CB48(TObj *o)
         break;
     case 3:
         if (o->visible) {
-            e = FUN_80018448();
+            e = ObjAlloc();
             if (e) {
                 e->active = 2;
                 e->type = 0x43;
@@ -86,7 +86,7 @@ void func_8012CB48(TObj *o)
 
 extern void AnimAdvance(TObj *);
 extern int wingedForkPigCheckWall(TObj *);
-extern TObj *FUN_80018448(void);
+extern TObj *ObjAlloc(void);
 
 /* Checks if the pig has reached the end of its flight. */
 static __inline__ short past(TObj *o)
@@ -125,7 +125,7 @@ void wingedForkPigFlyAcross(TObj *o)
         break;
     case 3:
         if (o->visible) {
-            e = FUN_80018448();
+            e = ObjAlloc();
             if (e) {
                 e->active = 2;
                 e->type = 0x43;

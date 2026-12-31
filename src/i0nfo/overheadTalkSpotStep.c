@@ -1,7 +1,7 @@
 // FUNC 800ee5e4 440 I0NFO
 // MATCHING 800ee5e4 440
 #include "TOBJ.H"
-extern TObj *func_8002DC50(int a, int b, int x, int y); /* showMessageBox */
+extern TObj *showMessageBox(int a, int b, int x, int y);
 extern signed char D_8009C93F, D_8009C942, GAME_PLAYER_MODE;
 extern signed char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern unsigned short PLAYER_ANIM_FRAME;
@@ -19,7 +19,7 @@ void overheadTalkSpotStep(TObj *o)
         if (o->b68 != 0) {
             int a = D_800A60A1;
             if (a == 2 && (PLAYER_ANIM_FRAME & 7) == a) {
-                *(int *)((char *)o + 0x90) = (int)func_8002DC50(1, 1, 0xA0, 0x8C);
+                *(int *)((char *)o + 0x90) = (int)showMessageBox(1, 1, 0xA0, 0x8C);
                 GAME_PLAYER_MODE = 2;
                 D_8009C942 = 1;
                 D_8009C93F = 1;

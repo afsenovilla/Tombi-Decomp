@@ -7,7 +7,7 @@
 #include "TOBJ.H"
 typedef struct { char p0[8]; unsigned char b8; char p1[0x2c - 9]; unsigned short cur, prev; } PX;
 extern PX *D_800893C8;
-extern void func_800F64C4(TObj *), func_800EDA04(TObj *), func_80020554(TObj *), func_800205A8(TObj *);
+extern void func_800F64C4(TObj *), func_800EDA04(TObj *), AnimLoadDuration(TObj *), AnimAdvance(TObj *);
 extern void func_80105FD4(TObj *), func_80106544(TObj *), func_800F4A54(TObj *);
 
 /* Changes the player's animation only if it is not the one already playing. */
@@ -35,12 +35,12 @@ void func_80109CB4(TObj *o)
             D_800893C8->cur = 0x1e;
             if (D_800893C8->prev != 0x1e) {
                 func_800EDA04(o);
-                func_80020554(o);
+                AnimLoadDuration(o);
                 D_800893C8->prev = D_800893C8->cur;
             }
             o->state++;
         case 1:
-            func_800205A8(o);
+            AnimAdvance(o);
             break;
         }
         o->d8c = 0;

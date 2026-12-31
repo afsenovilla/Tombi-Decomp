@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern unsigned char D_8009CDE1;
 extern unsigned char D_8009CDE2;
 extern unsigned char D_8009CE0B;
@@ -28,10 +28,10 @@ short topdownA16ActorOpenDialogue(TObj *o)
         c = D_8009CDE2;
         do { q = *(Pos6 *)&o->a; } while (0);
         if (c != 0) {
-            S32(o, 0x90) = func_8002DCC8(2, 2, &q);
+            S32(o, 0x90) = showMessageBoxDirect(2, 2, &q);
             r = 1;
         } else if (D_8009CDE1 == 0) {
-            S32(o, 0x90) = func_8002DCC8(2, 0, &q);
+            S32(o, 0x90) = showMessageBoxDirect(2, 0, &q);
             r = 1;
         } else {
             D_8009CFAA++;
@@ -48,7 +48,7 @@ short topdownA16ActorOpenDialogue(TObj *o)
     case 11:
         break;
     case 12:
-        S32(o, 0x90) = func_8002DCC8(2, 0x15, &p);
+        S32(o, 0x90) = showMessageBoxDirect(2, 0x15, &p);
         if (D_8009CE0B == 0) {
             o->state = 2;
             o->wac = 0x67;
@@ -57,11 +57,11 @@ short topdownA16ActorOpenDialogue(TObj *o)
         break;
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
     case 13: case 14:
-        S32(o, 0x90) = func_8002DCC8(3, TOPDOWN_A16_ACTOR_DIALOGUE_IDS[o->b0c][D_8009CF60], &p);
+        S32(o, 0x90) = showMessageBoxDirect(3, TOPDOWN_A16_ACTOR_DIALOGUE_IDS[o->b0c][D_8009CF60], &p);
         r++;
         break;
     case 15:
-        S32(o, 0x90) = func_8002DCC8(2, 0x15, &p);
+        S32(o, 0x90) = showMessageBoxDirect(2, 0x15, &p);
         r++;
         break;
     }

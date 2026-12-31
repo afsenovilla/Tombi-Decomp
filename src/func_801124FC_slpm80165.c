@@ -10,13 +10,13 @@ typedef struct {
     TObj o;
     unsigned short c0, c2, c4, c6, c8, ca, cc, ce, d0, d2;
 } TObjE;
-extern short FUN_8001fe0c(int, int);
-extern short FUN_8001fe3c(int, int);
+extern short MulNegSin(int, int);
+extern short MulCosDup(int, int);
 extern void startPadVibration(int, int, int, int);
-extern void FUN_80026c50(int, int, int);
-extern short FUN_8001e4f0(int);
+extern void addItemToInventory(int, int, int);
+extern short playSFX(int);
 extern void queueSfxKeyOff(int);
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern void spawnA00Tornado(int, int, int, int);
 extern struct V3 PLAYER_H_COPY;
 extern struct V3 PLAYER_POS;
@@ -105,7 +105,7 @@ void func_801124FC_slpm80165(TObjE *e)
                 PLAYER_D->p.whole -= 4;
             } else {
                 if (o->subtype == 0)
-                    FUN_80026c50(4, 1, 1);
+                    addItemToInventory(4, 1, 1);
                 SPAD.s1c6 = 0;
                 *(int *)PLAYER_D = 0;
                 D_800A6038 = 1;
@@ -134,18 +134,18 @@ void func_801124FC_slpm80165(TObjE *e)
             spawnA00Tornado(o->h->p.whole, o->y.p.whole, o->d->p.whole, 2);
             spawnA00Tornado(o->h->p.whole, o->y.p.whole, o->d->p.whole, 2);
         snd:
-            e->ce = FUN_8001e4f0(0x36);
+            e->ce = playSFX(0x36);
             o->step++;
             break;
         case 7:
             e->cc = 300;
             o->step++;
         case 8:
-            e->c0 += (FUN_8001f9e0() & 3) - 1;
-            e->c2 += (FUN_8001f9e0() & 7) - 1;
-            e->c4 += FUN_8001f9e0() & 7;
-            o->d30 += (FUN_8001f9e0() & 3) << 16;
-            o->d34 -= ((FUN_8001f9e0() & 0xf) - 8) << 14;
+            e->c0 += (Rand() & 3) - 1;
+            e->c2 += (Rand() & 7) - 1;
+            e->c4 += Rand() & 7;
+            o->d30 += (Rand() & 3) << 16;
+            o->d34 -= ((Rand() & 0xf) - 8) << 14;
             o->d64 = (e->c4 << 6) + 0x1000;
             break;
         case 9:
@@ -178,8 +178,8 @@ void func_801124FC_slpm80165(TObjE *e)
         o->d->raw = p->d38;
         o->d64 = p->d64;
     }
-    o->h->raw += FUN_8001fe0c(o->wb4, (short)e->c0) << 16;
-    o->y.raw += FUN_8001fe3c(o->wb6, (short)e->c2) << 16;
-    o->d->raw += FUN_8001fe3c(o->wb8, (short)e->c4) << 16;
+    o->h->raw += MulNegSin(o->wb4, (short)e->c0) << 16;
+    o->y.raw += MulCosDup(o->wb6, (short)e->c2) << 16;
+    o->d->raw += MulCosDup(o->wb8, (short)e->c4) << 16;
 }
 #endif

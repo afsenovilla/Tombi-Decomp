@@ -4,8 +4,8 @@
 #include "TOBJ.H"
 extern void *D_801345B4[0];
 extern unsigned short BLACK_CROW_RAND_STATES[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001f9e0(void); /* Rand */
+extern void AnimLoadDuration(TObj *);
+extern int Rand(void);
 
 /* The black crow looks around on its perch. */
 void blackCrowPerchLook(TObj *o)
@@ -22,11 +22,11 @@ void blackCrowPerchLook(TObj *o)
         if (--o->w22 == 0) {
             o->wac = 0;
             o->anim = D_801345B4[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->w22 = 0x2e;
         }
         if (--o->timer == 0) {
-            o->state = BLACK_CROW_RAND_STATES[FUN_8001f9e0() & 0xf];
+            o->state = BLACK_CROW_RAND_STATES[Rand() & 0xf];
             o->substep = 0;
             if (o->d->p.whole == (*(Fix16 **)&PLAYER.obj.d)->p.whole) {
                 dy = (*(unsigned short*)&PLAYER.obj.y.p.whole) - o->y.p.whole;

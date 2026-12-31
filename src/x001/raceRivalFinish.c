@@ -8,7 +8,7 @@
 extern void *RACE_RIVAL_ANIMS[];
 extern void *D_8013E74C[];
 extern void *D_8013E750[];
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void applyFrameVelocityXY(TObj *);
@@ -16,7 +16,7 @@ extern void applyFrameVelocityXY(TObj *);
 /* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->d84 = (-SPAD.s27e << 2) & 0xff;
         return 1;
     }

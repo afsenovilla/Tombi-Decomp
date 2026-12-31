@@ -27,7 +27,7 @@ typedef struct O {
     char wac;
 } O;
 extern O *BITTEN_OBJECT;
-extern void FUN_800eeb5c();
+extern void PlayerSetAnimIfChanged();
 extern void spawnImpactEffect();
 
 /* Starts holding a bitten object with an impact effect, at the height of its box. No caller found. */
@@ -36,7 +36,7 @@ void playerBiteEntryImpactBoxY(O *o)
     O *p;
     unsigned short s1, s2, s3;
     o->timer = 0;
-    FUN_800eeb5c(o, 0xd);
+    PlayerSetAnimIfChanged(o, 0xd);
     spawnImpactEffect(2, o->a, o->y, o->b);
     o->wac = 3;
     o->b9c = 0;

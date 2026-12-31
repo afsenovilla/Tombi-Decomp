@@ -10,9 +10,9 @@ typedef struct { short v[6]; } V6;
 extern void *D_801399BC[], *D_801399C0[], *D_801399C4[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
+extern void ObjSetFacingToPlayer(TObj *);
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int);
+extern void addItemToInventory(int, int, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 
 /* The monkey thanks the player for the trousers and gives them the umbrella. */
@@ -24,7 +24,7 @@ void func_8012C1E4(TObj *o)
     v = *(V6 *)&o->a;
     switch (o->state) {
     case 0:
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->wac = 5;
         o->anim = D_801399BC[0];
         AnimLoadDuration(o);
@@ -55,7 +55,7 @@ void func_8012C1E4(TObj *o)
         o->state++;
         break;
     case 6:
-        FUN_80026c50(0x14, 1, 1);
+        addItemToInventory(0x14, 1, 1);
         o->timer = 0x50;
         o->state++;
         break;
@@ -97,9 +97,9 @@ typedef struct { short v[6]; } V6;
 extern void *D_801399BC[], *D_801399C0[], *D_801399C4[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *);
+extern void ObjSetFacingToPlayer(TObj *);
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int);
+extern void addItemToInventory(int, int, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 
 /* The monkey thanks the player for the trousers and gives them the umbrella. */
@@ -111,7 +111,7 @@ void windblownMonkeyGiveUmbrella(TObj *o)
     v = *(V6 *)&o->a;
     switch (o->state) {
     case 0:
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->wac = 5;
         o->anim = D_801399BC[0];
         AnimLoadDuration(o);
@@ -144,7 +144,7 @@ void windblownMonkeyGiveUmbrella(TObj *o)
     case 6:
         o->state++;
         if (GCD.bd0b8 == 0) {
-            FUN_80026c50(0x14, 1, 1);
+            addItemToInventory(0x14, 1, 1);
             o->timer = 0x50;
             o->w22 = 1;
         } else {

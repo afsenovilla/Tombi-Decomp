@@ -5,7 +5,7 @@
 #define probeFloorPlaneAt func_80042A84
 #define spawnImpactEffect func_800208E4
 #define spawnPoolType32At func_8003017C
-#define allocObjectLayer2 func_8001798C
+#define allocObjectLayer2 allocObjectLayer2
 #include "spad.h"
 /* Loop 1 is spawnBaccusVillagePigShotPieces (matched sibling) inlined with k = m; loops 2/3 are the same body with a stepped y
    pointer and af passed in. The asm("" : "=r"(t) : "0"(t)) keeps the la/move form of the table pointer; the $21

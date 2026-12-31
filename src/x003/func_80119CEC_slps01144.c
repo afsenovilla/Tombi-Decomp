@@ -1,11 +1,11 @@
 // near-twin of knockDownObjectStep (PAL)
 // VERSION SLPS_01144 x03 80119CEC 468
 #if defined(VERSION_SLPS_01144)
-#define FUN_8001e4f0 func_8001E2D4
+#define playSFX playSFX
 #include "TOBJ.H"
 
 void startPadVibration(int a, int b, int c, int d);
-void FUN_8001e4f0(int a);
+void playSFX(int a);
 
 /* Makes the object wobble when touched and fall with vibration. */
 void func_80119CEC_slps01144(TObj *o)
@@ -41,7 +41,7 @@ void func_80119CEC_slps01144(TObj *o)
             if (--o->timer == 0) {
                 o->step++;
                 o->b0f -= 10;
-                FUN_8001e4f0(0x7c);
+                playSFX(0x7c);
                 break;
             }
             { int t = o->velX; o->velX = -t; }

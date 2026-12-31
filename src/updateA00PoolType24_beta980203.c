@@ -13,9 +13,9 @@ static void **PTR_80138680[4] = {
     (void **)D_8013BF48, (void **)D_8013BF4C, (void **)D_8013BF50, (void **)D_8013BF54,
 };
 extern int DAT_1f8002e4[];
-extern short FUN_8005e420(int, int);
+extern short GetClut(int, int);
 extern void cullObjectToDrawList(TObj *, int);
-extern void FUN_800187e4(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of a wide sprite of area 0 with its own palette. */
 void updateA00PoolType24(TObj *o)
@@ -31,7 +31,7 @@ void updateA00PoolType24(TObj *o)
         o->b0d = 0;
         if (A00_POOL_TYPE24_CLUT_Y[o->subtype] != 0) {
             o->b0d = 1;
-            o->w08 = FUN_8005e420(A00_POOL_TYPE24_CLUT_X[o->subtype], A00_POOL_TYPE24_CLUT_Y[o->subtype] + o->b0c);
+            o->w08 = GetClut(A00_POOL_TYPE24_CLUT_X[o->subtype], A00_POOL_TYPE24_CLUT_Y[o->subtype] + o->b0c);
         }
         o->d3c = DAT_1f8002e4[0];
         x = (unsigned short)o->box0 >> 4 & 0xf;
@@ -56,7 +56,7 @@ void updateA00PoolType24(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

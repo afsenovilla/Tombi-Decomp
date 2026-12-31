@@ -7,12 +7,12 @@ extern int SPR_DATA[];
 extern unsigned short PLAYER_ANIM_FRAME;
 typedef struct G { char p0; unsigned char b1; char p1[0xf - 2]; unsigned char b0f; } G;
 extern G PLAYER;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void weaponTrailFollowStep(TObj *);
 extern void weaponTrailOrbitStep(TObj *);
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern int AnimAdvance(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the trail of a weapon. */
 void updateWeaponTrailObject(TObj *o)
@@ -26,7 +26,7 @@ void updateWeaponTrailObject(TObj *o)
         o->w1e = 0x13;
         o->d3c = SPR_DATA[WEAPON_TRAIL_DEFS[o->subtype].k];
         o->anim = WEAPON_TRAIL_DEFS[o->subtype].anims[o->b0c];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         v = PLAYER_ANIM_FRAME;
         o->b0a = 2;
         o->b0d = 0x80;
@@ -38,7 +38,7 @@ void updateWeaponTrailObject(TObj *o)
         o->b04++;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->subtype) {
         case 0:
         case 1:
@@ -52,7 +52,7 @@ void updateWeaponTrailObject(TObj *o)
         case 9:
             o->visible = PLAYER.b1;
             o->b0f = PLAYER.b0f - 1;
-            if (FUN_8001fec0(o) != 0)
+            if (AnimAdvance(o) != 0)
                 o->b04 = 3;
             break;
         }
@@ -62,7 +62,7 @@ void updateWeaponTrailObject(TObj *o)
         o->b04 = s + 1;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

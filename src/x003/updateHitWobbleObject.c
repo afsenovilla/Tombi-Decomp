@@ -1,9 +1,9 @@
 // FUNC 8011b270 180 X003
 // MATCHING 8011b270 180
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void hitWobbleObjectStep(TObj *);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 
 /* Handler of an object that wobbles when it is hit. */
 void updateHitWobbleObject(TObj *o)
@@ -18,14 +18,14 @@ void updateHitWobbleObject(TObj *o)
         o->b68 = 0;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         hitWobbleObjectStep(o);
         o->b68 = 0;
         break;
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

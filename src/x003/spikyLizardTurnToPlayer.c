@@ -10,7 +10,7 @@ extern unsigned char D_80135D63[];
 extern void ObjSetFacingToPlayer(TObj *);
 extern int Rand(void);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 
 /* The spiky lizard turns to the player. */
 void spikyLizardTurnToPlayer(TObj *o)
@@ -28,7 +28,7 @@ void spikyLizardTurnToPlayer(TObj *o)
         o->box1 = *p++;
         o->box2 = *p;
         o->box3 = p[1]; }
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         ObjSetFacingToPlayer(o);
@@ -43,7 +43,7 @@ void spikyLizardTurnToPlayer(TObj *o)
             o->box1 = *p++;
             o->box2 = *p;
             o->box3 = p[1]; }
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     case 2:

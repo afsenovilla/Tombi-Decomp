@@ -8,7 +8,7 @@ extern char D_8007885C[];
 extern char D_80078884[];
 extern char D_800788B4[];
 extern char D_800788E4[];
-static E *DAT_80078b7c[5] = {
+static E *DAT_80078b7c[5] = {   /* SECTION_CAMERA_BOUNDS */
     (E *)D_8007882C, (E *)D_8007885C, (E *)D_80078884, (E *)D_800788B4,
     (E *)D_800788E4,
 };

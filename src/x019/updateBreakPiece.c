@@ -8,10 +8,10 @@ extern void **TREASURE_CHEST_A3S9_ANIM_SETS[];
 extern void **TREASURE_CHEST_ANIM_SETS[];
 extern unsigned short TICK_COUNT;
 extern int UPDATE_OBJECT_INDEX;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of a piece of a broken object, which flies off and disappears. */
 void updateBreakPiece(TObj *o)
@@ -36,7 +36,7 @@ void updateBreakPiece(TObj *o)
         else
             o->anim = TREASURE_CHEST_ANIM_SETS[*g * 4 + o->b0c][o->b6b];
         o->velV = *p;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         o->velV += 0x28;
@@ -49,7 +49,7 @@ void updateBreakPiece(TObj *o)
             o->d8c = (o->d8c - 8) & 0xff;
         applyAnimVelocityX(o, (unsigned short)o->w22);
         if (o->timer >= 0x1e || ((TICK_COUNT + UPDATE_OBJECT_INDEX) & 1))
-            FUN_800202b4(o);
+            ObjCullRegister(o);
         if (--o->timer == -1)
             o->b04 = 2;
         break;
@@ -57,7 +57,7 @@ void updateBreakPiece(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

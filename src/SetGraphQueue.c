@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -152,7 +152,7 @@ int SetGraphQueue(int mode) {
         GPU_printf("SetGrapQue(%d)...\n", mode);
     }
     if (mode != GPU_INFO.D_80090C9D) {
-        D_80091930->reset(1);
+        gpu->reset(1);
         GPU_INFO.D_80090C9D = mode;
         DMACallback(2, NULL);
     }

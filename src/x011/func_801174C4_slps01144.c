@@ -5,7 +5,7 @@ typedef struct { short v[6]; } V6;
 extern unsigned char D_8009E4EA, D_8009EE58;
 extern short DRAW_FROZEN; extern volatile short D_800A7C2A;
 #include "player.h"
-extern int func_8002E42C(int, int, V6 *);
+extern int showMessageBoxDirect(int, int, V6 *);
 
 /* The boss of the factory tells about the bomb like a coconut, hidden in the tallest tree of the jungle. */
 void func_801174C4_slps01144(TObj *o)
@@ -24,7 +24,7 @@ void func_801174C4_slps01144(TObj *o)
         o->wbc = o->animFrame;
         o->animFrame = o->b68 & 1;
         v = *(V6 *)&o->a;
-        *(int *)((char *)o + 0x90) = func_8002E42C(2, 0xf, &v);
+        *(int *)((char *)o + 0x90) = showMessageBoxDirect(2, 0xf, &v);
         o->state++;
         break;
     case 1:

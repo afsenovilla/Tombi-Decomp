@@ -3,8 +3,8 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern void *D_8012E9F0[];
-extern short FUN_8005e420(int, int); /* GetClut */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern short GetClut(int, int);
+extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of a small piece that floats down in the air, probably a petal. */
@@ -15,7 +15,7 @@ void updateDriftingPetal(TObj *o)
         o->b04++;
         o->w1e = 0xb;
         o->b0d = 0x81;
-        o->w08 = FUN_8005e420(0x120, 0x1ef);
+        o->w08 = GetClut(0x120, 0x1ef);
         o->d3c = ((int*)&SPAD.i2e8)[0];
         o->anim = D_8012E9F0[0];
         o->b0a = 2;
@@ -25,7 +25,7 @@ void updateDriftingPetal(TObj *o)
         o->box3 = 0xc;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             o->step++;

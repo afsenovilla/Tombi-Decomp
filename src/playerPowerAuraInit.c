@@ -4,7 +4,7 @@
 typedef struct { unsigned short a; short p0; short b; short p1; int *c; } E8;
 extern E8 PLAYER_POWER_AURA_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 
 /* Sets up the player's power aura: box, sprite and animation. */
 void playerPowerAuraInit(TObj *o)
@@ -16,7 +16,7 @@ void playerPowerAuraInit(TObj *o)
     o->w1e = PLAYER_POWER_AURA_DEFS[o->subtype].a;
     o->d3c = SPR_DATA[PLAYER_POWER_AURA_DEFS[o->subtype].b];
     o->anim = (void *)PLAYER_POWER_AURA_DEFS[o->subtype].c[o->b0c];
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
     o->b0a = 13;
     o->b0d = 0x80;
     o->category |= 0x80;

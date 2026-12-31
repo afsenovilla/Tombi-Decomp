@@ -2,7 +2,7 @@
 // MATCHING 80103628 332
 #include "TOBJ.H"
 extern char *BITTEN_OBJECT;
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void PlayerSetAnimIfChanged(TObj *, int);
 
 /* Puts the player on top of the object they have just bitten. */
 void playerBiteHoldAttach(TObj *o)
@@ -11,7 +11,7 @@ void playerBiteHoldAttach(TObj *o)
     o->h->p.whole = *(short *)(*(char **)(p + 0x40) + 2);
     o->y.p.whole = *(unsigned short *)(p + 0x16) - *(unsigned short *)(p + 0x70);
     o->timer = 0;
-    FUN_800eeb5c(o, 0xd);
+    PlayerSetAnimIfChanged(o, 0xd);
     o->velH = 0;
     o->velV = 0;
     o->wb2 = 0;

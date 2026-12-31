@@ -3,9 +3,9 @@
 #include "TOBJ.H"
 #include "spad.h"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
-extern void func_800202B4(TObj *o); /* ObjCullRegister */
-extern void func_80018790(TObj *o); /* freeObjectLayer2 */
+extern void AnimLoadDuration(TObj *o);
+extern void ObjCullRegister(TObj *o);
+extern void freeObjectLayer2(TObj *o);
 extern void tunnelItemSpotCheckStep(TObj *o);
 extern unsigned char D_800A60A3;
 extern void *TUNNEL_ITEM_SPOT_ANIMS[][8];
@@ -29,11 +29,11 @@ void tunnelItemSpotHandler(TObj *o)
         S8(o, 0xF) = -0xA;
         S32(o, 0x3C) = v;
         o->anim = TUNNEL_ITEM_SPOT_ANIMS[o->b0c][0];
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         break;
     }
     case 1:
-        func_800202B4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             tunnelItemSpotCheckStep(o);
@@ -43,7 +43,7 @@ void tunnelItemSpotHandler(TObj *o)
             if (t == 0) {
                 o->state = t + 1;
                 o->anim = TUNNEL_ITEM_SPOT_ANIMS[o->b0c][4];
-                func_8001FE6C(o);
+                AnimLoadDuration(o);
             }
             break;
         }
@@ -56,12 +56,12 @@ void tunnelItemSpotHandler(TObj *o)
     case 2:
         if (o->state == 0) {
             o->anim = TUNNEL_ITEM_SPOT_ANIMS[o->b0c][0];
-            func_8001FE6C(o);
+            AnimLoadDuration(o);
             o->state++;
         }
         break;
     case 3:
-        func_80018790(o);
+        freeObjectLayer2(o);
         break;
     }
 }

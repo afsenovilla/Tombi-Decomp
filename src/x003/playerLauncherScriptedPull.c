@@ -9,8 +9,8 @@ extern TObj PLAYER;
 extern short D_8007A1F0[], COS_TABLE[];
 extern void *D_80139870[];
 extern int angleFromDelta(int, int);
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int AnimAdvance(TObj *);
+extern void AnimLoadDuration(TObj *);
 
 /* The launcher pulls the player during a scene. */
 void playerLauncherScriptedPull(TObj *o)
@@ -54,14 +54,14 @@ void playerLauncherScriptedPull(TObj *o)
         o->state++;
         break;
     case 2:
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             GV2.bc2 = 0;
             o->step = 3;
             o->state = 0;
             o->wac = 3;
             o->y.p.whole -= 0x30;
             o->anim = D_80139870[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     }

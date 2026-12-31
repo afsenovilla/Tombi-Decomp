@@ -3,7 +3,7 @@
 // Demo-only helper: counts +0xcf up to a per-level limit, then spawns an object of the current kind.
 extern unsigned char D_8009B162;
 extern short D_8006D698[];
-extern unsigned char *func_80016F34(void);
+extern unsigned char *allocObjectLayer1(void);
 void func_800EBE6C_slpm80165(unsigned char *o)
 {
     unsigned char *p = &D_8009B162;
@@ -13,7 +13,7 @@ void func_800EBE6C_slpm80165(unsigned char *o)
     m = D_8006D698[*p];
     if (m < (signed char)o[0xcf])
         o[0xcf] = m;
-    n = func_80016F34();
+    n = allocObjectLayer1();
     if (n != 0) {
         n[0] = 1;
         n[2] = *p;

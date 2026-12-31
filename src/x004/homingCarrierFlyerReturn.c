@@ -3,8 +3,8 @@
 #include "TOBJ.H"
 
 extern void *D_80134D84;
-void FUN_8001fe6c(TObj *o);
-int FUN_8001fec0(TObj *o);
+void AnimLoadDuration(TObj *o);
+int AnimAdvance(TObj *o);
 
 /* The flying animal goes away after carrying the player. */
 void homingCarrierFlyerReturn(TObj *o)
@@ -16,7 +16,7 @@ void homingCarrierFlyerReturn(TObj *o)
         o->velH = -0x200;
         o->velX = 0x10;
         o->anim = D_80134D84;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         o->y.raw += o->velV << 8;
@@ -28,7 +28,7 @@ void homingCarrierFlyerReturn(TObj *o)
         }
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->y.p.whole < -0x3c) {
             o->y.raw += o->velV << 8;
         } else {

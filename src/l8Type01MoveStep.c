@@ -7,8 +7,8 @@ typedef struct { TObj t; short wc0, wc2, wc4, wc6; unsigned short wc8, wca, wcc;
 #define X(o) ((SX *)(o))
 #define HI(f) (*(short *)((char *)&(f) + 2))
 extern unsigned char D_800B0BBC[], D_800B0BBD[], D_800B0BBE[], D_800B0BBF[];
-extern unsigned short FUN_8001f9e0(void);
-extern short FUN_8001fdac(int, int);
+extern unsigned short Rand(void);
+extern short MulNegSinScaled(int, int);
 
 /* Movement step of layer 8 type 1: flies to its target point on a timer and wobbles on the way. */
 void func_8002C300(TObj *o)
@@ -50,16 +50,16 @@ void func_8002C300(TObj *o)
         else
             o->timer = 0x5a;
         o->wb4 = 0;
-        o->wb6 = (FUN_8001f9e0() & 3) + 3;
+        o->wb6 = (Rand() & 3) + 3;
         o->wb8 = 0;
-        o->wba = (FUN_8001f9e0() & 7) + 3;
+        o->wba = (Rand() & 7) + 3;
         o->step++;
         break;
     case 3:
         if (o->subtype == 0) {
-            o->d34 = ((unsigned short)X(o)->wc6 + FUN_8001fdac(o->wb4, 4)) << 16;
+            o->d34 = ((unsigned short)X(o)->wc6 + MulNegSinScaled(o->wb4, 4)) << 16;
         }
-        o->d8c = FUN_8001fdac(o->wb8, 0x80);
+        o->d8c = MulNegSinScaled(o->wb8, 0x80);
         o->wb4 += o->wb6;
         o->wb8 += o->wba;
         o->wb4 = (unsigned char)o->wb4;
@@ -114,15 +114,15 @@ void func_8002C300(TObj *o)
     case 7:
         o->d84 += 0x40;
         if (o->d84 == 0x1000) {
-            o->timer = (FUN_8001f9e0() & 0x1f) + 0x5a;
+            o->timer = (Rand() & 0x1f) + 0x5a;
             o->step++;
         }
     case 8:
         if (--o->timer != 0) break;
-        o->wb6 = (FUN_8001f9e0() & 0x7f) - 0x40;
-        o->wba = (FUN_8001f9e0() & 0x7f) - 0x40;
-        o->wb8 = (FUN_8001f9e0() & 0x7f) - 0x40;
-        o->velY = FUN_8001f9e0() & 0x13;
+        o->wb6 = (Rand() & 0x7f) - 0x40;
+        o->wba = (Rand() & 0x7f) - 0x40;
+        o->wb8 = (Rand() & 0x7f) - 0x40;
+        o->velY = Rand() & 0x13;
         o->step++;
         break;
     case 9:
@@ -144,8 +144,8 @@ typedef struct { TObj t; short wc0, wc2, wc4, wc6; unsigned short wc8, wca, wcc;
 #define X(o) ((SX *)(o))
 #define HI(f) (*(short *)((char *)&(f) + 2))
 extern unsigned char D_800B0BBC[], D_800B0BBD[], D_800B0BBE[], D_800B0BBF[];
-extern unsigned short FUN_8001f9e0(void);
-extern short FUN_8001fdac(int, int);
+extern unsigned short Rand(void);
+extern short MulNegSinScaled(int, int);
 
 /* Movement step of layer 8 type 1: flies to its target point on a timer and wobbles on the way. */
 void l8Type01MoveStep(TObj *o)
@@ -190,16 +190,16 @@ void l8Type01MoveStep(TObj *o)
         else
             o->timer = 0x5a;
         o->wb4 = 0;
-        o->wb6 = (FUN_8001f9e0() & 3) + 3;
+        o->wb6 = (Rand() & 3) + 3;
         o->wb8 = 0;
-        o->wba = (FUN_8001f9e0() & 7) + 3;
+        o->wba = (Rand() & 7) + 3;
         o->step++;
         break;
     case 3:
         if (o->subtype == 0) {
-            o->d34 = ((unsigned short)X(o)->wc6 + FUN_8001fdac(o->wb4, 4)) << 16;
+            o->d34 = ((unsigned short)X(o)->wc6 + MulNegSinScaled(o->wb4, 4)) << 16;
         }
-        o->d8c = FUN_8001fdac(o->wb8, 0x80);
+        o->d8c = MulNegSinScaled(o->wb8, 0x80);
         o->wb4 += o->wb6;
         o->wb8 += o->wba;
         o->wb4 = (unsigned char)o->wb4;
@@ -257,15 +257,15 @@ void l8Type01MoveStep(TObj *o)
     case 7:
         o->d84 += 0x40;
         if (o->d84 == 0x1000) {
-            o->timer = (FUN_8001f9e0() & 0x1f) + 0x5a;
+            o->timer = (Rand() & 0x1f) + 0x5a;
             o->step++;
         }
     case 8:
         if (--o->timer != 0) break;
-        o->wb6 = (FUN_8001f9e0() & 0x7f) - 0x40;
-        o->wba = (FUN_8001f9e0() & 0x7f) - 0x40;
-        o->wb8 = (FUN_8001f9e0() & 0x7f) - 0x40;
-        o->velY = FUN_8001f9e0() & 0x13;
+        o->wb6 = (Rand() & 0x7f) - 0x40;
+        o->wba = (Rand() & 0x7f) - 0x40;
+        o->wb8 = (Rand() & 0x7f) - 0x40;
+        o->velY = Rand() & 0x13;
         o->step++;
         break;
     case 9:

@@ -42,9 +42,9 @@ extern int DAT_8009c978A[];
 extern unsigned char DAT_8009d079;
 extern int *VILLAGER_NPC_WALK_PATHS[];
 extern char MODEL_PRIM_BUFFERS[];
-extern void FUN_80025aa8(int, int);
-extern void FUN_80024ea0(int, int, int);
-extern short FUN_8001e4f0(int);
+extern void copyModelPrimGroups(int, int);
+extern void subtractScaledVertices(int, int, int);
+extern short playSFX(int);
 extern void queueSfxKeyOff(int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void setEventComplete(int, int);
@@ -72,7 +72,7 @@ void villagerNpcWalkPath(S *o)
         e->bc = (int)p;
         e->b8 = (int)(MODEL_PRIM_BUFFERS + o->b0c * 0x1600);
         o->da8 = e->b8;
-        FUN_80025aa8(o->da0, e->b8);
+        copyModelPrimGroups(o->da0, e->b8);
         o->state = 1;
         o->b69 = 0;
         o->b0a = 0x12;
@@ -81,13 +81,13 @@ void villagerNpcWalkPath(S *o)
         if (o->visible == 0)
             goto set4;
         if (o->velV < 0x1000) {
-            FUN_80025aa8(o->da0, e->b8);
+            copyModelPrimGroups(o->da0, e->b8);
             r = o->velV;
             w = r;
             if (r < 0x1000) {
                 e->wcc = w;
                 if (o->timer == 0)
-                    o->wac = FUN_8001e4f0(0x17);
+                    o->wac = playSFX(0x17);
             } else {
                 e->wcc = 0x1000;
             }
@@ -96,7 +96,7 @@ void villagerNpcWalkPath(S *o)
                 PLAYER_Y += t + o->box2;
             o->box2 = -t;
             o->box3 = -t;
-            FUN_80024ea0(e->b8, e->bc, e->wcc);
+            subtractScaledVertices(e->b8, e->bc, e->wcc);
             o->timer++;
             o->velV += o->velY / o->timer;
             if (o->subtype == 0 && *(short *)((char *)o + 0x20) == 4)
@@ -119,7 +119,7 @@ void villagerNpcWalkPath(S *o)
             o->w22 = 0;
             o->d30 = o->timer;
             queueSfxKeyOff(o->wac);
-            o->wac = FUN_8001e4f0(0x1b);
+            o->wac = playSFX(0x1b);
             break;
         }
         o->b69 = 0;
@@ -132,7 +132,7 @@ void villagerNpcWalkPath(S *o)
         if (o->b69 == 0) {
             o->state = 3;
             o->w22 = 0;
-            o->wac = FUN_8001e4f0(0x1b);
+            o->wac = playSFX(0x1b);
             break;
         }
         o->b69 = 0;
@@ -144,7 +144,7 @@ void villagerNpcWalkPath(S *o)
             o->state = 4;
             break;
         }
-        FUN_80025aa8(o->da0, e->b8);
+        copyModelPrimGroups(o->da0, e->b8);
         v = o->velV;
         if (o->velV < 0)
             v = 0;
@@ -152,7 +152,7 @@ void villagerNpcWalkPath(S *o)
         t = (v * 9 >> 10) - 0x36;
         o->box2 = -t;
         o->box3 = -t;
-        FUN_80024ea0(e->b8, e->bc, e->wcc);
+        subtractScaledVertices(e->b8, e->bc, e->wcc);
         if (o->velV > 0) {
             o->w22++;
             if (o->timer > 2)
@@ -219,8 +219,8 @@ extern unsigned char DAT_8009d079;
 extern int *VILLAGER_NPC_WALK_PATHS[];
 extern char MODEL_PRIM_BUFFERS[];
 extern void copyModelPrimGroups(int, int);
-extern void FUN_80024ea0(int, int, int);
-extern short FUN_8001e4f0(int);
+extern void subtractScaledVertices(int, int, int);
+extern short playSFX(int);
 extern void queueSfxKeyOff(int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void setEventComplete(int, int);
@@ -263,7 +263,7 @@ void func_800ED484(S *o)
             if (r < 0x1000) {
                 e->wcc = w;
                 if (o->timer == 0)
-                    o->wac = FUN_8001e4f0(0x17);
+                    o->wac = playSFX(0x17);
             } else {
                 e->wcc = 0x1000;
             }
@@ -272,7 +272,7 @@ void func_800ED484(S *o)
                 PLAYER_Y += t + o->box2;
             o->box2 = -t;
             o->box3 = -t;
-            FUN_80024ea0(e->b8, e->bc, e->wcc);
+            subtractScaledVertices(e->b8, e->bc, e->wcc);
             o->timer++;
             o->velV += o->velY / o->timer;
             if (o->subtype == 0 && *(short *)((char *)o + 0x20) == 4)
@@ -299,7 +299,7 @@ void func_800ED484(S *o)
             o->w22 = 0;
             o->d30 = o->timer;
             queueSfxKeyOff(o->wac);
-            o->wac = FUN_8001e4f0(0x1b);
+            o->wac = playSFX(0x1b);
             break;
         }
         o->b69 = 0;
@@ -312,7 +312,7 @@ void func_800ED484(S *o)
         if (o->b69 == 0) {
             o->state = 3;
             o->w22 = 0;
-            o->wac = FUN_8001e4f0(0x1b);
+            o->wac = playSFX(0x1b);
             break;
         }
         o->b69 = 0;
@@ -332,7 +332,7 @@ void func_800ED484(S *o)
         t = (v * 9 >> 10) - 0x36;
         o->box2 = -t;
         o->box3 = -t;
-        FUN_80024ea0(e->b8, e->bc, e->wcc);
+        subtractScaledVertices(e->b8, e->bc, e->wcc);
         if (o->velV > 0) {
             o->w22++;
             if (o->timer > 2)
@@ -399,8 +399,8 @@ extern unsigned char DAT_8009d079;
 extern int *VILLAGER_NPC_WALK_PATHS[];
 extern char MODEL_PRIM_BUFFERS[];
 extern void copyModelPrimGroups(int, int);
-extern void FUN_80024ea0(int, int, int);
-extern short FUN_8001e4f0(int);
+extern void subtractScaledVertices(int, int, int);
+extern short playSFX(int);
 extern void queueSfxKeyOff(int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void setEventComplete(int, int);
@@ -445,7 +445,7 @@ void villagerNpcWalkPath(S *o)
             if (r < 0x1000) {
                 e->wcc = w;
                 if (o->timer == 0)
-                    o->wac = FUN_8001e4f0(0x17);
+                    o->wac = playSFX(0x17);
             } else {
                 e->wcc = 0x1000;
             }
@@ -454,7 +454,7 @@ void villagerNpcWalkPath(S *o)
                 PLAYER_Y += t + o->box2;
             o->box2 = -t;
             o->box3 = -t;
-            FUN_80024ea0(e->b8, e->bc, e->wcc);
+            subtractScaledVertices(e->b8, e->bc, e->wcc);
             o->timer++;
             o->velV += o->velY / o->timer;
             if (o->subtype == 0 && *(short *)((char *)o + 0x20) == 4)
@@ -481,7 +481,7 @@ void villagerNpcWalkPath(S *o)
             o->w22 = 0;
             o->d30 = o->timer;
             queueSfxKeyOff(o->wac);
-            o->wac = FUN_8001e4f0(0x1b);
+            o->wac = playSFX(0x1b);
             break;
         }
         o->b69 = 0;
@@ -494,7 +494,7 @@ void villagerNpcWalkPath(S *o)
         if (o->b69 == 0) {
             o->state = 3;
             o->w22 = 0;
-            o->wac = FUN_8001e4f0(0x1b);
+            o->wac = playSFX(0x1b);
             break;
         }
         o->b69 = 0;
@@ -514,7 +514,7 @@ void villagerNpcWalkPath(S *o)
         t = (v * 9 >> 10) - 0x36;
         o->box2 = -t;
         o->box3 = -t;
-        FUN_80024ea0(e->b8, e->bc, e->wcc);
+        subtractScaledVertices(e->b8, e->bc, e->wcc);
         if (o->velV > 0) {
             o->w22++;
             if (o->timer > 2)

@@ -2,7 +2,7 @@
 // MATCHING 801328b4 764
 // VERSION SLPM_80165 x00 801284CC 756
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 801328B4 (FUN_801328b4.c): inline GetClut.
+// Demo version of PAL x000 801328B4 (updateA00WoodenBranch.c): inline GetClut.
 #include "spad.h"
 #include "TOBJ.H"
 
@@ -11,7 +11,7 @@ typedef struct { unsigned char b[8]; } V801328B4;
 extern V801328B4 A00_WOODEN_BRANCH_PARAMS[][4];
 extern void *D_8013B24C[];
 extern void (*A00_WOODEN_BRANCH_HANDLERS[])(TObj *);
-extern unsigned short FUN_8005e420(int, int);
+extern unsigned short GetClut(int, int);
 extern int ObjCullRegister(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -23,7 +23,7 @@ extern void freeObjectLayer2(TObj *);
     ((V801328B4 *)&o->wb4)[3] = A00_WOODEN_BRANCH_PARAMS[o->b0c][3];
 
 /* Handler of a wooden branch with leaves in area 0. */
-void FUN_801328b4(TObj *o)
+void updateA00WoodenBranch(TObj *o)
 {
     V801328B4 *t;
 
@@ -88,7 +88,7 @@ static void *D_8013B24C[8] = {
     D_8013BD98, D_8013BDA0, D_8013BDA8, D_8013BDB0,
 };
 extern void (*A00_WOODEN_BRANCH_HANDLERS[])(TObj *);
-extern unsigned short FUN_8005e420(int, int);
+extern unsigned short GetClut(int, int);
 extern int ObjCullRegister(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -115,7 +115,7 @@ void updateA00WoodenBranch(TObj *o)
             o->active = 2;
         o->w1e = 0xf;
         o->b0d = 1;
-        o->w08 = FUN_8005e420(0x90, 0x1e6);
+        o->w08 = GetClut(0x90, 0x1e6);
         o->anim = D_8013B24C[o->b0c];
         o->d3c = ((int*)&SPAD.i2d4)[0];
         t = A00_WOODEN_BRANCH_PARAMS[o->b0c];

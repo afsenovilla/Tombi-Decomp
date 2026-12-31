@@ -13,10 +13,10 @@ static char D_80130CD4[64] = {
     -0x60, 1, 0x5f, 0x6b, -0x23, 0x5a, -0x4b, 0x39, 0xe, 0x29, -8, 0x45, 0x5a, 0x4e, -0x64, 0x56,
 };
 extern short D_80130D14[];
-extern void FUN_8005f3c0(RECT *, void *); /* LoadImage */
-extern void FUN_80018cf0(TObj *); /* ObjListPush_1F800224 */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void LoadImage(RECT *, void *);
+extern void ObjListPush_1F800224(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void ObjFreeDup(TObj *);
 extern void evilPigBagPortalOpen(TObj *);
 extern void evilPigBagPortalEnter(TObj *);
 
@@ -61,7 +61,7 @@ void updateEvilPigBagPortal(TObj *o)
             r.y = 0x1fe;
             r.w = 0x10;
             r.h = 2;
-            FUN_8005f3c0(&r, D_80130CD4);
+            LoadImage(&r, D_80130CD4);
             setbox(o, 0x18, 0x30, 0x18, 0x32);
         } else {
             setbox(o, 10, 0x14, 0xe, 0x36);
@@ -99,7 +99,7 @@ void updateEvilPigBagPortal(TObj *o)
             o->h->raw = p->h->raw + (x << 4);
             o->y.raw = p->y.raw + (y << 4);
             o->visible = 1;
-            FUN_80018cf0(o);
+            ObjListPush_1F800224(o);
             switch (o->step) {
             case 0:
                 if (o->b6a) o->step++;
@@ -124,7 +124,7 @@ void updateEvilPigBagPortal(TObj *o)
                 break;
             }
         } else {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             switch (o->step) {
             case 0:
                 if (inview(o)) o->step++;
@@ -141,7 +141,7 @@ void updateEvilPigBagPortal(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

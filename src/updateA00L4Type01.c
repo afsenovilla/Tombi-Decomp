@@ -20,9 +20,9 @@ extern signed char D_80138720[];
 extern signed char D_801386B4[];
 extern short NEG_SIN_TABLE[];
 extern unsigned char *allocObjectLayer2(void);
-extern void FUN_8001e4f0(int); /* playSFX */
-extern void FUN_8006424c(SVECTOR *, MATRIX *); /* RotMatrix */
-extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *); /* ApplyMatrixLV */
+extern void playSFX(int);
+extern void RotMatrix(SVECTOR *, MATRIX *);
+extern void ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
 extern void ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
@@ -107,7 +107,7 @@ void updateA00L4Type01(TO2 *o)
             if (*(unsigned short *)&o->t.wbc != 0) {
                 if (--*(unsigned short *)&o->t.wbc == 0) {
                     o->t.wbc = D_80138824[(*(unsigned short *)&o->t.bbe)++];
-                    FUN_8001e4f0(0x2d);
+                    playSFX(0x2d);
                 }
             }
             f = 0;
@@ -147,7 +147,7 @@ void updateA00L4Type01(TO2 *o)
                 } else {
                     r.vz = NEG_SIN_TABLE[D_801386B4[(unsigned short)p->t.wb8]] / D_80138748[(unsigned short)p->t.wb4][n + D_80138720[o->t.subtype]];
                 }
-                FUN_8006424c(&r, &m);
+                RotMatrix(&r, &m);
                 if (p->t.d94 == 0) {
                     p->t.d84 = r.vx;
                     p->t.d88 = r.vy;
@@ -156,7 +156,7 @@ void updateA00L4Type01(TO2 *o)
                 v.vx = p->dc4;
                 v.vy = p->dc8;
                 v.vz = p->dcc;
-                FUN_80063a6c(&m, &v, &out);
+                ApplyMatrixLV(&m, &v, &out);
                 x += out.vx;
                 y += out.vy;
                 z += out.vz;

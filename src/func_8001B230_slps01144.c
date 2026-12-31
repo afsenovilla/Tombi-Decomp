@@ -15,9 +15,9 @@ extern unsigned char DAT_1f8001cf;
 extern unsigned char GAME_KEEP_BGM;
 extern unsigned char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B;
 extern unsigned char DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
-extern void FUN_800175f0(void);
-extern void FUN_80017b44(void);
-extern void FUN_80021858(void);
+extern void InitSubsystems(void);
+extern void initHud(void);
+extern void initPlayerAtSpawn(void);
 extern void initSectionCamera(void);
 extern void spawnSectionUnlayeredObjects(void);
 extern void initHudState(void);
@@ -32,9 +32,9 @@ void func_8001B230(void)
     char pad[8];
     switch (TASK_C->w4e) {
     case 0:
-        FUN_800175f0();
-        FUN_80017b44();
-        FUN_80021858();
+        InitSubsystems();
+        initHud();
+        initPlayerAtSpawn();
         initSectionCamera();
         spawnSectionUnlayeredObjects();
         initHudState();

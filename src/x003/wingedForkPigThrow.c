@@ -19,7 +19,7 @@ static void *D_8013A6D4[11] = {
     D_8013A95C, D_8013A964, D_8013A96C,
 };
 extern void *WINGED_FORK_PIG_ANIMS[];
-extern int FUN_8001f9e0(void); /* Rand */
+extern int Rand(void);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern TObj *allocObjectLayer2(void);
@@ -50,8 +50,8 @@ void wingedForkPigThrow(TObj *o)
 
     switch (o->state) {
     case 0:
-        if (o->animFrame) o->velY = D_80135E90[FUN_8001f9e0() & 0xf];
-        else o->velY = D_80135E80[FUN_8001f9e0() & 0xf];
+        if (o->animFrame) o->velY = D_80135E90[Rand() & 0xf];
+        else o->velY = D_80135E80[Rand() & 0xf];
         {
             int a = o->animFrame << 2;
             d = ((unsigned short)o->velY - a) & 7;

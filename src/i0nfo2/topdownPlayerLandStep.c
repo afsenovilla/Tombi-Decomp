@@ -2,12 +2,12 @@
 // MATCHING 800eac60 584
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
-extern void func_8001FD94(TObj *o); /* ObjAddVelY7E */
-extern void func_8001E5F4(int a, int b); /* SfxPlay3 */
-extern TObj *func_800183B8(void); /* allocObjectLayer2 */
+extern void AnimAdvance(TObj *o);
+extern void ObjAddVelY7E(TObj *o);
+extern void SfxPlay3(int a, int b);
+extern TObj *allocObjectLayer2(void);
 extern void topdownPlayerSetMoveAnim(TObj *o);
-extern void func_8002171C(TObj *o); /* loadSpawnPosition */
+extern void loadSpawnPosition(TObj *o);
 typedef struct { char p0[8]; unsigned char b8; char p9[0x20 - 9]; short w20; char p22[6]; unsigned short w28, w2a, w2c, w2e; } P330;
 extern P330 *PLAYER_EXT;
 extern unsigned char GVARS_PLAYER_LANDED;
@@ -25,7 +25,7 @@ void topdownPlayerLandStep(TObj *o)
     switch (o->state) {
     case 0:
         o->active = 4;
-        func_8002171C(o);
+        loadSpawnPosition(o);
         S8(o, 0xF) = -0xC;
         o->d8c = 0;
         p = PLAYER_EXT;
@@ -56,7 +56,7 @@ void topdownPlayerLandStep(TObj *o)
         D_8009C93F = 1;
         o->state++;
         if (D_8009CFF9 != 0) {
-            n = func_800183B8();
+            n = allocObjectLayer2();
             if (n != 0) {
                 n->active = 2;
                 n->type = 0x54;
@@ -66,7 +66,7 @@ void topdownPlayerLandStep(TObj *o)
         }
         break;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         PLAYER_EXT->b8 = 1;
         o->b9e = 0;
         o->wb0 = 0;
@@ -75,10 +75,10 @@ void topdownPlayerLandStep(TObj *o)
         if (o->velY < 0x200) {
             o->velY = 0x200;
         }
-        func_8001FD94(o);
+        ObjAddVelY7E(o);
         if (o->y.p.whole >= S16(o, 0xF2)) {
             o->y.p.whole = S16(o, 0xF2);
-            func_8001E5F4(0x1C, 0x7F);
+            SfxPlay3(0x1C, 0x7F);
             o->state++;
         }
         break;

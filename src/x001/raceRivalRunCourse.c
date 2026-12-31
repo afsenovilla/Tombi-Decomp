@@ -10,9 +10,9 @@ extern char MOVE_TABLE_1[];
 extern char D_80077CE8[];
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_8001fb84(TObj *, char *); /* applyTableVelocityX */
+extern void applyTableVelocityX(TObj *, char *);
 extern short probeWallAt(TObj *, short, short, int);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 extern short probeCollisionAtDepthA(TObj *, short, short);
 
 /* Works out to which side the rival has to go. */
@@ -48,7 +48,7 @@ static __inline__ short side(TObj *o)
 /* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->d84 = (-SPAD.s27e << 2) & 0xff;
         return 1;
     }
@@ -118,7 +118,7 @@ void raceRivalRunCourse(TObj *o)
             break;
         }
         if (o->wb0 & 1) {
-            if (!FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) break;
+            if (!TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) break;
             p->w2 = 0;
             o->timer = 0x10;
             o->state = 4;
@@ -130,7 +130,7 @@ void raceRivalRunCourse(TObj *o)
         }
         break;
     case 3:
-        FUN_8001fb84(o, MOVE_TABLE_1);
+        applyTableVelocityX(o, MOVE_TABLE_1);
         o->y.raw += -0xc000;
         if (o->animFrame & 1)
             o->d8c += 2;
@@ -165,7 +165,7 @@ void raceRivalRunCourse(TObj *o)
                 o->state = 0;
             }
         } else {
-            FUN_8001fb84(o, MOVE_TABLE_1);
+            applyTableVelocityX(o, MOVE_TABLE_1);
             o->y.raw += 0xc000;
             land(o);
             if (o->animFrame & 1) {
@@ -194,7 +194,7 @@ void raceRivalRunCourse(TObj *o)
             applyAnimVelocityX(o, (unsigned short)(1 - o->animFrame));
             o->y.p.whole--;
         } else {
-            FUN_8001fb84(o, MOVE_TABLE_1);
+            applyTableVelocityX(o, MOVE_TABLE_1);
             o->y.p.whole++;
         }
         if (side(o)) {

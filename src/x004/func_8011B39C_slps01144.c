@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 
 extern Fix16 *PLAYER_H;
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern void ObjListPush_1F800224(TObj *);
 extern void ObjFreeDup(TObj *);
 #define S16A (*(short *)0x1F80016A)
@@ -40,7 +40,7 @@ void func_8011B39C_slps01144(TObj *o)
             }
             goto vis;
         case 1:
-            if (D_8009E50A == 2 && S176 < 1110) break;
+            if (GAME_SELECTED_SECTION == 2 && S176 < 1110) break;
             goto vis;
         case 2:
         vis:

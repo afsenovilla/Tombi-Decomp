@@ -3,10 +3,10 @@
 #include "TOBJ.H"
 extern int DAT_1f8002d4[];
 extern void *A00_POOL_TYPE16_ANIMS[];
-extern int FUN_800202b4(); /* ObjCullRegister */
-extern void FUN_8001fec0(); /* AnimAdvance */
-extern void FUN_8001fe6c(); /* AnimLoadDuration */
-extern void FUN_800187e4(); /* ObjFree */
+extern int ObjCullRegister();
+extern void AnimAdvance();
+extern void AnimLoadDuration();
+extern void ObjFree();
 
 /* Handler of another short animated effect of area 0. */
 void updateA00PoolType16(TObj *o)
@@ -27,12 +27,12 @@ void updateA00PoolType16(TObj *o)
         pv = A00_POOL_TYPE16_ANIMS[0];
         o->d3c = iv;
         o->anim = pv;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 0x3c;
         break;
     case 1:
-        if (FUN_800202b4(o)) {
-            FUN_8001fec0(o);
+        if (ObjCullRegister(o)) {
+            AnimAdvance(o);
             if (--o->timer != -1)
                 break;
         }
@@ -41,7 +41,7 @@ void updateA00PoolType16(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

@@ -4,7 +4,7 @@
 extern unsigned char DAT_8009c990;
 extern unsigned short TICK_COUNT;
 extern short FREE_OBJECT_COUNT;
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern unsigned short PLAYER_X[];
 extern unsigned short PLAYER_FOOT_OFFSET_BY_DIR[];
 
@@ -26,7 +26,7 @@ short spawnPlayerFootstepEffect(void)
     }
     if (s != 0) {
         if (FREE_OBJECT_COUNT < 6) return 0;
-        o = FUN_80018448();
+        o = ObjAlloc();
         if (o != 0) {
             unsigned short *t;
             Fix16 *h = o->h;

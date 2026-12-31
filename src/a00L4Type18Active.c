@@ -9,25 +9,25 @@ typedef struct { unsigned char p0[9]; unsigned char b9; } P8011F9E0;
 
 extern P8011F9E0 *PLAYER_EXT;
 extern Fix16 *PLAYER_H[];
-#define D_800A6078 PLAYER_H[0]
+#define PLAYER_H PLAYER_H[0]
 extern void *A00_L4_TYPE18_ANIMS;
 extern void *D_8013B150;
 extern void *D_8013B154;
 extern unsigned char PLAYER_STATE[], PLAYER_SUBSTATE[], PLAYER_STEP[];
-#define D_800A603C PLAYER_STATE[0]
-#define D_800A603D PLAYER_SUBSTATE[0]
-#define D_800A603E PLAYER_STEP[0]
+#define PLAYER_STATE PLAYER_STATE[0]
+#define PLAYER_SUBSTATE PLAYER_SUBSTATE[0]
+#define PLAYER_STEP PLAYER_STEP[0]
 extern unsigned char D_800A60A1_[];
 #define D_800A60A1 D_800A60A1_[0]
 extern unsigned char D_8009CEBF;
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern short FUN_8001fdac(int, int); /* MulNegSinScaled */
+extern short MulNegSinScaled(int, int);
 extern void setEventStarted(int, int, int);
 
 #define BOB() \
     o->d88 += 4; \
-    o->y.p.whole = o->velX + FUN_8001fdac(o->d88 & 0xff, 4);
+    o->y.p.whole = o->velX + MulNegSinScaled(o->d88 & 0xff, 4);
 
 /* Step of the area 0 object of layer 4 type 0x18: carries the player sideways to its end point, and starts
  * an event. */
@@ -40,20 +40,20 @@ void a00L4Type18Active(TObj *o)
     case 0:
         o->d88 = 0;
         o->anim = A00_L4_TYPE18_ANIMS;
-        o->velH = o->h->p.whole - D_800A6078->p.whole;
+        o->velH = o->h->p.whole - PLAYER_H->p.whole;
         o->velV = 0;
         AnimLoadDuration(o);
         o->state++;
     case 1:
         o->h->p.whole++;
-        D_800A6078->p.whole = o->h->p.whole;
+        PLAYER_H->p.whole = o->h->p.whole;
         p = (TObj *)o->d90;
-        p->h->p.whole = D_800A6078->p.whole - 6;
+        p->h->p.whole = PLAYER_H->p.whole - 6;
         BOB();
         AnimAdvance(o);
         AnimAdvance(p);
         if (o->h->p.whole >= 0x237) {
-            k = &D_800A603D;
+            k = &PLAYER_SUBSTATE;
             if (*k != 4) {
                 p = (TObj *)o->d90;
                 p->anim = D_8013B150;
@@ -67,14 +67,14 @@ void a00L4Type18Active(TObj *o)
                 PLAYER_EXT->b9 = 0x14;
                 PLAYER.obj.b9c = 1;
                 PLAYER.obj.velX = 0x130;
-                D_800A603C = 6;
+                PLAYER_STATE = 6;
                 D_800A60A1 = 0;
                 PLAYER.obj.wb2 = 0;
                 PLAYER.obj.velH = 0;
                 PLAYER.obj.velV = 0;
                 PLAYER.obj.velY = 0;
                 *k = 4;
-                D_800A603E = 0;
+                PLAYER_STEP = 0;
             }
         }
         break;
@@ -84,9 +84,9 @@ void a00L4Type18Active(TObj *o)
         AnimAdvance(p);
         BOB();
         if (D_800A60A1) {
-            D_800A603C = 5;
-            D_800A603D = 0;
-            D_800A603E = 0;
+            PLAYER_STATE = 5;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
             o->timer = 0x3c;
             o->state = 3;
             o->velX = o->y.p.whole;
@@ -114,7 +114,7 @@ void a00L4Type18Active(TObj *o)
         AnimAdvance(o);
         AnimAdvance(p);
         BOB();
-        if (D_800A603D == 3) {
+        if (PLAYER_SUBSTATE == 3) {
             o->timer = 0x3c;
             o->state++;
         }
@@ -135,9 +135,9 @@ void a00L4Type18Active(TObj *o)
         if (--o->timer > 0) {
             if (o->timer == 0x28) {
                 setEventStarted(8, 0, 0);
-                D_800A603C = 5;
-                D_800A603D = 0;
-                D_800A603E = 0;
+                PLAYER_STATE = 5;
+                PLAYER_SUBSTATE = 0;
+                PLAYER_STEP = 0;
             }
             if (o->timer == 0x14) {
                 p = (TObj *)o->d90;
@@ -174,20 +174,20 @@ void a00L4Type18Active(TObj *o)
         AnimAdvance((TObj *)o->d90);
         AnimAdvance(o);
         o->h->p.whole--;
-        D_800A6078->p.whole = o->h->p.whole;
+        PLAYER_H->p.whole = o->h->p.whole;
         p = (TObj *)o->d90;
-        p->h->p.whole = D_800A6078->p.whole + 6;
+        p->h->p.whole = PLAYER_H->p.whole + 6;
         BOB();
         if (o->h->p.whole < 0x129) {
             PLAYER.obj.animFrame = 1;
             PLAYER_EXT->b9 = 0xe;
             PLAYER.obj.b9c = 1;
             PLAYER.obj.velX = -0x100;
-            D_800A603C = 6;
+            PLAYER_STATE = 6;
             D_800A60A1 = 0;
             PLAYER.obj.velY = 0;
-            D_800A603D = 4;
-            D_800A603E = 0;
+            PLAYER_SUBSTATE = 4;
+            PLAYER_STEP = 0;
             o->timer = 0x40;
             o->state++;
         }
@@ -208,9 +208,9 @@ void a00L4Type18Active(TObj *o)
             p = (TObj *)o->d90;
             p->b04 = 2;
             o->b04 = 2;
-            D_800A603C = 1;
-            D_800A603D = 0;
-            D_800A603E = 0;
+            PLAYER_STATE = 1;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
             GVARS.b3f = 0;
         }
         break;

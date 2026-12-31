@@ -31,14 +31,14 @@ extern int GAME_AREA00_EVENT_CONTROL[];
 extern int DAT_8009c984b[];
 extern unsigned char GVARS_PLAYER_HURT_STATE[];
 extern unsigned char DAT_8009c938;
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern void spawnA00Tornado(int, int, int, int);
 extern void setEventStarted(int, int, int);
-extern void FUN_8001e4f0(int);
-extern void FUN_8006424c(SVECTOR *, MATRIX *);
-extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
-extern void FUN_800202b4(S *);
-extern void FUN_80018838(S *);
+extern void playSFX(int);
+extern void RotMatrix(SVECTOR *, MATRIX *);
+extern void ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
+extern void ObjCullRegister(S *);
+extern void ObjFreeDup(S *);
 
 /* Handler of a chain of linked parts of area 0 that starts the tornado and its event. */
 void updateA00L4Type0A(S *o)
@@ -104,7 +104,7 @@ void updateA00L4Type0A(S *o)
             for (q = o; ; q = q->next) {
                 if (q->b0c == 1) {
                     flag = 0;
-                    if (!(GAME_AREA00_EVENT_CONTROL[0] & 1) && (FUN_8001f9e0() & 0x3f) == 0) {
+                    if (!(GAME_AREA00_EVENT_CONTROL[0] & 1) && (Rand() & 0x3f) == 0) {
                         o->wb4 = 2;
                         flag = 0; if (!(GAME_AREA00_EVENT_CONTROL[0] & 1)) flag = 1;
                     }
@@ -128,7 +128,7 @@ void updateA00L4Type0A(S *o)
                     if (GVARS_PLAYER_HURT_STATE[0] == 0 && q->wc0 != 0 && --q->wc0 == 0 && !(GAME_AREA00_EVENT_CONTROL[0] & 1)) {
                         GAME_AREA00_EVENT_CONTROL[0] |= 1;
                         setEventStarted(2, 0, 0);
-                        FUN_8001e4f0(0x35);
+                        playSFX(0x35);
                     }
                     break;
                 }
@@ -153,7 +153,7 @@ void updateA00L4Type0A(S *o)
                 v.vx = *pp[0];
                 v.vy = 0;
                 v.vz = *pp[1];
-                FUN_8006424c(&v, &m);
+                RotMatrix(&v, &m);
                 q->d84 = v.vx;
                 q->d88 = v.vy;
                 q->d8c = v.vz;
@@ -166,7 +166,7 @@ void updateA00L4Type0A(S *o)
                 in.vx = q->c4;
                 in.vy = q->c8;
                 in.vz = q->cc;
-                FUN_80063a6c(&m, &in, &out);
+                ApplyMatrixLV(&m, &in, &out);
                 a += out.vx;
                 y += out.vy;
                 b += out.vz;
@@ -178,13 +178,13 @@ void updateA00L4Type0A(S *o)
                 q->b.raw = b;
             }
         }
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

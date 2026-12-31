@@ -9,8 +9,8 @@ extern S *TASK_C;
 extern short FRAME_BUFFER_INDEX;
 extern int NEXT_PRIM;
 extern unsigned char LOAD_COMPLETE_SYM;
-extern void FUN_8001f110(int);
-extern void FUN_8005f060(int);
+extern void stopBgm(int);
+extern void SetDispMask(int);
 extern void loadSoundSet(int);
 extern void queueSystemLoadList(int, int);
 extern void FUN_800e827c(void);
@@ -26,15 +26,15 @@ void func_80019444(void)
     NEXT_PRIM = (FRAME_BUFFER_INDEX * 0xc000 + (int)LOAD_BUFFER_ALT) & 0xffffff;
     switch (TASK_C->w4a) {
     case 0:
-        FUN_8001f110(0);
-        FUN_8005f060(0);
+        stopBgm(0);
+        SetDispMask(0);
         LOAD_COMPLETE_SYM = 0;
         loadSoundSet(8);
         TASK_C->w4a++;
         break;
     case 1:
         if (LOAD_COMPLETE_SYM != 0) {
-            FUN_8005f060(1);
+            SetDispMask(1);
             FUN_800e827c();
             startBgmTrack(0);
             g = TASK_C;
@@ -57,8 +57,8 @@ void func_80019444(void)
         }
         break;
     case 3:
-        FUN_8001f110(0);
-        FUN_8005f060(0);
+        stopBgm(0);
+        SetDispMask(0);
         LOAD_COMPLETE_SYM = 0;
         loadSoundSet(2);
         TASK_C->w4a++;
@@ -80,8 +80,8 @@ extern S *TASK_C;
 extern short FRAME_BUFFER_INDEX;
 extern int NEXT_PRIM;
 extern unsigned char LOAD_COMPLETE_SYM;
-extern void FUN_8001f110(int);
-extern void FUN_8005f060(int);
+extern void stopBgm(int);
+extern void SetDispMask(int);
 extern void loadSoundSet(int);
 extern void queueSystemLoadList(int, int);
 extern void FUN_800e827c(void);
@@ -97,8 +97,8 @@ void optsubScreenState(void)
     NEXT_PRIM = (FRAME_BUFFER_INDEX * 0xc000 + (int)LOAD_BUFFER_ALT) & 0xffffff;
     switch (TASK_C->w4a) {
     case 0:
-        FUN_8001f110(0);
-        FUN_8005f060(0);
+        stopBgm(0);
+        SetDispMask(0);
         LOAD_COMPLETE_SYM = 0;
         loadSoundSet(3);
         queueSystemLoadList(8, 1);
@@ -106,7 +106,7 @@ void optsubScreenState(void)
         break;
     case 1:
         if (LOAD_COMPLETE_SYM != 0) {
-            FUN_8005f060(1);
+            SetDispMask(1);
             FUN_800e827c();
             startBgmTrack(0);
             g = TASK_C;
@@ -132,8 +132,8 @@ void optsubScreenState(void)
         }
         break;
     case 3:
-        FUN_8001f110(0);
-        FUN_8005f060(0);
+        stopBgm(0);
+        SetDispMask(0);
         LOAD_COMPLETE_SYM = 0;
         loadSoundSet(2);
         queueSystemLoadList(2, 1);

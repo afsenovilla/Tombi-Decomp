@@ -14,10 +14,10 @@ extern unsigned char D_8009BCA4[];
 extern int D_800A38DC[];
 extern int D_800A38D8[];
 extern void stormBackdropCycleClut(TObj *);
-extern void func_8004FB54(short);
-extern void func_8001FFE8(int);
-extern void func_80018D40(TObj *);
-extern void func_800188D0(TObj *);
+extern void drawScreenFade(short);
+extern void playSFX(int);
+extern void ObjListPush_1F80022C(TObj *);
+extern void freeObjectLayer7(TObj *);
 
 /* Places the object for the current camera position. */
 static __inline__ void place(TObj *o)
@@ -46,7 +46,7 @@ static __inline__ void place(TObj *o)
     o->b.p.whole = 0;
     o->visible = 1;
     o->y.p.whole = y;
-    func_80018D40(o);
+    ObjListPush_1F80022C(o);
 }
 
 /* Handler of the stormy sky of the mansion, with its lightning and thunder. */
@@ -89,10 +89,10 @@ void func_8011C894(TObj *o)
                 }
                 break;
             case 1:
-                func_8004FB54(o->animFrame);
+                drawScreenFade(o->animFrame);
                 o->animFrame = (o->animFrame - 0x10) & 0xff;
                 if (o->animFrame == 0) {
-                    func_8001FFE8(0x82);
+                    playSFX(0x82);
                     o->animTimer = 0x17c;
                     o->step++;
                 }
@@ -119,7 +119,7 @@ void func_8011C894(TObj *o)
         o->b04 = t + 1;
         break;
     case 3:
-        func_800188D0(o);
+        freeObjectLayer7(o);
         break;
     }
 }

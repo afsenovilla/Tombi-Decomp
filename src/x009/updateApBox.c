@@ -8,7 +8,7 @@ extern char D_8012B27C[];
 extern int ObjCullRegister(TObj *);
 extern void apBoxOpenStep(TObj *);
 extern void stepApBoxEvent(TObj *);
-extern void func_8011C494(TObj *); /* a00ApBox100kOpenAnim */
+extern void a00ApBox100kOpenAnim(TObj *);
 extern void spawnItemFromEntry(char *d, Fix16 *pos, int a, int b, TObj *o);
 extern void ObjFreeDup(TObj *);
 
@@ -73,7 +73,7 @@ void updateApBox(TObj *o)
             o->step++;
             break;
         case 1:
-            func_8011C494(o);
+            a00ApBox100kOpenAnim(o);
             break;
         case 2:
             o->b04 = 3;

@@ -13,10 +13,10 @@ extern void **TREASURE_CHEST_A3S9_ANIM_SETS[];
 extern void **TREASURE_CHEST_ANIM_SETS[];
 extern int DAT_8009c960[];
 extern unsigned short GAME[];
-extern int FUN_800202b4(TObj *o);
-extern int FUN_80040278(TObj *o, int x, int y);
+extern int ObjCullRegister(TObj *o);
+extern int TileCollideAt(TObj *o, int x, int y);
 extern void spawnItemFromEntry(char *d, Fix16 *pos, int a, int b, TObj *o);
-extern void FUN_8001fe6c(TObj *o);
+extern void AnimLoadDuration(TObj *o);
 extern void despawnObjectOffscreen(TObj *o);
 extern void spawnBreakPieces(TObj *o, int x, int y, int z);
 
@@ -24,14 +24,14 @@ extern void spawnBreakPieces(TObj *o, int x, int y, int z);
 void treasureChestOpenFalling(TObj *o)
 {
     void **p;
-    FUN_800202b4(o);
+    ObjCullRegister(o);
     switch (o->step) {
     case 0:
         o->velV += 0x20;
         if (o->velV > 0x400)
             o->velV = 0x400;
         o->y.raw += o->velV << 8;
-        FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
+        TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
         break;
     case 1:
         spawnItemFromEntry(DAT_80115d28, &o->a, -0x40, -0x400, o);
@@ -43,7 +43,7 @@ void treasureChestOpenFalling(TObj *o)
             o->anim = TREASURE_CHEST_A3S9_ANIM_SETS[o->b0c & 0x7f][1];
         else
             o->anim = TREASURE_CHEST_ANIM_SETS[GAME[0] * 4 + (o->b0c & 0x7f)][1];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 2:
         o->active = 1;
@@ -62,7 +62,7 @@ void treasureChestOpenFalling(TObj *o)
         if (o->velV > 0x400)
             o->velV = 0x400;
         o->y.raw += o->velV << 8;
-        FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
+        TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
         despawnObjectOffscreen(o);
         break;
     case 7:

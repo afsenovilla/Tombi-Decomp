@@ -21,12 +21,12 @@ extern unsigned char GAME_PLAYER_MAX_HEALTH;
 extern short D_800A60D2[];
 extern unsigned char GAME_PLAYER_HEALTH[];
 extern void scriptOpSpawnObject(void);
-extern void FUN_80039e54(void); /* scriptOpShowMessageBox */
+extern void scriptOpShowMessageBox(void);
 extern void scriptOpSetPlayerStateEx(void);
 extern void objSetAnimFromSubtypeTable(TObj *);
 extern void func_800ECBBC(TObj *);
 extern void func_800E8348(TObj *);
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void ObjCullRegister(TObj *);
 extern void FUN_800ecb40(char *, int, int);
 extern void awardEventProgress(int, int, int);
 extern void printInfoMessage(int, int);
@@ -188,7 +188,7 @@ static __inline__ int op8d(void)
     ScriptCtx *g = SCRIPT_CTX;
     TObj *o = SCRIPT_OBJECTS[g->arg[0]];
     if (o != 0) {
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         g->arg[0] = o->visible;
     }
     (*(short *)((char *)g + 0x8a))++;
@@ -547,7 +547,7 @@ int execGameOpcode(unsigned char op)
     case 0x82: r = op82(); break;
     case 0x83: r = op83(); break;
     case 0x84: r = op84(); break;
-    case 0x85: FUN_80039e54(); r = 1; break;
+    case 0x85: scriptOpShowMessageBox(); r = 1; break;
     case 0x86: r = op86(); break;
     case 0x87: r = op87(); break;
     case 0x88: r = op88(); break;

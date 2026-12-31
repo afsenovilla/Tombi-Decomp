@@ -4,14 +4,14 @@
 #include "raw7.h"
 typedef struct { short x, y; } P;
 extern int angleBetweenPoints(P a, P b);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_8001e4f0(int); /* playSFX */
-extern unsigned FUN_8001f9e0(void); /* Rand */
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
+extern void playSFX(int);
+extern unsigned Rand(void);
 extern void applyObjectAltSpeedXY(TObj *);
 extern void decreaseObjectTimer(void *, int);
-extern int FUN_8001fddc(int, int); /* MulCos */
-extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
+extern int MulCos(int, int);
+extern int MulNegSinScaled(int, int);
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern Fix16 *PLAYER_H;
 extern unsigned short PLAYER_Y;
@@ -60,9 +60,9 @@ void redBirdStep1B(TObj *o)
         o->wac = 0x10;
         U16(o, 0xc8) = o->animFrame;
         o->anim = DAT_8013ad70[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (U16(o, 0xca))
-            FUN_8001e4f0(0x13);
+            playSFX(0x13);
         o->substep++;
         break;
     case 1:
@@ -72,7 +72,7 @@ void redBirdStep1B(TObj *o)
             o->velH = 0;
             o->wac = 2;
             o->anim = DAT_8013ad38[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->substep++;
         }
         break;
@@ -104,23 +104,23 @@ void redBirdStep1B(TObj *o)
         b.y = PLAYER_Y;
         d = angleBetweenPoints(a, b) + 0x100;
         U16(o, 0xcc) = d;
-        o->h->raw += (short)FUN_8001fddc(d & 0xf8, o->wb6) << 8;
-        o->y.raw += (short)FUN_8001fdac(U16(o, 0xcc) & 0xf8, o->wb6) << 8;
+        o->h->raw += (short)MulCos(d & 0xf8, o->wb6) << 8;
+        o->y.raw += (short)MulNegSinScaled(U16(o, 0xcc) & 0xf8, o->wb6) << 8;
         if ((unsigned short)o->wb6 < 0x400)
             o->wb6 += 0x20;
         if (o->b6a == 2) {
             o->wac = 0x12;
             o->anim = DAT_8013ad78[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->y.p.whole -= 8;
-            o->w22 = DAT_80139280[FUN_8001f9e0() & 0xf];
-            FUN_8001e4f0(0x14);
+            o->w22 = DAT_80139280[Rand() & 0xf];
+            playSFX(0x14);
             o->substep++;
         } else if (--o->w22 == 0) {
             o->b6a = 0;
             o->wac = 2;
             o->anim = DAT_8013ad38[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->velV = -0x400;
             o->timer = 0x1e;
             o->substep = 0xb;
@@ -128,7 +128,7 @@ void redBirdStep1B(TObj *o)
             o->b6a = 0;
             o->wac = 2;
             o->anim = DAT_8013ad38[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->velV = -0x400;
             o->timer = 0x1e;
             o->substep = 0xb;
@@ -138,7 +138,7 @@ void redBirdStep1B(TObj *o)
                 o->b6a = 0;
                 o->wac = 2;
                 o->anim = DAT_8013ad38[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->velV = -0x400;
                 o->timer = 0x1e;
                 o->substep = 9;
@@ -176,7 +176,7 @@ void redBirdStep1B(TObj *o)
             PLAYER_STEP[0] = 0;
             o->wac = 0x13;
             o->anim = DAT_8013ad7c[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->substep = 8;
         } else if (--o->w22 == 0) {
             o->b6a = 0;
@@ -189,7 +189,7 @@ void redBirdStep1B(TObj *o)
             decreaseObjectTimer(q, 1);
             o->wac = 0x13;
             o->anim = DAT_8013ad7c[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->substep = 8;
         }
         break;
@@ -221,5 +221,5 @@ void redBirdStep1B(TObj *o)
         }
         break;
     }
-    FUN_8001fec0(o);
+    AnimAdvance(o);
 }

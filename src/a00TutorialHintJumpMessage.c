@@ -6,7 +6,7 @@ extern short A00_TUTORIAL_JUMP_MESSAGE_IDS[];
 extern short BUTTON_CONFIG_INDEX;
 extern char DAT_8009c93f, DAT_8009c93e;
 extern int showMessageBox(int, int, int, int);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 /* Shows the hint that explains the jump button, by the current button settings. */
 void a00TutorialHintJumpMessage(TObj *o)
@@ -30,7 +30,7 @@ void a00TutorialHintJumpMessage(TObj *o)
             ((char *)o->d90)[4] = 3;
             DAT_8009c93f = 0;
             DAT_8009c93e = 0;
-            FUN_800187e4(o);
+            ObjFree(o);
         }
         break;
     }

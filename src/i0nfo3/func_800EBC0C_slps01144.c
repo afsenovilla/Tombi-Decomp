@@ -3,9 +3,9 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_80020B8C(TObj *o, int a, int b);
-extern void func_80020C5C(TObj *o);
-extern void func_80020E38(TObj *o);
+extern void setObjectSpeedPolar2(TObj *o, int a, int b);
+extern void ObjApplyVelocity(TObj *o);
+extern void AnimAdvance(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern void func_800EB6CC(TObj *o);
 extern void func_800EB868(TObj *o);
@@ -18,7 +18,7 @@ void func_800EBC0C(TObj *o)
     unsigned short k;
     switch (o->step) {
     case 0:
-        func_80020E38(o);
+        AnimAdvance(o);
         break;
     case 1:
         switch (o->state) {
@@ -28,7 +28,7 @@ void func_800EBC0C(TObj *o)
             o->b9e = 1;
             o->state++;
         case 1:
-            func_80020E38(o);
+            AnimAdvance(o);
             if (--o->timer <= 0) {
                 o->b9e = 0;
                 o->step = 0;
@@ -46,11 +46,11 @@ void func_800EBC0C(TObj *o)
             o->b9e = 1;
             o->state++;
         case 1:
-            func_80020E38(o);
+            AnimAdvance(o);
             k = o->animFrame & 7;
             o->wb6 = k << 5;
-            func_80020B8C(o, k << 5, o->wb2);
-            func_80020C5C(o);
+            setObjectSpeedPolar2(o, k << 5, o->wb2);
+            ObjApplyVelocity(o);
             tunnelCollideMapTile(o, o->h->p.whole, o->y.p.whole, (short)o->animFrame);
             if (--o->timer <= 0) {
                 o->b9e = 0;

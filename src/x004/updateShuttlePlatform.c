@@ -5,10 +5,10 @@ typedef struct { short x, y; } P;
 extern P D_80130CCC[];
 extern short PLAYER_H_WHOLE[];
 extern int ObjCullRegister(TObj *);
-extern unsigned char FUN_8001e4f0(int); /* playSFX */
+extern unsigned char playSFX(int);
 extern void queueSfxKeyOff(int);
-extern void FUN_8001fce4(TObj *); /* ObjApplyVelocity */
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjApplyVelocity(TObj *);
+extern void ObjFreeDup(TObj *);
 
 /* Handler of a platform that carries the player between two points, with its sound. */
 void updateShuttlePlatform(TObj *o)
@@ -47,7 +47,7 @@ void updateShuttlePlatform(TObj *o)
                 o->timer = 8;
                 o->b6a = 0;
                 o->step++;
-                o->ba7 = FUN_8001e4f0(0x83);
+                o->ba7 = playSFX(0x83);
             }
             break;
         case 1:
@@ -62,7 +62,7 @@ void updateShuttlePlatform(TObj *o)
                     o->step = 3;
                 }
                 o->state = 0;
-                FUN_8001fce4(o);
+                ObjApplyVelocity(o);
             }
             break;
         case 2:
@@ -70,7 +70,7 @@ void updateShuttlePlatform(TObj *o)
             case 0:
                 q = &D_80130CCC[1];
                 if (o->a.p.whole < q->x) {
-                    FUN_8001fce4(o);
+                    ObjApplyVelocity(o);
                     break;
                 }
                 o->velV = 0;
@@ -81,8 +81,8 @@ void updateShuttlePlatform(TObj *o)
                 o->state++;
                 o->b6a = 1;
                 queueSfxKeyOff(o->ba7);
-                FUN_8001e4f0(0x84);
-                FUN_8001fce4(o);
+                playSFX(0x84);
+                ObjApplyVelocity(o);
                 break;
             case 1:
                 if (o->a.p.whole + o->box0 + 0x10 < PLAYER_H_WHOLE[0]) o->step = 0;
@@ -94,7 +94,7 @@ void updateShuttlePlatform(TObj *o)
             case 0:
                 q = &D_80130CCC[0];
                 if (o->a.p.whole > q->x) {
-                    FUN_8001fce4(o);
+                    ObjApplyVelocity(o);
                     break;
                 }
                 o->animFrame = 0;
@@ -105,8 +105,8 @@ void updateShuttlePlatform(TObj *o)
                 o->state++;
                 o->b6a = 1;
                 queueSfxKeyOff(o->ba7);
-                FUN_8001e4f0(0x84);
-                FUN_8001fce4(o);
+                playSFX(0x84);
+                ObjApplyVelocity(o);
                 break;
             case 1:
                 { int k = 0x10; if (PLAYER_H_WHOLE[0] < o->a.p.whole - k - o->box0) o->step = 0; }
@@ -118,7 +118,7 @@ void updateShuttlePlatform(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

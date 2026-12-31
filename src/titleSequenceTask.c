@@ -56,7 +56,7 @@ void func_80018A6C_slps01144(void)
                 bootLoadMovieResources();
                 break;
             case 2:
-                func_8004E914();
+                optsubScreenState();
                 break;
             case 3:
                 bootPlayIntroMovie();
@@ -122,7 +122,7 @@ void titleSequenceTask(void)
                 bootLoadMovieResources();
                 break;
             case 2:
-                func_8004E914();
+                optsubScreenState();
                 break;
             case 3:
                 bootPlayIntroMovie();

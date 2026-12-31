@@ -49,7 +49,7 @@ extern void setSectionFlagBit(int);
 extern void freeObjectLayer5(TObj *);
 
 /* Handler of layer 5 type 9: an item that falls to the ground and marks its section flag when taken. */
-void func_8003F598(TObj *o)
+void updateL5Type09Item(TObj *o)
 {
     int k;
     switch (o->b04) {

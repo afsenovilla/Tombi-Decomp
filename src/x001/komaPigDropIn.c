@@ -14,7 +14,7 @@ extern int isObjectInView(TObj *o);
 extern int ObjCullRegister(TObj *o);
 extern void applyFrameVelocityY(TObj *o);
 extern void applyFrameVelocityXY(TObj *o);
-extern void func_8012BB18(TObj *o); /* AnimAdvanceWithBox */
+extern void AnimAdvanceWithBox(TObj *o);
 extern short TileCollideAt(TObj *o, short x, short y);
 
 /* Handles the landing on the ground. */
@@ -138,7 +138,7 @@ void komaPigDropIn(TObj *o)
         case 0:
             ObjCullRegister(o);
             applyFrameVelocityXY(o);
-            func_8012BB18(o);
+            AnimAdvanceWithBox(o);
             land(o, q);
             if ((unsigned short)(o->h->p.whole - 0x30 - (*(unsigned short*)((char*)&SPAD.i174 + 2))) < 0xe0) {
                 o->state = 8;
@@ -165,7 +165,7 @@ void komaPigDropIn(TObj *o)
             }
             break;
         case 2:
-            if (ObjCullRegister(o)) func_8012BB18(o);
+            if (ObjCullRegister(o)) AnimAdvanceWithBox(o);
             break;
         }
         break;

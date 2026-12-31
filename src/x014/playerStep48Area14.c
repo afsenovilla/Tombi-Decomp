@@ -9,7 +9,7 @@ extern volatile unsigned short PAD_PRESSED[];
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_B;
 extern void playerBiteHoldAttach(TObj *);
 extern void playerResetSlopeState(TObj *);
-extern void FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
+extern void ObjCheckHeadCollision(TObj *);
 extern void ObjSetAnimFromTable(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
@@ -65,7 +65,7 @@ void playerStep48Area14(TObj *o)
     case 2:
         o->h->raw += ((short*)&GVARS.driftH)[0] << 8;
         o->y.raw += ((short*)&GVARS.driftY)[0] << 8;
-        FUN_8003facc(o);
+        ObjCheckHeadCollision(o);
         k = PAD_PRESSED;
         if (*k & 0x80)
             o->animFrame = 1;

@@ -2,7 +2,7 @@
 // MATCHING 80057470 416
 // VERSION SLPM_80165 slpm80165 80046484 428
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80057470 (FUN_80057470.c): also calls func_8003F160(o, 0) at the end.
+// Demo version of PAL main0 80057470 (drawObjectModelRotated.c): also calls func_8003F160(o, 0) at the end.
 #include "TOBJ.H"
 typedef struct { short m[3][3]; long t[3]; } MATRIX;
 typedef struct { short vx, vy, vz, pad; } SVECTOR;
@@ -17,11 +17,11 @@ extern MATRIX *MulMatrix0(MATRIX *, MATRIX *, MATRIX *);
 extern VECTOR *ApplyRotMatrix(SVECTOR *, long *);
 extern void SetRotMatrix(MATRIX *);
 extern void SetTransMatrix(MATRIX *);
-extern void FUN_80023b04(int, int, TObj *, int);
+extern void drawModel(int, int, TObj *, int);
 extern void func_8003F160(TObj *, int);
 
 /* Draws the object's model rotated by its three angles, exchanging X and Z when the room swaps its axes. */
-void FUN_80057470(TObj *o)
+void drawObjectModelRotated(TObj *o)
 {
     getBaseMatrix(&OBJECT_MATRIX);
     switch (SPAWN_AXIS_SWAP & 1) {
@@ -47,7 +47,7 @@ void FUN_80057470(TObj *o)
     DAT_1f800000.t[2] += VIEW_CAMERA.t[2];
     SetRotMatrix(&DAT_1f800000);
     SetTransMatrix(&DAT_1f800000);
-    FUN_80023b04(o->da0, (int)&((struct { char pad[0x10]; int a[1]; } *)CURRENT_OT)->a[(signed char)o->b0f], o, o->ba4);
+    drawModel(o->da0, (int)&((struct { char pad[0x10]; int a[1]; } *)CURRENT_OT)->a[(signed char)o->b0f], o, o->ba4);
     func_8003F160(o, 0);
 }
 #else

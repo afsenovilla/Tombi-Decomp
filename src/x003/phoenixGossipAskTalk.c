@@ -11,14 +11,14 @@
 extern void *D_8013A368[];
 extern void *D_8013A378[];
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Conversation with a character who asks if the player wants to see the Phoenix. */
@@ -75,14 +75,14 @@ void phoenixGossipAskTalk(TObj *o)
 extern void *D_8013A368[];
 extern void *D_8013A378[];
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Conversation with a character who asks if the player wants to see the Phoenix. */

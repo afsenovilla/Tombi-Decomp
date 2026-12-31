@@ -8,9 +8,9 @@ extern void *D_8012E9F8[];
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern void applyFrameVelocityY(TObj *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 /* Checks if there is a wall in front of the object. */
 static __inline__ short coll(TObj *o)
@@ -33,7 +33,7 @@ static __inline__ short land(TObj *o)
         o->b69 = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         return 1;
     }
@@ -90,7 +90,7 @@ void redFlowerHit(TObj *o)
             o->velH = 0;
         }
         applyFrameVelocityY(o);
-        if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+        if (o->b69 == 1 || TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
             o->b69 = 0;
         }
         if (o->w7a & 1) {
@@ -108,7 +108,7 @@ void redFlowerHit(TObj *o)
                 o->wac = 0x12;
                 o->state++;
                 o->anim = D_8012E9F8[0x12];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
             } else if (x->w0 == 2) {
                 o->active = 1;
                 o->b04 = 1;
@@ -130,7 +130,7 @@ void redFlowerHit(TObj *o)
             o->state = 0;
         }
         applyFrameVelocityY(o);
-        if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+        if (o->b69 == 1 || TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
             o->b69 = 0;
         }
         break;

@@ -22,9 +22,9 @@ extern int AnimAdvance(TObj *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern void applyItemEffect(void *, void *, int, int, int);
-extern void FUN_80026e0c(int, int);
+extern void removeItemFromInventory(int, int);
 extern void printInfoMessage(int, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 
 #define CEBD (*(volatile unsigned char *)&DAT_8009cebd)
 
@@ -147,7 +147,7 @@ void func_80135DC0(TObj *o)
             X.state = 0;
             p->active = 1;
             DAT_8009cebd = 3;
-            FUN_80026e0c(3, 1);
+            removeItemFromInventory(3, 1);
             o->w08 = 0x50;
             o->step = 4;
             break;
@@ -202,7 +202,7 @@ void func_80135DC0(TObj *o)
         break;
     case 4:
         if (o->w08 == 10)
-            FUN_8001e4f0(9);
+            playSFX(9);
         if (--o->w08 > 0)
             break;
         X.d90 = showMessageBox(4, DAT_8009cebd, 0x80, 0x6c);
@@ -278,9 +278,9 @@ extern int AnimAdvance(TObj *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern void applyItemEffect(void *, void *, int, int, int);
-extern void FUN_80026e0c(int, int);
+extern void removeItemFromInventory(int, int);
 extern void printInfoMessage(int, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 
 #define CEBD (*(volatile unsigned char *)&DAT_8009cebd)
 
@@ -403,7 +403,7 @@ void updateCharlesTalkScene(TObj *o)
             X.state = 0;
             p->active = 1;
             DAT_8009cebd = 3;
-            FUN_80026e0c(3, 1);
+            removeItemFromInventory(3, 1);
             o->w08 = 0x50;
             o->step = 4;
             if (DAT_8009d00dA[0] != 0)
@@ -461,7 +461,7 @@ void updateCharlesTalkScene(TObj *o)
         break;
     case 4:
         if (o->w08 == 10)
-            FUN_8001e4f0(9);
+            playSFX(9);
         if (--o->w08 > 0)
             break;
         X.d90 = showMessageBox(4, DAT_8009cebd, 0x80, 0x6c);
@@ -505,7 +505,7 @@ void updateCharlesTalkScene(TObj *o)
         break;
     case 7:
         if (o->w08 == 10)
-            FUN_8001e4f0(9);
+            playSFX(9);
         if (--o->w08 > 0)
             break;
         X.d90 = showMessageBox(4, 3, 0x80, 0x6c);

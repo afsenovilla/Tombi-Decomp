@@ -6,9 +6,9 @@ typedef struct { char p0[0x140]; short status, prev, p144, type; char p148[0x10]
 typedef struct { short icon, a, b, c; int d, e; short p10, f; } Info;
 typedef struct { short x, y, w, attr; int img, pC, str; void *p14; } Text;
 typedef struct { short x, y; } Pos;
-extern Menu D_800A6120;
-extern unsigned char D_800A6121;  /* D_800A6120.sub */
-extern short D_800A6138, D_800A613A, D_800A613C; /* D_800A6120.card / x1A / x1C */
+extern Menu MENU_STATE;
+extern unsigned char D_800A6121;  /* MENU_STATE.sub */
+extern short D_800A6138, D_800A613A, D_800A613C; /* MENU_STATE.card / x1A / x1C */
 extern Card D_800F30D0[];
 extern short D_800F30C4;          /* file count */
 extern short D_800F30A4[16];      /* file order */
@@ -42,7 +42,7 @@ void func_800EC604(void)
     func_800EC3E0(m, 0);
     D_800F3084 = 1;
     memCardDrawModeTitle(D_800A613C, 2, 0x10, 0x10);
-    m = &D_800A6120;
+    m = &MENU_STATE;
     switch (D_800A6121) {
     case 0:
         break;

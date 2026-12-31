@@ -13,7 +13,7 @@ extern unsigned short *D_8013A208[];
 extern unsigned short *D_8013A20C[];
 extern unsigned short *D_8013A210[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern int AnimAdvanceWithBox(TObj *);
@@ -75,7 +75,7 @@ void komaPigHit(TObj *o)
     switch (o->state) {
     case 0:
         o->category |= 0x80;
-        FUN_8001e4f0(0xf);
+        playSFX(0xf);
         o->velV = -0x400;
         o->movetab = MOVE_TABLE_2;
         o->b9c = 1;

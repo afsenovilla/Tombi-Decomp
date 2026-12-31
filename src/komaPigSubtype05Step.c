@@ -5,7 +5,7 @@ extern char MOVE_TABLE_1[];
 extern unsigned short *DAT_8013a1c0[];
 extern unsigned short *DAT_8013a1c4[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
-extern void FUN_80127214(TObj *);
+extern void AnimAdvanceWithBox(TObj *);
 extern int enemyProbeGround(TObj *);
 
 /* Sets the collision box of the object for its animation. */
@@ -35,14 +35,14 @@ void komaPigSubtype05Step(TObj *o)
         SetBox(o);
         break;
     case 1:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         o->velV += 0x30;
         o->y.raw += o->velV << 8;
         if (o->velV > 0)
             o->state++;
         break;
     case 2:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         o->velV += 0x30;
         if (o->velV > 0x800)
             o->velV = 0x800;
@@ -59,7 +59,7 @@ void komaPigSubtype05Step(TObj *o)
         SetBox(o);
         break;
     case 4:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->step = 1;
             o->state = 1;

@@ -27,7 +27,7 @@ typedef struct { short vx, vy, vz, pad; } SVECTOR;
 typedef struct { char p0[0x12]; short rx; short p14; short ry; short p18; short rz; } Model;
 typedef struct { char p0[0xa]; unsigned char b0a; char p0b[0xf]; short zi; char p1c[0xb8]; } Sprite;
 typedef struct { char p0[0xd4]; } Obj;
-extern Menu D_800A6120;
+extern Menu MENU_STATE;
 extern short D_800A6132;
 extern char D_800B2EE0[];
 extern short D_800B2F28;
@@ -47,13 +47,13 @@ extern unsigned char Ka[] asm("D_8009EE59"); /* bitten-jump kind; array form: re
 extern Slot D_8010941C[], D_80109434[], D_801094D0[], D_801094AC[], D_801093EC[], D_801093FC[];
 extern Slot D_80109EA4[], D_80109F04[], D_80109F1C[];
 extern unsigned char D_801094CC[];
-extern unsigned short D_8009E508, D_8009E50A;
+extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern unsigned short *D_80108F6C[], *D_80108F1C[];
 extern unsigned short **D_801091A4[];
 extern char D_8010580C[];
 extern short D_8010A31C;
 extern unsigned short D_8009EE4C;
-extern unsigned char D_80108D0C[], D_8009E94B[];
+extern unsigned char D_80108D0C[], GAME_INVENTORY_SCREEN[];
 extern unsigned short D_8010A64E, D_8010A650, D_8010A652;
 extern MATRIX VIEW_CAMERA;
 extern SVECTOR WORK_VEC_A, WORK_VEC_B;
@@ -188,7 +188,7 @@ extern void subScreenMapDrawRoutes(void);
 /* Draws the item page: tabs, item grid, names, page number and options. */
 void func_800F0D90(void)
 {
-    Menu *m = &D_800A6120;
+    Menu *m = &MENU_STATE;
     short end;
     int pages;
     int i, last;
@@ -254,15 +254,15 @@ void func_800F0D90(void)
         D_8011140A = 0x1C;
         D_8011140E = 0x7C15;
         D_8011140C = m->w10 + 1;
-        if (D_8009E508 == 9) D_80111418 = D_80108F6C[D_8009E50A];
-        else D_80111418 = D_80108F1C[D_8009E508];
+        if (GAME == 9) D_80111418 = D_80108F6C[GAME_SELECTED_SECTION];
+        else D_80111418 = D_80108F1C[GAME];
         Fa[0] = D_8010580C;
         func_800ED0DC(5);
         Wa[0] = m->w10 + 1;
         D_80111408.x = 0x30;
         Ya[0] = 0x2C;
         Aa[0] = 0x7C15;
-        Sa[0] = D_801091A4[D_8009E508][D_8009E50A];
+        Sa[0] = D_801091A4[GAME][GAME_SELECTED_SECTION];
         Fa[0] = D_8010580C;
         func_800ED0DC(5);
         DRAW_STATUS_PARTS(D_801093EC)
@@ -286,7 +286,7 @@ void func_800F0D90(void)
             int j;
             last = 0;
             for (j = 0; j < 0x100; j++) {
-                if (D_80108D0C[j] != 0xFF && D_8009E94B[D_80108D0C[j]] != 0) last = j;
+                if (D_80108D0C[j] != 0xFF && GAME_INVENTORY_SCREEN[D_80108D0C[j]] != 0) last = j;
             }
         }
         pages = (last + 16) / 16;

@@ -229,9 +229,20 @@ Reference checker: copy `CC1PSX.EXE` (PSY-Q 4.3) to `/opt/psyq/cc43/` (and PSY-Q
 ### Comments
 
 Every function starts with a short English comment that says what it is for: one or two plain sentences, not how each
-line works.  If the purpose is not clear from the code, say so instead of guessing.  In Python it is the docstring.  An
-extern that still carries an address name (`FUN_8001fddc`, `D_8009C330`) gets its real name beside it when it is known:
-`extern void FUN_8001fddc(); /* realName */`.  Comments go below the `// FUNC` / `// HEADERS` lines, which the tools read.
+line works.  If the purpose is not clear from the code, say so instead of guessing.  In Python it is the docstring.
+Comments go below the `// FUNC` / `// HEADERS` lines, which the tools read.
+
+Call and declare everything by its real name (`AnimJump`, `PLAYER_EXT`); an address name (`FUN_80010dac`, `D_8009C330`) stays
+only when the address has no name yet, when one source calls functions of several area overlays by address (the
+`...ByArea` dispatchers), or when a comment says why (`lzDecompress` calls `bcopy` by its address).  Traps:
+
+- A `FUN_` / `func_` address in a version branch may be the PAL address or that version's own, and the sources that come from
+  psx_tomba use the American ones.  The executables still match with the wrong name, because the build gives such a name its
+  retail address under a suffix (`name__ADDR`).  So after a rename check that `build/full/*.ld` has no new
+  `name__ADDR`, and that the `# named` part of `build/<version>/full/*.names.txt` has no new line.
+- A table that a file defines under its address (`static E *DAT_80078b7c[5] = {`) keeps that name, with the real one beside it:
+  port/tools/gen_port.py links such a table to the game's own data, and under a real name it becomes a separate copy.
+- The name to use is the one of the source file or of `config/symbol_addrs_*.txt`; a few rows of `notes/functions_*.csv` are older.
 
 <details>
 <summary><b>Full build</b></summary>

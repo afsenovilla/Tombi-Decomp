@@ -1,7 +1,7 @@
 // FUNC 800eaea8 1056 I0NFO2
 // MATCHING 800eaea8 1056
 #include "TOBJ.H"
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void AnimAdvance(TObj *o);
 extern void topdownPlayerStatusAnim(TObj *o);
 extern void topdownPlayerSetMoveAnim(TObj *o);
 extern void topdownPlayerWalkStep(TObj *o);
@@ -46,7 +46,7 @@ void topdownPlayerMainStep(TObj *o)
                     topdownPlayerStatusAnim(o);
                 } else {
                     topdownPlayerSetMoveAnim(o);
-                    func_8001FEC0(o);
+                    AnimAdvance(o);
                 }
                 if (!(o->animFrame & 8)) {
                     o->step = 1;
@@ -84,7 +84,7 @@ void topdownPlayerMainStep(TObj *o)
                 topdownPlayerStatusAnim(o);
             } else {
                 topdownPlayerSetMoveAnim(o);
-                func_8001FEC0(o);
+                AnimAdvance(o);
             }
             break;
         }

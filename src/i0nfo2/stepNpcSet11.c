@@ -2,9 +2,9 @@
 // MATCHING 800fe848 724
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern void func_80026C50(int a, int b, int c); /* addItemToInventory */
-extern TObj *func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
-extern void func_8005A9A4(int a, int b); /* setEventComplete */
+extern void addItemToInventory(int a, int b, int c);
+extern TObj *showMessageBoxDirect(int a, int b, Pos6 *p);
+extern void setEventComplete(int a, int b);
 extern void topdownA19ActorSetDirAnim(TObj *o, int a, int b, int c);
 extern void npcSet11SceneStep4(TObj *o);
 extern unsigned char D_8009C93F;
@@ -55,15 +55,15 @@ void stepNpcSet11(TObj *o)
         if (PLAYER.y.p.whole < n->y.p.whole) d = 1;
         n->animFrame = d;
         topdownA19ActorSetDirAnim(n, 8, 0, d);
-        PLAYER_MESSAGE_BOX = func_8002DCC8(3, 1, &p);
+        PLAYER_MESSAGE_BOX = showMessageBoxDirect(3, 1, &p);
         o->step++;
         break;
     case 2:
         if (PLAYER_MESSAGE_BOX->b04 == 2) {
             PLAYER_MESSAGE_BOX->b04 = 3;
-            func_8005A9A4(0x52, 1);
-            func_80026C50(0x37, 1, 1);
-            func_80026C50(0x37, 1, 1);
+            setEventComplete(0x52, 1);
+            addItemToInventory(0x37, 1, 1);
+            addItemToInventory(0x37, 1, 1);
             o->w08 = 0xC8;
             o->step++;
         }

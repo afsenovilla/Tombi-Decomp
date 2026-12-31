@@ -39,7 +39,7 @@ extern void SfxPlay(int);
 extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
 extern void applyAnimVelocityY(TObj *, int);
-extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
+extern int MulNegSinScaled(int, int);
 extern int angleBetweenPoints(P2, P2);
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern short probeFloorPlaneAt(TObj *, short, short);
@@ -275,7 +275,7 @@ void blackCrowFlyAround(TObj *o)
             o->animFrame = 0;
             o->h->p.whole += 2;
         }
-        o->y.raw += (short)FUN_8001fdac((angleBetweenPoints(a, b) + 0x100) & 0xf8, 0x200) << 8;
+        o->y.raw += (short)MulNegSinScaled((angleBetweenPoints(a, b) + 0x100) & 0xf8, 0x200) << 8;
         TICK
         break;
     case 10:

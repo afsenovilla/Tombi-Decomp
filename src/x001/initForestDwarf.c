@@ -8,7 +8,7 @@
 extern int D_8009C960A[]; /* second name for ((unsigned short*)&GAME.selectedArea) (int read; debt) */
 extern void *D_8013DE38, *D_8013DE34, *D_8013DE08;
 extern void *D_8013DDDC, *D_8013DDD8, *D_8013DD50;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 
 /* Sets up a forest dwarf: box, graphics and animation by the area. */
 void initForestDwarf(TObj *o)
@@ -50,7 +50,7 @@ void initForestDwarf(TObj *o)
     }
     o->b0d = 0;
     o->category |= 0x80;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
     o->b04++;
     if ((GV2.sc0 >> (o->b0c - 1)) & 1) {
         p = (TObj *)o->d94;

@@ -58,7 +58,7 @@ typedef struct {
 extern DRM *DEBUG_NEXT_PRIM;
 extern PTAG *CURRENT_OT;
 extern int GetGraphType(void);
-extern void FUN_80021478(int a, int b, int c, int d, int e);
+extern void drawNowLoadingSprite(int a, int b, int c, int d, int e);
 extern void drawUiSprite(short x, short y, short c);
 extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
@@ -70,7 +70,7 @@ void drawLoadingSprites(int c, short s)
     PTAG *ot;
     if (0 != 1)
         0;
-    FUN_80021478(0xc0, 0xa0, 0, 0, s);
+    drawNowLoadingSprite(0xc0, 0xa0, 0, 0, s);
     for (j = 0; j < 6; j++) {
         for (i = 0; i < 7; i++) {
             if ((i + j) & 1)
@@ -141,7 +141,7 @@ typedef struct {
 extern DRM *DEBUG_NEXT_PRIM;
 extern PTAG *CURRENT_OT;
 extern int GetGraphType(void);
-extern void FUN_80021478(int a, int b, int c, int d, int e);
+extern void drawNowLoadingSprite(int a, int b, int c, int d, int e);
 extern void drawUiSprite(short x, short y, short c);
 extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
@@ -153,7 +153,7 @@ void drawLoadingSprites(int c, short s)
     PTAG *ot;
     if (GetGraphType() != 1)
         GetGraphType();
-    FUN_80021478(0xc0, 0xa0, 0, 0, s);
+    drawNowLoadingSprite(0xc0, 0xa0, 0, 0, s);
     for (j = 0; j < 6; j++) {
         for (i = 0; i < 7; i++) {
             if ((i + j) & 1)

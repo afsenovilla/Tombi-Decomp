@@ -15,10 +15,10 @@ extern MATRIX *MulMatrix0(MATRIX *, MATRIX *, MATRIX *);
 extern void ApplyRotMatrix(SVECTOR *, long *);
 extern void SetRotMatrix(MATRIX *);
 extern void SetTransMatrix(MATRIX *);
-extern char *func_80022ABC(char *f, char *vtx, char *ot); /* modelDrawF3Lit */
-extern char *func_80022C80(char *f, char *vtx, char *ot); /* modelDrawF4Lit */
-extern char *func_80022EA8(char *f, char *vtx, char *ot); /* modelDrawG3Lit */
-extern char *func_80023084(char *f, char *vtx, char *ot); /* modelDrawG4Lit */
+extern char *modelDrawF3Lit(char *f, char *vtx, char *ot);
+extern char *modelDrawF4Lit(char *f, char *vtx, char *ot);
+extern char *modelDrawG3Lit(char *f, char *vtx, char *ot);
+extern char *modelDrawG4Lit(char *f, char *vtx, char *ot);
 
 /* Draws the eight 3D letters of GAME OVER. */
 void gameOverDrawLetters(void)
@@ -47,10 +47,10 @@ void gameOverDrawLetters(void)
         SetRotMatrix(&D_1F800000);
         SetTransMatrix(&D_1F800000);
         ot = CURRENT_OT + 0x10;
-        m = func_80022ABC((char *)o->da0 + 0x10, (char *)o->da0 + 0x14, ot);
-        m = func_80022C80(m, m + 4, ot);
-        m = func_80022EA8(m, m + 4, ot);
-        func_80023084(m, m + 4, ot);
+        m = modelDrawF3Lit((char *)o->da0 + 0x10, (char *)o->da0 + 0x14, ot);
+        m = modelDrawF4Lit(m, m + 4, ot);
+        m = modelDrawG3Lit(m, m + 4, ot);
+        modelDrawG4Lit(m, m + 4, ot);
         i++;
     } while (i < 8);
 }

@@ -3,8 +3,8 @@
 #include "TOBJ.H"
 typedef struct { char pad[8]; unsigned char b8; char pad2[0x2c - 9]; short cur; unsigned short prev; } Cam;
 extern Cam *PLAYER_EXT;
-extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
 
 /* Makes the player fall with the falling animation. No caller found. */
 void playerSetFallAnimLoop(TObj *o)
@@ -13,8 +13,8 @@ void playerSetFallAnimLoop(TObj *o)
     p->cur = 4;
     if (p->prev != 4) {
         p->cur = 4;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 1);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 1);
         PLAYER_EXT->prev = PLAYER_EXT->cur;
     }
     *(unsigned char *)&o->wac = 1;

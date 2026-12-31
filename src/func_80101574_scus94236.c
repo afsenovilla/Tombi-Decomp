@@ -19,8 +19,8 @@ extern unsigned char D_8009EB58[], D_8009BCA6[], D_8009BCA7[], D_8009BCA0[], D_8
 extern unsigned short D_8007D5CC[], D_8007D5CE[], D_800A53A0[], D_800A545C[], D_8009C9D8[], D_8009C9DC[], D_8009C978[];
 extern int D_8009BCEC[];
 extern signed char D_8009C618[];
-extern void *func_8005B7E0(void *, void *, int);
-extern void func_800288C4(void);
+extern void *memcpy(void *, void *, int);
+extern void playerDecodePadInput(void);
 extern void playerInitMode(TObj *);
 extern void playerNormalModeDispatch(TObj *);
 extern void playerEventModeDispatch(TObj *);
@@ -34,8 +34,8 @@ extern void playerStepForcedHold(TObj *);
 extern void playerStepForcedJump(TObj *);
 extern void playerStepForcedLaunch(TObj *);
 extern void playerStepTossed(TObj *);
-extern void func_80042C20(TObj *);
-extern void func_80022A24(TObj *, int);
+extern void objCollideSideWalls(TObj *);
+extern void AnimJump(TObj *, int);
 
 #define RESET(o) \
     { \
@@ -49,7 +49,7 @@ extern void func_80022A24(TObj *, int);
         D_8009B698->w2c = 0x2f; \
         *(AnimTbl *)tp = D_800E7764; \
         o->anim = tp[D_8009B698->w2c]; \
-        func_80022A24(o, 1); \
+        AnimJump(o, 1); \
     }
 
 /* Handler of the player: reads the pad and runs the current mode (start, normal, hurt, event or forced). */
@@ -61,7 +61,7 @@ void func_80101574(TObj *o)
     void *t[90];
     void **tp;
 
-    func_8005B7E0(pad, D_8009C9D8, 8);
+    memcpy(pad, D_8009C9D8, 8);
     b0 = SPAD.s1fc;
     b1 = SPAD.s1fe;
     U8(o, 0xe2) = 0;
@@ -71,7 +71,7 @@ void func_80101574(TObj *o)
     }
     if (D_8009EB58[0] == 0 && D_8009C978[0] == 7) {
         unsigned char a, b, c;
-        func_800288C4();
+        playerDecodePadInput();
         a = U8(o, 0xd6);
         b = U8(o, 0xd5);
         c = o->bbf;
@@ -173,7 +173,7 @@ void func_80101574(TObj *o)
             f = o->step == 0x40;
             if (o->step == 0x65) f++;
         }
-        if (f == 0) func_80042C20(o);
+        if (f == 0) objCollideSideWalls(o);
         break;
     case 3:
         o->b04 = 1;
@@ -234,14 +234,14 @@ void func_80101574(TObj *o)
         }
         (*(unsigned char*)&o->wa8) = 0;
         o->ba6 = 0;
-        if (o->b9e == 0) func_80042C20(o);
+        if (o->b9e == 0) objCollideSideWalls(o);
         break;
     }
     PLAYER_H_WHOLE[0] = o->h->p.whole;
     PLAYER_Y_WHOLE[0] = o->y.p.whole;
     PLAYER_D_WHOLE[0] = o->d->p.whole;
     D_8009BCCC[0] = o->d->p.whole / 90;
-    func_8005B7E0(D_8009C9D8, pad, 8);
+    memcpy(D_8009C9D8, pad, 8);
     SPAD.s1fc = b0;
     SPAD.s1fe = b1;
 }

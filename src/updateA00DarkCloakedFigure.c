@@ -2,7 +2,7 @@
 // MATCHING 80134404 700
 // VERSION SLPM_80165 x00 80129C94 692
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80134404 (func_80134404.c):  Inline GetClut.
+// Demo version of PAL x000 80134404 (updateA00DarkCloakedFigure.c):  Inline GetClut.
 #include "spad.h"
 #include "gcd.h"
 #include "TOBJ.H"
@@ -15,7 +15,7 @@ void a00DarkCloakedFigureIdle(TObj *o);
 void freeObjectLayer2(TObj *o);
 
 /* Handler of the dark cloaked figure of area 0. */
-void func_80134404(TObj *o)
+void updateA00DarkCloakedFigure(TObj *o)
 {
     int t;
     void *a;

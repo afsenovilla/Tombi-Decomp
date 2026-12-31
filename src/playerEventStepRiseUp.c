@@ -3,17 +3,17 @@
 // VERSION SLPS_01144 x00 8010A988 304
 // VERSION BETA_980203 x00 8010ED9C 304
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x000 8010AE94 (FUN_8010ae94.c): 246 -> 230.
+// Japanese version of PAL x000 8010AE94 (playerEventStepRiseUp.c): 246 -> 230.
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
-extern void FUN_8001fec0(TObj *);
+extern void AnimAdvance(TObj *);
 extern void playerReleaseBittenAndClearFlags(TObj *);
-extern void FUN_800eec40(TObj *);
+extern void playerAirSpinToFall(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void setEventComplete(int, int);
 
 /* Event step of the player: rises to a height and completes an event. */
-void FUN_8010ae94(TObj *o)
+void playerEventStepRiseUp(TObj *o)
 {
     short s1;
     short s3;
@@ -40,8 +40,8 @@ void FUN_8010ae94(TObj *o)
         o->state = o->state + 1;
         break;
     case 1:
-        FUN_8001fec0(o);
-        FUN_800eec40(o);
+        AnimAdvance(o);
+        playerAirSpinToFall(o);
         o->y.raw = o->y.raw + o->velY * 0x100;
         o->velY = o->velY - 0x30;
         if (o->velY < -0x570)
@@ -61,7 +61,7 @@ void FUN_8010ae94(TObj *o)
 // Beta version of PAL x000 8010AE94 (playerEventStepRiseUp.c): PAL C of src/playerEventStepRiseUp.c, edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
-extern void FUN_8001fec0(TObj *);
+extern void AnimAdvance(TObj *);
 extern void playerReleaseBittenAndClearFlags(TObj *);
 extern void playerAirSpinToFall(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
@@ -95,7 +95,7 @@ void playerEventStepRiseUp(TObj *o)
         o->state = o->state + 1;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         playerAirSpinToFall(o);
         o->y.raw = o->y.raw + o->velY * 0x100;
         o->velY = o->velY - 0x30;
@@ -115,7 +115,7 @@ void playerEventStepRiseUp(TObj *o)
 #else
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
-extern void FUN_8001fec0(TObj *);
+extern void AnimAdvance(TObj *);
 extern void playerReleaseBittenAndClearFlags(TObj *);
 extern void playerAirSpinToFall(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
@@ -149,7 +149,7 @@ void playerEventStepRiseUp(TObj *o)
         o->state = o->state + 1;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         playerAirSpinToFall(o);
         o->y.raw = o->y.raw + o->velY * 0x100;
         o->velY = o->velY - 0x30;

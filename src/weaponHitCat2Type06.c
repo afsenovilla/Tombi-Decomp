@@ -1,6 +1,6 @@
 // FUNC 80125da4 396 X000
 // MATCHING 80125da4 396
-extern short FUN_8004461c(void *, void *); /* boxesOverlapSigned */
+extern short boxesOverlapSigned(void *, void *);
 extern void spawnImpactEffect(int, int, int, int);
 extern short LIST_COUNTER;
 
@@ -10,7 +10,7 @@ void weaponHitCat2Type06(unsigned char *o, unsigned char *p)
     unsigned t;
     if (*p & 2)
         return;
-    if (FUN_8004461c(o, p) == -1)
+    if (boxesOverlapSigned(o, p) == -1)
         return;
     t = o[2];
     switch (t) {

@@ -6,7 +6,7 @@
 typedef struct { unsigned short a, b; } T4;
 extern T4 D_8012F398[];
 extern int Rand(void);
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int AnimAdvance(TObj *);
 extern short MulNegSinScaled(int, short);
 
 /* Keeps the object below the upper limit of its place. */
@@ -98,7 +98,7 @@ void leafButterflyRoam(TObj *o)
         o->d8c = 0;
         o->state++;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if ((unsigned short)(o->h->p.whole - (e->h->p.whole - e->box0)) > e->box1) {
             o->animFrame ^= 1;
             o->velX = -o->velX;
@@ -122,7 +122,7 @@ void leafButterflyRoam(TObj *o)
         MOVE();
         break;
     case 4:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         MOVE();
         if (--o->timer <= 0) o->state = 0;
         break;
@@ -139,7 +139,7 @@ void leafButterflyRoam(TObj *o)
         hi0(o, e);
         break;
     case 6:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->d34 += o->velY << 8;
         o->velY -= 0x20;
         MOVE();
@@ -160,7 +160,7 @@ void leafButterflyRoam(TObj *o)
         MOVE();
         break;
     case 8:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->d34 += o->velY << 8;
         o->velY += 0x20;
         MOVE();

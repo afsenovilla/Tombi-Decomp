@@ -5,11 +5,11 @@ typedef struct { short vx, vy, vz, pad; } SVECTOR;
 typedef struct { long vx, vy, vz, pad; } VECTOR;
 typedef struct { short m[3][3]; long t[3]; } MATRIX;
 
-extern unsigned int FUN_8001f9e0(void); /* Rand */
-extern short FUN_8001fe0c(unsigned char, int); /* MulNegSin */
-extern void FUN_8006424c(SVECTOR *, MATRIX *); /* RotMatrix */
-extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *); /* ApplyMatrixLV */
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern unsigned int Rand(void);
+extern short MulNegSin(unsigned char, int);
+extern void RotMatrix(SVECTOR *, MATRIX *);
+extern void ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
+extern void ObjCullRegister(TObj *);
 
 /* Swings a link of a chain and places it at the end of the previous one. */
 void chainSwingStep(TObj *o)
@@ -28,12 +28,12 @@ void chainSwingStep(TObj *o)
         break;
     case 1:
         if (o->d90 == 0)
-            o->velX += FUN_8001f9e0() & 0x1f;
+            o->velX += Rand() & 0x1f;
         else {
             p = (TObj *)o->d90;
             o->velX = p->velX;
         }
-        o->velH = FUN_8001fe0c(o->velX, 0x1000);
+        o->velH = MulNegSin(o->velX, 0x1000);
         o->d8c = (o->velH >> 8) & 0xfff;
         break;
     }
@@ -42,16 +42,16 @@ void chainSwingStep(TObj *o)
         v.vx = 0;
         v.vy = 0;
         v.vz = o->d8c;
-        FUN_8006424c(&v, &m);
+        RotMatrix(&v, &m);
         in.vx = o->d30;
         in.vy = o->d34;
         in.vz = o->d38;
-        FUN_80063a6c(&m, &in, &out);
+        ApplyMatrixLV(&m, &in, &out);
         o->a.raw = p->a.raw + out.vx;
         o->y.raw = p->y.raw + out.vy;
         o->b.raw = p->b.raw + out.vz;
         if (o->d94 == 0)
-            o->d8c = FUN_8001fe0c(o->velH, 0x40);
+            o->d8c = MulNegSin(o->velH, 0x40);
     }
-    FUN_800202b4(o);
+    ObjCullRegister(o);
 }

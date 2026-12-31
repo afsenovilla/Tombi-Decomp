@@ -4,7 +4,7 @@
 
 typedef struct { void **p; int a, b; } T12;
 extern T12 PHOENIX_SPIRIT_HINT_NPC_DEFS_ANIMS[];
-extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern short TileCollideAt(TObj *, int, int);
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
@@ -24,7 +24,7 @@ void phoenixSpiritHintLeaveB(TObj *o)
         AnimAdvance(o);
         o->h->raw += o->velX << 8;
         o->y.raw += o->velY << 8;
-        if (!FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x10))) {
+        if (!TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x10))) {
             o->velX = -0x100;
             o->velY = 0;
             o->state++;
@@ -35,7 +35,7 @@ void phoenixSpiritHintLeaveB(TObj *o)
         o->h->raw += o->velX << 8;
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
-        if (FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x10))) {
+        if (TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x10))) {
             o->velX = -0x300;
             o->velY = 0x400;
             o->state = 1;

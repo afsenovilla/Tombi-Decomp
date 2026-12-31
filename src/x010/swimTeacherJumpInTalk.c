@@ -7,9 +7,9 @@
 
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void ObjSetFacingToPlayer(TObj *);
 extern void setEventComplete(int, int);
 
 #define ANIMS(o) (*(void ***)((char *)(o) + 0xa8))
@@ -18,7 +18,7 @@ extern void setEventComplete(int, int);
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* The monkey tells the player to jump into the river for the lesson. */
@@ -39,7 +39,7 @@ void swimTeacherJumpInTalk(TObj *o)
             o->state++;
             GVARS.b3f = 1;
             GVARS.b42 = 1;
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             PLAYER_STATE = 5;
             PLAYER_SUBSTATE = 0;
             PLAYER_STEP = 0;
@@ -56,7 +56,7 @@ void swimTeacherJumpInTalk(TObj *o)
         o->state++;
         GVARS.b3f = 1;
         GVARS.b42 = 1;
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         m = 2;
         n = 0x16;
         goto talk;
@@ -74,7 +74,7 @@ void swimTeacherJumpInTalk(TObj *o)
         break;
     case 3:
         o->state++;
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         m = 2;
         n = 0x17;
     talk:
@@ -101,7 +101,7 @@ void swimTeacherJumpInTalk(TObj *o)
         if (--o->timer == -1) {
             o->d90 = showMessageBoxDirect(2, 0x18, &o->a);
             o->anim = ANIMS(o)[5];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             GCD.bd078 = 3;
             o->state = 2;
         }

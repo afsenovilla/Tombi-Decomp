@@ -5,7 +5,7 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void baccusVillagePigShotFall(TObj *);
 extern void baccusVillagePigShotPieceStep(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -48,9 +48,9 @@ void updateBaccusVillagePigShot(TObj *o)
         break;
     case 1:
         if (GVARS.b42 == 1) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
         } else if (o->subtype == 0) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             baccusVillagePigShotFall(o);
         } else {
             baccusVillagePigShotPieceStep(o);

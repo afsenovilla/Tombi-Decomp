@@ -2,7 +2,7 @@
 // MATCHING 80028be0 948
 // VERSION SLPM_80165 slpm80165 80028AD8 944
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80028BE0 (func_80028BE0.c): player state switches end at 11 (PAL 12).
+// Demo version of PAL main0 80028BE0 (cameraFollowRampStep.c): player state switches end at 11 (PAL 12).
 #include "gvars.h"
 #include "TOBJ.H"
 typedef struct { char p[0x24]; int d24; char q[0x70 - 0x28]; signed char b70, b71, b72, b73; } S;
@@ -43,7 +43,7 @@ static __inline__ int decel(S *o)
 }
 
 /* Speeds the camera up in the direction the player faces and slows it down afterwards. */
-void func_80028BE0(S *o)
+void cameraFollowRampStep(S *o)
 {
     TObj *p;
     if (GVARS.b3f) {

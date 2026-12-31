@@ -2,7 +2,7 @@
 // MATCHING 800ed4ec 700
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern unsigned int GAME_PLAYER_AP;
 extern unsigned char D_8009CE21;
 extern unsigned char D_8009CE35;
@@ -11,7 +11,7 @@ extern unsigned char D_8009CE45;
 extern unsigned char D_8009D074[];
 
 #define CALL(x, y) { a = x; b = y; goto call; }
-#define CALLS(x, y, s, w) { o->d90 = func_8002DCC8(x, y, &p); o->state = s; o->wac = w; goto inc; }
+#define CALLS(x, y, s, w) { o->d90 = showMessageBoxDirect(x, y, &p); o->state = s; o->wac = w; goto inc; }
 
 /* Opens the conversation of a character by who it is and the state of its events. Returns 1 if there was
  * one. */
@@ -39,7 +39,7 @@ short tunnelActorOpenDialogue(TObj *arg)
     case 6: CALL(6, 3);
     case 7:
         if (D_8009D074[0] == 0) {
-            o->d90 = func_8002DCC8(6, 9, &p);
+            o->d90 = showMessageBoxDirect(6, 9, &p);
             D_8009D074[0] = 1;
             goto inc;
         }
@@ -52,18 +52,18 @@ short tunnelActorOpenDialogue(TObj *arg)
         CALL(6, 0xC)
     case 10:
         if (D_8009CE36 != 0xFF) {
-            o->d90 = func_8002DCC8(5, 0, &p);
+            o->d90 = showMessageBoxDirect(5, 0, &p);
             o->state = 4;
             goto inc;
         }
         if (GAME_PLAYER_AP > 0x7A120) {
-            o->d90 = func_8002DCC8(5, 2, &p);
+            o->d90 = showMessageBoxDirect(5, 2, &p);
             o->state = 5;
             goto inc;
         }
         CALL(5, 1)
     call:
-        o->d90 = func_8002DCC8(a, b, &p);
+        o->d90 = showMessageBoxDirect(a, b, &p);
     inc:
         r++;
     }

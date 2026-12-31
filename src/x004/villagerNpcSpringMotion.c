@@ -18,7 +18,7 @@ static char DAT_80114c7c[148] = {
 };
 extern char MODEL_PRIM_BUFFERS[];
 extern void copyModelPrimGroups(int, char *);
-extern void FUN_80024ea0(char *, int, int); /* subtractScaledVertices */
+extern void subtractScaledVertices(char *, int, int);
 extern void applyItemEffect(void *d, void *arg, short x, short y, int flag);
 
 #define INIT(o, b)                       \
@@ -105,7 +105,7 @@ void villagerNpcSpringMotion(TObj *o)
                 e->val[i] = 0;
             }
             (&o->timer)[i]++;
-            FUN_80024ea0(e->b8, e->tab[i], e->val[i]);
+            subtractScaledVertices(e->b8, e->tab[i], e->val[i]);
         }
         if (b->cnt[0] < 4) break;
         if (b->cnt[1] < 4) break;

@@ -21,19 +21,19 @@ void func_800272BC(void)
     }
 }
 #else
-extern struct { unsigned char on; char p[7]; short cnt; } DAT_800b1410;
+extern struct { unsigned char on; char p[7]; short cnt; } HUD_STATE;
 extern int GAME;
 extern void updateHud(void *);
 
 /* Updates the on-screen display every frame. */
 void tickHud(void)
 {
-    if (DAT_800b1410.on != 0) {
+    if (HUD_STATE.on != 0) {
         if (GAME == 6) {
-            if (DAT_800b1410.cnt != 0)
-                DAT_800b1410.cnt = DAT_800b1410.cnt - 1;
+            if (HUD_STATE.cnt != 0)
+                HUD_STATE.cnt = HUD_STATE.cnt - 1;
         } else {
-            updateHud(&DAT_800b1410);
+            updateHud(&HUD_STATE);
         }
     }
 }

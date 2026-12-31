@@ -3,8 +3,8 @@
 #include "TOBJ.H"
 typedef struct { unsigned short v; } SpW;
 #define SPAD16(a) (((SpW *)(0x1F800000 + (a)))->v)
-extern void func_80025D90(signed char *p); /* playerDecodePadInput */
-extern void func_8005BD88(void *dst, void *src, int n); /* memcpy */
+extern void playerDecodePadInput(signed char *p);
+extern void memcpy(void *dst, void *src, int n);
 extern void topdownPlayerInit(TObj *o);
 extern void topdownPlayerMainStep(TObj *o);
 extern void topdownPlayerEventStep(TObj *o);
@@ -21,7 +21,7 @@ void topdownPlayerHandler(TObj *o)
     unsigned short pad[4];
     unsigned short b0, b1;
     signed char *m;
-    func_8005BD88(pad, PAD_PRESSED, 8);
+    memcpy(pad, PAD_PRESSED, 8);
     b0 = *(unsigned short *)0x1F8001FC;
     b1 = *(unsigned short *)0x1F8001FE;
     if (o->subtype == 1) {
@@ -38,7 +38,7 @@ void topdownPlayerHandler(TObj *o)
     clr:
         *m = 0;
     }
-    if (PAD_BUFFERS == 0 && PAD_INFO == 7) func_80025D90(m);
+    if (PAD_BUFFERS == 0 && PAD_INFO == 7) playerDecodePadInput(m);
     switch (o->b04) {
     case 0:
         topdownPlayerInit(o);
@@ -58,7 +58,7 @@ void topdownPlayerHandler(TObj *o)
     SPAD16(0x16A) = o->h->p.whole;
     SPAD16(0x16E) = o->y.p.whole;
     SPAD16(0x172) = o->d->p.whole;
-    func_8005BD88(PAD_PRESSED, pad, 8);
+    memcpy(PAD_PRESSED, pad, 8);
     *(unsigned short *)0x1F8001FC = b0;
     *(unsigned short *)0x1F8001FE = b1;
 }

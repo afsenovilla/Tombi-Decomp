@@ -4,8 +4,8 @@
 // Demo version of a00KomaPigSpawnerStep (src/a00KomaPigSpawnerStep.c): no live-pig count (the spawn does not
 // wait for the previous pig), the remaining count stops at 0.
 #include "TOBJ.H"
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimAdvance(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern TObj *allocObjectLayer2(void);
 extern unsigned short TICK_COUNT;
 extern unsigned short PLAYER_D_WHOLE;
@@ -39,7 +39,7 @@ void a00KomaPigSpawnerStep(TObj *o)
         }
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == -1) {
             n = allocObjectLayer2();
             if (n != 0) {
@@ -66,7 +66,7 @@ void a00KomaPigSpawnerStep(TObj *o)
                 o->step = 0;
             }
             o->anim = DAT_8013b214[o->subtype];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     }

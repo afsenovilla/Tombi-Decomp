@@ -3,7 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #include "spad.h"
 #include "TOBJ.H"
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern short probeCollisionAtDepthB(TObj *, int, int);
 extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
@@ -13,7 +13,7 @@ typedef struct { char pad[0xac]; short wac; } X;
 void func_8011A0AC_slps01144(TObj *o, TObj *p)
 {
     if (o->active & 2) return;
-    if (p->subtype == 1 && D_8009E50A != 7) {
+    if (p->subtype == 1 && GAME_SELECTED_SECTION != 7) {
         if (!probeCollisionAtDepthB(o, o->h->p.whole, (short)(o->y.p.whole + o->box2))) return;
         if (SPAD.s284 != ((((X *)p)->wac + 1) & 3)) return;
         o->active = 2;

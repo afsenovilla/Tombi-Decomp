@@ -7,7 +7,7 @@ extern unsigned short *TASK_C;
 extern short PENDING_STATE;
 extern short PENDING_STEP;
 extern unsigned char D_1F8001CE;
-extern void FUN_8001a43c(void), FUN_8001a64c(void), areaMode2Handler(void), inventoryScreenHandler(void), areaMode4Handler(void), areaMode5Handler(void), areaMode6Handler(void), FUN_8001c364(void), transitionToGameOver(void);
+extern void debugSelectHandler(void), gameplayMainHandler(void), areaMode2Handler(void), inventoryScreenHandler(void), areaMode4Handler(void), areaMode5Handler(void), areaMode6Handler(void), areaTransitionHandler(void), transitionToGameOver(void);
 
 /* Runs the current step of play: debug menu, one of the area modes, inventory, change of area or game
  * over. */
@@ -16,13 +16,13 @@ void gameplayStateDispatcher(void)
     short *p;
     short a, b;
     switch (TASK_C[0x4c / 2]) {
-    case 0: FUN_8001a43c(); break;
-    case 1: FUN_8001a64c(); break;
+    case 0: debugSelectHandler(); break;
+    case 1: gameplayMainHandler(); break;
     case 2: areaMode2Handler(); break;
     case 3: inventoryScreenHandler(); break;
     case 4: areaMode4Handler(); break;
     case 6: areaMode6Handler(); break;
-    case 7: FUN_8001c364(); break;
+    case 7: areaTransitionHandler(); break;
     }
     a = PENDING_STATE;
     if (-1 < a && D_1F8001CE != 0) {
@@ -36,7 +36,7 @@ extern unsigned short *TASK_C;
 extern short PENDING_STATE;
 extern short PENDING_STEP;
 extern unsigned char LOAD_COMPLETE_SYM;
-extern void FUN_8001a43c(void), FUN_8001a64c(void), areaMode2Handler(void), inventoryScreenHandler(void), areaMode4Handler(void), areaMode5Handler(void), areaMode6Handler(void), FUN_8001c364(void), transitionToGameOver(void);
+extern void debugSelectHandler(void), gameplayMainHandler(void), areaMode2Handler(void), inventoryScreenHandler(void), areaMode4Handler(void), areaMode5Handler(void), areaMode6Handler(void), areaTransitionHandler(void), transitionToGameOver(void);
 
 /* Runs the current step of play: debug menu, one of the area modes, inventory, change of area or game
  * over. */
@@ -45,14 +45,14 @@ void gameplayStateDispatcher(void)
     short *p;
     short a, b;
     switch (TASK_C[0x4c / 2]) {
-    case 0: FUN_8001a43c(); break;
-    case 1: FUN_8001a64c(); break;
+    case 0: debugSelectHandler(); break;
+    case 1: gameplayMainHandler(); break;
     case 2: areaMode2Handler(); break;
     case 3: inventoryScreenHandler(); break;
     case 4: areaMode4Handler(); break;
     case 5: areaMode5Handler(); break;
     case 6: areaMode6Handler(); break;
-    case 7: FUN_8001c364(); break;
+    case 7: areaTransitionHandler(); break;
     case 8: transitionToGameOver();
     }
     a = PENDING_STATE;

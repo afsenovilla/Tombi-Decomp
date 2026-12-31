@@ -19,8 +19,8 @@ typedef struct {
 
 extern unsigned short func_80113DA4[];
 extern unsigned short GAME;
-extern void func_80020FF0(O *, int);
-extern void func_80017E60(void);
+extern void cullObjectToDrawList(O *, int);
+extern void freeObjectLayer8(void);
 extern void func_80116E08_slps01144(void);
 extern void func_80116F70(void);
 extern void func_80117764(void);
@@ -44,12 +44,12 @@ void func_800EB714(O *o)
         }
         break;
     case 1:
-        func_80020FF0(o, o->s6c);
+        cullObjectToDrawList(o, o->s6c);
         break;
     case 2:
         break;
     case 3:
-        func_80017E60();
+        freeObjectLayer8();
         break;
     }
 }

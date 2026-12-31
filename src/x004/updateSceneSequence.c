@@ -6,17 +6,17 @@
 typedef struct { short p0, x, p4, y, p8, z; } Pos;
 extern unsigned char SCRIPT_FLAGS[];
 extern unsigned char GAME_PLAYER_HEALTH[];
-#define D_8009C970 GAME_PLAYER_HEALTH[0]
+#define GAME_PLAYER_HEALTH GAME_PLAYER_HEALTH[0]
 extern unsigned char D_8009C93F_[];
 #define D_8009C93F D_8009C93F_[0]
 extern unsigned char D_8009C93B_[];
 #define D_8009C93B D_8009C93B_[0]
 extern unsigned char D_8009C93A_[];
-#define D_8009C93A D_8009C93A_[0]
+#define GVARS_PLAYER_LANDED D_8009C93A_[0]
 extern unsigned char GAME_FADE_SCREEN_CONTROL[];
-#define D_8009C975 GAME_FADE_SCREEN_CONTROL[0]
+#define GAME_FADE_SCREEN_CONTROL GAME_FADE_SCREEN_CONTROL[0]
 extern signed char GAME_PLAYER_MODE[];
-#define D_8009D2B0 GAME_PLAYER_MODE[0]
+#define GAME_PLAYER_MODE GAME_PLAYER_MODE[0]
 extern void *D_80134DB4[], *D_80134DB8[], *D_80134DBC[], *D_80134DC0[];
 extern void *D_1F8002D4_[];
 #define D_1F8002D4 D_1F8002D4_[0]
@@ -40,41 +40,41 @@ extern Fix16 *PLAYER_H;
 extern unsigned short BUTTON_MASK_A, JOYPAD_STATE;
 extern TObj PLAYER;
 extern unsigned char PLAYER_STEP[];
-#define D_800A603E PLAYER_STEP[0]
+#define PLAYER_STEP PLAYER_STEP[0]
 extern unsigned char PLAYER_SUBSTATE[];
-#define D_800A603D PLAYER_SUBSTATE[0]
+#define PLAYER_SUBSTATE PLAYER_SUBSTATE[0]
 extern unsigned char PLAYER_STATE[];
-#define D_800A603C PLAYER_STATE[0]
+#define PLAYER_STATE PLAYER_STATE[0]
 extern unsigned char MOVIE_ID[];
-#define D_1F8001CD MOVIE_ID[0]
+#define MOVIE_ID MOVIE_ID[0]
 extern unsigned char MOVIE_PLAY_STATE[];
-#define D_1F8001CC MOVIE_PLAY_STATE[0]
+#define MOVIE_PLAY_STATE MOVIE_PLAY_STATE[0]
 extern short DRAW_FROZEN[];
-#define D_1F8001C6 DRAW_FROZEN[0]
+#define DRAW_FROZEN DRAW_FROZEN[0]
 extern short D_800A60EA_[];
 #define D_800A60EA D_800A60EA_[0]
 extern short PLAYER_X[];
-#define D_800A604A PLAYER_X[0]
+#define PLAYER_X PLAYER_X[0]
 extern short D_800A60D2_[];
 #define D_800A60D2 D_800A60D2_[0]
 extern short PLAYER_HEALTH[];
-#define D_800A60D0 PLAYER_HEALTH[0]
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+#define PLAYER_HEALTH PLAYER_HEALTH[0]
+extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern int showMessageBox(int, int, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_8001f110(int); /* stopBgm */
-extern void FUN_800171b8(int, void *); /* ThreadCreate */
-extern void FUN_8001d6a4(); /* moviePlayerTask */
+extern void stopBgm(int);
+extern void ThreadCreate(int, void *);
+extern void moviePlayerTask();
 extern void startAreaBgm(void);
 extern void dispatchAreaItemUpdate(TObj *, Pos *, int);
-extern void FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern void probeSidesAndApplyTileResponse(TObj *, int, int);
 extern void playerSetAnim(TObj *, short, short);
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
-extern void FUN_8001e4f0(int); /* playSFX */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void addItemToInventory(int, int, int);
+extern void playSFX(int);
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of a character that follows a script: messages, movements and start or end of events. */
@@ -88,7 +88,7 @@ void updateSceneSequence(TObj *o)
         if (GCD.bcefb >= 0x17) {
             if (GCD.bcddd != 0xff) o->wb4 = 4;
             else if (GCD.bd0c8 == 0) o->wb4 = 2;
-            else if (D_8009C970 < GAME.playerMaxHealth) o->wb4 = 5;
+            else if (GAME_PLAYER_HEALTH < GAME.playerMaxHealth) o->wb4 = 5;
             else o->wb4 = 3;
         } else if (GCD.bcddd == 0) o->wb4 = 0;
         else o->wb4 = 1;
@@ -102,7 +102,7 @@ void updateSceneSequence(TObj *o)
             o->d3c = d;
             o->anim = a;
         }
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b0a = 0;
         o->b0f = 0;
         o->animFrame = 0;
@@ -132,7 +132,7 @@ void updateSceneSequence(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_80134DB8[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->animFrame = 1;
                 o->step++;
             case 1:
@@ -140,7 +140,7 @@ void updateSceneSequence(TObj *o)
                 if (o->h->p.whole >= 0x121) o->animFrame = 1;
                 applyAnimVelocityX(o, o->animFrame);
                 if (PLAYER_H->p.whole >= 0x6d) PLAYER_H->p.whole = 0x6c;
-                if (D_8009D2B0 == 3) break;
+                if (GAME_PLAYER_MODE == 3) break;
                 if (PLAYER_H->p.whole < 0x69) break;
                 if (!(JOYPAD_STATE & BUTTON_MASK_A)) break;
                 PLAYER_H->p.whole = 0x68;
@@ -153,7 +153,7 @@ void updateSceneSequence(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_80134DB8[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->animFrame = 1;
                 o->step++;
             case 1:
@@ -161,7 +161,7 @@ void updateSceneSequence(TObj *o)
                 if (o->h->p.whole >= 0xf5) o->animFrame = 1;
                 applyAnimVelocityX(o, o->animFrame);
                 if (PLAYER_H->p.whole >= 0x95) PLAYER_H->p.whole = 0x94;
-                if (D_8009D2B0 == 3) break;
+                if (GAME_PLAYER_MODE == 3) break;
                 if (PLAYER_H->p.whole < 0x91) break;
                 if (!(JOYPAD_STATE & BUTTON_MASK_A)) break;
                 PLAYER_H->p.whole = 0x90;
@@ -174,14 +174,14 @@ void updateSceneSequence(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_80134DB8[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->animFrame = 1;
                 o->step++;
             case 1:
                 if (o->h->p.whole < 0xc4) o->animFrame = 0;
                 if (o->h->p.whole >= 0xf5) o->animFrame = 1;
                 applyAnimVelocityX(o, o->animFrame);
-                if (D_8009D2B0 == 3) break;
+                if (GAME_PLAYER_MODE == 3) break;
                 if ((unsigned short)(PLAYER_H->p.whole - o->a.p.whole + 0x20) >= 0x40) break;
                 if (!(JOYPAD_STATE & BUTTON_MASK_A)) break;
                 o->step = 0;
@@ -191,24 +191,24 @@ void updateSceneSequence(TObj *o)
             break;
         case 5:
             o->anim = D_80134DBC[0];
-            if (o->a.p.whole > D_800A604A) o->animFrame = 1;
+            if (o->a.p.whole > PLAYER_X) o->animFrame = 1;
             else o->animFrame = 0;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->d90 = showMessageBox(2, e[1], 0xdc, 0x9c);
             o->wb6++;
             break;
         case 6:
             o->anim = D_80134DB4[0];
-            if (o->a.p.whole > D_800A604A) o->animFrame = 1;
+            if (o->a.p.whole > PLAYER_X) o->animFrame = 1;
             else o->animFrame = 0;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->d90 = showMessageBox(2, e[1], 0xdc, 0x9c);
             o->wb6++;
             break;
         case 7:
             if (((unsigned char *)o->d90)[4] < 2) break;
             o->anim = D_80134DB4[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             ((unsigned char *)o->d90)[4]++;
             o->wb6++;
             break;
@@ -240,25 +240,25 @@ void updateSceneSequence(TObj *o)
             }
             break;
         case 11:
-            D_8009C975 = 3;
+            GAME_FADE_SCREEN_CONTROL = 3;
             o->wb6++;
             break;
         case 12:
-            if (D_8009C975 == 1) o->wb6++;
+            if (GAME_FADE_SCREEN_CONTROL == 1) o->wb6++;
             break;
         case 13:
-            D_8009C975 = 4;
+            GAME_FADE_SCREEN_CONTROL = 4;
             o->wb6++;
             break;
         case 14:
-            if (D_8009C975 == 0) o->wb6++;
+            if (GAME_FADE_SCREEN_CONTROL == 0) o->wb6++;
             break;
         case 15:
-            D_1F8001CC = 1;
-            D_1F8001CD = 3;
-            D_1F8001C6 = 2;
-            FUN_8001f110(0);
-            FUN_800171b8(1, FUN_8001d6a4);
+            MOVIE_PLAY_STATE = 1;
+            MOVIE_ID = 3;
+            DRAW_FROZEN = 2;
+            stopBgm(0);
+            ThreadCreate(1, moviePlayerTask);
             o->wb6++;
             break;
         case 16:
@@ -266,17 +266,17 @@ void updateSceneSequence(TObj *o)
             o->wb6++;
             break;
         case 17:
-            D_800A603C = 5;
-            D_800A603D = 0;
-            D_800A603E = 0;
+            PLAYER_STATE = 5;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
             D_8009C93F = 1;
             o->wb6++;
             break;
         case 18:
             D_800A60EA = 0;
-            D_800A603C = 1;
-            D_800A603D = 0;
-            D_800A603E = 0;
+            PLAYER_STATE = 1;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
             D_8009C93F = 0;
             o->wb6++;
             break;
@@ -289,7 +289,7 @@ void updateSceneSequence(TObj *o)
             case 0:
                 o->animFrame = 0;
                 o->anim = D_80134DB8[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->movetab = MOVE_TABLE_0;
                 o->step++;
             case 1:
@@ -297,7 +297,7 @@ void updateSceneSequence(TObj *o)
                 if (o->a.p.whole < 261) break;
                 o->anim = D_80134DB4[0];
                 D_8009C93B = 1;
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->w22 = 60;
                 o->wb8 = 0;
                 o->step++;
@@ -320,7 +320,7 @@ void updateSceneSequence(TObj *o)
             case 0:
                 o->animFrame = 1;
                 o->anim = D_80134DB8[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->movetab = MOVE_TABLE_0;
                 o->wb8 = 1;
                 o->step++;
@@ -328,7 +328,7 @@ void updateSceneSequence(TObj *o)
                 applyAnimVelocityX(o, 1);
                 if (o->a.p.whole >= 176) break;
                 o->anim = D_80134DC0[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->w22 = 60;
                 o->wb8 = 2;
                 o->step++;
@@ -343,17 +343,17 @@ void updateSceneSequence(TObj *o)
             }
             break;
         case 22:
-            FUN_80026c50(0x24, 1, 1);
+            addItemToInventory(0x24, 1, 1);
             o->wb6++;
             break;
         case 23:
             {
                 int v = GAME.playerMaxHealth;
-                D_800A60D0 = v;
+                PLAYER_HEALTH = v;
                 D_800A60D2 = v;
-                D_8009C970 = v;
+                GAME_PLAYER_HEALTH = v;
             }
-            FUN_8001e4f0(10);
+            playSFX(10);
             o->wb6++;
             break;
         case 25:
@@ -365,7 +365,7 @@ void updateSceneSequence(TObj *o)
             o->wb6 = o->wba;
             break;
         }
-        if (FUN_800202b4(o)) FUN_8001fec0(o);
+        if (ObjCullRegister(o)) AnimAdvance(o);
         break;
     case 2:
         o->b04++;

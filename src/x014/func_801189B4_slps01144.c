@@ -13,14 +13,14 @@ typedef struct { char p[0x2c]; unsigned short w2c, w2e; } E;
 extern O *BITTEN_OBJECT;
 extern E *D_8009DEE0;
 extern unsigned short D_8009F200;
-extern short D_8009E4EC, D_8009E4EE;
+extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern void func_80103138(O *);
 extern void func_80103284(O *);
 extern void func_800EFD70(O *);
 extern void AnimLoadDuration(O *);
 extern int AnimAdvance(O *);
 extern void func_801049B4(O *);
-extern void func_8001E388(int, int);
+extern void playSFXWithNote(int, int);
 extern void func_800EED18(O *, int);
 
 #define SPAD16(x) (*(unsigned short *)(0x1F800000 + (x)))
@@ -67,8 +67,8 @@ void func_801189B4_slps01144(O *o)
         break;
     case 2:
         pad = &D_8009F200;
-        *(int *)o->h += D_8009E4EC << 8;
-        *(int *)((char *)o + 0x14) += D_8009E4EE << 8;
+        *(int *)o->h += GVARS_PLAYER_DRIFT_H << 8;
+        *(int *)((char *)o + 0x14) += GVARS_PLAYER_DRIFT_Y << 8;
         if (*pad & 0x8000) o->w2e = 1;
         if (*pad & 0x2000) o->w2e = 0;
         BITTEN_OBJECT->w2e = o->w2e & 1;
@@ -94,7 +94,7 @@ void func_801189B4_slps01144(O *o)
         break;
     case 3:
         if (AnimAdvance(o)) {
-            func_8001E388(0x22, 0x23);
+            playSFXWithNote(0x22, 0x23);
             o->vy = 0;
             func_800EED18(o, 0x1d);
             o->a8c = 0x200;

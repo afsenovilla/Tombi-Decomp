@@ -4,10 +4,10 @@
 #if defined(VERSION_SLPS_01144)
 #include "gvars.h"
 #include "TOBJ.H"
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void ObjSetFacingToPlayer(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 extern void spawnEvilPigHitStars(TObj *);
 extern void initEvilPigBoss(TObj *);
@@ -33,7 +33,7 @@ static __inline__ void setanim(TObj *o, short k)
     o->box3 = p[1];
     o->wac = k;
     o->anim = ((void **)*(int *)&o->wa8)[k];
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Handler of the Evil Pigs in their fights: talk, appear, wait, attack, are hit, defeated and captured. */
@@ -45,7 +45,7 @@ void func_8011C860(TObj *o)
     case 0:
         switch (o->step) {
         case 0:
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             initEvilPigBoss(o);
             if (o->subtype == 0) {
                 setanim(o, 0);
@@ -61,7 +61,7 @@ void func_8011C860(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             evilPigBossTeleport(o);
@@ -81,7 +81,7 @@ void func_8011C860(TObj *o)
             GVARS.b42 = 0;
             WC2(o) = 0;
         }
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             evilPigBossHit(o);
@@ -97,7 +97,7 @@ void func_8011C860(TObj *o)
                 setanim(o, 0xe);
                 break;
             case 1:
-                if (FUN_8001fec0(o)) {
+                if (AnimAdvance(o)) {
                     o->b68 = 0;
                     o->active = 1;
                     o->b04 = 1;
@@ -125,10 +125,10 @@ void func_8011C860(TObj *o)
 #else
 #include "gvars.h"
 #include "TOBJ.H"
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_800202b4(TObj *);
+extern void ObjSetFacingToPlayer(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 extern void spawnEvilPigHitStars(TObj *);
 extern void initEvilPigBoss(TObj *);
@@ -154,7 +154,7 @@ static __inline__ void setanim(TObj *o, short k)
     o->box3 = p[1];
     o->wac = k;
     o->anim = ((void **)*(int *)&o->wa8)[k];
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Handler of the Evil Pigs in their fights: talk, appear, wait, attack, are hit, defeated and captured. */
@@ -166,7 +166,7 @@ void updateEvilPigBoss(TObj *o)
     case 0:
         switch (o->step) {
         case 0:
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             initEvilPigBoss(o);
             if (o->subtype == 0) {
                 setanim(o, 0);
@@ -182,7 +182,7 @@ void updateEvilPigBoss(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             evilPigBossTeleport(o);
@@ -202,7 +202,7 @@ void updateEvilPigBoss(TObj *o)
             GVARS.b42 = 0;
             WC2(o) = 0;
         }
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             evilPigBossHit(o);
@@ -219,7 +219,7 @@ void updateEvilPigBoss(TObj *o)
                 setanim(o, 0xe);
                 break;
             case 1:
-                if (FUN_8001fec0(o)) {
+                if (AnimAdvance(o)) {
                     o->b68 = 0;
                     o->active = 1;
                     o->b04 = 1;

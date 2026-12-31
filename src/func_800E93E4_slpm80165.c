@@ -9,9 +9,9 @@ extern int D_1F8002D4[];
 extern void *D_8012E204[];
 extern void *D_8012F838[];
 extern void *D_80119270[];
-extern TObj *func_800170D0(void);
-extern unsigned func_800200C8(void);
-extern int func_8002099C(TObj *);
+extern TObj *ObjAlloc(void);
+extern unsigned Rand(void);
+extern int ObjCullRegister(TObj *);
 extern void func_80017464(TObj *);
 
 /* Handler of the dust raised from the ground. */
@@ -26,14 +26,14 @@ void func_800E93E4(TObj *o)
         switch (o->subtype) {
         case 0:
             if (--o->w22 == -1) {
-                o->w22 = func_800200C8() & 0xf;
-                c = func_800170D0();
+                o->w22 = Rand() & 0xf;
+                c = ObjAlloc();
                 if (c) {
                     c->active = 1;
                     c->type = 0xc;
                     c->subtype = 1;
                     c->wac = o->timer & 1;
-                    c->b0c = func_800200C8() & 7;
+                    c->b0c = Rand() & 7;
                     *c->h = *o->h;
                     c->h->p.whole += o->timer * 2 - 8;
                     c->y = o->y;
@@ -42,7 +42,7 @@ void func_800E93E4(TObj *o)
                 if (--o->timer == 0) {
                     o->subtype = 1;
                     o->wac = 0;
-                    o->b0c = func_800200C8() & 7;
+                    o->b0c = Rand() & 7;
                 }
             }
             break;
@@ -107,7 +107,7 @@ void func_800E93E4(TObj *o)
         }
         break;
     case 1:
-        if (func_8002099C(o) == 0)
+        if (ObjCullRegister(o) == 0)
             goto set3;
         switch (o->b0c) {
         case 0:

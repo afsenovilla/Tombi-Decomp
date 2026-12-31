@@ -4,7 +4,7 @@
 extern void spawnA00DarkCloakedFigure(TObj *);
 extern short a00DarkCloakedFigureTalkCheck(TObj *);
 extern void a00DarkCloakedFigureScene(TObj *);
-extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
+extern void PoolFree_1F800210(TObj *);
 
 /* Controller of the dark cloaked figure's event. */
 void updateDarkCloakedFigureEvent(TObj *o)
@@ -21,7 +21,7 @@ void updateDarkCloakedFigureEvent(TObj *o)
         o->b04 = 3;
         break;
     case 3:
-        FUN_80018980(o);
+        PoolFree_1F800210(o);
         break;
     }
 }

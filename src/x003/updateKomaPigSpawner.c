@@ -7,9 +7,9 @@ extern XY D_80135F10;
 extern XY D_80135F14[];
 extern XY D_80135F24[];
 extern unsigned short D_80135F34[];
-extern int FUN_8001f9e0(void); /* Rand */
+extern int Rand(void);
 extern TObj *allocObjectLayer2(void);
-extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
+extern void PoolFree_1F800210(TObj *);
 
 #define W1C(o) (*(unsigned short *)((char *)(o) + 0x1c))
 
@@ -31,7 +31,7 @@ void updateKomaPigSpawner(TObj *o)
     case 1:
         switch (o->step) {
         case 0:
-            o->w08 = (FUN_8001f9e0() & 7) * 8 + 0x14;
+            o->w08 = (Rand() & 7) * 8 + 0x14;
             o->step++;
             break;
         case 1:
@@ -43,7 +43,7 @@ void updateKomaPigSpawner(TObj *o)
             y = D_80135F10.y;
             goto spawn;
         case 2:
-            o->w08 = (FUN_8001f9e0() & 7) * 8 + 1;
+            o->w08 = (Rand() & 7) * 8 + 1;
             o->step++;
             break;
         case 3:
@@ -53,14 +53,14 @@ void updateKomaPigSpawner(TObj *o)
             if (--o->w08 != -1) break;
             {
                 XY *t;
-                x = FUN_8001f9e0() & 3;
+                x = Rand() & 3;
                 t = &D_80135F14[x];
                 x = t->x;
                 y = t->y;
             }
             goto spawn;
         case 4:
-            o->w08 = (FUN_8001f9e0() & 7) * 8 + 10;
+            o->w08 = (Rand() & 7) * 8 + 10;
             o->step++;
             break;
         case 5:
@@ -70,7 +70,7 @@ void updateKomaPigSpawner(TObj *o)
             if (--o->w08 != -1) break;
             {
                 XY *t;
-                x = FUN_8001f9e0() & 3;
+                x = Rand() & 3;
                 t = &D_80135F24[x];
                 x = t->x;
                 y = t->y;
@@ -91,13 +91,13 @@ void updateKomaPigSpawner(TObj *o)
                 W1C(o)++;
             }
             o->timer = (o->timer + 8) & 8;
-            o->w08 = D_80135F34[(FUN_8001f9e0() & 7) + (o->timer & 0xffff)];
+            o->w08 = D_80135F34[(Rand() & 7) + (o->timer & 0xffff)];
             break;
         }
         break;
     case 2:
     case 3:
-        FUN_80018980(o);
+        PoolFree_1F800210(o);
         break;
     }
 }

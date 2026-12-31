@@ -5,7 +5,7 @@
 #include "TOBJ.H"
 
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 
 /* Turns the segmented crawler back when there is a wall in front. */
 short func_80131240(TObj *o)
@@ -28,7 +28,7 @@ short func_80131240(TObj *o)
     if (probeWallAt(o, o->h->p.whole, o->y.p.whole, c)) {
         return 2;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole)) return 1;
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole)) return 1;
 zero:
     return 0;
 }
@@ -36,7 +36,7 @@ zero:
 #include "TOBJ.H"
 
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 
 /* Turns the segmented crawler back when there is a wall in front. */
 short segmentedCrawlerCheckWall(TObj *o)
@@ -60,7 +60,7 @@ short segmentedCrawlerCheckWall(TObj *o)
     if (probeWallAt(o, o->h->p.whole, o->y.p.whole, c)) {
         return 2;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole)) goto one;
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole)) goto one;
 zero:
     return 0;
 one:

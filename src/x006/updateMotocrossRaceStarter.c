@@ -14,16 +14,16 @@ extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern void cullObjectToDrawList(TObj *, int);
 extern void spawnRaceMessage(int, int, int);
-extern int FUN_8001e4f0(int);
+extern int playSFX(int);
 extern void queueSfxKeyOff(int);
-extern void FUN_8001f110(int);
+extern void stopBgm(int);
 extern void printInfoMessage(int, int);
 extern TObj *showMessageBox(int, int, int, int);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay2(int, int);
 extern TObj *showMessageBoxDirect(int, int, Fix16 *);
 extern void setEventStarted(int, int, int);
 extern void playJingle(int);
-extern void FUN_800187e4(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the farmer who starts the race: conversation, countdown, goal and new try. */
 void updateMotocrossRaceStarter(TObj *o)
@@ -48,7 +48,7 @@ void updateMotocrossRaceStarter(TObj *o)
         AnimLoadDuration(o);
         GVARS.b3e = 1;
         ((unsigned char*)&GVARS.b58)[0] = 1;
-        o->d30 = FUN_8001e4f0(0xfd);
+        o->d30 = playSFX(0xfd);
         break;
     case 1:
         cullObjectToDrawList(o, 0xa0);
@@ -60,7 +60,7 @@ void updateMotocrossRaceStarter(TObj *o)
                 break;
             ((unsigned char*)&GVARS.b58)[0] = 0;
             queueSfxKeyOff(o->d30);
-            FUN_8001e4f0(0xfe);
+            playSFX(0xfe);
             o->timer = 0x1e;
             o->step++;
             if (GCD.bcfce == 1)
@@ -109,7 +109,7 @@ void updateMotocrossRaceStarter(TObj *o)
             break;
         case 10:
             spawnRaceMessage(o->b0c, 0xa0, 0x50);
-            FUN_8001e4f0(o->b0c == 0 ? 0x100 : 0xff);
+            playSFX(o->b0c == 0 ? 0x100 : 0xff);
             o->timer = 0x3c;
             o->step++;
             break;
@@ -117,7 +117,7 @@ void updateMotocrossRaceStarter(TObj *o)
             if (--o->timer != 0)
                 break;
             if (o->b0c == 0) {
-                FUN_8001e4f0(0xfc);
+                playSFX(0xfc);
                 o->step++;
             } else {
                 o->b0c--;
@@ -133,7 +133,7 @@ void updateMotocrossRaceStarter(TObj *o)
             if (--o->timer != -1)
                 break;
             o->step++;
-            o->d30 = FUN_8001e4f0(0xfd);
+            o->d30 = playSFX(0xfd);
             break;
         case 14:
             o->step = 0;
@@ -153,12 +153,12 @@ void updateMotocrossRaceStarter(TObj *o)
             if (GVARS.b42 != 1)
                 break;
             queueSfxKeyOff(o->d30);
-            FUN_8001e4f0(0xfe);
+            playSFX(0xfe);
             o->step++;
             break;
         case 1:
-            FUN_8001f110(1);
-            FUN_8001e4f0(0x101);
+            stopBgm(1);
+            playSFX(0x101);
             printInfoMessage(0x25, 2);
             c = &GAME.playerHealth;
             if (--*c == 0) {
@@ -185,9 +185,9 @@ void updateMotocrossRaceStarter(TObj *o)
             k = SPAD.s1fc;
             if (k & 0x20) {
                 o->step = 6;
-                FUN_8001e560(10, 10);
+                SfxPlay2(10, 10);
             } else if (k & 0x40) {
-                FUN_8001e560(0x1b, 0x1c);
+                SfxPlay2(0x1b, 0x1c);
                 o->step++;
                 (*(short*)&GAME.nextSection) = 4;
                 (*(short*)&GAME.nextSpawnPoint) = 1;
@@ -204,7 +204,7 @@ void updateMotocrossRaceStarter(TObj *o)
             *(short *)(p + 0x4e) = 0;
             break;
         case 6:
-            FUN_8001f110(1);
+            stopBgm(1);
             GVARS.fadeEffect = 0;
             GAME.fadeScreenControl = 3;
             o->step++;
@@ -245,7 +245,7 @@ void updateMotocrossRaceStarter(TObj *o)
         }
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }
@@ -262,16 +262,16 @@ extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern void cullObjectToDrawList(TObj *, int);
 extern void spawnRaceMessage(int, int, int);
-extern int FUN_8001e4f0(int);
+extern int playSFX(int);
 extern void queueSfxKeyOff(int);
-extern void FUN_8001f110(int);
+extern void stopBgm(int);
 extern void printInfoMessage(int, int);
 extern TObj *showMessageBox(int, int, int, int);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay2(int, int);
 extern TObj *showMessageBoxDirect(int, int, Fix16 *);
 extern void setEventStarted(int, int, int);
 extern void playJingle(int);
-extern void FUN_800187e4(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the farmer who starts the race: conversation, countdown, goal and new try. */
 void updateMotocrossRaceStarter(TObj *o)
@@ -296,7 +296,7 @@ void updateMotocrossRaceStarter(TObj *o)
         AnimLoadDuration(o);
         GVARS.b3e = 1;
         ((unsigned char*)&GVARS.b58)[0] = 1;
-        o->d30 = FUN_8001e4f0(0xfd);
+        o->d30 = playSFX(0xfd);
         break;
     case 1:
         cullObjectToDrawList(o, 0xa0);
@@ -308,7 +308,7 @@ void updateMotocrossRaceStarter(TObj *o)
                 break;
             ((unsigned char*)&GVARS.b58)[0] = 0;
             queueSfxKeyOff(o->d30);
-            FUN_8001e4f0(0xfe);
+            playSFX(0xfe);
             o->timer = 0x1e;
             o->step++;
             if (GCD.bcfce == 1)
@@ -357,7 +357,7 @@ void updateMotocrossRaceStarter(TObj *o)
             break;
         case 10:
             spawnRaceMessage(o->b0c, 0xa0, 0x50);
-            FUN_8001e4f0(o->b0c == 0 ? 0x100 : 0xff);
+            playSFX(o->b0c == 0 ? 0x100 : 0xff);
             o->timer = 0x3c;
             o->step++;
             break;
@@ -365,7 +365,7 @@ void updateMotocrossRaceStarter(TObj *o)
             if (--o->timer != 0)
                 break;
             if (o->b0c == 0) {
-                FUN_8001e4f0(0xfc);
+                playSFX(0xfc);
                 o->step++;
             } else {
                 o->b0c--;
@@ -381,7 +381,7 @@ void updateMotocrossRaceStarter(TObj *o)
             if (--o->timer != -1)
                 break;
             o->step++;
-            o->d30 = FUN_8001e4f0(0xfd);
+            o->d30 = playSFX(0xfd);
             break;
         case 14:
             o->step = 0;
@@ -401,12 +401,12 @@ void updateMotocrossRaceStarter(TObj *o)
             if (GVARS.b42 != 1)
                 break;
             queueSfxKeyOff(o->d30);
-            FUN_8001e4f0(0xfe);
+            playSFX(0xfe);
             o->step++;
             break;
         case 1:
-            FUN_8001f110(1);
-            FUN_8001e4f0(0x101);
+            stopBgm(1);
+            playSFX(0x101);
             printInfoMessage(0x25, 2);
             c = &GAME.playerHealth;
             if (--*c == 0) {
@@ -433,9 +433,9 @@ void updateMotocrossRaceStarter(TObj *o)
             k = SPAD.s1fc;
             if (k & 0x4000) {
                 o->step = 6;
-                FUN_8001e560(10, 10);
+                SfxPlay2(10, 10);
             } else if (k & 0x2000) {
-                FUN_8001e560(0x1b, 0x1c);
+                SfxPlay2(0x1b, 0x1c);
                 o->step++;
                 (*(short*)&GAME.nextSection) = 4;
                 (*(short*)&GAME.nextSpawnPoint) = 1;
@@ -452,7 +452,7 @@ void updateMotocrossRaceStarter(TObj *o)
             *(short *)(p + 0x4e) = 0;
             break;
         case 6:
-            FUN_8001f110(1);
+            stopBgm(1);
             GVARS.fadeEffect = 0;
             GAME.fadeScreenControl = 3;
             o->step++;
@@ -493,7 +493,7 @@ void updateMotocrossRaceStarter(TObj *o)
         }
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

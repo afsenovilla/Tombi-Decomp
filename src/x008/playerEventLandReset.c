@@ -10,7 +10,7 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern unsigned char DAT_8009d2af;
 extern unsigned char GVARS_PLAYER_LANDED;
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_8001fe94(O *, int); /* AnimJump */
+extern void AnimJump(O *, int);
 
 /* Puts the player standing still after landing in an event. */
 void playerEventLandReset(O *o)
@@ -31,7 +31,7 @@ void playerEventLandReset(O *o)
     o->d8c = SLOPE_TILT_TABLE[i];
     p->h20 = 0;
     o->anim = PLAYER_IDLE_ANIM;
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
     p = PLAYER_EXT;
     p->h2e = 0xffff;
     p->h28 = 0xffff;

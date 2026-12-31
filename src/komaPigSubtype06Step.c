@@ -6,7 +6,7 @@ extern unsigned char KOMA_PIG_IDLE_ANIM_BY_SUBTYPE[];
 extern unsigned short *KOMA_PIG_ANIMS[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short PLAYER_H_WHOLE, PLAYER_D_WHOLE;
-extern void FUN_80127214(TObj *);
+extern void AnimAdvanceWithBox(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern int enemyProbeGround(TObj *);
 
@@ -32,7 +32,7 @@ void komaPigSubtype06Step(TObj *o)
         o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
         break;
     case 1:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         applyFrameVelocityY(o);
         if (enemyProbeGround(o) != 0) {
             o->timer = 0;
@@ -40,7 +40,7 @@ void komaPigSubtype06Step(TObj *o)
         }
         break;
     case 2:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         dx = (unsigned short)o->h->p.whole - PLAYER_H_WHOLE + 0x60;
         if ((unsigned short)(o->d->p.whole - PLAYER_D_WHOLE + 0x2d) >= 0x5b || (unsigned short)dx >= 0xc1) {
             o->timer = 0;
@@ -50,7 +50,7 @@ void komaPigSubtype06Step(TObj *o)
         }
         break;
     case 3:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->step = 1;
             o->state = 1;

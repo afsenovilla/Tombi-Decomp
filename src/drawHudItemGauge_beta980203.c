@@ -23,10 +23,10 @@ extern short DAT_800802dc[];
 extern short DAT_800802e4[];
 extern Col6 HUD_ITEM_GAUGE_COLORS[];
 extern void drawSpriteFrame(TObj *, int, int, int);
-extern void FUN_8005e74c(Sprt *);
-extern unsigned short FUN_8005e420(int, int);
-extern void FUN_8005e580(int, Sprt *);
-extern void FUN_80059464(int, int);
+extern void SetSprt(Sprt *);
+extern unsigned short GetClut(int, int);
+extern void AddPrim(int, Sprt *);
+extern void AddDrawMode(int, int);
 extern void addTilePrim(short *, int, int, int);
 
 /* Draws one item gauge: the item's icon and its bar. */
@@ -41,7 +41,7 @@ void drawHudItemGauge(TObj *o, int idx, short x, short y, short flag)
         drawSpriteFrame(o, (short)(x + 8), y, *(unsigned short *)((void **)o->movetab)[DAT_8009cd98[idx] + 1]);
     p = NEXT_PRIM;
     s = (unsigned char *)o->b.raw + *(short *)(*(volatile int *)&o->b.raw + (*(unsigned short *)o->d34 << 2) + 2);
-    FUN_8005e74c(p);
+    SetSprt(p);
     p->code |= 1;
     p->x0 = x;
     p->y0 = y;
@@ -50,10 +50,10 @@ void drawHudItemGauge(TObj *o, int idx, short x, short y, short flag)
     p->w = s[10];
     p->h = s[11];
     c = *((unsigned char *)o + idx + 0x64) + 0x1e4;
-    p->clut = FUN_8005e420(0x150, idx * 4 + c);
-    FUN_8005e580(CURRENT_OT + 4, p);
+    p->clut = GetClut(0x150, idx * 4 + c);
+    AddPrim(CURRENT_OT + 4, p);
     NEXT_PRIM++;
-    FUN_80059464(0x14, 1);
+    AddDrawMode(0x14, 1);
     r[0] = x + 0x13;
     r[1] = y + 2;
     r[2] = DAT_8009cd9c[idx];

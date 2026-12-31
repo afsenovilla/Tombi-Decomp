@@ -5,7 +5,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 
-void func_80043C74();
+void pushOutOfBoxX();
 void decreaseObjectTimer(TObj *o, int n);
 
 /* Contact of the player with a category 2 type 7 object: pushes them out or hurts them. */
@@ -16,7 +16,7 @@ void func_8011DC88(TObj *o, TObj *p)
     unsigned short u;
 
     if (p->subtype == 0) {
-        func_80043C74(o, p);
+        pushOutOfBoxX(o, p);
         return;
     }
     if ((unsigned short)(o->d->p.whole - p->d->p.whole + 0x2d) >= 0x5b)

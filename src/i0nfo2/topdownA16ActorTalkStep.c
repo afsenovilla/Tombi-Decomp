@@ -2,10 +2,10 @@
 // MATCHING 800f3058 564
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n); /* AnimJump */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void AnimJump(TObj *o, int n);
+extern void AnimAdvance(TObj *o);
 extern short topdownA16ActorOpenDialogue(TObj *o);
-extern void func_8005A8A8(int e, int a, int b); /* setEventStarted */
+extern void setEventStarted(int e, int a, int b);
 extern unsigned char D_8009C942[];
 extern unsigned char SCRIPT_FLAGS[];
 extern unsigned char PLAYER_STATE[];
@@ -20,7 +20,7 @@ static inline void setAnimF(TObj *p, int f)
 {
     p->animFrame = f;
     p->anim = TOPDOWN_A16_ACTOR_ANIMS[p->subtype][0][*(volatile unsigned short *)&p->animFrame];
-    func_8001FE94(p, 0);
+    AnimJump(p, 0);
 }
 
 /* The character turns to the player, talks and starts or completes its event. */
@@ -37,7 +37,7 @@ void topdownA16ActorTalkStep(TObj *o)
         o->wb0 = o->animFrame;
         o->animFrame = o->b69 - 1;
         o->anim = TOPDOWN_A16_ACTOR_ANIMS[o->subtype][0][o->animFrame + 8];
-        func_8001FE94(o, 0);
+        AnimJump(o, 0);
         o->b68 = 2;
         o->state++;
         if (topdownA16ActorOpenDialogue(o) == 0) {
@@ -47,7 +47,7 @@ void topdownA16ActorTalkStep(TObj *o)
         }
         break;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;
@@ -55,7 +55,7 @@ void topdownA16ActorTalkStep(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         if (((TObj *)o->d90)->b04 == 2) {
             ((TObj *)o->d90)->b04 = 3;
             o->state++;

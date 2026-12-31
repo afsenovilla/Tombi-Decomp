@@ -13,7 +13,7 @@ CLUT (304, 496..499), a 16 colour strip of the room's CLUTnn.GAM (256 x 32 at 12
 Bn00 atlas (x 64..), which the area list itself does not hold, so the sprites only resolve against a room list.
 
 This module scans src/ (every function file: `// FUNC addr size OVERLAY` header) for the handlers' slot loads, w1e constants and
-w08 CLUT constants (GetClut(x, y) / FUN_8005e420 / literal words) and returns, per area list, the code variants of every slot.
+w08 CLUT constants (GetClut(x, y) / literal words) and returns, per area list, the code variants of every slot.
 
   variants(ld, k) -> {slot: [(w1e, clut override or None, [handler file names])]}
 """
@@ -26,7 +26,7 @@ _SLOT = re.compile(r"d3c\s*=\s*.*?(?:SPAD(?:\.|->)i|1[fF]8002|pad\[0x)([0-9a-fA-
 _SPRD = re.compile(r"d3c\s*=\s*SPR_DATA\[(0x[0-9a-fA-F]+|\d+)\]")
 _VAR = re.compile(r"d3c\s*=\s*([A-Za-z_]\w*)\s*;")
 _W1E = re.compile(r"\bw1e\s*=\s*(-?0x[0-9a-fA-F]+|-?\d+)\s*;")
-_W08 = re.compile(r"\bw08\s*=\s*(?:(0x[0-9a-fA-F]+)\s*;|(?:GetClut|FUN_8005e420)\(\s*(0x[0-9a-fA-F]+|\d+)\s*,\s*(0x[0-9a-fA-F]+|\d+)\s*\))")
+_W08 = re.compile(r"\bw08\s*=\s*(?:(0x[0-9a-fA-F]+)\s*;|GetClut\(\s*(0x[0-9a-fA-F]+|\d+)\s*,\s*(0x[0-9a-fA-F]+|\d+)\s*\))")
 _B0D = re.compile(r"\bb0d\s*(?:=\s*(?:1|0x81|0x01)\s*;|\|=\s*1\s*;)")
 
 _CODE = None

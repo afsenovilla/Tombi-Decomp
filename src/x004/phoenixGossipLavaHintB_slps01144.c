@@ -9,7 +9,7 @@
 extern void *D_8013A3B4[], *D_8013A3A8[];
 extern TObj *showMessageBoxDirect(int, int, Fix16 *);
 extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern int AnimAdvance(TObj *);
 
 /* The same conversation about the Phoenix and the lava caves (second copy). */
 void phoenixGossipLavaHintB(TObj *o)
@@ -37,7 +37,7 @@ void phoenixGossipLavaHintB(TObj *o)
         FUN_8001fe6c(o);
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 != 2)
             break;

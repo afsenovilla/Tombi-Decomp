@@ -4,9 +4,9 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001E4F0(int a);
-extern void func_8001F110(int a);
-extern void func_8001FEC0(TObj *o);
+extern void playSFX(int a);
+extern void stopBgm(int a);
+extern void AnimAdvance(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern TObj *PLAYER_EXT;
 extern signed char GAME_FADE_SCREEN_CONTROL[];
@@ -30,12 +30,12 @@ void func_800EAC60(TObj *o)
         o->velY = 0;
         GAME_PLAYER_MODE = 3;
         o->d8c = 0;
-        func_8001F110(1);
+        stopBgm(1);
         o->state++;
         break;
     case 1:
-        if (o->substep != 0 && !(*(unsigned short *)0x1F8001F8 & 3)) func_8001E4F0(0x16);
-        func_8001FEC0(o);
+        if (o->substep != 0 && !(*(unsigned short *)0x1F8001F8 & 3)) playSFX(0x16);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         s = --o->timer;
@@ -46,7 +46,7 @@ void func_800EAC60(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         if (o->timer != 0) {
@@ -62,9 +62,9 @@ void func_800EAC60(TObj *o)
 #else
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001E4F0(int a);
-extern void func_8001F110(int a);
-extern void func_8001FEC0(TObj *o);
+extern void playSFX(int a);
+extern void stopBgm(int a);
+extern void AnimAdvance(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern TObj *PLAYER_EXT;
 extern signed char GAME_FADE_SCREEN_CONTROL[];
@@ -90,12 +90,12 @@ void overheadPlayerDropExitStep(TObj *o)
         o->velY = 0;
         GAME_PLAYER_MODE = 3;
         o->d8c = 0;
-        func_8001F110(1);
+        stopBgm(1);
         o->state++;
         break;
     case 1:
-        if (o->substep != 0 && !(*(unsigned short *)0x1F8001F8 & 3)) func_8001E4F0(0x16);
-        func_8001FEC0(o);
+        if (o->substep != 0 && !(*(unsigned short *)0x1F8001F8 & 3)) playSFX(0x16);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         s = --o->timer;
@@ -106,7 +106,7 @@ void overheadPlayerDropExitStep(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         if (o->timer != 0) {

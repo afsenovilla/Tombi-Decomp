@@ -12,9 +12,9 @@ extern void *D_8013B0D8;
 extern void *D_80134D84;
 extern void *D_80131CE0;
 extern unsigned char D_800B146C[], D_800B1474[], D_800B1470[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
 extern void setEventComplete(int, int);
 extern void freeObjectLayer5(TObj *);
 
@@ -62,7 +62,7 @@ void updateMightyFishFood(TObj *o)
                         o->d3c = ((int*)&SPAD.i2d4)[0];
                         break;
                     }
-                    FUN_8001fe6c(o);
+                    AnimLoadDuration(o);
                     o->b04++;
                 }
             } else {
@@ -83,13 +83,13 @@ void updateMightyFishFood(TObj *o)
             o->w08 = 0x7c0f;
             o->anim = D_8013B0D8;
             o->d3c = ((int*)&SPAD.i2d4)[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             break;
         }
         break;
     case 1:
-        if (FUN_800202b4(o))
-            FUN_8001fec0(o);
+        if (ObjCullRegister(o))
+            AnimAdvance(o);
         break;
     case 2:
         if (o->subtype == 0) {
@@ -129,9 +129,9 @@ extern void *D_8013B0D8;
 extern void *D_80134D84;
 extern void *D_80131CE0;
 extern unsigned char D_800B146C[], D_800B1474[], D_800B1470[];
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
 extern void setEventComplete(int, int);
 extern void freeObjectLayer5(TObj *);
 
@@ -179,7 +179,7 @@ void updateMightyFishFood(TObj *o)
                         o->d3c = ((int*)&SPAD.i2d4)[0];
                         break;
                     }
-                    FUN_8001fe6c(o);
+                    AnimLoadDuration(o);
                     o->b04++;
                 }
             } else {
@@ -200,13 +200,13 @@ void updateMightyFishFood(TObj *o)
             o->w08 = 0x7c0f;
             o->anim = D_8013B0D8;
             o->d3c = ((int*)&SPAD.i2d4)[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             break;
         }
         break;
     case 1:
-        if (FUN_800202b4(o))
-            FUN_8001fec0(o);
+        if (ObjCullRegister(o))
+            AnimAdvance(o);
         break;
     case 2:
         if (o->subtype == 0) {

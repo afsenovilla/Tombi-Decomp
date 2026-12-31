@@ -75,7 +75,7 @@ static inline Pal *gp(int i) { return &D_80076B84[i]; }
 extern unsigned char D_800A7B78;
 extern unsigned char D_800A7B7C;
 extern unsigned char D_800A7B7D;
-extern unsigned char D_800A7B7E;
+extern unsigned char PLAYER_STEP;
 extern unsigned short D_800A7C12;
 extern unsigned char D_800A7C41;
 extern unsigned char D_8009EAAE;
@@ -109,7 +109,7 @@ int func_800EA204(int item)
         if (item != 0x94) {
             D_800A7B7C = 1;
             D_800A7B7D = 0x30;
-            D_800A7B7E = 0;
+            PLAYER_STEP = 0;
         }
         D_8009E4E8 = 1;
         D_8009E4E9 = item;
@@ -121,7 +121,7 @@ int func_800EA204(int item)
         if (item != 0x94) {
             D_800A7B7C = 1;
             D_800A7B7D = 0x30;
-            D_800A7B7E = 0;
+            PLAYER_STEP = 0;
         }
         D_8009E4E8 = 1;
         D_8009E4E9 = item;
@@ -131,7 +131,7 @@ int func_800EA204(int item)
         if (item != 0x94) {
             D_800A7B7C = 1;
             D_800A7B7D = 0x30;
-            D_800A7B7E = 0;
+            PLAYER_STEP = 0;
         }
         D_8009E4E8 = 1;
         D_8009E4E9 = item;
@@ -408,7 +408,7 @@ int func_800EA204(int item)
         D_8009E948 = 0;
         D_800A7B7C = 1;
         D_800A7B7D = 0x30;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         D_800A7B78 = 3;
         D_8009E4E8 = 1;
         D_8009E4E9 = item;
@@ -419,7 +419,7 @@ int func_800EA204(int item)
         D_8009E948 = 0;
         D_800A7B7C = 1;
         D_800A7B7D = 0x30;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         D_800A7B78 = 3;
         D_8009E4E8 = 1;
         D_8009E4E9 = item;
@@ -430,7 +430,7 @@ int func_800EA204(int item)
         D_8009E948 = 0;
         D_800A7B7C = 1;
         D_800A7B7D = 0x30;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         D_800A7B78 = 3;
         D_8009E4E8 = 1;
         D_8009E4E9 = item;
@@ -441,7 +441,7 @@ int func_800EA204(int item)
         D_8009E948 = 0;
         D_800A7B7C = 1;
         D_800A7B7D = 0x30;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         D_800A7B78 = 3;
         D_8009E4E8 = 1;
         D_8009E4E9 = item;
@@ -532,7 +532,7 @@ int func_800EA204(int item)
     if (item != 0x94) {
         D_800A7B7C = 1;
         D_800A7B7D = 0x30;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
     }
     D_8009E4E8 = 1;
     D_8009E4E9 = item;

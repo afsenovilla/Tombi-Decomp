@@ -11,7 +11,7 @@
 typedef struct { char p[8]; unsigned char b8; char q[0x20 - 9]; short w20; } G;
 extern G *PLAYER_EXT;
 extern int BITTEN_OBJECT;
-extern int D_8009F0EC;
+extern int GRABBED_OBJECT;
 extern int GRABBED_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
 void setFacingFromPad(TObj *o);
@@ -106,7 +106,7 @@ void func_801046C0(TObj *o)
         }
     }
     if (*(unsigned char *)&o->wac < 2) {
-        if ((D_8009F0EC = playerProbeGrab(o, 0)) != 0) {
+        if ((GRABBED_OBJECT = playerProbeGrab(o, 0)) != 0) {
             PLAYER_EXT->b8 = 0;
             PLAYER_EXT->w20 = 0;
             *(unsigned char *)&o->wac = 0;
@@ -128,7 +128,7 @@ void func_801046C0(TObj *o)
 typedef struct { char p[8]; unsigned char b8; char q[0x20 - 9]; short w20; } G;
 extern G *PLAYER_EXT;
 extern int BITTEN_OBJECT;
-extern int D_8009F0EC;
+extern int GRABBED_OBJECT;
 extern int GRABBED_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
 void setFacingFromPad(TObj *o);
@@ -212,7 +212,7 @@ void playerBittenJumpAirMove(TObj *o)
         }
     }
     if (*(unsigned char *)&o->wac < 2) {
-        if ((D_8009F0EC = playerProbeGrab(o, 0)) != 0) {
+        if ((GRABBED_OBJECT = playerProbeGrab(o, 0)) != 0) {
             PLAYER_EXT->b8 = 0;
             PLAYER_EXT->w20 = 0;
             *(unsigned char *)&o->wac = 0;
@@ -233,7 +233,7 @@ void playerBittenJumpAirMove(TObj *o)
 typedef struct { char p[8]; unsigned char b8; char q[0x20 - 9]; short w20; } G;
 extern G *PLAYER_EXT;
 extern int BITTEN_OBJECT;
-extern int D_8009F0EC;
+extern int GRABBED_OBJECT;
 extern int GRABBED_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
 void setFacingFromPad(TObj *o);
@@ -317,7 +317,7 @@ void playerBittenJumpAirMove(TObj *o)
         }
     }
     if (*(unsigned char *)&o->wac < 2) {
-        if ((D_8009F0EC = playerProbeGrab(o, 0)) != 0) {
+        if ((GRABBED_OBJECT = playerProbeGrab(o, 0)) != 0) {
             PLAYER_EXT->b8 = 0;
             PLAYER_EXT->w20 = 0;
             *(unsigned char *)&o->wac = 0;

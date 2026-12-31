@@ -6,9 +6,9 @@
 
 extern void *D_80138ED8;
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 /* Handler of an animated sprite that exists only before Phoenix Mountain is purified. The condition is not
  * certain. */
@@ -30,13 +30,13 @@ void updateL3Type39Object(TObj *o)
         AnimLoadDuration(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         AnimAdvance(o);
         break;
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

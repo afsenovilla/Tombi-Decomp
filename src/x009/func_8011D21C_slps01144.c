@@ -7,9 +7,9 @@ extern TObj *D_800A0C7C;
 extern unsigned char D_801145D4[];
 extern char D_80010924[];
 extern char D_800109F0[];
-extern int func_80020E38(TObj *);
-extern void func_80020E0C(TObj *, int);
-extern void func_80020DE4(TObj *);
+extern int AnimAdvance(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimLoadDuration(TObj *);
 extern short func_8012082C_slps01144(TObj *, short, short, unsigned char);
 extern void func_8001E458(int, int);
 extern void func_800EED18(TObj *, int);
@@ -38,7 +38,7 @@ void func_8011D21C_slps01144(TObj *o)
             o->d30 = hw;
         }
     case 1:
-        func_80020E38(o);
+        AnimAdvance(o);
         if (*(unsigned short *)o->anim == 0x87) {
             if (o->animFrame & 1)
                 v = -0x1c0;
@@ -88,7 +88,7 @@ void func_8011D21C_slps01144(TObj *o)
             if (o->d88 < 0xa0) {
             turn:
                 o->anim = D_80010924;
-                func_80020E0C(o, 3);
+                AnimJump(o, 3);
                 o->d88 = 0x100;
                 o->timer = 0xc;
                 o->state++;
@@ -129,7 +129,7 @@ void func_8011D21C_slps01144(TObj *o)
                 func_8001E458(0x1c, 0x7f);
                 o->b9c = 0;
                 o->anim = D_80010924;
-                func_80020E0C(o, 4);
+                AnimJump(o, 4);
                 (*(unsigned char *)&o->waa) = 0;
                 o->d88 = 0;
                 b = D_801145D4[o->wb0];
@@ -154,7 +154,7 @@ void func_8011D21C_slps01144(TObj *o)
     case 5:
         o->h->p.whole += D_800A0C7C->velX;
         o->y.p.whole += D_800A0C7C->velY;
-        if (func_80020E38(o)) {
+        if (AnimAdvance(o)) {
             *(signed char *)&o->b0f = -8;
             *(short *)&D_8009DEE0->type = 0;
             o->b9e = 0;
@@ -162,7 +162,7 @@ void func_8011D21C_slps01144(TObj *o)
             o->velY = 0;
             (*(unsigned char *)&o->waa) = 0;
             o->anim = D_800109F0;
-            func_80020DE4(o);
+            AnimLoadDuration(o);
             c = D_801145D4[o->wb0];
             o->step = 0;
             o->state = 0;

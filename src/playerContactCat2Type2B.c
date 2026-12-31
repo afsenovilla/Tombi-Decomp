@@ -34,7 +34,7 @@ void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 #elif defined(VERSION_SLPM_80165)
 // Demo version of PAL x000 80126010 (playerContactCat2Type2B.c): attached object at +0xd0 (PAL +0xe4); the grab also needs
 // scratchpad byte 0x1F8001A4 clear.
-extern short FUN_80043464(void);
+extern short objectBoxOverlapSide(void);
 extern unsigned char DEBUG_INVINCIBLE;
 
 /* Contact of the player with a category 2 type 0x2B object: they bite it from above, or it makes them
@@ -42,7 +42,7 @@ extern unsigned char DEBUG_INVINCIBLE;
 void playerContactCat2Type2B(unsigned char *o, unsigned char *s)
 {
     short r;
-    r = FUN_80043464();
+    r = objectBoxOverlapSide();
     if (r != -1) {
         if (r == 3 && o[0xac] == 1) {
             s[0] = 2;

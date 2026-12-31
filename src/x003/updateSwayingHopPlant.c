@@ -3,7 +3,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern void *D_80138E94;
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void swayingHopPlantSway(TObj *);
 extern void swayingHopPlantHop(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -40,7 +40,7 @@ void updateSwayingHopPlant(TObj *o)
         o->d34 = o->y.p.whole;
         break;
     case 1:
-        if (FUN_800202b4(o)) {
+        if (ObjCullRegister(o)) {
             switch (o->step) {
             case 0:
                 if (near(o)) {

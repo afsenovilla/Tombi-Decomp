@@ -9,7 +9,7 @@ extern Text D_80111408;
 extern int D_80011F0C;
 extern unsigned short D_8009EE4C;
 extern unsigned char D_8010A38C[];
-extern unsigned char D_8009EA9F, D_8009EBA0, D_8009EAA0, D_8009EBAE, D_8009EBA3, D_8009EE5B;
+extern unsigned char D_8009EA9F, D_8009EBA0, D_8009EAA0, D_8009EBAE, D_8009EBA3, GAME_EQUIPPED_PANTS;
 extern unsigned char D_8009E538[];
 #define G30 D_8009E538
 extern void subScreenDrawItemIcon(int n, int sel, int flag, int nocheck);
@@ -40,16 +40,16 @@ void func_800EBFC0(Menu *m)
             if (D_8009EAA0 == 1) flag = 1;
             break;
         case 24:
-            if (D_8009EE5B == 2) flag = 1;
+            if (GAME_EQUIPPED_PANTS == 2) flag = 1;
             break;
         case 28:
-            if (D_8009EE5B == 3) flag = 1;
+            if (GAME_EQUIPPED_PANTS == 3) flag = 1;
             break;
         case 29:
-            if (D_8009EE5B == 1) flag = 1;
+            if (GAME_EQUIPPED_PANTS == 1) flag = 1;
             break;
         case 32:
-            if (D_8009EE5B == 0) flag = 1;
+            if (GAME_EQUIPPED_PANTS == 0) flag = 1;
             break;
         case 98:
             if (D_8009E538[0] == 1) flag = 1;

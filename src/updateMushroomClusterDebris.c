@@ -11,9 +11,9 @@ typedef struct {
 extern char MOVE_TABLE_1[], MOVE_TABLE_0[];
 extern E MUSHROOM_CLUSTER_DEBRIS_PARAMS[];
 extern int MUSHROOM_CLUSTER_DEBRIS_ANIMS[];
-extern void FUN_8001fe6c(O *), applyFrameVelocityX(O *), FUN_8001fec0(O *), FUN_800187e4(O *);
-extern int FUN_800202b4(O *); /* ObjCullRegister */
-extern short FUN_80040278(O *, int, int); /* TileCollideAt */
+extern void AnimLoadDuration(O *), applyFrameVelocityX(O *), AnimAdvance(O *), ObjFree(O *);
+extern int ObjCullRegister(O *);
+extern short TileCollideAt(O *, int, int);
 
 /* Handler of a piece of a broken cluster of mushrooms. */
 void updateMushroomClusterDebris(O *o)
@@ -28,10 +28,10 @@ void updateMushroomClusterDebris(O *o)
         o->w2e = t->a;
         o->b0c = t->b;
         o->a24 = MUSHROOM_CLUSTER_DEBRIS_ANIMS[o->b0c];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        if (FUN_800202b4(o) == 0) {
+        if (ObjCullRegister(o) == 0) {
             o->state = 3;
             break;
         }
@@ -44,17 +44,17 @@ void updateMushroomClusterDebris(O *o)
         case 1:
             o->vel += 0x40;
             o->y.i += o->vel << 8;
-            if (FUN_80040278(o, o->h->s2, o->y.s.hi))
+            if (TileCollideAt(o, o->h->s2, o->y.s.hi))
                 o->state = 3;
             break;
         }
         applyFrameVelocityX(o);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         break;
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

@@ -2,14 +2,14 @@
 // MATCHING 80121870 492
 #include "TOBJ.H"
 extern unsigned int GAME_PLAYER_AP;
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void a00ApBox50kShowRequiredAp(TObj *);
 extern void setEventStarted(int, int, int);
 extern int setEventComplete(int, int);
 extern void a00ApBox50kHideDigits(TObj *);
 extern void a00ApBox50kSparkle(TObj *);
 extern void a00ApBox50kReward(TObj *);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 
 /* Handler of the 50,000 AP box of area 0: shows the points needed, opens and gives its prizes. */
 void updateA00ApBox50k(TObj *o)
@@ -38,7 +38,7 @@ void updateA00ApBox50k(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->b0c == 0) {
             a00ApBox50kShowRequiredAp(o);
             switch (o->step) {
@@ -66,13 +66,13 @@ void updateA00ApBox50k(TObj *o)
         }
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->b0c != 0)
             a00ApBox50kSparkle(o);
         a00ApBox50kReward(o);
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

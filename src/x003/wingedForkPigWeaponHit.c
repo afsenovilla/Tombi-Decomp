@@ -3,7 +3,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern short boxesOverlapSigned(TObj *, TObj *);
-extern int func_80042B98(TObj *, TObj *); /* resolveHitResultD */
+extern int resolveHitResultD(TObj *, TObj *);
 extern void awardAPByArea(int, int, int, int);
 
 /* Handles a weapon hitting the winged pig: hit, points or defeat. */
@@ -14,7 +14,7 @@ void wingedForkPigWeaponHit(TObj *p, TObj *o)
     if (boxesOverlapSigned(p, o) == -1)
         return;
     o->w7a = p->animFrame & 1;
-    r = func_80042B98(p, o);
+    r = resolveHitResultD(p, o);
     if (r != 0) {
         if (r == 1) {
             if (o->subtype != 0)

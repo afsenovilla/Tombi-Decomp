@@ -26,8 +26,8 @@ extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *o, short x, short y);
-extern void func_8002B920(TObj *); /* cloneItemPickupObject */
-extern int func_8012BB18(TObj *); /* AnimAdvanceWithBox */
+extern void cloneItemPickupObject(TObj *);
+extern int AnimAdvanceWithBox(TObj *);
 
 #define SETANIM(A) { unsigned char *pv; \
     o->anim = (A)[0]; \
@@ -117,7 +117,7 @@ void komaPigHit(TObj *o)
             o->timer = 0x168;
             o->wac = 5;
             SETANIM(D_8013DAFC);
-            func_8002B920(o);
+            cloneItemPickupObject(o);
             break;
         }
         o->active = 3;
@@ -144,7 +144,7 @@ void komaPigHit(TObj *o)
             o->timer = 0x168;
             o->wac = 5;
             SETANIM(D_8013DAFC);
-            func_8002B920(o);
+            cloneItemPickupObject(o);
             break;
         }
         c = t->a1--;
@@ -158,7 +158,7 @@ void komaPigHit(TObj *o)
         o->wac = 5;
         o->state++;
         SETANIM(D_8013DAFC);
-        func_8002B920(o);
+        cloneItemPickupObject(o);
         break;
     case 4:
         if (--o->timer == -1) {
@@ -170,7 +170,7 @@ void komaPigHit(TObj *o)
         land2(o);
         break;
     case 5:
-        if (func_8012BB18(o)) {
+        if (AnimAdvanceWithBox(o)) {
             o->timer = 0x78;
             o->wac = 0xc;
             o->state++;
@@ -180,7 +180,7 @@ void komaPigHit(TObj *o)
         land2(o);
         break;
     case 6:
-        func_8012BB18(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->timer = 0x3c;
             o->wac = 0xd;
@@ -191,7 +191,7 @@ void komaPigHit(TObj *o)
         land2(o);
         break;
     case 7:
-        func_8012BB18(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             *(signed char *)&o->b0f = -9;
             o->active = 1;

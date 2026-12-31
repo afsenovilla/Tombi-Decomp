@@ -1,7 +1,7 @@
 // FUNC 800eec18 168 I0NFO3
 // MATCHING 800eec18 168
 #include "TOBJ.H"
-extern void func_80018980(TObj *o); /* PoolFree_1F800210 */
+extern void PoolFree_1F800210(TObj *o);
 extern void tunnelSpawnActors(TObj *o);
 extern void tunnelControllerStep(TObj *o);
 
@@ -20,7 +20,7 @@ void tunnelControllerHandler(TObj *o)
         o->b04 = 3;
         break;
     case 3:
-        func_80018980(o);
+        PoolFree_1F800210(o);
         break;
     }
 }

@@ -14,15 +14,15 @@ extern short B0e2, VIEW_CAMERA_ROT_Y, B0ea, VIEW_CAMERA_X, VIEW_CAMERA_Y, B0f6;
 extern char VIEW_CAMERA[], LIGHTING[];
 extern short FRAME_BUFFER_INDEX;
 extern void *CURRENT_OT;
-extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
-extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
+extern void SetGeomOffset(int, int), SetGeomScreen(int), getBaseMatrix(char *), initLighting(char *);
+extern void initDisplay(int, int, int), ClearImage(R *, int, int, int), ClearOTagR(char *, int);
 
 /* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
-    FUN_80063fdc(0xa0, 0x70);
-    FUN_80063ffc(0x220);
+    SetGeomOffset(0xa0, 0x70);
+    SetGeomScreen(0x220);
     BASE_MATRIX = 0x1000;
     A0fa = 0;
     A0fc = 0;
@@ -48,9 +48,9 @@ void initGraphics(void)
     r.x = 0;
     r.y = 0;
     r.h = 0x200;
-    FUN_8005f290(&r, 0, 0, 0);
-    FUN_8005f604(OT_FRAMEBUFFER, 0x328);
-    FUN_8005f604(OT_FRAMEBUFFER + 0xd10, 0x328);
+    ClearImage(&r, 0, 0, 0);
+    ClearOTagR(OT_FRAMEBUFFER, 0x328);
+    ClearOTagR(OT_FRAMEBUFFER + 0xd10, 0x328);
     FRAME_BUFFER_INDEX = 0;
     CURRENT_OT = OT_FRAMEBUFFER;
 }
@@ -65,15 +65,15 @@ extern short B0e2, VIEW_CAMERA_ROT_Y, B0ea, VIEW_CAMERA_X, VIEW_CAMERA_Y, B0f6;
 extern char VIEW_CAMERA[], LIGHTING[];
 extern short FRAME_BUFFER_INDEX;
 extern void *CURRENT_OT;
-extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
-extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
+extern void SetGeomOffset(int, int), SetGeomScreen(int), getBaseMatrix(char *), initLighting(char *);
+extern void initDisplay(int, int, int), ClearImage(R *, int, int, int), ClearOTagR(char *, int);
 
 /* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
-    FUN_80063fdc(0xa0, 0x70);
-    FUN_80063ffc(0x220);
+    SetGeomOffset(0xa0, 0x70);
+    SetGeomScreen(0x220);
     BASE_MATRIX = 0x1000;
     A0fa = 0;
     A0fc = 0;
@@ -99,9 +99,9 @@ void initGraphics(void)
     r.x = 0;
     r.y = 0;
     r.h = 0x200;
-    FUN_8005f290(&r, 0, 0, 0);
-    FUN_8005f604(OT_FRAMEBUFFER, 0x808);
-    FUN_8005f604(OT_FRAMEBUFFER + 0x2090, 0x808);
+    ClearImage(&r, 0, 0, 0);
+    ClearOTagR(OT_FRAMEBUFFER, 0x808);
+    ClearOTagR(OT_FRAMEBUFFER + 0x2090, 0x808);
     FRAME_BUFFER_INDEX = 0;
     CURRENT_OT = OT_FRAMEBUFFER;
 }
@@ -116,15 +116,15 @@ extern short B0e2, VIEW_CAMERA_ROT_Y, B0ea, VIEW_CAMERA_X, VIEW_CAMERA_Y, B0f6;
 extern char VIEW_CAMERA[], LIGHTING[];
 extern short FRAME_BUFFER_INDEX;
 extern void *CURRENT_OT;
-extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
-extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
+extern void SetGeomOffset(int, int), SetGeomScreen(int), getBaseMatrix(char *), initLighting(char *);
+extern void initDisplay(int, int, int), ClearImage(R *, int, int, int), ClearOTagR(char *, int);
 
 /* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
-    FUN_80063fdc(0xa0, 0x70);
-    FUN_80063ffc(0x220);
+    SetGeomOffset(0xa0, 0x70);
+    SetGeomScreen(0x220);
     BASE_MATRIX = 0x1000;
     A0fa = 0;
     A0fc = 0;
@@ -150,9 +150,9 @@ void initGraphics(void)
     r.x = 0;
     r.y = 0;
     r.h = 0x200;
-    FUN_8005f290(&r, 0, 0, 0);
-    FUN_8005f604(OT_FRAMEBUFFER, 0x328);
-    FUN_8005f604(OT_FRAMEBUFFER + 0xd10, 0x328);
+    ClearImage(&r, 0, 0, 0);
+    ClearOTagR(OT_FRAMEBUFFER, 0x328);
+    ClearOTagR(OT_FRAMEBUFFER + 0xd10, 0x328);
     FRAME_BUFFER_INDEX = 0;
     CURRENT_OT = OT_FRAMEBUFFER;
 }
@@ -167,15 +167,15 @@ extern short B0e2, VIEW_CAMERA_ROT_Y, B0ea, VIEW_CAMERA_X, VIEW_CAMERA_Y, B0f6;
 extern char VIEW_CAMERA[], LIGHTING[];
 extern short FRAME_BUFFER_INDEX;
 extern void *CURRENT_OT;
-extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
-extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
+extern void SetGeomOffset(int, int), SetGeomScreen(int), getBaseMatrix(char *), initLighting(char *);
+extern void initDisplay(int, int, int), ClearImage(R *, int, int, int), ClearOTagR(char *, int);
 
 /* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
-    FUN_80063fdc(0xa0, 0x70);
-    FUN_80063ffc(0x220);
+    SetGeomOffset(0xa0, 0x70);
+    SetGeomScreen(0x220);
     BASE_MATRIX = 0x1000;
     A0fa = 0;
     A0fc = 0;
@@ -201,9 +201,9 @@ void initGraphics(void)
     r.x = 0;
     r.y = 0;
     r.h = 0x200;
-    FUN_8005f290(&r, 0, 0, 0);
-    FUN_8005f604(OT_FRAMEBUFFER, 0x328);
-    FUN_8005f604(OT_FRAMEBUFFER + 0xd10, 0x328);
+    ClearImage(&r, 0, 0, 0);
+    ClearOTagR(OT_FRAMEBUFFER, 0x328);
+    ClearOTagR(OT_FRAMEBUFFER + 0xd10, 0x328);
     FRAME_BUFFER_INDEX = 0;
     CURRENT_OT = OT_FRAMEBUFFER;
 }
@@ -216,15 +216,15 @@ extern short B0e2, VIEW_CAMERA_ROT_Y, B0ea, VIEW_CAMERA_X, VIEW_CAMERA_Y, B0f6;
 extern char VIEW_CAMERA[], LIGHTING[];
 extern short FRAME_BUFFER_INDEX;
 extern void *CURRENT_OT;
-extern void FUN_80063fdc(int, int), FUN_80063ffc(int), getBaseMatrix(char *), initLighting(char *);
-extern void initDisplay(int, int, int), FUN_8005f290(R *, int, int, int), FUN_8005f604(char *, int);
+extern void SetGeomOffset(int, int), SetGeomScreen(int), getBaseMatrix(char *), initLighting(char *);
+extern void initDisplay(int, int, int), ClearImage(R *, int, int, int), ClearOTagR(char *, int);
 
 /* Sets up the projection, the camera, the lights and the display, and clears video memory. */
 void initGraphics(void)
 {
     R r;
-    FUN_80063fdc(0xa0, 0x80);
-    FUN_80063ffc(0x220);
+    SetGeomOffset(0xa0, 0x80);
+    SetGeomScreen(0x220);
     BASE_MATRIX = 0x1000;
     A0fa = 0;
     A0fc = 0;
@@ -250,9 +250,9 @@ void initGraphics(void)
     r.x = 0;
     r.y = 0;
     r.h = 0x200;
-    FUN_8005f290(&r, 0, 0, 0);
-    FUN_8005f604(OT_FRAMEBUFFER, 0x328);
-    FUN_8005f604(OT_FRAMEBUFFER + 0xd10, 0x328);
+    ClearImage(&r, 0, 0, 0);
+    ClearOTagR(OT_FRAMEBUFFER, 0x328);
+    ClearOTagR(OT_FRAMEBUFFER + 0xd10, 0x328);
     FRAME_BUFFER_INDEX = 0;
     CURRENT_OT = OT_FRAMEBUFFER;
 }

@@ -24,18 +24,18 @@ typedef void (*Fn)(O *);
 extern PL PLAYER;
 extern Fn D_8007582C[];
 extern char D_8001D5E0[];
-extern unsigned int func_80029230(O *);
-extern unsigned int func_80029950(O *);
+extern unsigned int stepScrollReturnY(O *);
+extern unsigned int stepScrollClearX(O *);
 extern void func_80028A84(O *);
-extern void func_80028608(O *);
+extern void syncObjectTargetY(O *);
 extern void func_80029E88(O *);
-extern int func_80027F50(int);
+extern int stepPlayerXToward(int);
 extern int func_80027EA8(O *, int, int);
 extern void func_8001C988(int, int);
-extern void func_8001EA38(void);
-extern void func_8001F050(int);
+extern void keyOffActiveSfxVoices(void);
+extern void stopBgm(int);
 extern void func_8001F2D0(void);
-extern void func_80016740(int, char *);
+extern void ThreadCreate(int, char *);
 extern void func_8002AAC4(O *);
 
 #define XU (*(unsigned short *)&(*(short*)((char*)&SPAD.i168 + 2)))
@@ -47,7 +47,7 @@ void func_80116748_slps01144(O *o)
     switch (o->step) {
     case 0:
         if (((unsigned char*)&GAME.disableSelectMenu)[0] != 0) {
-            if (func_80029230(o) & func_80029950(o)) ((unsigned char*)&GAME.disableSelectMenu)[0] = 0;
+            if (stepScrollReturnY(o) & stepScrollClearX(o)) ((unsigned char*)&GAME.disableSelectMenu)[0] = 0;
             break;
         }
         o->subtype = 0;
@@ -56,7 +56,7 @@ void func_80116748_slps01144(O *o)
     case 1:
         if (GVARS.playerLanded != 0) o->step++;
         func_80028A84(o);
-        func_80028608(o);
+        syncObjectTargetY(o);
         func_80029E88(o);
         break;
     case 2:
@@ -79,7 +79,7 @@ void func_80116748_slps01144(O *o)
                 if ((unsigned short)(ZU + 0x56a) >= 0x10) break;
                 PLAYER.ba0 = 1;
                 PLAYER.ba8 = 10;
-                if ((*(short*)((char*)&SPAD.i170 + 2)) > 0) func_80027F50(0x784);
+                if ((*(short*)((char*)&SPAD.i170 + 2)) > 0) stepPlayerXToward(0x784);
                 break;
             case 4:
                 if (GCD.bcdc3 != 0xff) func_8001C988(0x1f, 0);
@@ -97,21 +97,21 @@ void func_80116748_slps01144(O *o)
             unsigned short *p = &GAME.selectedSpawnPoint;
             if (*p != 0) goto clr;
             if (PLAYER.ba2 != 0) {
-                if ((unsigned)(XU - 0xcac) < 0x60) func_80027F50(0xcdc);
-                else if ((unsigned)(XU - 0x12dd) < 0x60) func_80027F50(0x130d);
-                else if ((unsigned)(XU - 0x155b) < 0x60) func_80027F50(0x158b);
+                if ((unsigned)(XU - 0xcac) < 0x60) stepPlayerXToward(0xcdc);
+                else if ((unsigned)(XU - 0x12dd) < 0x60) stepPlayerXToward(0x130d);
+                else if ((unsigned)(XU - 0x155b) < 0x60) stepPlayerXToward(0x158b);
             }
             if (PLAYER.ba2 == 2 && (unsigned)(XU - 0x107a) < 0x40 && (unsigned short)(ZU + 0x78e) < 0x20)
-                func_80027F50(0x109a);
+                stepPlayerXToward(0x109a);
             if (GCD.bcdc5 == 0xff && (unsigned)(XU - 0xc72) < 0x14 && (unsigned short)(ZU + 0x63e) < 0x10) {
                 PLAYER.ba0 = 1;
                 PLAYER.ba8 = 0xc;
-                if ((*(short*)((char*)&SPAD.i170 + 2)) > 0) func_80027F50(0xc7c);
+                if ((*(short*)((char*)&SPAD.i170 + 2)) > 0) stepPlayerXToward(0xc7c);
             }
             if ((unsigned)(XU - 0x10a1) < 0x10 && (unsigned short)(ZU + 0x5b4) < 0x10) {
                 PLAYER.ba0 = 1;
                 if ((*(short*)((char*)&SPAD.i170 + 2)) > 0) {
-                    func_80027F50(0x10a9);
+                    stepPlayerXToward(0x10a9);
                     if ((*(short*)((char*)&SPAD.i170 + 2)) >= 0x51) {
                         o->step = 6;
                         PLAYER.active = 5;
@@ -126,8 +126,8 @@ void func_80116748_slps01144(O *o)
             c = &GCD.bcdc7;
             if (*c == 2) {
                 *c = 3;
-                func_8001EA38();
-                func_8001F050(1);
+                keyOffActiveSfxVoices();
+                stopBgm(1);
                 o->step = 4;
                 GAME.fadeScreenControl = 3;
                 GVARS.b3f = 1;
@@ -140,7 +140,7 @@ void func_80116748_slps01144(O *o)
             if ((*(short*)((char*)&SPAD.i16c + 2)) < -0x986) {
                 if ((unsigned)(XU - 0x1536) >= 0x35) break;
                 if ((*(short*)((char*)&SPAD.i170 + 2)) <= 0) break;
-                func_80027F50(0x1550);
+                stepPlayerXToward(0x1550);
                 if ((*(short*)((char*)&SPAD.i170 + 2)) < 0x2e) break;
                 func_80027EA8(o, 1, 1);
                 break;
@@ -148,7 +148,7 @@ void func_80116748_slps01144(O *o)
             if ((*(short*)((char*)&SPAD.i16c + 2)) < -0x937) break;
             if ((unsigned)(XU - 0x153e) >= 0x1d) break;
             if ((*(short*)((char*)&SPAD.i170 + 2)) < -0x59) break;
-            func_80027F50(0x154d);
+            stepPlayerXToward(0x154d);
             if ((*(short*)((char*)&SPAD.i170 + 2)) < -0x2c) break;
             func_80027EA8(o, 1, 2);
             break;
@@ -199,7 +199,7 @@ void func_80116748_slps01144(O *o)
         SPAD.b1cd = 6;
         SPAD.s1c6 = 2;
         func_8001F2D0();
-        func_80016740(1, D_8001D5E0);
+        ThreadCreate(1, D_8001D5E0);
         break;
     case 5:
         if (SPAD.b1cc != 0) break;

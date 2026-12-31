@@ -2,7 +2,7 @@
 // MATCHING 8011e40c 280
 #include "spad.h"
 #include "TOBJ.H"
-extern void FUN_80018cf0(TObj *); /* ObjListPush_1F800224 */
+extern void ObjListPush_1F800224(TObj *);
 extern void ObjFreeDup(TObj *);
 extern void l4Type16ObjectStep(TObj *, short);
 
@@ -30,7 +30,7 @@ void updateL4Type16Object(TObj *o)
     case 1:
         if ((*(short*)((char*)&SPAD.iec + 2)) < 0x4b0) {
             o->visible = 1;
-            FUN_80018cf0(o);
+            ObjListPush_1F800224(o);
         }
         l4Type16ObjectStep(o, (short)((*(unsigned short*)((char*)&SPAD.i168 + 2)) - o->a.p.whole) >> 4);
         o->b68 = 0;

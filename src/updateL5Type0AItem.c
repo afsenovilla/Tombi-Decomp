@@ -2,7 +2,7 @@
 // MATCHING 8003edb0 628
 // VERSION SLPM_80165 slpm80165 8003C14C 644
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8003EDB0 (func_8003EDB0.c): handler index from a 20-byte item table.
+// Demo version of PAL main0 8003EDB0 (updateL5Type0AItem.c): handler index from a 20-byte item table.
 #include "TOBJ.H"
 typedef struct { unsigned short a, b; } VP;
 extern VP L5_TYPE0A_ITEM_VEL_TABLE[];
@@ -16,7 +16,7 @@ extern int AnimAdvance(TObj *);
 extern void freeObjectLayer5(TObj *);
 
 /* Handler of layer 5 type 0xA: an item that can start with a jump and falls to the ground. */
-void func_8003EDB0(TObj *o)
+void updateL5Type0AItem(TObj *o)
 {
     char pad;
     switch (o->b04) {

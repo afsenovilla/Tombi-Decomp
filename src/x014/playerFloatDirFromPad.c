@@ -2,7 +2,7 @@
 // MATCHING 800ee6d0 272
 extern unsigned short PAD_PRESSED;
 extern unsigned short GAME;
-extern short FUN_8001fe3c(int, int); /* MulCosDup */
+extern short MulCosDup(int, int);
 
 /* Reads the direction in which the player floats from the pad, and its speed. */
 void playerFloatDirFromPad(char *o)
@@ -33,5 +33,5 @@ void playerFloatDirFromPad(char *o)
         *(int *)(o + 0x84) = *(int *)(o + 0x84) + 6;
     else
         *(int *)(o + 0x84) = *(int *)(o + 0x84) + 4;
-    *(int *)(o + 0x8c) = (*(int *)(o + 0x88) + FUN_8001fe3c(*(unsigned char *)(o + 0x84), a)) & 0xff;
+    *(int *)(o + 0x8c) = (*(int *)(o + 0x88) + MulCosDup(*(unsigned char *)(o + 0x84), a)) & 0xff;
 }

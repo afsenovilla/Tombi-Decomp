@@ -3,7 +3,7 @@
 // VERSION SLPM_80165 slpm80165 80039F64 484
 #if defined(VERSION_SLPM_80165)
 // Demo version of PAL main0 8003C338 (hopSpinFallStep.c): one animation (no area split), ground probe at y (PAL y+20).
-extern void applyFrameVelocityX(unsigned char *), FUN_8001fe6c(unsigned char *);
+extern void applyFrameVelocityX(unsigned char *), AnimLoadDuration(unsigned char *);
 extern short probeCollisionAtDepthB(unsigned char *, int, int);
 extern unsigned short GAME;
 extern int DAT_8013b104, DAT_80134d0c;
@@ -23,7 +23,7 @@ void hopSpinFallStep(unsigned char *o)
         *(char **)(o + 0x28) = DAT_80077d54;
         o[5] = o[5] + 1;
         *(int *)(o + 0x24) = DAT_8013b104;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
     case 1:
         if (*(unsigned short *)(o + 0x2e) & 1)
             *(int *)(o + 0x8c) = (*(int *)(o + 0x8c) - 0x14) & 0xff;
@@ -53,7 +53,7 @@ void hopSpinFallStep(unsigned char *o)
     }
 }
 #else
-extern void applyFrameVelocityX(unsigned char *), FUN_8001fe6c(unsigned char *);
+extern void applyFrameVelocityX(unsigned char *), AnimLoadDuration(unsigned char *);
 extern short probeCollisionAtDepthB(unsigned char *, int, int);
 extern unsigned short GAME;
 extern int DAT_8013b104, DAT_80134d0c;
@@ -79,7 +79,7 @@ void hopSpinFallStep(unsigned char *o)
             *(int *)(o + 0x24) = DAT_8013b104;
         else
             *(int *)(o + 0x24) = DAT_80134d0c;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
     case 1:
         if (*(unsigned short *)(o + 0x2e) & 1)
             *(int *)(o + 0x8c) = (*(int *)(o + 0x8c) - 0x14) & 0xff;

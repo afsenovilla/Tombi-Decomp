@@ -4,14 +4,14 @@
 #define B(o, n) (*((unsigned char *)(o) + (n)))
 extern unsigned char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void playSFX(int);
 extern void playerSetAngleFromSlope(TObj *);
 extern void playerSetFallLean(TObj *);
 extern void playerStickToGround(TObj *);
 extern void playerDecelerateSpeed(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimAdvance(TObj *);
 
 /* Player step: gesture after using item 0x82, in which the player slows down and may be hidden for a
  * moment. */
@@ -22,8 +22,8 @@ void playerStepItemReactionA(TObj *o)
     switch (o->state) {
     case 0:
         o->wb2 = 0;
-        FUN_800eeb5c(o, 0x28);
-        FUN_8001e4f0(0x20);
+        PlayerSetAnimIfChanged(o, 0x28);
+        playSFX(0x20);
         if (B(o, 0xab) & 0x80) {
             o->active = 3;
             o->timer = 0x3c;
@@ -46,7 +46,7 @@ void playerStepItemReactionA(TObj *o)
         playerStickToGround(o);
         playerDecelerateSpeed(o);
         playerMoveByAngleSpeed(o);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer <= 0) {
             o->active = 1;
             o->wb2 = 0;
@@ -83,7 +83,7 @@ void playerStepItemReactionA(TObj *o)
         playerStickToGround(o);
         playerDecelerateSpeed(o);
         playerMoveByAngleSpeed(o);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer <= 0) {
             t = SLOPE_TILT_TABLE[o->wb0];
             B(o, 0xab) = 0;

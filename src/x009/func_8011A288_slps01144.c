@@ -9,12 +9,12 @@
 typedef struct { signed char anim, z, ang, rad; } E4;
 
 extern unsigned char D_800A7B79[];
-extern unsigned short D_800A7BA6[];
+extern unsigned short PLAYER_ANIM_FRAME[];
 extern Fix16 * PLAYER_H[];
 extern unsigned short PLAYER_Y[];
 extern Fix16 * D_800A7BBC[];
 extern int D_800A7C04[];
-extern unsigned char D_800A7B87[];
+extern unsigned char PLAYER_DRAW_DEPTH[];
 extern signed char D_80011BB0[];
 extern E4 D_80011B68[];
 extern void *D_8012ADA0;
@@ -72,12 +72,12 @@ void func_8011A288_slps01144(TObj *o)
         y = MulCos(c, e->rad);
         x = MulNegSinScaled(c, e->rad);
         o->visible = D_800A7B79[0];
-        o->animFrame = D_800A7BA6[0] & 1;
+        o->animFrame = PLAYER_ANIM_FRAME[0] & 1;
         o->h->p.whole = PLAYER_H[0]->p.whole + y;
         o->y.p.whole = PLAYER_Y[0] + x;
         o->d->p.whole = D_800A7BBC[0]->p.whole;
         o->d8c = D_800A7C04[0];
-        o->b0f = D_800A7B87[0] + e->z;
+        o->b0f = PLAYER_DRAW_DEPTH[0] + e->z;
         o->category |= 0x80;
         AnimLoadDuration(o);
         break;
@@ -94,7 +94,7 @@ void func_8011A288_slps01144(TObj *o)
         o->y.p.whole = PLAYER_Y[0] + MulNegSinScaled(c, e->rad);
         o->d->p.whole = D_800A7BBC[0]->p.whole;
         o->d8c = D_800A7C04[0];
-        o->b0f = D_800A7B87[0] + e->z;
+        o->b0f = PLAYER_DRAW_DEPTH[0] + e->z;
         playSFX(9);
         o->b04 = 3;
         removeItemFromInventory(12, 1);

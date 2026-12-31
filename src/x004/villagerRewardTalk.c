@@ -22,8 +22,8 @@ static void *D_80135784[11] = {
 };
 extern void *D_8013577C[];
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 
 /* Conversation with a villager who gives something to the player for their help. */
 void villagerRewardTalk(TObj *o)
@@ -48,11 +48,11 @@ void villagerRewardTalk(TObj *o)
             o->wac = 2;
             o->animFrame = o->b68 & 1;
             o->anim = D_80135784[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         e = (TObj *)o->d90;
         if (e->b04 == 2) {
             e->b04 = 3;

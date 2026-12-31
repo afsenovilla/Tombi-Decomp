@@ -14,7 +14,7 @@ extern Fix16 *PLAYER_H[];
 extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void playerSetAnim(void *, int, int);
-extern void FUN_8003e300(int, int, V3 *); /* ObjSpawnType0 */
+extern void ObjSpawnType0(int, int, V3 *);
 
 /* Conversation with the town hall worker, who came to repair the pump of the lake and has the key of the
  * small room. */
@@ -80,7 +80,7 @@ void townHallWorkerTalk(TObj *o)
             v.a.p.whole = 0xa0;
             v.y.p.whole = -0x44;
             v.b.p.whole = 0;
-            FUN_8003e300(0x36, 0, &v);
+            ObjSpawnType0(0x36, 0, &v);
             o->timer = 0x78;
             o->state++;
         }

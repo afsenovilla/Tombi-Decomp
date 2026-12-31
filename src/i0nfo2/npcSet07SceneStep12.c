@@ -2,9 +2,9 @@
 // MATCHING 800f969c 728
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern void func_80026C50(int a, int b, int c); /* addItemToInventory */
-extern TObj *func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
-extern void func_8005A9A4(int a, int b); /* setEventComplete */
+extern void addItemToInventory(int a, int b, int c);
+extern TObj *showMessageBoxDirect(int a, int b, Pos6 *p);
+extern void setEventComplete(int a, int b);
 extern void topdownActorSetDirAnim(TObj *o, int a, int b);
 extern unsigned char D_8009C93E;
 extern unsigned char D_8009C93F;
@@ -42,14 +42,14 @@ void npcSet07SceneStep12(TObj *o)
         break;
     case 2:
         p = *(Pos6 *)&n->a;
-        n->d90 = (int)func_8002DCC8(2, 0x21, &p);
+        n->d90 = (int)showMessageBoxDirect(2, 0x21, &p);
         o->state++;
     case 3:
         m = (TObj *)n->d90;
         if (m->b04 == 2) {
             m->b04 = 3;
-            func_8005A9A4(0xA7, 1);
-            func_80026C50(0x68, 1, 1);
+            setEventComplete(0xA7, 1);
+            addItemToInventory(0x68, 1, 1);
             n->animFrame = 3;
             topdownActorSetDirAnim(n, 0, 0);
             o->w08 = 0xC8;

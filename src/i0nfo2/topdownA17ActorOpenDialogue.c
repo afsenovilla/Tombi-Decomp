@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern int topdownA17ActorDialogueBank3(TObj *o);
 extern unsigned char D_8009CE05[], D_8009CE06, D_8009CE07;
 extern unsigned char D_8009CFA5;
@@ -15,23 +15,23 @@ static __inline__ int inl_800F3EA0(TObj *o)
     p = *(Pos6 *)&o->a;
     if (D_8009CE05[0] != 0) {
         if (D_8009CE05[0] == 0xFF) {
-            o->d90 = func_8002DCC8(2, 10, &p);
+            o->d90 = showMessageBoxDirect(2, 10, &p);
         } else if (D_8009CE06 == 0) {
-            o->d90 = func_8002DCC8(2, 5, &p);
+            o->d90 = showMessageBoxDirect(2, 5, &p);
         } else if (D_8009CE07 != 0) {
-            o->d90 = func_8002DCC8(2, 9, &p);
+            o->d90 = showMessageBoxDirect(2, 9, &p);
         } else {
-            o->d90 = func_8002DCC8(2, 6, &p);
+            o->d90 = showMessageBoxDirect(2, 6, &p);
             o->state = 2;
             o->wac = 0x63;
         }
     } else {
-        o->d90 = func_8002DCC8(2, 5, &p);
+        o->d90 = showMessageBoxDirect(2, 5, &p);
     }
     return 1;
 }
 
-#define CALL(a, b) { o->d90 = func_8002DCC8(a, b, &p); r++; }
+#define CALL(a, b) { o->d90 = showMessageBoxDirect(a, b, &p); r++; }
 
 /* Opens the conversation of a character of Iron Town, by who it is and the state of the story. Returns 1
  * if there was one. */

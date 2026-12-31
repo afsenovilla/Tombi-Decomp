@@ -17,10 +17,10 @@ extern void *GROUND_DEBRIS_ANIMS_AREA1_7[];
 extern void *GROUND_DEBRIS_ANIMS_AREA9[];
 extern short GROUND_DEBRIS_RAND_VEL_H[];
 extern short GROUND_DEBRIS_RAND_VEL_V[];
-extern TObj *FUN_80018448(void);
-extern unsigned FUN_8001f9e0(void);
-extern int FUN_800202b4(TObj *);
-extern void FUN_800187e4(TObj *);
+extern TObj *ObjAlloc(void);
+extern unsigned Rand(void);
+extern int ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the dust raised from the ground. */
 void updateGroundDebris(TObj *o)
@@ -34,14 +34,14 @@ void updateGroundDebris(TObj *o)
         switch (o->subtype) {
         case 0:
             if (--o->w22 == -1) {
-                o->w22 = FUN_8001f9e0() & 0xf;
-                c = FUN_80018448();
+                o->w22 = Rand() & 0xf;
+                c = ObjAlloc();
                 if (c) {
                     c->active = 1;
                     c->type = 0xc;
                     c->subtype = 1;
                     c->wac = (TICK_COUNT + UPDATE_OBJECT_INDEX) & 1;
-                    c->b0c = FUN_8001f9e0() & 7;
+                    c->b0c = Rand() & 7;
                     *c->h = *o->h;
                     c->h->p.whole += o->timer * 2 - 8;
                     c->y = o->y;
@@ -50,7 +50,7 @@ void updateGroundDebris(TObj *o)
                 if (--o->timer == 0) {
                     o->subtype = 1;
                     o->wac = 0;
-                    o->b0c = FUN_8001f9e0() & 7;
+                    o->b0c = Rand() & 7;
                 }
             }
             break;
@@ -115,7 +115,7 @@ void updateGroundDebris(TObj *o)
         }
         break;
     case 1:
-        if (FUN_800202b4(o) == 0)
+        if (ObjCullRegister(o) == 0)
             goto set3;
         switch (o->b0c) {
         case 0:
@@ -171,7 +171,7 @@ void updateGroundDebris(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

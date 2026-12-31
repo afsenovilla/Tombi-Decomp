@@ -2,7 +2,7 @@
 // MATCHING 8011aee8 156
 #include "TOBJ.H"
 extern void cullObjectToDrawList(TObj *, int);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 
 /* Handler of a scenery model that does not move. */
 void updateSceneryModel(TObj *o)
@@ -21,7 +21,7 @@ void updateSceneryModel(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

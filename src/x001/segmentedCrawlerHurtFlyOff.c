@@ -9,7 +9,7 @@
 extern void *D_8013C868[];
 extern void *D_8013C8A8[];
 extern short COS_TABLE[], NEG_SIN_TABLE[];
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 
 /* The segments of the crawler fly off in pieces. */
 void func_80132F30(TObj *o)
@@ -30,7 +30,7 @@ void func_80132F30(TObj *o)
         o->velV = -0x400;
         o->state++;
         o->b0f -= 0x1e;
-        FUN_8001e4f0(0x54);
+        playSFX(0x54);
         if (o->b0c == 0) {
             o->d88 = (o->d88 + 0x80) & 0xff;
             o->d84 = o->d88;
@@ -115,7 +115,7 @@ extern char D_8013F684[];
 extern char D_8013F698[];
 extern char D_8013F6AC[];
 extern char D_8013F6C0[];
-static void *D_8013F074[48] = {
+static void *D_8013F074[48] = {   /* SEGMENTED_CRAWLER_GRABBED_ANIMS */
     D_8013F290, D_8013F308, D_8013F300, D_8013F2F8,
     D_8013F2F8, D_8013F300, D_8013F308, D_8013F290,
     D_8013F298, D_8013F2A0, D_8013F2A8, D_8013F2B0,
@@ -130,7 +130,7 @@ static void *D_8013F074[48] = {
     D_8013F684, D_8013F698, D_8013F6AC, D_8013F6C0,
 };
 extern short COS_TABLE[], NEG_SIN_TABLE[];
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 
 /* The segments of the crawler fly off in pieces. */
 void segmentedCrawlerHurtFlyOff(TObj *o)
@@ -152,7 +152,7 @@ void segmentedCrawlerHurtFlyOff(TObj *o)
                 p->step = 5;
                 p->state = 0;
             }
-            FUN_8001e4f0(0x54);
+            playSFX(0x54);
             o->d84 = o->d88;
             if ((unsigned int)(o->d88 - 0x40) < 0x80)
                 o->animFrame = 1;

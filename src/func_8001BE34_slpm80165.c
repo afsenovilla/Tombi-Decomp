@@ -8,7 +8,7 @@ extern short *D_1F8001D4;
 extern unsigned char D_1F8001D0;
 extern char D_800A2A18[];
 extern char D_80010284[];
-extern void func_80018254(char *);
+extern void clearMenuState(char *);
 extern void func_80018638(char *, int, int, int);
 extern void func_8001836C(char *, char *);
 extern void func_8001EA1C(int), func_8001EB30(void);
@@ -20,7 +20,7 @@ void func_8001BE34(void)
     short *s = D_1F8001D4;
     switch ((unsigned short)s[0x4c / 2]) {
     case 0:
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         func_80018638(D_800A2A18, 12, 12, 0);
         func_8001836C(D_800A2A18, D_80010284);
         func_8001EA1C(0);

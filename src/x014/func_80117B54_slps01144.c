@@ -10,7 +10,7 @@ extern unsigned short D_80122E98[];
 extern short D_80122EC4, D_80122EC6;
 extern void *D_80124DCC;
 extern int D_1F8002DCx[];
-extern short D_80077150[], D_80076D50[];
+extern short COS_TABLE[], D_80076D50[];
 extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
@@ -63,7 +63,7 @@ void func_80117B54_slps01144(TObj *o)
                 {
                     int i = (o->d30 + 1) & 0xff;
                     o->d30 = i;
-                    c = D_80077150[i];
+                    c = COS_TABLE[i];
                     sn = D_80076D50[i];
                 }
                 o->h->raw = p->h->raw + c * 0x700;

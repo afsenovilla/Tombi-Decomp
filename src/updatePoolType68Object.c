@@ -6,7 +6,7 @@ extern char D_8001289C[];
 extern char D_800126FC[];
 extern char D_80012724[];
 extern char D_8001273C[];
-static void *D_800121F4[4] = {
+static void *D_800121F4[4] = {   /* POOL_TYPE67_ANIMS */
     D_8001289C, D_800126FC, D_80012724, D_8001273C,
 };
 extern unsigned short PLAYER_Y[];

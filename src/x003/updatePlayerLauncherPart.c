@@ -25,9 +25,9 @@ static void *D_80139880[14] = {
     D_80139998, D_801399A0,
 };
 extern short D_8007A1F0[], COS_TABLE[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void AnimLoadDuration(TObj *);
+extern void ObjListPush_1F800220(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the second part of the launcher, which follows the first one. */
 void updatePlayerLauncherPart(TObj *o)
@@ -55,7 +55,7 @@ void updatePlayerLauncherPart(TObj *o)
         o->state = 0;
         o->wac = D_80135A88[(p->d38 & 0xff) >> 3];
         o->anim = D_80139880[o->wac];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         switch (o->step) {
         case 0:
             o->velH = 0x40;
@@ -83,12 +83,12 @@ void updatePlayerLauncherPart(TObj *o)
             p->h->raw = o->d30 + ((short)x << 8);
             p->y.raw = o->d34 + (o->velY << 8);
         }
-        FUN_80018ca4(o);
+        ObjListPush_1F800220(o);
         break;
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

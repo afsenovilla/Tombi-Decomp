@@ -7,10 +7,10 @@ extern unsigned char GVARS_USE_ITEM_PENDING[];
 extern void *PTR_8013b0d8; extern unsigned char GVARS_USE_ITEM_ID;
 extern int DAT_1f8002d4[];
 extern unsigned char DAT_8009cd98, DAT_8009cd9c, DAT_800b146c, DAT_800b1474, DAT_800b1470;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
-extern int FUN_80063548(int); /* rcos */
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
+extern int rcos(int);
 extern void setEventComplete(int, int);
 extern void printInfoMessage(int, int);
 extern void freeObjectLayer5(TObj *);
@@ -39,7 +39,7 @@ void a00UseItem7EObj(TObj *o)
                 o->d3c = DAT_1f8002d4[0];
                 o->d30 = o->a.p.whole;
                 o->w22 = 0;
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->b04++;
             }
         } else {
@@ -47,9 +47,9 @@ void a00UseItem7EObj(TObj *o)
         }
         break;
     case 1:
-        if (FUN_800202b4(o))
-            FUN_8001fec0(o);
-        o->a.p.whole = o->d30 + (FUN_80063548(o->w22 & 0xfff) >> 7);
+        if (ObjCullRegister(o))
+            AnimAdvance(o);
+        o->a.p.whole = o->d30 + (rcos(o->w22 & 0xfff) >> 7);
         if ((o->w22 & 0xfff) > 0x800)
             o->animFrame = 0;
         else

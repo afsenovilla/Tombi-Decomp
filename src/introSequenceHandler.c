@@ -3,7 +3,7 @@
 // VERSION SLPM_80165 slpm80165 80019A9C 504
 // VERSION SLPS_01144 slps01144 80019A8C 472
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80019D88 (introSequenceHandler.c): no system load list step (a func_80018254 call
+// Demo version of PAL main0 80019D88 (introSequenceHandler.c): no system load list step (a clearMenuState call
 // instead), skip with pad bit 0x800 (PAL 0x4008), states 0-5.
 typedef struct P { char p0[0x4a]; unsigned short w4a; unsigned short w4c; unsigned short w4e; } P;
 extern char *TASK_C;
@@ -20,7 +20,7 @@ extern void ThreadCreate(int, void *);
 extern char LAB_8001d6a4[];
 
 extern char D_800A2A18[];
-extern void func_80018254(char *);
+extern void clearMenuState(char *);
 
 /* Runs the opening of a new game: loads the first area, shows the loading screen and plays the opening
  * movie. */
@@ -29,7 +29,7 @@ void introSequenceHandler(void)
     unsigned char *p974;
     switch (*(unsigned short *)(TASK_C + 0x4c)) {
     case 0:
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         if (IS_DEBUG_MODE_ENABLED != 0)
             goto L7;
         LOADING_SCREEN_STATE = 0;
@@ -42,7 +42,7 @@ void introSequenceHandler(void)
             return;
         goto inc;
     case 2:
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         MOVIE_PLAY_STATE = 1;
         MOVIE_ID = 1;
         ThreadCreate(1, LAB_8001d6a4);

@@ -65,7 +65,7 @@ int _padInitSioMode(padPort* port)
         }
         if (sio->stat & 0x200) {
             sio->data = 1;
-            func_80069A60();
+            sioWaitRxReady();
             (void)padmain_sio->data;
             return 0;
         }

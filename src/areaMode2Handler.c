@@ -13,13 +13,13 @@ extern volatile unsigned short PAD_PRESSED[], PAD_PRESSED_PREV;
 extern char HUD_STATE;
 extern char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B, DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
 extern void InitSubsystems(void);
-extern void FUN_80017b44(void);
-extern void FUN_80021858(void);
+extern void initHud(void);
+extern void initPlayerAtSpawn(void);
 extern void initSectionCamera(void);
 extern void spawnSectionUnlayeredObjects(void);
 extern void initHudState(void);
 extern void startAreaBgm(void);
-extern void FUN_8001acdc(void);
+extern void areaMode2Tick(void);
 
 /* Area task, mode 2 (normal side-view play): sets the area up on its first call, then runs one game frame
  * per call. */
@@ -31,9 +31,9 @@ void func_8001A730(void)
     switch (t->c) {
     case 0:
         InitSubsystems();
-        FUN_80017b44();
+        initHud();
         DAT_1f8001cf = 1;
-        FUN_80021858();
+        initPlayerAtSpawn();
         initSectionCamera();
         spawnSectionUnlayeredObjects();
         initHudState();
@@ -48,7 +48,7 @@ void func_8001A730(void)
 #else
         GAME_TOTAL_TIME_PLAYED[0] = GAME_TOTAL_TIME_PLAYED[0] + 1;
 #endif
-        FUN_8001acdc();
+        areaMode2Tick();
         if (DEBUG_SKIP_STEP != 0 && (PAD_PRESSED[0] & 0x800) != 0 && (PAD_PRESSED[0] & 8) != 0)
             TASK_C->c = 2;
         break;
@@ -76,13 +76,13 @@ extern volatile unsigned short PAD_PRESSED[], PAD_PRESSED_PREV;
 extern char HUD_STATE;
 extern char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B, DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
 extern void InitSubsystems(void);
-extern void FUN_80017b44(void);
-extern void FUN_80021858(void);
+extern void initHud(void);
+extern void initPlayerAtSpawn(void);
 extern void initSectionCamera(void);
 extern void spawnSectionUnlayeredObjects(void);
 extern void initHudState(void);
 extern void startAreaBgm(void);
-extern void FUN_8001acdc(void);
+extern void areaMode2Tick(void);
 
 /* Area task, mode 2 (normal side-view play): sets the area up on its first call, then runs one game frame
  * per call. */
@@ -94,9 +94,9 @@ void areaMode2Handler(void)
     switch (t->c) {
     case 0:
         InitSubsystems();
-        FUN_80017b44();
+        initHud();
         DAT_1f8001cf = 1;
-        FUN_80021858();
+        initPlayerAtSpawn();
         initSectionCamera();
         spawnSectionUnlayeredObjects();
         initHudState();
@@ -114,7 +114,7 @@ void areaMode2Handler(void)
 #else
         GAME_TOTAL_TIME_PLAYED[0] = GAME_TOTAL_TIME_PLAYED[0] + 1;
 #endif
-        FUN_8001acdc();
+        areaMode2Tick();
         if (DEBUG_SKIP_STEP != 0 && (PAD_PRESSED[0] & 8) != 0 && (PAD_PRESSED[0] & 0x800) != 0)
             TASK_C->c = 2;
         break;

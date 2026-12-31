@@ -2,16 +2,16 @@
 // MATCHING 8002fe78 168
 // VERSION SLPM_80165 slpm80165 8002EB24 164
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8002FE78 (func_8002FE78.c): a stub object (clears its hit box, only registers for culling).
+// Demo version of PAL main0 8002FE78 (updatePlayerEffect4E.c): a stub object (clears its hit box, only registers for culling).
 #include "TOBJ.H"
 extern unsigned char PLAYER;
-extern void FUN_8002ef20(TObj *);
-extern void FUN_8002fc98(TObj *);
+extern void playerEffect4EInit(TObj *);
+extern void playerEffect4EDispatchB(TObj *);
 extern void ObjFree(TObj *);
 extern void ObjCullRegister(TObj *);
 
 /* Handler of type 0x4E: the magic and footstep effects that follow the player. */
-void func_8002FE78(TObj *o)
+void updatePlayerEffect4E(TObj *o)
 {
     unsigned char s = o->b04;
     switch (s) {

@@ -565,9 +565,9 @@ void port_title_tick(void) {
     if (!title_due) return;
     title_due = 0;
     if (title_start == 2) {
-        extern void FUN_8005aa74(int, int, int, int);
+        extern void spawnEventTitle(int, int, int, int);
         /* as setEventComplete does: the title, then the "completed" banner */
-        FUN_8005aa74(title_id, 1, 1, 0);
+        spawnEventTitle(title_id, 1, 1, 0);
         port_printf("[port] frame %d: event title 0x%02X spawned completed\n", port_frame, title_id);
     } else if (title_start) {
         extern unsigned char SCRIPT_FLAGS[];
@@ -576,8 +576,8 @@ void port_title_tick(void) {
         setEventStarted(title_id, 0, 0);
         port_printf("[port] frame %d: event 0x%02X started (setEventStarted)\n", port_frame, title_id);
     } else {
-        extern void FUN_8005aa74(int, int, int, int);
-        FUN_8005aa74(title_id, 0, 120, 0);
+        extern void spawnEventTitle(int, int, int, int);
+        spawnEventTitle(title_id, 0, 120, 0);
         port_printf("[port] frame %d: event title 0x%02X spawned\n", port_frame, title_id);
     }
 }
@@ -832,12 +832,12 @@ void port_vblank(void) {
         port_printf("[port] frame %d: message box %d/%d\n", port_frame, msg_k, msg_l);
     }
     if (movie_frame && port_frame == movie_frame) {
-        extern void FUN_800171b8(int, void *), FUN_8001f4bc(void), moviePlayerTask(void);
+        extern void ThreadCreate(int, void *), SoundStopAll(void), moviePlayerTask(void);
         SPAD8(0x1C6) = 2;
-        FUN_8001f4bc();
+        SoundStopAll();
         SPAD8(0x1CC) = 1;
         SPAD8(0x1CD) = (unsigned char)movie_id;
-        FUN_800171b8(1, (void *)moviePlayerTask);
+        ThreadCreate(1, (void *)moviePlayerTask);
         port_printf("[port] frame %d: movie %d started (--movie)\n", port_frame, movie_id);
     }
     port_rewind_vblank();   /* (runtime/rewind.c: the rewind action, before the pad and the game's handler) */
@@ -870,14 +870,14 @@ void port_vblank(void) {
             port_printf("[port] frame %d: area %d section %d, player at %d,%d%s", port_frame, area_sec >> 16,
                         area_sec & 0xFFFF, px, py, area_sec != last ? " (changed)" : "");
         if (port_verbose >= 3) {   /* -v -v -v: mode.step.state, air state (ac), velY, and the held/bitten object */
-            extern unsigned char D_8009F0EC[];   /* (each release's own address) */
+            extern unsigned char GRABBED_OBJECT[];   /* (each release's own address) */
             u8 *player_obj = PORT_M0(PORT_A_PLAYER);
             u8 *held = *(u8 **)(player_obj + 0xE4);
             port_printf(" %d.%d.%d ac=%d vy=%d g=%x 9e=%d", player_obj[4], player_obj[5], player_obj[6],
                         player_obj[0xAC], *(s16 *)(player_obj + 0x7E),
-                        port_is_ram_ptr(*(u8 **)D_8009F0EC)
-                            ? 0x80000000u + (u32)(*(u8 **)D_8009F0EC - (u8 *)port_ram)
-                            : *(u32 *)D_8009F0EC,
+                        port_is_ram_ptr(*(u8 **)GRABBED_OBJECT)
+                            ? 0x80000000u + (u32)(*(u8 **)GRABBED_OBJECT - (u8 *)port_ram)
+                            : *(u32 *)GRABBED_OBJECT,
                         player_obj[0x9E]);
             if (player_obj[0xAC] == 2 && port_is_ram_ptr(held)) {
                 u8 *held_pos = *(u8 **)(held + 0x40);

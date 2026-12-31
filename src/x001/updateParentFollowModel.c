@@ -18,7 +18,7 @@ typedef struct {
 
 extern char MOVE_TABLE_0[];
 extern P40 D_800E58F8[];
-extern void func_80018300(TObj *);
+extern void ObjListPush_1F800230(TObj *);
 extern void func_80026B7C(int, P40 *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer8(TObj *);
@@ -46,7 +46,7 @@ void func_8013029C(TObj *o)
         if (p->visible == 0)
             break;
         o->visible = 1;
-        func_80018300(o);
+        ObjListPush_1F800230(o);
         o->a.p.whole = p->a.p.whole;
         o->y.p.whole = p->y.p.whole;
         o->b.p.whole = p->b.p.whole;
@@ -123,9 +123,9 @@ typedef struct {
 
 extern char MOVE_TABLE_0[];
 extern P40 MODEL_PRIM_BUFFERS[];
-extern void FUN_80018d2c(TObj *);
+extern void ObjListPush_1F800230(TObj *);
 extern void copyModelPrimGroups(int, P40 *);
-extern int FUN_800202b4(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer8(TObj *);
 
 /* Handler of a model that moves with its parent object, with its own copy of the drawing data. */
@@ -151,7 +151,7 @@ void updateParentFollowModel(TObj *o)
         if (p->visible == 0)
             break;
         o->visible = 1;
-        FUN_80018d2c(o);
+        ObjListPush_1F800230(o);
         o->a.p.whole = p->a.p.whole;
         o->y.p.whole = p->y.p.whole;
         o->b.p.whole = p->b.p.whole;
@@ -199,7 +199,7 @@ void updateParentFollowModel(TObj *o)
                 o->velV = 0x400;
             o->y.raw += o->velV << 8;
             if (o->timer >= 0x1e || ((SPAD.s1f8 + SPAD.i198) & 1))
-                FUN_800202b4(o);
+                ObjCullRegister(o);
             if (--o->timer == -1)
                 o->b04++;
             break;

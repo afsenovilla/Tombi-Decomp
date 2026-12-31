@@ -11,15 +11,15 @@ typedef struct { void *p[90]; } AnimTbl;
 extern G330 *PLAYER_EXT;
 extern AnimTbl PLAYER_ANIM_TABLE;
 extern unsigned char GAME_PLAYER_HEALTH[];
-#define D_8009C970 GAME_PLAYER_HEALTH[0]
+#define GAME_PLAYER_HEALTH GAME_PLAYER_HEALTH[0]
 extern void playerUpdateWaterLevel(TObj *);
 extern short getHazardDamage();
 extern void decreaseObjectTimer(TObj *, unsigned char);
-extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void SfxPlay3(int, int);
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001f110(int); /* stopBgm */
+extern void stopBgm(int);
 extern int playJingle(int);
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void AnimJump(TObj *, int);
 
 /* Works out how bad the effect of the hazard is, by the state of the events and the area. */
 static __inline__ short calc(void)
@@ -198,7 +198,7 @@ void playerHandleHazardContact(TObj *o, int arg)
         GVARS.driftH = 0;
         GVARS.driftY = -0x40;
         (*(unsigned char*)((char*)&o->da0 + 1)) = 0;
-        FUN_8001e5f4(0xe, 0x7f);
+        SfxPlay3(0xe, 0x7f);
         return;
     }
     if (o->active == 1 && arg != 0) {
@@ -206,11 +206,11 @@ void playerHandleHazardContact(TObj *o, int arg)
         if (SPAD.b1a4 == 0 && o->w9a != o->w98) {
             o->w9a = o->w98;
             PLAYER_EXT->b8 = 1;
-            D_8009C970 = o->w98;
+            GAME_PLAYER_HEALTH = o->w98;
             if (o->w98 <= 0) {
                 GVARS.b42 = 1;
                 GVARS.hurtState = 1;
-                FUN_8001f110(0);
+                stopBgm(0);
                 playJingle(3);
             }
         }
@@ -230,7 +230,7 @@ void playerHandleHazardContact(TObj *o, int arg)
         PLAYER_EXT->w2c = 0x2f;
         t = PLAYER_ANIM_TABLE;
         o->anim = t.p[PLAYER_EXT->w2c];
-        FUN_8001fe94(o, 1);
+        AnimJump(o, 1);
         o->state = 2;
     }
 }

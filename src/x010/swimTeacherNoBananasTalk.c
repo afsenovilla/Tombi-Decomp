@@ -8,10 +8,10 @@
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern short PLAYER_H_WHOLE;
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void ObjSetFacingToPlayer(TObj *);
+extern void removeItemFromInventory(int, int);
 
 #define ANIMS(o) (*(void ***)((char *)(o) + 0xa8))
 
@@ -19,7 +19,7 @@ extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* The monkey says that they do not want more bananas, or takes what they asked for. */
@@ -56,7 +56,7 @@ void swimTeacherNoBananasTalk(TObj *o)
             o->state++;
             GVARS.b3f = 1;
             GVARS.b42 = 1;
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             PLAYER_STATE = 5;
             PLAYER_SUBSTATE = 0;
             PLAYER_STEP = 0;
@@ -65,7 +65,7 @@ void swimTeacherNoBananasTalk(TObj *o)
             setAnim(o, ANIMS(o)[5]);
         } else if (GVARS.useItemId == 0x8b) {
             *k = 0;
-            FUN_80026e0c(0x8b, 1);
+            removeItemFromInventory(0x8b, 1);
             GVARS.b3f = 1;
             GVARS.b42 = 1;
             o->step = 2;

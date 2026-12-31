@@ -15,10 +15,10 @@ static int D_80125E30[8] = {
     198, 203, 208, 214, 219, 224, 229, 235,
 };
 #endif
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 
 /* Plays the first sound of the attack of the room's Evil Pig. */
 void evilPigPlayAttackSfx(void)
 {
-    FUN_8001e4f0(D_80125E30[GAME.selectedSection]);
+    playSFX(D_80125E30[GAME.selectedSection]);
 }

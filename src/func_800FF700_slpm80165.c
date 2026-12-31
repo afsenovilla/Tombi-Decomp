@@ -4,9 +4,9 @@
 // Demo version of playerBittenJumpType0E (src/playerBittenJumpType0E.c): the bitten object always goes to step 1,
 // the jump also moves by +0x7C and runs two more per-frame helpers, fixed button bit 0x80, and +0x8C is cleared
 // instead of calling playerSetFallLean.
-extern void FUN_8001e560(int, int), FUN_800ee680(unsigned char *), FUN_8001fec0(unsigned char *), playerSetFallLean(unsigned char *), FUN_80040278(unsigned char *, int, int);
-extern int FUN_8003facc(unsigned char *);
-extern void func_8010A570(unsigned char *), func_8010A91C(unsigned char *), func_8002047C(unsigned char *), func_800205A8(unsigned char *);
+extern void SfxPlay2(int, int), FUN_800ee680(unsigned char *), AnimAdvance(unsigned char *), playerSetFallLean(unsigned char *), TileCollideAt(unsigned char *, int, int);
+extern int ObjCheckHeadCollision(unsigned char *);
+extern void func_8010A570(unsigned char *), func_8010A91C(unsigned char *), ObjAddVelY7E(unsigned char *), AnimAdvance(unsigned char *);
 extern unsigned char *BITTEN_OBJECT;
 extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern int GAME_AREA00_EVENT_CONTROL;
@@ -21,7 +21,7 @@ void func_800FF700(unsigned char *o)
         q = BITTEN_OBJECT;
         *(short *)(o + 0x7c) = 0;
         q[5] = 1;
-        FUN_8001e560(0x22, 0x23);
+        SfxPlay2(0x22, 0x23);
         o[7] = o[7] + 1;
     case 1:
         **(int **)(o + 0x40) += GVARS_PLAYER_DRIFT_H << 8;
@@ -29,8 +29,8 @@ void func_800FF700(unsigned char *o)
         func_8010A570(o);
         **(int **)(o + 0x40) += *(short *)(o + 0x7c) << 8;
         func_8010A91C(o);
-        func_8002047C(o);
-        func_800205A8(o);
+        ObjAddVelY7E(o);
+        AnimAdvance(o);
         if (*(short *)(o + 0x7e) > 0) {
             *(int *)(o + 0x84) = 0;
             o[0x9c] = 2;
@@ -43,8 +43,8 @@ void func_800FF700(unsigned char *o)
             o[6] = 3;
             o[7] = 0;
         }
-        FUN_80040278(o, (*(short **)(o + 0x40))[1], (short)(*(unsigned short *)(o + 0x16) + 0x10));
-        if (FUN_8003facc(o) != 0) {
+        TileCollideAt(o, (*(short **)(o + 0x40))[1], (short)(*(unsigned short *)(o + 0x16) + 0x10));
+        if (ObjCheckHeadCollision(o) != 0) {
             *(int *)(o + 0x84) = 0;
             o[0x9c] = 2;
             o[0xac] = 1;

@@ -38,7 +38,7 @@ static ObjFn DAT_80115dc8[7] = {
     (ObjFn)treasureChestOpenLocked, (ObjFn)treasureChestOpenCarried, (ObjFn)treasureChestOpenLockedStatic, (ObjFn)treasureChestOpenAnimOnly,
     (ObjFn)treasureChestOpenFalling, (ObjFn)treasureChestOpenLockedStatic, (ObjFn)treasureChestOpenLocked,
 };
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of a treasure chest: still, falling or carried, and the ways of opening it. */
@@ -92,7 +92,7 @@ void updateTreasureChest(TObj *o)
             o->anim = *TREASURE_CHEST_A3S9_ANIM_SETS[o->b0c & 0x7f];
         else
             o->anim = *TREASURE_CHEST_ANIM_SETS[DAT_8009c960c.h.a * 4 + (o->b0c & 0x7f)];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         DAT_80115d90[o->subtype](o);
         break;
     case 1:

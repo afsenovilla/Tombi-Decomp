@@ -7,7 +7,7 @@ typedef struct { char c[12]; } B12;
 typedef struct { unsigned char v; } U8S;
 extern U8S D_800A7B7C;
 extern U8S D_800A7B7D;
-extern U8S D_800A7B7E;
+extern U8S PLAYER_STEP;
 extern U8S D_800A7C24;
 extern TObj *D_800A0E70;
 extern U8S D_8009E4E6;
@@ -18,12 +18,12 @@ extern U8S D_8009EA93;
 extern unsigned char D_8009EC83;
 extern unsigned char D_8009EE6B;
 extern void topdownActorSetAnim(TObj *o, int a, int b);
-extern TObj *func_8002E42C(int, int, B12 *);
-extern void func_8001C78C(int, int, int);
+extern TObj *showMessageBoxDirect(int, int, B12 *);
+extern void awardEventProgress(int, int, int);
 extern void func_8001C988(int, int);
-extern void func_80027A5C(int, int, int);
-extern void func_80027C18(int, int);
-extern void func_80020E38(TObj *o);
+extern void addItemToInventory(int, int, int);
+extern void removeItemFromInventory(int, int);
+extern void AnimAdvance(TObj *o);
 
 #define VX(v) (*(short *)&(v).c[2])
 #define VY(v) (*(short *)&(v).c[6])
@@ -41,7 +41,7 @@ void func_800F9450(TObj *o)
         t->step = 2;
         t->state = 0;
         D_800A7B7D.v = 2;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         D_8009E4E7.v = 1;
         D_8009E4EA.v = 1;
         o->w08 = 0x3C;
@@ -50,7 +50,7 @@ void func_800F9450(TObj *o)
             v = *(B12 *)&t->a;
             VX(v) += 0x10;
             t->animFrame = t->b69 - 1;
-            t->d90 = (int)func_8002E42C(2, 0x30, &v);
+            t->d90 = (int)showMessageBoxDirect(2, 0x30, &v);
             topdownActorSetAnim(t, 0xB, 0);
             o->state = 0xF;
         } else if (D_8009E97B == 1) {
@@ -61,7 +61,7 @@ void func_800F9450(TObj *o)
             VX(v) -= 0x50;
             VY(v) += 0xA0;
             S16(t, 0x2E) = 3;
-            t->d90 = (int)func_8002E42C(2, 0x2C, &v);
+            t->d90 = (int)showMessageBoxDirect(2, 0x2C, &v);
             topdownActorSetAnim(t, 0xB, 0);
             o->state = 4;
         } else {
@@ -69,47 +69,47 @@ void func_800F9450(TObj *o)
         }
         break;
     case 1:
-        func_80020E38(o);
+        AnimAdvance(o);
         if (--o->w08 <= 0) {
             v = *(B12 *)&t->a;
             VX(v) -= 0x50;
             VY(v) += 0xA0;
-            t->d90 = (int)func_8002E42C(2, 0x2A, &v);
+            t->d90 = (int)showMessageBoxDirect(2, 0x2A, &v);
             topdownActorSetAnim(t, 0xB, 0);
             o->state++;
         }
         break;
     case 2:
-        func_80020E38(o);
+        AnimAdvance(o);
         if (((TObj *)t->d90)->b04 == 2) {
             ((TObj *)t->d90)->b04 = 3;
             v = *(B12 *)&t->a;
             VX(v) -= 0x50;
             VY(v) += 0xA0;
             S16(t, 0x2E) = 3;
-            t->d90 = (int)func_8002E42C(2, 0x2B, &v);
+            t->d90 = (int)showMessageBoxDirect(2, 0x2B, &v);
             topdownActorSetAnim(t, 0xB, 0);
             o->state++;
         }
         break;
     case 3:
-        func_80020E38(o);
+        AnimAdvance(o);
         if (((TObj *)t->d90)->b04 == 2) {
             ((TObj *)t->d90)->b04 = 3;
             v = *(B12 *)&t->a;
             VX(v) -= 0x50;
             VY(v) += 0xA0;
-            t->d90 = (int)func_8002E42C(2, 0x2C, &v);
+            t->d90 = (int)showMessageBoxDirect(2, 0x2C, &v);
             S16(t, 0x2E) = 3;
             topdownActorSetAnim(t, 0xB, 0);
             o->state++;
         }
         break;
     case 4:
-        func_80020E38(o);
+        AnimAdvance(o);
         if (((TObj *)t->d90)->b04 == 2) {
             ((TObj *)t->d90)->b04 = 3;
-            func_8001C78C(0x2F, 0, 0);
+            awardEventProgress(0x2F, 0, 0);
             D_8009E97B = 1;
             o->state = 9;
         }
@@ -118,7 +118,7 @@ void func_800F9450(TObj *o)
         v = *(B12 *)&t->a;
         VX(v) -= 0x50;
         VY(v) += 0xA0;
-        t->d90 = (int)func_8002E42C(2, 0x2D, &v);
+        t->d90 = (int)showMessageBoxDirect(2, 0x2D, &v);
         D_8009E4E7.v = 1;
         D_8009E4EA.v = 1;
         k = t->b69;
@@ -127,7 +127,7 @@ void func_800F9450(TObj *o)
         o->state++;
         break;
     case 6:
-        func_80020E38(o);
+        AnimAdvance(o);
         if (((TObj *)t->d90)->b04 == 2) {
             ((TObj *)t->d90)->b04 = 3;
             v = *(B12 *)&t->a;
@@ -135,10 +135,10 @@ void func_800F9450(TObj *o)
             VY(v) += 0xA0;
             if (D_8009EC83 >= 10) {
                 if (D_8009EC83 >= 15) {
-                    t->d90 = (int)func_8002E42C(2, 0x2F, &v);
+                    t->d90 = (int)showMessageBoxDirect(2, 0x2F, &v);
                     o->state = 8;
                 } else {
-                    t->d90 = (int)func_8002E42C(2, 0x2E, &v);
+                    t->d90 = (int)showMessageBoxDirect(2, 0x2E, &v);
                     o->state = 7;
                 }
             } else {
@@ -147,22 +147,22 @@ void func_800F9450(TObj *o)
         }
         break;
     case 7:
-        func_80020E38(o);
+        AnimAdvance(o);
         if (((TObj *)t->d90)->b04 == 2) {
             ((TObj *)t->d90)->b04 = 3;
-            func_80027A5C(0x1F, 1, 1);
-            func_80027A5C(0x1F, 1, 1);
-            func_80027C18(0x37, D_8009EC83);
+            addItemToInventory(0x1F, 1, 1);
+            addItemToInventory(0x1F, 1, 1);
+            removeItemFromInventory(0x37, D_8009EC83);
             func_8001C988(0x2F, 0);
             o->state = 9;
         }
         break;
     case 8:
-        func_80020E38(o);
+        AnimAdvance(o);
         if (((TObj *)t->d90)->b04 == 2) {
             ((TObj *)t->d90)->b04 = 3;
-            func_80027A5C(0x5E, 1, 1);
-            func_80027C18(0x37, D_8009EC83);
+            addItemToInventory(0x5E, 1, 1);
+            removeItemFromInventory(0x37, D_8009EC83);
             func_8001C988(0x2F, 0);
             o->state = 9;
         }
@@ -179,7 +179,7 @@ void func_800F9450(TObj *o)
         D_800A7C24.v = 0;
         D_800A7B7C.v = 1;
         D_800A7B7D.v = 0;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         o->step = 0;
         o->state = 0;
         break;

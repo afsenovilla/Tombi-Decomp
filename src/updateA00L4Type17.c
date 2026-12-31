@@ -2,7 +2,7 @@
 // MATCHING 8011f608 404
 #include "TOBJ.H"
 extern void cullObjectToDrawList(TObj *, int);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 extern unsigned char PLAYER_SUBSTATE;
 extern unsigned char PLAYER_DRAW_DEPTH[];
 extern short *PLAYER_D[];
@@ -49,7 +49,7 @@ void updateA00L4Type17(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

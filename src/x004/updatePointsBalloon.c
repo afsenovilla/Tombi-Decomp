@@ -14,7 +14,7 @@ extern G2 D_800A4058[];
 extern T D_80130B2A[];
 extern short *D_80130CA4[];
 extern int ObjCullRegister(TObj *);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 #define g ((G2 *)e)
 
@@ -92,7 +92,7 @@ void updatePointsBalloon(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

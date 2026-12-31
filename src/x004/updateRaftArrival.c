@@ -4,8 +4,8 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 extern TObj PLAYER;
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjCullRegister(TObj *);
+extern void ObjFreeDup(TObj *);
 
 /* Handler of the raft on which the player arrives from the river. */
 void updateRaftArrival(TObj *o)
@@ -32,7 +32,7 @@ void updateRaftArrival(TObj *o)
             GVARS.b3f = 1;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         s = o->step;
         switch (s) {
         case 0:
@@ -69,7 +69,7 @@ void updateRaftArrival(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

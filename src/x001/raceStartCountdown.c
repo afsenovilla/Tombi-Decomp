@@ -10,7 +10,7 @@ extern TObj *PLAYER_MESSAGE_BOX;
 extern unsigned char D_800A60F8, PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern TObj *showMessageBox(int, int, int, int);
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
-extern void FUN_8003fd78(TObj *, int, int);
+extern void probeSidesAndApplyTileResponse(TObj *, int, int);
 
 /* Race event: countdown before the first race. */
 void func_80138E18(TObj *o)
@@ -66,7 +66,7 @@ extern TObj *PLAYER_MESSAGE_BOX;
 extern unsigned char D_800A60F8, PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern TObj *showMessageBox(int, int, int, int);
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
-extern void FUN_8003fd78(TObj *, int, int);
+extern void probeSidesAndApplyTileResponse(TObj *, int, int);
 
 /* Race event: countdown before the first race. */
 void raceStartCountdown(TObj *o)
@@ -87,7 +87,7 @@ void raceStartCountdown(TObj *o)
     case 1:
         PLAYER.h->raw += 0x10000;
         PLAYER.y.raw += 0x50000;
-        FUN_8003fd78(&PLAYER, 0, 0);
+        probeSidesAndApplyTileResponse(&PLAYER, 0, 0);
         if (PLAYER.h->p.whole >= 0x279) {
             e->animFrame = 0;
             PLAYER_MESSAGE_BOX = showMessageBox(2, 0x19, 0x80, 0x6c);

@@ -4,7 +4,7 @@
 extern unsigned char D_8009EA58;
 extern short LIST_COUNTER;
 #define pushObjectOutOfObjectBoxA func_8004E654
-#define decreaseObjectTimer func_8004D980
+#define decreaseObjectTimer decreaseObjectTimer
 #include "spad.h"
 #include "gcd.h"
 #include "TOBJ.H"

@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 extern void initPhoenixSpiritHintNpc(TObj *);
 extern void stepPhoenixSpiritHintTalk(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
@@ -17,12 +17,12 @@ void updatePhoenixSpiritHintNpc(TObj *o)
         initPhoenixSpiritHintNpc(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         stepPhoenixSpiritHintTalk(o);
         break;
     case 2:
         if ((unsigned short)o->wba == 3) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             AnimAdvance(o);
             if (o->visible == 0)
                 o->b04 = 3;

@@ -6,7 +6,7 @@
 #include "TOBJ.H"
 extern void cullObjectToDrawList(TObj *);
 extern unsigned char D_8009EE6B; /* GV2.bc3 */
-extern void FUN_80018838(TObj *);
+extern void ObjFreeDup(TObj *);
 
 /* Handler of a scenery model that does not move. */
 void updateSceneryModel(TObj *o)
@@ -25,7 +25,7 @@ void updateSceneryModel(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
@@ -33,7 +33,7 @@ void updateSceneryModel(TObj *o)
 #include "gv2.h"
 #include "TOBJ.H"
 extern void cullObjectToDrawList(TObj *, int);
-extern void FUN_80018838(TObj *);
+extern void ObjFreeDup(TObj *);
 
 /* Handler of a scenery model that does not move. */
 void updateSceneryModel(TObj *o)
@@ -52,7 +52,7 @@ void updateSceneryModel(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

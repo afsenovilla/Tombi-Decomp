@@ -13,7 +13,7 @@ void DMA_memclr(int* ptr, int size);
 extern char* D_800162A8[];
 extern char* D_800162C4[];
 extern volatile unsigned long* dma_dicr;
-static Callback D_8009817C[8] = {
+static Callback D_8009817C[8] = {   /* dma_callbacks */
     0,
 };
 extern unsigned long* dma_madr;

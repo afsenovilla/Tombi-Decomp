@@ -5,7 +5,7 @@
 typedef struct { short s0, s2; } S2;
 extern void initClockTowerRestoredNpc(TObj *);
 extern void clockTowerRestoredTalk(TObj *);
-extern int func_800202B4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of the character who talks about the Clock Tower. */
@@ -17,7 +17,7 @@ void updateClockTowerRestoredNpc(TObj *o)
         initClockTowerRestoredNpc(o);
         break;
     case 1:
-        func_800202B4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             if (o->h->p.whole < (*(S2 **)&PLAYER.obj.h)->s2) (*(S2 **)&PLAYER.obj.h)->s2 = o->h->p.whole;

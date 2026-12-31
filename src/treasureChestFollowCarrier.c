@@ -5,7 +5,7 @@
 #if defined(VERSION_SLPS_01144)
 // Japanese version of PAL x000 80111F58 (treasureChestFollowCarrier.c): 7 -> 5.
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void treasureChestTossMove(TObj *);
 extern short PLAYER_H_WHOLE;
 extern short DAT_1f80016ab[];
@@ -24,7 +24,7 @@ void treasureChestFollowCarrier(TObj *o)
     o->y.p.whole += p->y.p.whole - o->wb6;
     o->wb4 = p->h->p.whole;
     o->wb6 = p->y.p.whole;
-    if (FUN_800202b4(o) == 0) return;
+    if (ObjCullRegister(o) == 0) return;
     switch (o->step) {
     case 0:
         if (o->visible) o->step++;
@@ -68,7 +68,7 @@ void treasureChestFollowCarrier(TObj *o)
 #elif defined(VERSION_SLPM_80165)
 // Demo version of PAL x000 80111F58 (treasureChestFollowCarrier.c): last step 5 (PAL 7).
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void treasureChestTossMove(TObj *);
 extern short PLAYER_H_WHOLE;
 extern short DAT_1f80016ab[];
@@ -87,7 +87,7 @@ void treasureChestFollowCarrier(TObj *o)
     o->y.p.whole += p->y.p.whole - o->wb6;
     o->wb4 = p->h->p.whole;
     o->wb6 = p->y.p.whole;
-    if (FUN_800202b4(o) == 0) return;
+    if (ObjCullRegister(o) == 0) return;
     switch (o->step) {
     case 0:
         if (o->visible) o->step++;
@@ -130,7 +130,7 @@ void treasureChestFollowCarrier(TObj *o)
 }
 #else
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void treasureChestTossMove(TObj *);
 extern short PLAYER_H_WHOLE;
 extern short DAT_1f80016ab[];
@@ -149,7 +149,7 @@ void treasureChestFollowCarrier(TObj *o)
     o->y.p.whole += p->y.p.whole - o->wb6;
     o->wb4 = p->h->p.whole;
     o->wb6 = p->y.p.whole;
-    if (FUN_800202b4(o) == 0) return;
+    if (ObjCullRegister(o) == 0) return;
     switch (o->step) {
     case 0:
         if (o->visible) o->step++;

@@ -20,7 +20,7 @@ void func_8006B154_scus94236(padPort *port) {
     }
     if ((port->response_3c[1] == 0 && (port->sequenceStep != 1 || port->fn_14 != 0) &&
         port->pad_50[0] == 0) ||
-        (!func_8006B494(port) && !port->saved_command && !port->retryCount &&
+        (!_dirChkSeqDone(port) && !port->saved_command && !port->retryCount &&
         port->currentId != old))
         _padFuncClrInfo(port);
     port->retryCount = 0;

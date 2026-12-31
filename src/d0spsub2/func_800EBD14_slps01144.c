@@ -16,20 +16,20 @@ extern char D_800E38F8[];         /* save data buffer */
 extern char D_800E38F9, D_800E38FA, D_800E38FB;
 extern char D_800E3AF8[];         /* its game block */
 extern char D_8009E508[];         /* GAME */
-extern unsigned short D_8009E508h, D_8009E50A; /* GAME area / section */
+extern unsigned short D_8009E508h, GAME_SELECTED_SECTION; /* GAME area / section */
 asm(".set D_8009E508h,D_8009E508");
-extern int D_8009EE5C[], D_800A7B88[];
+extern int D_8009EE5C[], PLAYER_POS[];
 extern short D_8009E52A[];
 extern char D_8009E51A[], D_8009EE8E[], D_8009EE8C[], D_8009EE8D[];
-extern unsigned short D_800A0F6C;
+extern unsigned short BUTTON_CONFIG_INDEX;
 extern unsigned char D_8009F20C, D_800A0C78;
-extern unsigned int D_8009E510;   /* total play time */
+extern unsigned int GAME_TOTAL_TIME_PLAYED;   /* total play time */
 extern B64 D_800EA290;
 extern B32 D_800F2A58;
 extern B384 D_800F28D8;
 extern B22 **D_800F2860[];        /* place names per area / section */
 extern SJ *D_800F28B0[];          /* digit glyphs */
-extern void *func_8005879C(void *p, int c, int n); /* memset */
+extern void *memset(void *p, int c, int n);
 extern void memCardStoreChecksum(void *p, int n);
 
 /* Fills the save data of a memory card slot: header, icon, title, game state and checksum. */
@@ -46,25 +46,25 @@ void func_800EBD14(int slot_)
         asm("" : "=r"(t) : "0"(t));
         slot = t;
     }
-    func_8005879C(h, 0, 0x2000);
-    *(B12 *)D_8009EE5C = *(B12 *)D_800A7B88;
+    memset(h, 0, 0x2000);
+    *(B12 *)D_8009EE5C = *(B12 *)PLAYER_POS;
     D_8009E52A[0] = 0;
     D_8009E51A[0] = 1;
     h[0] = 'S';
     D_800E38F9 = 'C';
     D_800E38FA = 0x13;
     D_800E38FB = 1;
-    D_8009EE8E[0] = D_800A0F6C;
+    D_8009EE8E[0] = BUTTON_CONFIG_INDEX;
     D_8009EE8C[0] = D_8009F20C;
     D_8009EE8D[0] = D_800A0C78;
     *(B64 *)(h + 4) = D_800EA290;
     {
-        unsigned int hh = D_8009E510 / 216000;
+        unsigned int hh = GAME_TOTAL_TIME_PLAYED / 216000;
         int h1 = hh % 1000;
-        int m = D_8009E510 / 3600 - hh * 60;
+        int m = GAME_TOTAL_TIME_PLAYED / 3600 - hh * 60;
         {
             int m10, h100, h10; unsigned char d4, d1, d2, d3;
-            p = (unsigned char *)D_800F2860[D_8009E508h][D_8009E50A];
+            p = (unsigned char *)D_800F2860[D_8009E508h][GAME_SELECTED_SECTION];
             *(B22 *)(h + 0x2E) = *(B22 *)p;
             h100 = h1 / 100;
             h10 = h1 / 10;
@@ -94,7 +94,7 @@ void func_800EBD14(int slot_)
             *(SJ *)&h[0x16 + i * 2] = *D_800F28B0[*p++];
         }
     }
-    func_8005879C(h + 0x44, 0, 0x1C);
+    memset(h + 0x44, 0, 0x1C);
     {
         register char *g asm("$16");
         g = h;

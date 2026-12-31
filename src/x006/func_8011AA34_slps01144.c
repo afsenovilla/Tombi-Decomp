@@ -1,8 +1,8 @@
 // VERSION SLPS_01144 x06 8011AA34 396
 // FLAGS -O2 -G0 -fno-strength-reduce
 #if defined(VERSION_SLPS_01144)
-#define ObjListPush_1F80022C func_80018378
-#define freeObjectLayer7 func_80017F08
+#define ObjListPush_1F80022C ObjListPush_1F80022C
+#define freeObjectLayer7 freeObjectLayer7
 #include "spad.h"
 #include "TOBJ.H"
 

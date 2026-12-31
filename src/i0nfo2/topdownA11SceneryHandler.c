@@ -10,9 +10,9 @@ typedef struct {
 } ObjInit3;
 extern ObjInit3 TOPDOWN_A11_SCENERY_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
-extern void func_80018CA4(TObj *o); /* ObjListPush_1F800220 */
-extern void func_800187E4(TObj *o); /* ObjFree */
+extern void AnimLoadDuration(TObj *o);
+extern void ObjListPush_1F800220(TObj *o);
+extern void ObjFree(TObj *o);
 extern unsigned char D_800A60A3;
 
 /* Handler of a scenery sprite of Lumberjack Town. */
@@ -24,7 +24,7 @@ void topdownA11SceneryHandler(TObj *o)
         o->d3c = SPR_DATA[TOPDOWN_A11_SCENERY_DEFS[o->subtype].spad];
         o->b0d = 1;
         o->anim = TOPDOWN_A11_SCENERY_DEFS[o->subtype].anims[(unsigned short)o->wb4];
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         o->d8c = 0;
         if ((unsigned short)o->wb6 != 0) {
             o->b6b = 0;
@@ -46,13 +46,13 @@ void topdownA11SceneryHandler(TObj *o)
             else o->b6b = 0x80;
         }
         o->visible = 1;
-        func_80018CA4(o);
+        ObjListPush_1F800220(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        func_800187E4(o);
+        ObjFree(o);
         break;
     }
 }

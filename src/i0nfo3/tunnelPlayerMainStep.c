@@ -1,7 +1,7 @@
 // FUNC 800ea644 1344 I0NFO3
 // MATCHING 800ea644 1344
 #include "TOBJ.H"
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void AnimAdvance(TObj *o);
 extern void tunnelPlayerStatusAnim(TObj *o);
 extern void tunnelPlayerSetMoveAnim(TObj *o);
 extern void tunnelPlayerWalkStep(TObj *o);
@@ -56,7 +56,7 @@ short *e; int d; unsigned short w;
                     tunnelPlayerStatusAnim(o);
                 } else {
                     tunnelPlayerSetMoveAnim(o);
-                    func_8001FEC0(o);
+                    AnimAdvance(o);
                 }
                 if (!(o->animFrame & 8)) {
                     o->step = 1;
@@ -93,7 +93,7 @@ short *e; int d; unsigned short w;
                 tunnelPlayerStatusAnim(o);
             } else {
                 tunnelPlayerSetMoveAnim(o);
-                func_8001FEC0(o);
+                AnimAdvance(o);
             }
             break;
         }

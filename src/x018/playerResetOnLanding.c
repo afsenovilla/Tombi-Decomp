@@ -1,8 +1,8 @@
 // FUNC 800ef388 216 X018
 // MATCHING 800ef388 216
 #include "TOBJ.H"
-extern void func_8001e5f4(int a, int b); /* SfxPlay3 */
-extern short func_8003fd78(TObj *o, int a, int b); /* probeSidesAndApplyTileResponse */
+extern void SfxPlay3(int a, int b);
+extern short probeSidesAndApplyTileResponse(TObj *o, int a, int b);
 extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
@@ -10,7 +10,7 @@ extern unsigned char *GRABBED_OBJECT;
 void playerResetOnLanding(TObj *o)
 {
     if (o->b69 != 0) {
-        func_8001e5f4(0x1c, 0x7f);
+        SfxPlay3(0x1c, 0x7f);
         PLAYER_EXT[8] = 0;
         o->ba7 = 0;
         *(char *)&o->wac = 0;
@@ -20,8 +20,8 @@ void playerResetOnLanding(TObj *o)
         o->step = 0;
         o->state = 0;
     }
-    if (GRABBED_OBJECT != 0 && GRABBED_OBJECT[2] == 0x14 && func_8003fd78(o, 0, 0) != 0) {
-        func_8001e5f4(0x1c, 0x7f);
+    if (GRABBED_OBJECT != 0 && GRABBED_OBJECT[2] == 0x14 && probeSidesAndApplyTileResponse(o, 0, 0) != 0) {
+        SfxPlay3(0x1c, 0x7f);
         PLAYER_EXT[8] = 0;
         o->ba7 = 0;
         *(char *)&o->wac = 0;

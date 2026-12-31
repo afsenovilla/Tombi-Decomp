@@ -24,17 +24,17 @@ static void *D_80138FD8[7] = {
     D_801394E0, D_801394E8, D_801394F8,
 };
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void removeItemFromInventory(int, int);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Conversation with the character who has lost something of his boss and asks the player to find it. */
@@ -102,7 +102,7 @@ void lostBossItemNpcTalk(TObj *o)
         o->state++;
         GCD.bd087 = 2;
         GVARS.useItemPending = 0;
-        FUN_80026e0c(0x8f, 1);
+        removeItemFromInventory(0x8f, 1);
         m = 8;
         n = 3;
         q = &o->a;

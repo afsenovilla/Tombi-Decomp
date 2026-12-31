@@ -3,7 +3,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 
-extern short FUN_8004461c(TObj *a, TObj *b); /* boxesOverlapSigned */
+extern short boxesOverlapSigned(TObj *a, TObj *b);
 extern int resolveHitResultD(TObj *, TObj *);
 extern void awardAPByArea(int, int, int, int);
 extern TObj *allocObjectLayer2(void);
@@ -15,7 +15,7 @@ void redFlowerWeaponHit(TObj *o, TObj *p)
     unsigned short t;
     TObj *n;
 
-    if (FUN_8004461c(o, p) == -1) return;
+    if (boxesOverlapSigned(o, p) == -1) return;
     p->w7a = o->animFrame & 1;
     r = resolveHitResultD(o, p);
     if (r != 0) {

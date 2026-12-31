@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 extern short COLLISION_HIT_HEIGHT;
 extern unsigned short COLLISION_HIT_FLAGS;
-extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern short TileCollideAt(TObj *, int, int);
 
 /* Checks if the Koma pig has reached the ground, and turns it to the slope. */
 int komaPigCheckLanded(TObj *o)
@@ -19,7 +19,7 @@ int komaPigCheckLanded(TObj *o)
         o->b9c = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x10)) == 0)
+    if (TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x10)) == 0)
         return 0;
     o->b69 = 0;
     v = COLLISION_HIT_HEIGHT;

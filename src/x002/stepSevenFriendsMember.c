@@ -15,7 +15,7 @@ static void *D_8011FB60[7] = {
     D_8011FC28, D_8011FC30, D_8011FC38,
 };
 extern void *D_8009F32C[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void sevenFriendsMemberSetAnim(void *, int, int);
 
 /* Runs one of the seven friends: waits for the gate and flies away. */
@@ -34,7 +34,7 @@ void stepSevenFriendsMember(TObj *o)
         switch (o->state) {
         case 0:
             o->anim = D_8011FB60[o->subtype];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->state++;
             break;
         case 1:

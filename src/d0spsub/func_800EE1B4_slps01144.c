@@ -41,7 +41,7 @@ extern Obj *allocObjectLayer2(void);
 extern void printInfoMessage(int id, int kind);
 extern void playSFX(int id);
 extern void func_8001E910(int a, int b);
-extern void func_8001E388(int a, int b);
+extern void playSFXWithNote(int a, int b);
 extern void func_800EB350(int a, int b);
 
 /* Step of the item list: moves the cursor, changes page and uses or explains an item. */
@@ -74,7 +74,7 @@ int func_800EE1B4(Menu *m)
                 m->page++;
             }
         } else if (JOYPAD_STATE & 0x40) {
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             return 1;
         } else if (JOYPAD_STATE & 0x820) {
             switch (m->cursor) {
@@ -150,7 +150,7 @@ int func_800EE1B4(Menu *m)
             case 9:
             case 10:
             case 11:
-                func_8001E388(10, 10);
+                playSFXWithNote(10, 10);
                 return 1;
             }
             func_8001E910(10, 10);
@@ -174,7 +174,7 @@ int func_800EE1B4(Menu *m)
             }
         } else if (JOYPAD_STATE & 0x40) {
             m->sel = -1;
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             m->state = 1;
         } else if ((JOYPAD_STATE & 0x820) && m->cursor == 0) {
             Cond *c, *base;
@@ -200,7 +200,7 @@ int func_800EE1B4(Menu *m)
                     D_8010A320 = z;
                     }
                     D_8010A324 = -1;
-                    func_8001E388(10, 10);
+                    playSFXWithNote(10, 10);
                     m->sub = 0;
                     m->state++;
                 } else {
@@ -247,7 +247,7 @@ int func_800EE1B4(Menu *m)
             found:
                 func_800EEE88(0, w, 2);
                 D_8010A4C8 = 0;
-                func_8001E388(10, 10);
+                playSFXWithNote(10, 10);
                 m->state = 6;
             }
         }
@@ -270,7 +270,7 @@ int func_800EE1B4(Menu *m)
                 }
             } else if (JOYPAD_STATE & 0x40) {
                 D_8010A31C = -1;
-                func_8001E388(0x1B, 0x1C);
+                playSFXWithNote(0x1B, 0x1C);
                 m->state--;
             } else if (JOYPAD_STATE & 0x820) {
                 unsigned short bits;
@@ -282,7 +282,7 @@ int func_800EE1B4(Menu *m)
                 }
                 D_8010A328 = z;
                 D_8010A324 = 0;
-                func_8001E388(10, 10);
+                playSFXWithNote(10, 10);
                 m->sub++;
             }
             break;
@@ -299,7 +299,7 @@ int func_800EE1B4(Menu *m)
                 }
             } else if (JOYPAD_STATE & 0x40) {
                 D_8010A324 = -1;
-                func_8001E388(0x1B, 0x1C);
+                playSFXWithNote(0x1B, 0x1C);
                 m->sub--;
             } else if (JOYPAD_STATE & 0x820) {
                 int x;
@@ -326,7 +326,7 @@ int func_800EE1B4(Menu *m)
                     printInfoMessage(7, 1);
                 }
                 D_8010A31C = -1;
-                func_8001E388(10, 10);
+                playSFXWithNote(10, 10);
                 return 1;
             }
             break;
@@ -350,12 +350,12 @@ int func_800EE1B4(Menu *m)
             }
         } else if (JOYPAD_STATE & 0x40) {
             m->sel = -1;
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             m->state = 1;
         } else if (JOYPAD_STATE & 0x820) {
             func_800EEE88(1, D_8010A38C[m->sel], 2);
             D_8010A4C8 = 0;
-            func_8001E388(10, 10);
+            playSFXWithNote(10, 10);
             m->state++;
         }
         break;

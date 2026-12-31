@@ -24,7 +24,7 @@ typedef struct O {
     P *p[6];
 } O;
 extern unsigned char DAT_800a60da;
-extern P *FUN_80018448(); /* ObjAlloc */
+extern P *ObjAlloc();
 
 /* Step of the 100,000 AP box: shows the number of points needed while the player touches the box. */
 void a00ApBox100kShowRequiredAp(O *o)
@@ -35,7 +35,7 @@ void a00ApBox100kShowRequiredAp(O *o)
     case 0:
         if (o->b69 == 1 && DAT_800a60da == 1) {
             one = 1;
-            p = FUN_80018448();
+            p = ObjAlloc();
             if (p != 0) {
                 p->b2 = 0x44;
                 p->d10 = 0xa3c0000;
@@ -45,7 +45,7 @@ void a00ApBox100kShowRequiredAp(O *o)
                 p->d18 = 0x9e0000;
             }
             o->p[0] = p;
-            p = FUN_80018448();
+            p = ObjAlloc();
             if (p != 0) {
                 p->b2 = 0x44;
                 p->d10 = 0xa3c0000;
@@ -55,7 +55,7 @@ void a00ApBox100kShowRequiredAp(O *o)
                 p->d18 = 0xae0000;
             }
             o->p[1] = p;
-            p = FUN_80018448();
+            p = ObjAlloc();
             if (p != 0) {
                 p->b2 = 0x44;
                 p->d10 = 0xa3c0000;
@@ -65,7 +65,7 @@ void a00ApBox100kShowRequiredAp(O *o)
                 p->d18 = 0xbe0000;
             }
             o->p[2] = p;
-            p = FUN_80018448();
+            p = ObjAlloc();
             if (p != 0) {
                 p->b2 = 0x44;
                 p->d10 = 0xa3c0000;
@@ -75,7 +75,7 @@ void a00ApBox100kShowRequiredAp(O *o)
                 p->d18 = 0xce0000;
             }
             o->p[3] = p;
-            p = FUN_80018448();
+            p = ObjAlloc();
             if (p != 0) {
                 p->b2 = 0x44;
                 p->d10 = 0xa3c0000;
@@ -85,7 +85,7 @@ void a00ApBox100kShowRequiredAp(O *o)
                 p->d18 = 0xde0000;
             }
             o->p[4] = p;
-            p = FUN_80018448();
+            p = ObjAlloc();
             if (p != 0) {
                 p->b2 = 0x44;
                 p->d10 = 0xa3c0000;

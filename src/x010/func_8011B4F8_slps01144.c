@@ -16,7 +16,7 @@ extern volatile unsigned short D_8009F200[];
 extern int D_8009E52C;
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern int AnimAdvance(TObj *);
-extern void func_8001E388(int, int);
+extern void playSFXWithNote(int, int);
 extern void func_8001E458(int, int);
 extern int rsin(int);
 extern int rcos(int);
@@ -58,7 +58,7 @@ void func_8011B4F8_slps01144(TObj *o)
     short v;
     int pad_[4];
 
-    if (0) func_8001E388((int)pad_, 0);
+    if (0) playSFXWithNote((int)pad_, 0);
     switch (o->state) {
     case 0:
         PlayerSetAnimIfChanged(o, 0xa);
@@ -133,10 +133,10 @@ void func_8011B4F8_slps01144(TObj *o)
                 o->y.raw += -0x18000;
                 a = o->h->p.whole;
                 probeCollisionAtDepthA(o, (short)((o->animFrame & 1) ? a - 4 : a + 4), (short)(o->y.p.whole - 0x15));
-                if ((SPAD.s1f8 & 0xf) == 0) func_8001E388(0x1d, 0);
+                if ((SPAD.s1f8 & 0xf) == 0) playSFXWithNote(0x1d, 0);
             } else if (*k & 0x4000) {
                 PlayerSetAnimIfChanged(o, 0xc);
-                if ((SPAD.s1f8 & 0xf) == 0) func_8001E388(0x1d, 0);
+                if ((SPAD.s1f8 & 0xf) == 0) playSFXWithNote(0x1d, 0);
                 o->y.raw += 0x18000;
             }
         }

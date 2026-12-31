@@ -3,10 +3,10 @@
 // Demo-only spawner: a type-12 subtype-22 object at the entry's position.
 #include "TOBJ.H"
 extern unsigned char D_8006DFA7;
-extern TObj *func_800171F0(void);
+extern TObj *allocObjectLayer5(void);
 void func_8011A120_slpm80165(short *e)
 {
-    TObj *o = func_800171F0();
+    TObj *o = allocObjectLayer5();
     if (o != 0) {
         o->active = 1;
         o->type = 12;

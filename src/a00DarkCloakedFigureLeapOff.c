@@ -6,9 +6,9 @@
 // Demo version of PAL x000 80134308 (a00DarkCloakedFigureLeapOff.c):  Inline GetClut.
 #include "TOBJ.H"
 extern void *A00_DARK_CLOAKED_FIGURE_ANIMS;
-extern void FUN_8001fe6c();
-extern void FUN_8001fec0();
-extern short FUN_8005e420();
+extern void AnimLoadDuration();
+extern void AnimAdvance();
+extern short GetClut();
 
 /* Step of the dark cloaked figure: leaps away until it is off the screen. */
 void a00DarkCloakedFigureLeapOff(TObj *o)
@@ -16,14 +16,14 @@ void a00DarkCloakedFigureLeapOff(TObj *o)
     switch (o->state) {
     case 0:
         o->anim = A00_DARK_CLOAKED_FIGURE_ANIMS;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->velX = 0x200;
         o->animFrame = 0;
         o->velY = -0x400;
         o->w08 = (0x1f0 << 6) | (0x100 >> 4);
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->h->raw += o->velX << 8;
         {
             short s = o->velY;
@@ -44,9 +44,9 @@ void a00DarkCloakedFigureLeapOff(TObj *o)
 #else
 #include "TOBJ.H"
 extern void *A00_DARK_CLOAKED_FIGURE_ANIMS;
-extern void FUN_8001fe6c();
-extern void FUN_8001fec0();
-extern short FUN_8005e420();
+extern void AnimLoadDuration();
+extern void AnimAdvance();
+extern short GetClut();
 
 /* Step of the dark cloaked figure: leaps away until it is off the screen. */
 void a00DarkCloakedFigureLeapOff(TObj *o)
@@ -54,14 +54,14 @@ void a00DarkCloakedFigureLeapOff(TObj *o)
     switch (o->state) {
     case 0:
         o->anim = A00_DARK_CLOAKED_FIGURE_ANIMS;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->velX = 0x200;
         o->animFrame = 0;
         o->velY = -0x400;
-        o->w08 = FUN_8005e420(0x100, 0x1f0);
+        o->w08 = GetClut(0x100, 0x1f0);
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->h->raw += o->velX << 8;
         {
             short s = o->velY;

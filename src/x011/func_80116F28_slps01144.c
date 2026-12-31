@@ -5,7 +5,7 @@ typedef struct { short v[6]; } V6;
 extern unsigned char D_8009E4EA, D_8009EE58;
 extern short DRAW_FROZEN; extern volatile short D_800A7C2A;
 #include "player.h"
-extern int func_8002E42C(int, int, V6 *);
+extern int showMessageBoxDirect(int, int, V6 *);
 
 /* The researcher of the Mushroom Forest repeats what they know about the yellow Bonsugee. */
 void func_80116F28_slps01144(TObj *o)
@@ -24,14 +24,14 @@ void func_80116F28_slps01144(TObj *o)
         ((unsigned char*)&PLAYER.obj.state)[0] = 0;
         o->wbc = o->animFrame;
         o->animFrame = o->b68 & 1;
-        *(int *)((char *)o + 0x90) = func_8002E42C(2, 1, &v);
+        *(int *)((char *)o + 0x90) = showMessageBoxDirect(2, 1, &v);
         o->state++;
         break;
     case 1:
         p = (TObj *)o->d90;
         if (p->b04 != 2) break;
         p->b04 = 3;
-        *(int *)((char *)o + 0x90) = func_8002E42C(2, 2, &v);
+        *(int *)((char *)o + 0x90) = showMessageBoxDirect(2, 2, &v);
         o->state++;
         break;
     case 2:

@@ -20,18 +20,18 @@ extern int ObjCullRegister(TObj *);
 extern int Rand(void);
 extern int isObjectInView(TObj *);
 extern void spawnItemNotification(int, int);
-extern short FUN_80040278(TObj *, short, short);
-extern void func_801282D0(TObj *);
-extern void func_801285E4(TObj *);
-extern void func_80128A2C(TObj *);
-extern void func_80129588(TObj *);
-extern void func_80129B2C(TObj *);
-extern void func_80129DAC(TObj *);
-extern void func_8012A290(TObj *);
-extern void func_8012A5CC(TObj *);
-extern void func_8012A794(TObj *);
-extern void func_8012AB64(TObj *);
-extern void func_8012B184(TObj *);
+extern short TileCollideAt(TObj *, short, short);
+extern void purpleCrawlerIdle(TObj *);
+extern void purpleCrawlerWalk(TObj *);
+extern void purpleCrawlerClimb(TObj *);
+extern void purpleCrawlerJump(TObj *);
+extern void purpleCrawlerFall(TObj *);
+extern void purpleCrawlerRun(TObj *);
+extern void purpleCrawlerCarryPlayer(TObj *);
+extern void purpleCrawlerDrop(TObj *);
+extern void purpleCrawlerCrawlWall(TObj *);
+extern void purpleCrawlerHit(TObj *);
+extern void purpleCrawlerDefeated(TObj *);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
@@ -50,7 +50,7 @@ static __inline__ int land(TObj *o)
         o->wba = 1;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         o->wba = 0;
         o->wb2 = COLLISION_HIT_HEIGHT;
@@ -130,15 +130,15 @@ void updatePurpleCrawler(BX *b)
         ObjCullRegister(o);
         if (o->b9e == 0) {
             switch (o->step) {
-            case 0: func_801282D0(o); break;
-            case 1: func_801285E4(o); break;
-            case 2: func_80128A2C(o); break;
-            case 3: func_80129588(o); break;
-            case 4: func_80129B2C(o); break;
-            case 5: func_80129DAC(o); break;
-            case 6: func_8012A290(o); break;
-            case 7: func_8012A5CC(o); break;
-            case 8: func_8012A794(o); break;
+            case 0: purpleCrawlerIdle(o); break;
+            case 1: purpleCrawlerWalk(o); break;
+            case 2: purpleCrawlerClimb(o); break;
+            case 3: purpleCrawlerJump(o); break;
+            case 4: purpleCrawlerFall(o); break;
+            case 5: purpleCrawlerRun(o); break;
+            case 6: purpleCrawlerCarryPlayer(o); break;
+            case 7: purpleCrawlerDrop(o); break;
+            case 8: purpleCrawlerCrawlWall(o); break;
             }
             if (((SPAD.s1f8 + SPAD.i198) & 7) == 0) {
                 if (o->y.p.whole > CAMERA_SCROLL.maxY + 0x98 ||
@@ -164,7 +164,7 @@ void updatePurpleCrawler(BX *b)
     case 2:
         switch (o->step) {
         case 0:
-            func_8012AB64(o);
+            purpleCrawlerHit(o);
             ObjCullRegister(o);
             break;
         case 1:
@@ -191,7 +191,7 @@ void updatePurpleCrawler(BX *b)
             ObjCullRegister(o);
             break;
         case 2:
-            func_8012B184(o);
+            purpleCrawlerDefeated(o);
             if (!ObjCullRegister(o)) o->b04 = 3;
             break;
         }
@@ -308,7 +308,7 @@ extern int ObjCullRegister(TObj *);
 extern int Rand(void);
 extern int isObjectInView(TObj *);
 extern void spawnItemNotification(int, int);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 extern void purpleCrawlerIdle(TObj *);
 extern void purpleCrawlerWalk(TObj *);
 extern void purpleCrawlerClimb(TObj *);
@@ -338,7 +338,7 @@ static __inline__ int land(TObj *o)
         o->wba = 1;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         o->wba = 0;
         o->wb2 = COLLISION_HIT_HEIGHT;

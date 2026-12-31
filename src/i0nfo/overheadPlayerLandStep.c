@@ -12,11 +12,11 @@ typedef struct {
     unsigned char p22[0x28 - 0x22];
     unsigned short w28, w2a, w2c, w2e;
 } Cam;
-extern TObj *func_800183B8(void);
-extern void func_8001E5F4(int a, int b);
-extern void func_8001FD94(TObj *o);
-extern void func_8001FEC0(TObj *o);
-extern void func_8002171C(TObj *o);
+extern TObj *allocObjectLayer2(void);
+extern void SfxPlay3(int a, int b);
+extern void ObjAddVelY7E(TObj *o);
+extern void AnimAdvance(TObj *o);
+extern void loadSpawnPosition(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern Cam *PLAYER_EXT;
 extern signed char GVARS_PLAYER_LANDED, D_8009C93F, D_8009C942;
@@ -31,7 +31,7 @@ void overheadPlayerLandStep(TObj *o)
     switch (o->state) {
     case 0:
         o->active = 5;
-        func_8002171C(o);
+        loadSpawnPosition(o);
         *(signed char *)&o->b0f = -0xC;
         o->b6b = 1;
         o->d8c = 0;
@@ -62,7 +62,7 @@ void overheadPlayerLandStep(TObj *o)
         D_8009C93F = 1;
         o->state++;
         if (D_8009CFF9 != 0) {
-            n = func_800183B8();
+            n = allocObjectLayer2();
             if (n != 0) {
                 n->active = 2;
                 n->type = 0x54;
@@ -72,17 +72,17 @@ void overheadPlayerLandStep(TObj *o)
         }
         break;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         PLAYER_EXT->b8 = 1;
         o->b9e = 0;
         o->wb0 = 0;
         o->wb6 = 0;
         o->velY -= 0x3000;
         if (o->velY < 0x200) o->velY = 0x200;
-        func_8001FD94(o);
+        ObjAddVelY7E(o);
         if (o->y.p.whole >= S16(o, 0xE2)) {
             o->y.p.whole = S16(o, 0xE2);
-            func_8001E5F4(0x1C, 0x7F);
+            SfxPlay3(0x1C, 0x7F);
             o->state++;
         }
         break;
@@ -111,11 +111,11 @@ typedef struct {
     unsigned char p22[0x28 - 0x22];
     unsigned short w28, w2a, w2c, w2e;
 } Cam;
-extern TObj *func_800183B8(void);
-extern void func_8001E5F4(int a, int b);
-extern void func_8001FD94(TObj *o);
-extern void func_8001FEC0(TObj *o);
-extern void func_8002171C(TObj *o);
+extern TObj *allocObjectLayer2(void);
+extern void SfxPlay3(int a, int b);
+extern void ObjAddVelY7E(TObj *o);
+extern void AnimAdvance(TObj *o);
+extern void loadSpawnPosition(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern Cam *PLAYER_EXT;
 extern signed char GVARS_PLAYER_LANDED, D_8009C93F, D_8009C942;
@@ -130,7 +130,7 @@ void overheadPlayerLandStep(TObj *o)
     switch (o->state) {
     case 0:
         o->active = 5;
-        func_8002171C(o);
+        loadSpawnPosition(o);
         *(signed char *)&o->b0f = -0xC;
         o->b6b = 1;
         o->d8c = 0;
@@ -161,7 +161,7 @@ void overheadPlayerLandStep(TObj *o)
         D_8009C93F = 1;
         o->state++;
         if (D_8009CFF9 != 0) {
-            n = func_800183B8();
+            n = allocObjectLayer2();
             if (n != 0) {
                 n->active = 2;
                 n->type = 0x54;
@@ -171,17 +171,17 @@ void overheadPlayerLandStep(TObj *o)
         }
         break;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         PLAYER_EXT->b8 = 1;
         o->b9e = 0;
         o->wb0 = 0;
         o->wb6 = 0;
         o->velY -= 0x3000;
         if (o->velY < 0x200) o->velY = 0x200;
-        func_8001FD94(o);
+        ObjAddVelY7E(o);
         if (o->y.p.whole >= S16(o, 0xF2)) {
             o->y.p.whole = S16(o, 0xF2);
-            func_8001E5F4(0x1C, 0x7F);
+            SfxPlay3(0x1C, 0x7F);
             o->state++;
         }
         break;

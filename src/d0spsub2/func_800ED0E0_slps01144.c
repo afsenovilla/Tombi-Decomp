@@ -34,8 +34,8 @@ extern unsigned short D_800F3080, D_800F3082, D_800F3086;
 extern short D_800F3084;
 extern unsigned short *D_800F3090;
 extern Glyph *D_800F3094;
-extern DRAWENV *func_8005C2DC(DRAWENV *env); /* GetDrawEnv */
-extern void func_8004C7BC(int tpage, int pri); /* AddDrawMode */
+extern DRAWENV *GetDrawEnv(DRAWENV *env);
+extern void AddDrawMode(int tpage, int pri);
 
 /* Draws a text of the save and load screens, and measures its size. */
 void func_800ED0E0(int pri)
@@ -50,8 +50,8 @@ void func_800ED0E0(int pri)
     unsigned short c;
     Glyph *font;
     Glyph *gp;
-    func_8005C2DC(&env);
-    func_8004C7BC(env.tpage, pri);
+    GetDrawEnv(&env);
+    AddDrawMode(env.tpage, pri);
     str = D_800F3090;
     x = D_800F3080;
     y = D_800F3082;
@@ -104,6 +104,6 @@ void func_800ED0E0(int pri)
             break;
         }
     }
-    func_8004C7BC(D_800F3084, pri);
+    AddDrawMode(D_800F3084, pri);
 }
 #endif

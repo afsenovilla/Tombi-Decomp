@@ -11,10 +11,10 @@ extern TObj *PLAYER_EXT;
 extern TObj *GRABBED_OBJECT;
 extern unsigned char DAT_801152e8[];
 extern volatile unsigned short PAD_PRESSED[];
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001e560(int, int);
-extern void FUN_8001e5f4(int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void SfxPlay2(int, int);
+extern void SfxPlay3(int, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern void playerSetFallLean(TObj *);
 extern int columnProbeA(TObj *, short, short, int);
 extern short tileCollideColumnAtX(TObj *, short, short, int);
@@ -36,7 +36,7 @@ void func_8011D7EC(TObj *o)
     o->y.p.whole += GRABBED_OBJECT->velY;
     switch (o->state) {
     case 0:
-        FUN_800eeb5c(o, 10);
+        PlayerSetAnimIfChanged(o, 10);
         o->d8c = 0;
         o->wb6 = 0;
         (*(unsigned short*)&PLAYER_EXT->type) = 0;
@@ -49,9 +49,9 @@ void func_8011D7EC(TObj *o)
         k = PAD_PRESSED;
         s = 0;
         if (!(*k & 0x5000)) {
-            FUN_800eeb5c(o, 10);
+            PlayerSetAnimIfChanged(o, 10);
         } else if (*k & 0x1000) {
-            FUN_800eeb5c(o, 0xb);
+            PlayerSetAnimIfChanged(o, 0xb);
             v = o->h->p.whole;
             if (o->animFrame & 1)
                 x = v - 8;
@@ -75,11 +75,11 @@ void func_8011D7EC(TObj *o)
             if (s == 0)
                 o->y.raw += -0x18000;
             if ((SPAD.s1f8 & 0xf) == 0)
-                FUN_8001e560(0x1d, 0);
+                SfxPlay2(0x1d, 0);
         } else if (*k & 0x4000) {
-            FUN_800eeb5c(o, 0xc);
+            PlayerSetAnimIfChanged(o, 0xc);
             if ((SPAD.s1f8 & 0xf) == 0)
-                FUN_8001e560(0x1d, 0);
+                SfxPlay2(0x1d, 0);
             o->y.raw += 0x28000;
             if (o->b69) {
                 o->d8c = DAT_801152e8[o->wb0];
@@ -189,7 +189,7 @@ void func_8011D7EC(TObj *o)
         o->state = 0;
     }
     if (o->b69) {
-        FUN_8001e5f4(0x1c, 0x7f);
+        SfxPlay3(0x1c, 0x7f);
         (*(unsigned char*)&PLAYER_EXT->w08) = 0;
         o->ba7 = 0;
         (*(unsigned char*)&o->wac) = 0;
@@ -199,8 +199,8 @@ void func_8011D7EC(TObj *o)
         o->d8c = DAT_801152e8[o->wb0];
         o->step = 3;
         o->state = 1;
-    } else if (FUN_8003fd78(o, 0, 0)) {
-        FUN_8001e5f4(0x1c, 0x7f);
+    } else if (probeSidesAndApplyTileResponse(o, 0, 0)) {
+        SfxPlay3(0x1c, 0x7f);
         (*(unsigned char*)&PLAYER_EXT->w08) = 0;
         o->ba7 = 0;
         (*(unsigned char*)&o->wac) = 0;
@@ -222,10 +222,10 @@ extern TObj *PLAYER_EXT;
 extern TObj *GRABBED_OBJECT;
 extern unsigned char DAT_801152e8[];
 extern volatile unsigned short PAD_PRESSED[];
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001e560(int, int);
-extern void FUN_8001e5f4(int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void SfxPlay2(int, int);
+extern void SfxPlay3(int, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern void playerSetFallLean(TObj *);
 extern int columnProbeA(TObj *, short, short, int);
 extern short tileCollideColumnAtX(TObj *, short, short, int);
@@ -245,7 +245,7 @@ void playerStep25Area9(TObj *o)
     o->y.p.whole += GRABBED_OBJECT->velY;
     switch (o->state) {
     case 0:
-        FUN_800eeb5c(o, 10);
+        PlayerSetAnimIfChanged(o, 10);
         o->d8c = 0;
         o->wb6 = 0;
         (*(unsigned short*)&PLAYER_EXT->type) = 0;
@@ -258,9 +258,9 @@ void playerStep25Area9(TObj *o)
         k = PAD_PRESSED;
         s = 0;
         if (!(*k & 0x50)) {
-            FUN_800eeb5c(o, 10);
+            PlayerSetAnimIfChanged(o, 10);
         } else if (*k & 0x10) {
-            FUN_800eeb5c(o, 0xb);
+            PlayerSetAnimIfChanged(o, 0xb);
             v = o->h->p.whole;
             if (o->animFrame & 1)
                 x = v - 8;
@@ -284,11 +284,11 @@ void playerStep25Area9(TObj *o)
             if (s == 0)
                 o->y.raw += -0x18000;
             if ((SPAD.s1f8 & 0xf) == 0)
-                FUN_8001e560(0x1d, 0);
+                SfxPlay2(0x1d, 0);
         } else if (*k & 0x40) {
-            FUN_800eeb5c(o, 0xc);
+            PlayerSetAnimIfChanged(o, 0xc);
             if ((SPAD.s1f8 & 0xf) == 0)
-                FUN_8001e560(0x1d, 0);
+                SfxPlay2(0x1d, 0);
             o->y.raw += 0x28000;
             if (o->b69) {
                 o->d8c = DAT_801152e8[o->wb0];
@@ -390,7 +390,7 @@ void playerStep25Area9(TObj *o)
         o->state = 0;
     }
     if (o->b69) {
-        FUN_8001e5f4(0x1c, 0x7f);
+        SfxPlay3(0x1c, 0x7f);
         (*(unsigned char*)&PLAYER_EXT->w08) = 0;
         o->ba7 = 0;
         (*(unsigned char*)&o->wac) = 0;
@@ -400,8 +400,8 @@ void playerStep25Area9(TObj *o)
         o->d8c = DAT_801152e8[o->wb0];
         o->step = 3;
         o->state = 1;
-    } else if (FUN_8003fd78(o, 0, 0)) {
-        FUN_8001e5f4(0x1c, 0x7f);
+    } else if (probeSidesAndApplyTileResponse(o, 0, 0)) {
+        SfxPlay3(0x1c, 0x7f);
         (*(unsigned char*)&PLAYER_EXT->w08) = 0;
         o->ba7 = 0;
         (*(unsigned char*)&o->wac) = 0;

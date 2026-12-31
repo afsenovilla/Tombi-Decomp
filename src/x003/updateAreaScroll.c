@@ -22,7 +22,7 @@ typedef void (*Fn)(O *);
 
 extern PL PLAYER;
 extern Fn D_80079A98[];
-extern char D_8001D6A4[]; /* moviePlayerTask */
+extern char moviePlayerTask[];
 extern unsigned int stepScrollReturnY(O *);
 extern unsigned int stepScrollClearX(O *);
 extern void cameraFollowPlayerX(O *);
@@ -198,7 +198,7 @@ void updateAreaScroll(O *o)
         SPAD.b1cd = 6;
         SPAD.s1c6 = 2;
         SoundStopAll();
-        ThreadCreate(1, D_8001D6A4);
+        ThreadCreate(1, moviePlayerTask);
         break;
     case 5:
         if (SPAD.b1cc != 0) break;

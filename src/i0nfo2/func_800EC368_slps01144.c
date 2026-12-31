@@ -3,12 +3,12 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_80020E38(TObj *o);
-extern void func_80020D0C(TObj *o);
+extern void AnimAdvance(TObj *o);
+extern void ObjAddVelY7E(TObj *o);
 extern void func_8001E458(int a, int b);
-extern TObj *func_8001798C(void);
+extern TObj *allocObjectLayer2(void);
 extern void overheadPlayerSetMoveAnim(TObj *o);
-extern void func_800220F0(TObj *o);
+extern void loadSpawnPosition(TObj *o);
 typedef struct { char p0[8]; unsigned char b8; char p9[0x20 - 9]; short w20; char p22[6]; unsigned short w28, w2a, w2c, w2e; } P330;
 extern P330 *D_8009DEE0;
 extern unsigned char D_8009E4E2;
@@ -26,7 +26,7 @@ void func_800EC368(TObj *o)
     switch (o->state) {
     case 0:
         o->active = 4;
-        func_800220F0(o);
+        loadSpawnPosition(o);
         S8(o, 0xF) = -0xC;
         o->d8c = 0;
         p = D_8009DEE0;
@@ -57,7 +57,7 @@ void func_800EC368(TObj *o)
         D_8009E4E7 = 1;
         o->state++;
         if (D_8009EBA1 != 0) {
-            n = func_8001798C();
+            n = allocObjectLayer2();
             if (n != 0) {
                 n->active = 2;
                 n->type = 0x54;
@@ -67,7 +67,7 @@ void func_800EC368(TObj *o)
         }
         break;
     case 1:
-        func_80020E38(o);
+        AnimAdvance(o);
         D_8009DEE0->b8 = 1;
         o->b9e = 0;
         o->wb0 = 0;
@@ -76,7 +76,7 @@ void func_800EC368(TObj *o)
         if (o->velY < 0x200) {
             o->velY = 0x200;
         }
-        func_80020D0C(o);
+        ObjAddVelY7E(o);
         if (o->y.p.whole >= S16(o, 0xE2)) {
             o->y.p.whole = S16(o, 0xE2);
             func_8001E458(0x1C, 0x7F);

@@ -11,8 +11,8 @@ extern unsigned short PLAYER_D_WHOLE;
 extern short NEG_SIN_TABLE[];
 extern short COS_TABLE[];
 extern unsigned char PLAYER_DRAW_DEPTH;
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of a coloured particle of spawnColorBurst. */
 void updateColorBurstParticle(TObj *o)
@@ -86,14 +86,14 @@ void updateColorBurstParticle(TObj *o)
             if (o->d38 < 0)
                 o->d38 = 0;
         }
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (--o->timer == -1)
             o->b04 = 3;
         break;
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

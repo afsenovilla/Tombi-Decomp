@@ -29,18 +29,18 @@ typedef struct {
 } O;
 extern unsigned char D_800A7B78_[] asm("D_800A7B78");
 #define D_800A7B78 D_800A7B78_[0]
-extern unsigned char D_8009E538, D_8009EE5B;
+extern unsigned char D_8009E538, GAME_EQUIPPED_PANTS;
 extern unsigned char D_8009EAAE_[] asm("D_8009EAAE");
 #define D_8009EAAE D_8009EAAE_[0]
 extern unsigned long *D_8012A2F0, *D_8012A304;
 extern unsigned long *D_8012A2E0[], *D_8012A2F4[];
 extern void *D_8012DDD0;
-extern void func_80016B94(unsigned long *, int, int, int, int);
+extern void loadImageRect(unsigned long *, int, int, int, int);
 extern void func_8011920C_slps01144(O *);
-extern void func_80020DE4(O *);
-extern void func_80020E38(O *);
-extern void func_80018278(O *);
-extern void func_80017DB8(O *);
+extern void AnimLoadDuration(O *);
+extern void AnimAdvance(O *);
+extern void ObjListPush_1F800220(O *);
+extern void ObjFree(O *);
 
 /* Handler of the ride that carries the hidden player along a path in the air. */
 void func_80119758_slps01144(O *o)
@@ -58,28 +58,28 @@ void func_80119758_slps01144(O *o)
         o->d60 = o->w16;
         o->d64 = o->w1a;
         if (D_8009EAAE) {
-            func_80016B94(D_8012A2F0, 0x90, 0x1f0, 0x10, 1);
-            func_80016B94(D_8012A304, 0x90, 0x1f1, 0x10, 1);
+            loadImageRect(D_8012A2F0, 0x90, 0x1f0, 0x10, 1);
+            loadImageRect(D_8012A304, 0x90, 0x1f1, 0x10, 1);
         } else {
-            func_80016B94(D_8012A2E0[D_8009E538], 0x90, 0x1f0, 0x10, 1);
-            func_80016B94(D_8012A2F4[D_8009EE5B], 0x90, 0x1f1, 0x10, 1);
+            loadImageRect(D_8012A2E0[D_8009E538], 0x90, 0x1f0, 0x10, 1);
+            loadImageRect(D_8012A2F4[GAME_EQUIPPED_PANTS], 0x90, 0x1f1, 0x10, 1);
         }
         o->w1e = 1;
         o->b0d = 0x80;
         o->b04++;
         o->d3c = ((int *)&SPAD.i2e0)[0];
         *(void **)&o->p20[4] = D_8012DDD0;
-        func_80020DE4(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         func_8011920C_slps01144(o);
-        func_80020E38(o);
+        AnimAdvance(o);
         o->visible = 1;
-        func_80018278(o);
+        ObjListPush_1F800220(o);
         break;
     case 2:
     case 3:
-        func_80017DB8(o);
+        ObjFree(o);
         break;
     }
 }

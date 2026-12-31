@@ -47,7 +47,7 @@ void func_8011D370(TObj *o, TObj *e);
 void func_8011C99C(TObj *o, TObj *e);
 short pushObjectOutOfObjectBoxA(TObj *o, TObj *e);
 void landObjectOnObjectBox(TObj *o, TObj *e);
-void func_80043C74(TObj *o, TObj *e);
+void pushOutOfBoxX(TObj *o, TObj *e);
 void func_8011F3CC(TObj *o, TObj *e);
 
 /* Checks if the two collision boxes overlap. */
@@ -201,7 +201,7 @@ void func_8011D370(TObj *o, TObj *e);
 void func_8011C99C(TObj *o, TObj *e);
 short pushObjectOutOfObjectBoxA(TObj *o, TObj *e);
 void landObjectOnObjectBox(TObj *o, TObj *e);
-void func_80043C74(TObj *o, TObj *e);
+void pushOutOfBoxX(TObj *o, TObj *e);
 void func_8011F3CC(TObj *o, TObj *e);
 
 /* Checks if the two collision boxes overlap. */
@@ -312,7 +312,7 @@ void collidePlayerWithCat4Objects(TObj *o)
                     landObjectOnObjectBox(o, e);
                 break;
             case 4:
-                func_80043C74(o, e);
+                pushOutOfBoxX(o, e);
                 break;
             default:
                 pushObjectOutOfObjectBoxA(o, e);

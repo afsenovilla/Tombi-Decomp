@@ -8,12 +8,12 @@
 typedef struct { short v[6]; } V6;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT FUNGA_DWARF_DEFS_ANIMS[];
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 #define WC2(o) (*(unsigned short *)((char *)(o) + 0xc2))
 
@@ -21,7 +21,7 @@ extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
 static __inline__ void setanim(TObj *o, int n)
 {
     o->anim = FUNGA_DWARF_DEFS_ANIMS[o->subtype].anims[n];
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
 }
 
 /* Checks if the event that this character talks about is under way. */
@@ -103,7 +103,7 @@ void fungaDwarfTalk(TObj *o)
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
         probeWallAt(o, o->h->p.whole, o->y.p.whole, o->animFrame);
-        if (FUN_80040278(o, o->h->p.whole, o->y.p.whole) || o->velY > 0x600) o->state = 0x49;
+        if (TileCollideAt(o, o->h->p.whole, o->y.p.whole) || o->velY > 0x600) o->state = 0x49;
         break;
     case 0x49:
         setEventComplete(0x24, 0);

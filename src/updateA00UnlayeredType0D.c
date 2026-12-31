@@ -9,8 +9,8 @@ extern unsigned char D_8009d005[];
 extern unsigned char DAT_800a60d6;
 extern short DAT_800a60ea;
 extern unsigned char DAT_8009c93f, DAT_8009c93e;
-extern P *FUN_80018448(void);
-extern void FUN_80018980(void);
+extern P *ObjAlloc(void);
+extern void PoolFree_1F800210(void);
 extern void a00UnlayeredType0DShowMessage(TObj *);
 
 /* Controller of area 0 that shows an explanation the first time the player does a certain action. */
@@ -33,7 +33,7 @@ void func_8013676C_slps01144(TObj *o)
                 if (D_8009d005[0] == 0) D_8009d005[0] = 1;
                 DAT_8009c93f = 1;
                 DAT_8009c93e = 1;
-                p = FUN_80018448();
+                p = ObjAlloc();
                 if (p != 0) {
                     p->active = 2;
                     p->type = 0x59;
@@ -57,7 +57,7 @@ void func_8013676C_slps01144(TObj *o)
                 D_8009d005[0] = two;
                 DAT_8009c93f = 1;
                 DAT_8009c93e = 1;
-                p = FUN_80018448();
+                p = ObjAlloc();
                 if (p != 0) {
                     p->active = two;
                     p->type = 0x59;
@@ -67,7 +67,7 @@ void func_8013676C_slps01144(TObj *o)
         }
         break;
     case 2:
-        FUN_80018980();
+        PoolFree_1F800210();
         break;
     }
 }
@@ -79,8 +79,8 @@ extern unsigned char D_8009d005[];
 extern unsigned char DAT_800a60d6;
 extern short DAT_800a60ea;
 extern unsigned char DAT_8009c93f, DAT_8009c93e;
-extern P *FUN_80018448(void);
-extern void FUN_80018980(void);
+extern P *ObjAlloc(void);
+extern void PoolFree_1F800210(void);
 extern void a00UnlayeredType0DShowMessage(TObj *);
 
 /* Controller of area 0 that shows an explanation the first time the player does a certain action. */
@@ -105,7 +105,7 @@ void updateA00UnlayeredType0D(TObj *o)
                     if (D_8009d005[0] == 0) D_8009d005[0] = 1;
                     DAT_8009c93f = 1;
                     DAT_8009c93e = 1;
-                    p = FUN_80018448();
+                    p = ObjAlloc();
                     if (p != 0) {
                         p->active = 2;
                         p->type = 0x59;
@@ -129,7 +129,7 @@ void updateA00UnlayeredType0D(TObj *o)
                     D_8009d005[0] = two;
                     DAT_8009c93f = 1;
                     DAT_8009c93e = 1;
-                    p = FUN_80018448();
+                    p = ObjAlloc();
                     if (p != 0) {
                         p->active = two;
                         p->type = 0x59;
@@ -139,7 +139,7 @@ void updateA00UnlayeredType0D(TObj *o)
             }
             break;
         case 2:
-            FUN_80018980();
+            PoolFree_1F800210();
             break;
         }
         break;

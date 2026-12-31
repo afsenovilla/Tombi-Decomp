@@ -8,9 +8,9 @@ extern unsigned short D_80135064[], D_80076F50[];
 extern unsigned char D_8013505C[];
 extern void *D_80137478[], *D_80137484[], *D_8013748C[];
 extern void *D_80137474[];
-extern int func_80020958(void);
-extern void func_80020DE4(TObj *);
-extern int func_80020E38(TObj *);
+extern int Rand(void);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern short func_80041224(TObj *, short, short, short);
 
 /* Checks if the flying pig has a wall in front. */
@@ -50,22 +50,22 @@ void func_8012CEF4(TObj *o)
     case 0:
         o->velX = o->animFrame << 2;
         o->state++;
-        o->timer = D_80135064[func_80020958() & 7];
+        o->timer = D_80135064[Rand() & 7];
         o->wac = 1;
         o->anim = D_80137478[0];
-        func_80020DE4(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         if (o->animFrame) o->a.p.whole--;
         else o->a.p.whole++;
         WOBBLE();
-        func_80020E38(o);
+        AnimAdvance(o);
         if (--o->timer == -1) {
             o->timer = 0x3c;
             o->wac = 4;
             o->state++;
             o->anim = D_80137484[0];
-            func_80020DE4(o);
+            AnimLoadDuration(o);
         } else if (chk(o)) {
             o->wb0 = 1;
             o->ba5 = o->state;
@@ -79,7 +79,7 @@ void func_8012CEF4(TObj *o)
         WOBBLE();
         if (chk(o)) goto hit;
         if (o->timer) o->timer--;
-        if (func_80020E38(o) && o->timer == 0) {
+        if (AnimAdvance(o) && o->timer == 0) {
             o->timer = 0x3c;
             o->state++;
             o->ba6 = (o->ba6 + 1) & 1;
@@ -89,14 +89,14 @@ void func_8012CEF4(TObj *o)
         if (o->animFrame) o->a.raw += -0x8000;
         else o->a.raw += 0x8000;
         WOBBLE();
-        if (func_80020E38(o)) {
+        if (AnimAdvance(o)) {
             if (*(signed char *)&o->ba6) {
-                if ((func_80020958() & 3) == 1) {
+                if ((Rand() & 3) == 1) {
                     o->step++;
                     o->state = 0;
                     break;
                 }
-            } else if (D_8013505C[func_80020958() & 7] == 1) {
+            } else if (D_8013505C[Rand() & 7] == 1) {
                 o->step = 3;
                 o->state = 0;
                 o->velH = 0x80;
@@ -123,10 +123,10 @@ void func_8012CEF4(TObj *o)
             o->substep++;
             o->wac = 6;
             o->anim = D_8013748C[0];
-            func_80020DE4(o);
+            AnimLoadDuration(o);
             break;
         case 1:
-            if (func_80020E38(o)) {
+            if (AnimAdvance(o)) {
                 unsigned short w;
                 int f;
                 unsigned char st;
@@ -138,7 +138,7 @@ void func_8012CEF4(TObj *o)
                 o->wac = w;
                 o->state = st;
                 o->anim = D_80137474[(short)w];
-                func_80020DE4(o);
+                AnimLoadDuration(o);
             }
             break;
         }

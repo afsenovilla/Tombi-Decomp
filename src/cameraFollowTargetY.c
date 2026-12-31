@@ -2,7 +2,7 @@
 // MATCHING 80027ed8 452
 // VERSION SLPM_80165 slpm80165 80027F6C 400
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80027ED8 (FUN_80027ed8.c): no +0x44 clamp flags.
+// Demo version of PAL main0 80027ED8 (cameraFollowTargetY.c): no +0x44 clamp flags.
 #include "TOBJ.H"
 extern int CAMERA_TARGET_H_FIX;
 #define D34(o) (*(Fix16 **)&(o)->d34)
@@ -61,7 +61,7 @@ static __inline__ void body(TObj *o)
 }
 
 /* Moves the camera's height towards its target with a small dead zone and a speed that ramps up. */
-void FUN_80027ed8(TObj *o)
+void cameraFollowTargetY(TObj *o)
 {
     body(o);
 }

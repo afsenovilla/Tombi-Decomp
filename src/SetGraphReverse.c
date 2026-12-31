@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -136,9 +136,9 @@ int SetGraphReverse(int mode) {
         GPU_printf("SetGraphReverse(%d)...\n", mode);
     }
     GPU_INFO.reverse = mode;
-    D_80091930->ctl(D_80091930->getctl(8) | (GPU_INFO.reverse ? 0x08000080 : 0x08000000));
+    gpu->ctl(gpu->getctl(8) | (GPU_INFO.reverse ? 0x08000080 : 0x08000000));
     if (GPU_INFO.version == 2) {
-        D_80091930->ctl(GPU_INFO.reverse ? 0x20000501 : 0x20000504);
+        gpu->ctl(GPU_INFO.reverse ? 0x20000501 : 0x20000504);
     }
     return prev;
 }

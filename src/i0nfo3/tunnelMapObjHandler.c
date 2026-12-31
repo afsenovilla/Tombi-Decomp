@@ -1,7 +1,7 @@
 // FUNC 800ebecc 268 I0NFO3
 // MATCHING 800ebecc 268
 #include "TOBJ.H"
-extern void func_80018934(TObj *o); /* freeObjectLayer7 */
+extern void freeObjectLayer7(TObj *o);
 extern unsigned short D_800A4670[], D_800A4672[];
 extern short D_800A4674[], D_800A4676[];
 extern unsigned char *TUNNEL_MAP_TILES;
@@ -32,7 +32,7 @@ void tunnelMapObjHandler(TObj *o)
         o->b04++;
         break;
     case 3:
-        func_80018934(o);
+        freeObjectLayer7(o);
         break;
     }
 }

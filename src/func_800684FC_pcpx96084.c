@@ -9,7 +9,7 @@ typedef struct { short id, a, x, z; void *img; int clut; } SPR;
 extern short D_800AE804[];
 extern SPR D_800E2454;
 extern int D_1F800174;
-extern void func_8006897C(void);
+extern void stopIntr(void);
 
 void func_800684FC_pcpx96084(TObj *o, int sel)
 {
@@ -34,7 +34,7 @@ void func_800684FC_pcpx96084(TObj *o, int sel)
             }
         }
         D_800E2454.clut = D_1F800174;
-        func_8006897C();
+        stopIntr();
         p += 4;
     }
 }

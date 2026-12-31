@@ -32,26 +32,26 @@ extern S4 D_8009EC30;
 extern unsigned char D_8009E4E2, D_8009E4E7;
 extern S4 D_800A7B79;
 extern S4 D_8009E51D;
-extern unsigned char D_8009E94C[];
+extern unsigned char SCRIPT_FLAGS[];
 extern unsigned char D_8009E9F0, D_8009E973, D_8009E9B3;
 extern unsigned short D_8009EE82;
-extern unsigned int D_8009E510, D_8009E514;
-extern char D_800A3D68[];
+extern unsigned int GAME_TOTAL_TIME_PLAYED, D_8009E514;
+extern char SPRINTF_BUFFER_MSG[];
 extern char D_80115210[], D_80115220[], D_8011522C[];
 extern int D_80116E50, D_80116E54, D_80116E58, D_80116E5C;
 extern char D_8001D5E0[];
 extern void playerSetAnim(PL *, int, int);
-extern O *func_8002E3B4(int, int, int, int);
-extern void func_8001C88C(int, int, int);
+extern O *showMessageBox(int, int, int, int);
+extern void setEventStarted(int, int, int);
 extern void func_8001C988(int, int);
-extern void func_8001F050(int);
-extern void func_80016740(int, char *);
-extern void func_8001EAD0(void);
-extern void func_80017D64(O *);
-extern int func_8002122C(O *);
-extern void func_80020E38(O *);
-extern int func_80059270(char *, char *, ...);
-extern void func_80021E5C(int, int, int, char *);
+extern void stopBgm(int);
+extern void ThreadCreate(int, char *);
+extern void startAreaBgm(void);
+extern void freeObjectLayer2(O *);
+extern int ObjCullRegister(O *);
+extern void AnimAdvance(O *);
+extern int sprintf(char *, char *, ...);
+extern void drawDebugText(int, int, int, char *);
 
 /* Handler of a character that follows a script: messages, movements and start or end of events. */
 void func_801162DC_slps01144(O *o)
@@ -110,7 +110,7 @@ void func_801162DC_slps01144(O *o)
             }
             break;
         case 4:
-            o->d90 = func_8002E3B4(2, c->arg, D_80116C4C[D_8009EC30.b[0] & 0xf].x, D_80116C4C[D_8009EC30.b[0] & 0xf].y);
+            o->d90 = showMessageBox(2, c->arg, D_80116C4C[D_8009EC30.b[0] & 0xf].x, D_80116C4C[D_8009EC30.b[0] & 0xf].y);
             o->wb6++;
             break;
         case 5:
@@ -119,7 +119,7 @@ void func_801162DC_slps01144(O *o)
             o->wb6++;
             break;
         case 6:
-            func_8001C88C(c->arg, 0, 0);
+            setEventStarted(c->arg, 0, 0);
             o->wb6++;
             break;
         case 7:
@@ -154,12 +154,12 @@ void func_801162DC_slps01144(O *o)
             SPAD.b1cc = 1;
             SPAD.b1cd = 0x14;
             SPAD.s1c6 = 2;
-            func_8001F050(0);
-            func_80016740(1, D_8001D5E0);
+            stopBgm(0);
+            ThreadCreate(1, D_8001D5E0);
             o->wb6++;
             break;
         case 14:
-            func_8001EAD0();
+            startAreaBgm();
             o->wb6++;
             break;
         case 15:
@@ -195,33 +195,33 @@ void func_801162DC_slps01144(O *o)
         case 17:
             switch (o->step) {
             case 0:
-                t = D_8009E510;
+                t = GAME_TOTAL_TIME_PLAYED;
                 h = t / 216000;
                 D_80116E58 = 0;
                 D_80116E54 = t / 3600 - h * 60;
                 D_80116E50 = h % 1000;
                 for (i = 0; i < 0x100; i++) {
-                    if (i != 0x12 && D_8009E94C[i]) D_80116E58++;
+                    if (i != 0x12 && SCRIPT_FLAGS[i]) D_80116E58++;
                 }
                 D_80116E5C = 0;
                 for (i = 0; i < 0x100; i++) {
-                    if (i != 0x12 && D_8009E94C[i] == 0xff) D_80116E5C++;
+                    if (i != 0x12 && SCRIPT_FLAGS[i] == 0xff) D_80116E5C++;
                 }
                 o->timer = 600;
                 o->step++;
             case 1:
-                func_80059270(D_800A3D68, D_80115210, D_80116E50, D_80116E54);
-                func_80021E5C(32, 64, 0, D_800A3D68);
-                func_80059270(D_800A3D68, D_80115220, D_8009E514);
-                func_80021E5C(32, 88, 0, D_800A3D68);
-                func_80059270(D_800A3D68, D_8011522C, D_80116E5C, D_80116E58);
-                func_80021E5C(32, 112, 0, D_800A3D68);
+                sprintf(SPRINTF_BUFFER_MSG, D_80115210, D_80116E50, D_80116E54);
+                drawDebugText(32, 64, 0, SPRINTF_BUFFER_MSG);
+                sprintf(SPRINTF_BUFFER_MSG, D_80115220, D_8009E514);
+                drawDebugText(32, 88, 0, SPRINTF_BUFFER_MSG);
+                sprintf(SPRINTF_BUFFER_MSG, D_8011522C, D_80116E5C, D_80116E58);
+                drawDebugText(32, 112, 0, SPRINTF_BUFFER_MSG);
                 if (!(SPAD.s1fc & 0x800)) break;
                 o->step++;
                 break;
             case 2:
                 if (D_8009E9F0 != 0xff) {
-                    o->d90 = func_8002E3B4(3, 0, 0xa0, 0xa0);
+                    o->d90 = showMessageBox(3, 0, 0xa0, 0xa0);
                     o->timer = 0x168;
                     o->step++;
                 } else {
@@ -237,7 +237,7 @@ void func_801162DC_slps01144(O *o)
                 break;
             case 4:
                 if (D_8009E973 != 0xff) {
-                    o->d90 = func_8002E3B4(3, 1, 0xa0, 0xa0);
+                    o->d90 = showMessageBox(3, 1, 0xa0, 0xa0);
                     o->timer = 0x168;
                     o->step++;
                 } else {
@@ -246,7 +246,7 @@ void func_801162DC_slps01144(O *o)
                 break;
             case 6:
                 if (D_8009EE82 == 0) {
-                    o->d90 = func_8002E3B4(3, 2, 0xa0, 0xa0);
+                    o->d90 = showMessageBox(3, 2, 0xa0, 0xa0);
                     o->timer = 0x168;
                     o->step++;
                 } else {
@@ -255,7 +255,7 @@ void func_801162DC_slps01144(O *o)
                 break;
             case 8:
                 if (D_8009E9B3 != 0xff) {
-                    o->d90 = func_8002E3B4(3, 3, 0xa0, 0xa0);
+                    o->d90 = showMessageBox(3, 3, 0xa0, 0xa0);
                     o->timer = 0x168;
                 }
                 o->step++;
@@ -270,13 +270,13 @@ void func_801162DC_slps01144(O *o)
             }
             break;
         }
-        if (func_8002122C(o)) func_80020E38(o);
+        if (ObjCullRegister(o)) AnimAdvance(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        func_80017D64(o);
+        freeObjectLayer2(o);
         break;
     }
 }

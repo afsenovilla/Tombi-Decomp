@@ -2,7 +2,7 @@
 // MATCHING 80118014 168
 #include "TOBJ.H"
 extern void initWaterfallHintNpc(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void stepWaterfallHintNpcTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
@@ -14,7 +14,7 @@ void updateWaterfallHintNpc(TObj *o)
         initWaterfallHintNpc(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         stepWaterfallHintNpcTalk(o);
         break;
     case 2:

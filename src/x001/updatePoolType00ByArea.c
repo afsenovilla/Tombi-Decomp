@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 extern unsigned short GAME;
 extern void func_80117CAC(TObj *);
-extern void FUN_80117f98(TObj *); /* updatePointsBalloon */
+extern void updatePointsBalloon(TObj *);
 extern void FUN_80118568(TObj *);
 extern void FUN_8011a0b4(TObj *);
 extern void FUN_801169bc(TObj *);
@@ -18,7 +18,7 @@ void updatePoolType00ByArea(TObj *o)
 {
     switch (GAME) {
     case 0: func_80117CAC(o); break;
-    case 1: FUN_80117f98(o); break;
+    case 1: updatePointsBalloon(o); break;
     case 3: FUN_80118568(o); break;
     case 4: FUN_8011a0b4(o); break;
     case 6: FUN_801169bc(o); break;

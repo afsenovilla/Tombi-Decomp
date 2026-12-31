@@ -9,7 +9,7 @@ typedef struct {
 } ObjInit;
 extern ObjInit TOPDOWN_ACTOR_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 
 /* Sets up a character of the towns seen from above: box, graphics and animation. */
 void topdownActorInit(TObj *o)
@@ -21,7 +21,7 @@ void topdownActorInit(TObj *o)
     o->w1e = TOPDOWN_ACTOR_DEFS[o->subtype].w1e;
     o->d3c = SPR_DATA[TOPDOWN_ACTOR_DEFS[o->subtype].spad];
     o->anim = TOPDOWN_ACTOR_DEFS[o->subtype].anims[(unsigned short)o->wb4];
-    func_8001FE6C(o);
+    AnimLoadDuration(o);
     o->d8c = 0;
     o->b0d = 0;
     if ((unsigned short)o->wb6 != 0) o->b6b = 0;

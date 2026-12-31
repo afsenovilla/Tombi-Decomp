@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 
 extern void playSFXWithPitchSlide(int, int, int, int);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 
 /* The turning platform is up and goes back down. */
 void rotatingPlaneRaisedStep(TObj *o)
@@ -26,7 +26,7 @@ void rotatingPlaneRaisedStep(TObj *o)
             o->timer = 0x40;
             o->velV = 0x100;
             playSFXWithPitchSlide(0x94, 1, -8, 0x78);
-            FUN_8001e4f0(0x92);
+            playSFX(0x92);
             break;
         }
         break;

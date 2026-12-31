@@ -14,8 +14,8 @@ static void *D_80138E84[4] = {
 void AnimLoadDuration(TObj *o);
 void AnimAdvance(TObj *o);
 int ObjCullRegister(TObj *o);
-void FUN_80018ca4(TObj *o);
-void FUN_800187e4(TObj *o);
+void ObjListPush_1F800220(TObj *o);
+void ObjFree(TObj *o);
 
 /* Handler of an animated translucent sprite that exists only in one of the two states of the area. */
 void updateL3Type3EObject(TObj *o)
@@ -45,7 +45,7 @@ void updateL3Type3EObject(TObj *o)
         switch (o->b0c) {
         case 0:
             o->visible = 1;
-            FUN_80018ca4(o);
+            ObjListPush_1F800220(o);
             switch (o->step) {
             case 0:
                 o->step++;
@@ -101,7 +101,7 @@ void updateL3Type3EObject(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

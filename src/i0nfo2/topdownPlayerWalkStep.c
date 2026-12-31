@@ -1,9 +1,9 @@
 // FUNC 800ea538 356 I0NFO2
 // MATCHING 800ea538 356
 #include "TOBJ.H"
-extern void func_8001FBAC(TObj *o, int a, int b); /* setObjectSpeedPolar */
-extern void func_8001FCE4(TObj *o); /* ObjApplyVelocity */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void setObjectSpeedPolar(TObj *o, int a, int b);
+extern void ObjApplyVelocity(TObj *o);
+extern void AnimAdvance(TObj *o);
 extern void topdownPlayerSetMoveAnim(TObj *o);
 extern void topdownCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char GVARS_PLAYER_LANDED;
@@ -19,7 +19,7 @@ void topdownPlayerWalkStep(TObj *o)
             o->state++;
         case 1:
             topdownPlayerSetMoveAnim(o);
-            func_8001FEC0(o);
+            AnimAdvance(o);
             if (o->animFrame & 8) {
                 o->wb2 = 0;
                 o->wb6 = 0;
@@ -28,8 +28,8 @@ void topdownPlayerWalkStep(TObj *o)
                 if (PAD_PRESSED[0] & *(unsigned short *)0x1F8003C4) o->wb2 = 0x280;
                 else o->wb2 = 0x180;
             }
-            func_8001FBAC(o, o->wb6, o->wb2);
-            func_8001FCE4(o);
+            setObjectSpeedPolar(o, o->wb6, o->wb2);
+            ObjApplyVelocity(o);
             topdownCollideMapTile(o, o->h->p.whole, o->y.p.whole, (short)o->animFrame);
             if (o->animFrame & 8) {
                 o->step = 0;

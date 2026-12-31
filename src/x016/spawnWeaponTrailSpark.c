@@ -1,11 +1,11 @@
 // FUNC 800ec5f4 284 X016
 // MATCHING 800ec5f4 284
-extern char *FUN_80018448(void); /* ObjAlloc */
+extern char *ObjAlloc(void);
 
 /* Creates a spark of a weapon's trail. */
 void spawnWeaponTrailSpark(char *o, int a, int b, int c)
 {
-    char *p = FUN_80018448();
+    char *p = ObjAlloc();
     if (p != 0) {
         *p = 1;
         p[2] = 0x5c;

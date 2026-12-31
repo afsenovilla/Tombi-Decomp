@@ -3,7 +3,7 @@
 // VERSION SLPM_80165 x00 80115088 2188
 // VERSION SLPS_01144 x00 8011AF70 2204
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 8011BF68 (func_8011BF68.c): Only the last segment clears +0xa4; the hit sound has no cooldown check (timer 30).
+// Demo version of PAL x000 8011BF68 (updateA00SporeBranch.c): Only the last segment clears +0xa4; the hit sound has no cooldown check (timer 30).
 /* Real size 2204 B: splat cut it at 2052 and listed the tail as func_8011C758 (172 B), which is part of this function. */
 typedef struct { short vx, vy, vz, pad; } SVECTOR;
 typedef struct { long vx, vy, vz, pad; } VECTOR;
@@ -50,16 +50,16 @@ extern signed char D_80138830[];
 extern signed char D_80138838[];
 extern signed char D_80138840[];
 extern unsigned char D_800A60D6;
-extern void FUN_801191b0(short, short, short, short);
-extern void FUN_8001e4f0(int);
-extern short FUN_8001fe0c(short, int);
-extern void FUN_8006424c(SVECTOR *, MATRIX *);
-extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
-extern void FUN_800202b4(E *);
-extern void FUN_80018838(E *);
+extern void spawnA00SporeCloudPair(short, short, short, short);
+extern void playSFX(int);
+extern short MulNegSin(short, int);
+extern void RotMatrix(SVECTOR *, MATRIX *);
+extern void ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
+extern void ObjCullRegister(E *);
+extern void ObjFreeDup(E *);
 
 /* Handler of a branch made of linked parts that shakes and lets out a spore cloud. */
-void func_8011BF68(E *o)
+void updateA00SporeBranch(E *o)
 {
     E *e;
     E *n;
@@ -233,14 +233,14 @@ void func_8011BF68(E *o)
         }
         for (;;) {
             if (flag == 2 && e->next == 0) {
-                FUN_801191b0(o->subtype, e->a.p.whole + 0x10, e->y.p.whole + 0x20, e->b.p.whole);
-                FUN_8001e4f0(0x32);
+                spawnA00SporeCloudPair(o->subtype, e->a.p.whole + 0x10, e->y.p.whole + 0x20, e->b.p.whole);
+                playSFX(0x32);
                 o->timer = 0x1e;
             }
-            v.vx = FUN_8001fe0c(o->cc, 0xf) * (o->c8 >> 2) / *t0;
+            v.vx = MulNegSin(o->cc, 0xf) * (o->c8 >> 2) / *t0;
             v.vy = 0;
-            v.vz = FUN_8001fe0c(o->ce, 0xf) * (o->ca >> 2) / *t1;
-            FUN_8006424c(&v, &m);
+            v.vz = MulNegSin(o->ce, 0xf) * (o->ca >> 2) / *t1;
+            RotMatrix(&v, &m);
             t0++;
             t1++;
             e->d84 = v.vx;
@@ -249,7 +249,7 @@ void func_8011BF68(E *o)
             in.vx = e->d30;
             in.vy = e->d34;
             in.vz = e->d38;
-            FUN_80063a6c(&m, &in, &out);
+            ApplyMatrixLV(&m, &in, &out);
             x += out.vx;
             y += out.vy;
             z += out.vz;
@@ -277,13 +277,13 @@ void func_8011BF68(E *o)
         }
     tail:
         if (o->timer != 0) o->timer--;
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
@@ -336,12 +336,12 @@ extern signed char D_80138838[];
 extern signed char D_80138840[];
 extern unsigned char D_800A60D6;
 extern void spawnA00SporeCloudPair(short, short, short, short);
-extern void FUN_8001e4f0(int);
-extern short FUN_8001fe0c(short, int);
-extern void FUN_8006424c(SVECTOR *, MATRIX *);
-extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
-extern void FUN_800202b4(E *);
-extern void FUN_80018838(E *);
+extern void playSFX(int);
+extern short MulNegSin(short, int);
+extern void RotMatrix(SVECTOR *, MATRIX *);
+extern void ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
+extern void ObjCullRegister(E *);
+extern void ObjFreeDup(E *);
 
 /* Handler of a branch made of linked parts that shakes and lets out a spore cloud. */
 void func_8011AF70(E *o)
@@ -519,13 +519,13 @@ void func_8011AF70(E *o)
         for (;;) {
             if (flag == 2 && e->next == 0 && o->timer == 0) {
                 spawnA00SporeCloudPair(o->subtype, e->a.p.whole + 0x10, e->y.p.whole + 0x20, e->b.p.whole);
-                FUN_8001e4f0(0x32);
+                playSFX(0x32);
                 o->timer = 0x78;
             }
-            v.vx = FUN_8001fe0c(o->cc, 0xf) * (o->c8 >> 2) / *t0;
+            v.vx = MulNegSin(o->cc, 0xf) * (o->c8 >> 2) / *t0;
             v.vy = 0;
-            v.vz = FUN_8001fe0c(o->ce, 0xf) * (o->ca >> 2) / *t1;
-            FUN_8006424c(&v, &m);
+            v.vz = MulNegSin(o->ce, 0xf) * (o->ca >> 2) / *t1;
+            RotMatrix(&v, &m);
             t0++;
             t1++;
             e->d84 = v.vx;
@@ -534,7 +534,7 @@ void func_8011AF70(E *o)
             in.vx = e->d30;
             in.vy = e->d34;
             in.vz = e->d38;
-            FUN_80063a6c(&m, &in, &out);
+            ApplyMatrixLV(&m, &in, &out);
             x += out.vx;
             y += out.vy;
             z += out.vz;
@@ -562,13 +562,13 @@ void func_8011AF70(E *o)
         }
     tail:
         if (o->timer != 0) o->timer--;
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
@@ -621,12 +621,12 @@ extern signed char D_80138838[];
 extern signed char D_80138840[];
 extern unsigned char D_800A60D6;
 extern void spawnA00SporeCloudPair(short, short, short, short);
-extern void FUN_8001e4f0(int);
-extern short FUN_8001fe0c(short, int);
-extern void FUN_8006424c(SVECTOR *, MATRIX *);
-extern void FUN_80063a6c(MATRIX *, VECTOR *, VECTOR *);
-extern void FUN_800202b4(E *);
-extern void FUN_80018838(E *);
+extern void playSFX(int);
+extern short MulNegSin(short, int);
+extern void RotMatrix(SVECTOR *, MATRIX *);
+extern void ApplyMatrixLV(MATRIX *, VECTOR *, VECTOR *);
+extern void ObjCullRegister(E *);
+extern void ObjFreeDup(E *);
 
 /* Handler of a branch made of linked parts that shakes and lets out a spore cloud. */
 void updateA00SporeBranch(E *o)
@@ -804,13 +804,13 @@ void updateA00SporeBranch(E *o)
         for (;;) {
             if (flag == 2 && e->next == 0 && o->timer == 0) {
                 spawnA00SporeCloudPair(o->subtype, e->a.p.whole + 0x10, e->y.p.whole + 0x20, e->b.p.whole);
-                FUN_8001e4f0(0x32);
+                playSFX(0x32);
                 o->timer = 0x78;
             }
-            v.vx = FUN_8001fe0c(o->cc, 0xf) * (o->c8 >> 2) / *t0;
+            v.vx = MulNegSin(o->cc, 0xf) * (o->c8 >> 2) / *t0;
             v.vy = 0;
-            v.vz = FUN_8001fe0c(o->ce, 0xf) * (o->ca >> 2) / *t1;
-            FUN_8006424c(&v, &m);
+            v.vz = MulNegSin(o->ce, 0xf) * (o->ca >> 2) / *t1;
+            RotMatrix(&v, &m);
             t0++;
             t1++;
             e->d84 = v.vx;
@@ -819,7 +819,7 @@ void updateA00SporeBranch(E *o)
             in.vx = e->d30;
             in.vy = e->d34;
             in.vz = e->d38;
-            FUN_80063a6c(&m, &in, &out);
+            ApplyMatrixLV(&m, &in, &out);
             x += out.vx;
             y += out.vy;
             z += out.vz;
@@ -847,13 +847,13 @@ void updateA00SporeBranch(E *o)
         }
     tail:
         if (o->timer != 0) o->timer--;
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

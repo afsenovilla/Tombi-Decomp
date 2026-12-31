@@ -13,10 +13,10 @@ extern MATRIX BASE_MATRIX;
 extern void SetFarColor(int r, int g, int b);
 extern void SetBackColor(int r, int g, int b);
 extern void SetColorMatrix(MATRIX *m);
-extern void FUN_800644dc(int a, OB *o); /* RotMatrixX */
-extern void FUN_8006467c(int a, OB *o); /* RotMatrixY */
-extern void FUN_80063bfc(OB *o, SVECTOR *v, VECTOR *r); /* ApplyMatrix */
-extern void FUN_800635e8(int a, int b); /* SetFogNear */
+extern void RotMatrixX(int a, OB *o);
+extern void RotMatrixY(int a, OB *o);
+extern void ApplyMatrix(OB *o, SVECTOR *v, VECTOR *r);
+extern void SetFogNear(int a, int b);
 
 /* Loads the GTE's colours, the light colour matrix and a light direction rotated by the object's two
  * angles. */
@@ -28,12 +28,12 @@ void applyLighting(OB *o)
     SetBackColor(o->r, o->g, o->b);
     SetColorMatrix(&o->cm);
     o->m = BASE_MATRIX;
-    FUN_800644dc(o->s44, o);
-    FUN_8006467c(o->s46, o);
+    RotMatrixX(o->s44, o);
+    RotMatrixY(o->s46, o);
     v.vx = 0;
     v.vy = 0x1000;
     v.vz = 0;
-    FUN_80063bfc(o, &v, &r);
+    ApplyMatrix(o, &v, &r);
     o->m.m[0][0] = r.vx;
     o->m.m[0][1] = r.vy;
     o->m.m[0][2] = r.vz;
@@ -43,5 +43,5 @@ void applyLighting(OB *o)
     o->m.m[2][0] = 0;
     o->m.m[2][1] = 0;
     o->m.m[2][2] = 0;
-    FUN_800635e8(0x118, 0x220);
+    SetFogNear(0x118, 0x220);
 }

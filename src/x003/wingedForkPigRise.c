@@ -9,9 +9,9 @@ static short D_80135E40[16] = {
 };
 extern void *D_8013A708;
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
-extern int FUN_8001f9e0(void); /* Rand */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void ObjSetFacingToPlayer(TObj *);
+extern int Rand(void);
+extern void AnimLoadDuration(TObj *);
 
 /* The winged pig appears after a wait, rising. */
 void wingedForkPigRise(TObj *o)
@@ -34,8 +34,8 @@ void wingedForkPigRise(TObj *o)
         o->active = 1;
         o->state = 0;
         o->step++;
-        FUN_8001f8e4(o);
-        o->timer = D_80135E40[FUN_8001f9e0() & 0xf];
+        ObjSetFacingToPlayer(o);
+        o->timer = D_80135E40[Rand() & 0xf];
         if (o->timer == 0)
             o->wb4 = 0;
         else
@@ -46,5 +46,5 @@ void wingedForkPigRise(TObj *o)
         return;
     }
     o->anim = D_8013A708;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }

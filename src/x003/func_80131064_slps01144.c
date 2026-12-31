@@ -4,9 +4,9 @@
 #include "spad.h"
 #include "TOBJ.H"
 
-extern TObj *D_800A0E68, *D_800A0E6C;
+extern TObj *SCRIPT_OBJECTS, *D_800A0E6C;
 extern Fix16 *PLAYER_H;
-extern unsigned char D_8009E4E7, D_8009E4EA, D_8009EE58, D_800A7B7C, D_800A7B7D, D_800A7B7E;
+extern unsigned char D_8009E4E7, D_8009E4EA, D_8009EE58, D_800A7B7C, D_800A7B7D, PLAYER_STEP;
 extern unsigned char D_800A7BE1, D_8009EA97;
 extern short PLAYER_ANIM_FRAME;
 extern void func_80127810_slps01144(TObj *, int, int);
@@ -14,7 +14,7 @@ extern void func_80127810_slps01144(TObj *, int, int);
 /* Scene in which the player stops and the characters talk to them when they reach a place. */
 void func_80131064_slps01144(TObj *o)
 {
-    TObj *p = D_800A0E68;
+    TObj *p = SCRIPT_OBJECTS;
     TObj *q = D_800A0E6C;
     register int two asm("v0");
 
@@ -29,7 +29,7 @@ void func_80131064_slps01144(TObj *o)
             PLAYER_ANIM_FRAME = 0;
             D_800A7B7C = 5;
             D_800A7B7D = 0;
-            D_800A7B7E = 0;
+            PLAYER_STEP = 0;
             o->state++;
         }
         break;

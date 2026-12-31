@@ -4,8 +4,8 @@
 #include "TOBJ.H"
 extern void *D_8012E020[];
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int ObjCullRegister(TObj *);
+extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
 /* Sets an animation of the object. */
@@ -30,8 +30,8 @@ void updateOneShotEffect(TObj *o)
         setanim(o, ((int*)&SPAD.i2d4)[0], D_8012E020[0]);
         break;
     case 1:
-        FUN_800202b4(o);
-        if (FUN_8001fec0(o)) o->b04 = 3;
+        ObjCullRegister(o);
+        if (AnimAdvance(o)) o->b04 = 3;
         break;
     case 2:
         break;

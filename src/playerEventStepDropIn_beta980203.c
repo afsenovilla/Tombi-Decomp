@@ -3,13 +3,13 @@
 // Beta version of src/playerEventStepDropIn.c (playerEventStepDropIn, PAL body): PLAYER field 0xf2 is at 0xe6.
 #include "TOBJ.H"
 extern void playerReleaseBittenAndClearFlags(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void AnimJump(TObj *, int);
 extern void spawnPlayerPoolType13Object(TObj *, int, int);
 extern TObj *allocObjectLayer2(void);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern void FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
+extern void AnimAdvance(TObj *);
+extern void ObjAddVelY7E(TObj *);
+extern void probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void SfxPlay3(int, int);
 extern TObj *PLAYER_EXT;
 extern char PLAYER_FALL_ANIM[];
 extern char PLAYER_IDLE_ANIM[];
@@ -54,7 +54,7 @@ void playerEventStepDropIn(TObj *o)
         o->w22 = 0;
         playerReleaseBittenAndClearFlags(o);
         o->anim = PLAYER_FALL_ANIM;
-        FUN_8001fe94(o, 3);
+        AnimJump(o, 3);
         DAT_8009c942 = 1;
         DAT_8009c93f = 1;
         if (GAME[0] == 0x30000) spawnPlayerPoolType13Object(o, 0, 0);
@@ -70,23 +70,23 @@ void playerEventStepDropIn(TObj *o)
         }
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         *(unsigned char *)&PLAYER_EXT->w08 = 1;
         o->b9e = 0;
         o->wb0 = 0;
         o->wb6 = 0;
         o->velY -= 0x3000;
         if (o->velY < 0x200) o->velY = 0x200;
-        FUN_8001fd94(o);
+        ObjAddVelY7E(o);
         if (o->y.p.whole >= *(short *)((char *)o + 0xe6)) {
             o->y.p.whole = *(short *)((char *)o + 0xe6);
             o->velX = 0;
             o->velY = 0;
             o->active = 4;
-            FUN_8003fd78(o, 4, 0);
+            probeSidesAndApplyTileResponse(o, 4, 0);
             o->anim = PLAYER_IDLE_ANIM;
-            FUN_8001fe94(o, 0);
-            FUN_8001e5f4(0x1c, 0x7f);
+            AnimJump(o, 0);
+            SfxPlay3(0x1c, 0x7f);
             o->state++;
         }
         break;

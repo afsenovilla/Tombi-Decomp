@@ -12,12 +12,12 @@ extern unsigned short JOYPAD_STATE, BUTTON_MASK_B;
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[][2];
 extern unsigned char PLAYER_SPIN_JUMP_ANIMS[];
 extern char D_80011108[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimAdvance(TObj *);
+extern void SfxPlay3(int, int);
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void SfxPlay2(int, int);
 extern void playerSpinPlaceAndAccelerate(TObj *, int, short);
 extern void playerSpinAimDir8A(TObj *);
 extern void playerSpinAimDir8B(TObj *);
@@ -29,8 +29,8 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     p->animTimer = anim;
     if (p->animFrame != anim) {
         p->animTimer = anim;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
 }
@@ -56,7 +56,7 @@ static __inline__ void rot(TObj *o)
 
 #define SND(k) \
     startPadVibration(0, 0, 0xff, 2); \
-    FUN_8001e560(3, k); \
+    SfxPlay2(3, k); \
     PLAYER_EXT->b0a = GRABBED_OBJECT->b0c;
 
 #define INC1(o, n) \
@@ -103,10 +103,10 @@ static __inline__ void swing(TObj *o, short i, short a)
     playerSpinPlaceAndAccelerate(o, i, a);
     o->anim = D_80011108;
     if (o->animFrame & 1) {
-        FUN_8001fe94(o, PLAYER_SPIN_JUMP_ANIMS[i]);
+        AnimJump(o, PLAYER_SPIN_JUMP_ANIMS[i]);
         o->d8c = 0x100 - (i << 2);
     } else {
-        FUN_8001fe94(o, PLAYER_SPIN_JUMP_ANIMS[i]);
+        AnimJump(o, PLAYER_SPIN_JUMP_ANIMS[i]);
         o->d8c = i << 2;
     }
 }
@@ -150,7 +150,7 @@ void playerStepSpinOnObject(TObj *o)
         o->d84 = 0;
         o->d88 = 0;
         o->d8c = 0;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         SETTBL(o);
         o->state = 1;
     case 1:
@@ -179,7 +179,7 @@ void playerStepSpinOnObject(TObj *o)
             }
         }
         setanim(o, 6);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         PLAYER_EXT->visible = 0x20;
         a = (short)o->wb6 >> 4;
         i = ((unsigned short)((short)o->wb6 >> 4) >> 2) & 0x3f;
@@ -242,7 +242,7 @@ void playerStepSpinOnObject(TObj *o)
         i = ((unsigned short)((short)o->wb6 >> 4) >> 2) & 0x3f;
         PLAYER_EXT->animFrame = 0xffff;
         o->anim = D_80011108;
-        FUN_8001fe94(o, PLAYER_SPIN_JUMP_ANIMS[i]);
+        AnimJump(o, PLAYER_SPIN_JUMP_ANIMS[i]);
         PLAYER_EXT->visible = 0x20;
         QBLK(o);
         playerSpinPlaceAndAccelerate(o, i, a);
@@ -282,7 +282,7 @@ void playerStepSpinOnObject(TObj *o)
         i = ((unsigned short)((short)o->wb6 >> 4) >> 2) & 0x3f;
         PLAYER_EXT->animFrame = 0xffff;
         o->anim = D_80011108;
-        FUN_8001fe94(o, PLAYER_SPIN_JUMP_ANIMS[i]);
+        AnimJump(o, PLAYER_SPIN_JUMP_ANIMS[i]);
         QBLK(o);
         playerSpinPlaceAndAccelerate(o, i, a);
         if ((*(unsigned char*)((char*)&PLAYER_EXT->w08 + 1)) != 0) break;

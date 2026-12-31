@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002E42C(int a, int b, Pos6 *p);
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern void topdownActorSetAnim(TObj *o, unsigned short i, short n);
 extern void func_8001C988(int e, int a);
 extern struct { unsigned char v; } D_8009E4E6;
@@ -13,8 +13,8 @@ extern struct { unsigned char v; } D_8009E4EA;
 extern TObj *D_800A0E98;
 extern struct { unsigned char v; } D_800A7B7C;
 extern struct { unsigned char v; } D_800A7B7D;
-extern struct { unsigned char v; } D_800A7B7E;
-extern struct { unsigned short v; } D_800A7BA6;
+extern struct { unsigned char v; } PLAYER_STEP;
+extern struct { unsigned short v; } PLAYER_ANIM_FRAME;
 
 /* Baccus Village scene: message of a character that turns to the player and completes an event. */
 void func_800FA64C(TObj *o)
@@ -30,17 +30,17 @@ void func_800FA64C(TObj *o)
         n->step = 2;
         n->state = 0;
         D_800A7B7D.v = 4;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         D_8009E4E7.v = 1;
         D_8009E4EA.v = 1;
         n->animFrame = 3;
-        D_800A7BA6.v = 2;
+        PLAYER_ANIM_FRAME.v = 2;
         o->state++;
         break;
     case 2:
         topdownActorSetAnim(n, 11, 0);
         p = *(Pos6 *)&n->a;
-        S32(n, 0x90) = func_8002E42C(2, 0x1F, &p);
+        S32(n, 0x90) = showMessageBoxDirect(2, 0x1F, &p);
         o->state++;
     case 3:
         b = (TObj *)S32(n, 0x90);

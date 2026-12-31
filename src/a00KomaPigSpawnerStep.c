@@ -1,8 +1,8 @@
 // FUNC 8011a418 548 X000
 // MATCHING 8011a418 548
 #include "TOBJ.H"
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimAdvance(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern TObj *allocObjectLayer2(void);
 extern unsigned short TICK_COUNT;
 extern unsigned short PLAYER_D_WHOLE;
@@ -11,7 +11,7 @@ extern char D_8013BA48[];
 extern char D_8013BA80[];
 extern char D_8013BA88[];
 extern char D_8013BA90[];
-static void *DAT_8013b214[4] = {
+static void *DAT_8013b214[4] = {   /* A00_KOMA_PIG_SPAWNER_ANIMS */
     D_8013BA48, D_8013BA80, D_8013BA88, D_8013BA90,
 };
 
@@ -36,7 +36,7 @@ void a00KomaPigSpawnerStep(TObj *o)
         }
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == -1) {
             n = allocObjectLayer2();
             if (n != 0) {
@@ -64,7 +64,7 @@ void a00KomaPigSpawnerStep(TObj *o)
                 o->step = 0;
             }
             o->anim = DAT_8013b214[o->subtype];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     }

@@ -18,7 +18,7 @@ extern int AnimAdvance(TObj *);
 extern void SfxPlay(int);
 extern void applyFrameVelocityXY(TObj *);
 extern short probeWallAt(TObj *, short, short, int);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 extern void purpleCrawlerChooseStep(TObj *);
 
 /* Checks if there is a wall in front of the object. */
@@ -52,7 +52,7 @@ static __inline__ int land(TObj *o)
         o->wba = 1;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         o->wba = 0;
         o->wb2 = COLLISION_HIT_HEIGHT;

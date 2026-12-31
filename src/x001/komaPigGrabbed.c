@@ -13,9 +13,9 @@ extern short COLLISION_HIT_SURFACE;
 extern void spawnItemNotification(int, int);
 extern void applyFrameVelocityY(TObj *);
 extern void applyFrameVelocityX(TObj *);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 /* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
@@ -31,7 +31,7 @@ static __inline__ int land(TObj *o)
         o->b9c = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         t = COLLISION_HIT_HEIGHT;
         if (t < 0) t = -t;
         if (t >= 9) t = 8;
@@ -102,7 +102,7 @@ void komaPigGrabbed(TObj *o)
             o->wac = 7;
             o->state++;
             SETANIM(7);
-            n = FUN_80018448();
+            n = ObjAlloc();
             if (n) {
                 n->active = 1;
                 n->type = 0x10;

@@ -1,8 +1,8 @@
 // near-twin of swayingHopPlantContact (PAL)
 // VERSION SLPS_01144 x03 8011EC18 136
 #if defined(VERSION_SLPS_01144)
-#define boxesOverlap func_8004E3B0
-#define decreaseObjectTimer func_8004D980
+#define boxesOverlap boxesOverlap
+#define decreaseObjectTimer decreaseObjectTimer
 #include "spad.h"
 #include "TOBJ.H"
 

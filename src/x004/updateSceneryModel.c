@@ -4,8 +4,8 @@
 #include "player.h"
 #include "TOBJ.H"
 #include "gamestate.h"
-extern void FUN_80018cf0(TObj *); /* ObjListPush_1F800224 */
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjListPush_1F800224(TObj *);
+extern void ObjFreeDup(TObj *);
 
 /* Handler of a scenery model that does not move. */
 void updateSceneryModel(TObj *o)
@@ -36,23 +36,23 @@ void updateSceneryModel(TObj *o)
                 if ((*(short*)((char*)&SPAD.i168 + 2)) < 0x92) (*(short **)&PLAYER.obj.h)[1] = 0x92;
             }
             o->visible = 1;
-            FUN_80018cf0(o);
+            ObjListPush_1F800224(o);
             break;
         case 1:
             if (GAME.selectedSection == 2 && (*(short*)((char*)&SPAD.i174 + 2)) < 0x456) break;
             o->visible = 1;
-            FUN_80018cf0(o);
+            ObjListPush_1F800224(o);
             break;
         case 2:
             o->visible = 1;
-            FUN_80018cf0(o);
+            ObjListPush_1F800224(o);
             break;
         }
         break;
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

@@ -12,7 +12,7 @@ extern unsigned char D_8009E4E7_[];
 extern unsigned char D_8009E51D_[];
 #define D_8009E51D D_8009E51D_[0]
 extern unsigned char D_800A7B7E_[];
-#define D_800A7B7E D_800A7B7E_[0]
+#define PLAYER_STEP D_800A7B7E_[0]
 extern unsigned char D_800A7B7D_[];
 #define D_800A7B7D D_800A7B7D_[0]
 extern unsigned char D_800A7B7C_[];
@@ -78,7 +78,7 @@ void func_80128ADC_slps01144(TObj *o, int id)
                 D_800A7C2A = 0;
                 D_800A7B7C = 1;
                 D_800A7B7D = 0;
-                D_800A7B7E = 0;
+                PLAYER_STEP = 0;
                 D_8009E4E7 = 0;
                 func_8001C988(22, 0);
                 o->step = 0;

@@ -7,8 +7,8 @@
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
-extern SVECTOR D_1F800060;
-extern long D_1F80008C;
+extern SVECTOR WORK_VEC_A;
+extern long MODEL_VERTEX_PTR;
 
 #define gte_rtps_real() __asm__ volatile("nop;" "nop;" ".word 0x4A180001")
 
@@ -92,8 +92,8 @@ int func_8004355C_slps01144(u8* self)
 #define SKIP_ASM
 #include "common.h"
 #include "game.h"
-extern SVECTOR D_1F800060;
-extern long D_1F80008C;
+extern SVECTOR WORK_VEC_A;
+extern long MODEL_VERTEX_PTR;
 
 #define gte_rtps_real() __asm__ volatile("nop;" "nop;" ".word 0x4A180001")
 

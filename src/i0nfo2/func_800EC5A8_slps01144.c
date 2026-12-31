@@ -2,7 +2,7 @@
 // JP version of PAL i0nfo2 800eaea8 (topdownPlayerMainStep.c)
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
-extern void func_80020E38(TObj *o);
+extern void AnimAdvance(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern void func_800EBCAC(TObj *o);
 extern void func_800EBE18(TObj *o);
@@ -14,9 +14,9 @@ extern unsigned char D_8009EE58[];
 extern volatile unsigned short D_8009F200[];
 extern void overheadCheckTileTrigger(TObj *o, short x, short y);
 extern short (*D_800FFDE0[])[4];
-extern unsigned short D_8009E508;
-extern short D_800A7B8E;
-extern struct { short pad; short whole; } *D_800A7BB8;
+extern unsigned short GAME;
+extern short PLAYER_Y;
+extern struct { short pad; short whole; } *PLAYER_H;
 
 /* Sets the direction by the direction buttons. */
 static __inline__ void setDir(TObj *o)
@@ -62,7 +62,7 @@ void func_800EC5A8(TObj *o)
                 o->state++;
             case 1:
                 overheadPlayerSetMoveAnim(o);
-                func_80020E38(o);
+                AnimAdvance(o);
                 if (!(o->animFrame & 8)) {
                     o->step = 1;
                     o->state = 0;
@@ -117,7 +117,7 @@ void func_800EC5A8(TObj *o)
     }
     overheadCheckTileTrigger(o, o->h->p.whole, o->y.p.whole);
     if (o->b68 != 0) {
-        switch (D_8009E508) {
+        switch (GAME) {
         case 5: k = 0; break;
         case 0xB: k = 1; break;
         case 0x10: k = 2; break;
@@ -127,8 +127,8 @@ void func_800EC5A8(TObj *o)
         i = 0;
         e = D_800FFDE0[k][0];
         if (e[0] != 0xFF) {
-            py = &D_800A7B8E;
-            px = D_800A7BB8->whole;
+            py = &PLAYER_Y;
+            px = PLAYER_H->whole;
             tb = (void *)e;
         loop:
             d = px - e[0];

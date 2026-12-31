@@ -20,9 +20,9 @@ static void *D_8013DE4C[4] = {
 extern void *D_8013DDF8[];
 extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
-extern int FUN_8001f9e0(void); /* Rand */
-extern short FUN_8001fddc(int, int); /* MulCos */
-extern short FUN_8001fdac(int, int); /* MulNegSinScaled */
+extern int Rand(void);
+extern short MulCos(int, int);
+extern short MulNegSinScaled(int, int);
 extern int showMessageBox(int, int, int, int);
 
 /* Keeps the balloon beside the character that speaks, on one side. */
@@ -46,8 +46,8 @@ static __inline__ void follow1(TObj *o, E4 *e)
         t = u; t &= 0xff;
     }
     ang = t; asm("");
-    dx = FUN_8001fddc(ang, e->d);
-    dy = FUN_8001fdac(ang, e->d);
+    dx = MulCos(ang, e->d);
+    dy = MulNegSinScaled(ang, e->d);
     PLAYER.w7a = dy;
     o->h->p.whole = PLAYER.h->p.whole + dx;
     o->y.p.whole = PLAYER.y.p.whole + dy;
@@ -77,8 +77,8 @@ static __inline__ void follow0(TObj *o, E4 *e)
         t = u; t &= 0xff;
     }
     ang = t; asm("");
-    dx = FUN_8001fddc(ang, e->d);
-    dy = FUN_8001fdac(ang, e->d);
+    dx = MulCos(ang, e->d);
+    dy = MulNegSinScaled(ang, e->d);
     o->h->p.whole = PLAYER.h->p.whole + dx;
     o->y.p.whole = PLAYER.y.p.whole + dy;
     o->d->p.whole = PLAYER.d->p.whole;
@@ -126,8 +126,8 @@ void wrongWayHintTalk(TObj *o)
         register E4 *tb asm("$4") = D_80011DD8;
         asm("" : "=r"(tb) : "0"(tb));
         { register int ix asm("$3") = D_80011EB4[*(unsigned short *)PLAYER.anim] * 4; e = (E4 *)(ix + (int)tb); } }
-        if (e->a < 2 && (FUN_8001f9e0() & 3) == 0)
-            e->a = FUN_8001f9e0() & 1;
+        if (e->a < 2 && (Rand() & 3) == 0)
+            e->a = Rand() & 1;
         follow0(o, e);
         if (PLAYER.b69) {
             GVARS.b42 = 1;

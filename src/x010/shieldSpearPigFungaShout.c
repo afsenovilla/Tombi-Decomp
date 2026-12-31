@@ -12,9 +12,9 @@ static void *D_8013238C[4] = {
     D_80132858, D_8013286C, D_8013287C, D_80132884,
 };
 extern TObj *showMessageBoxDirect(int, int, Fix16 *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern unsigned int FUN_8001f9e0(void); /* Rand */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern unsigned int Rand(void);
 
 /* The pig with shield and spear shouts "Funga!". */
 void shieldSpearPigFungaShout(TObj *o)
@@ -39,10 +39,10 @@ void shieldSpearPigFungaShout(TObj *o)
         o->wac = 0x1f;
         o->animFrame = o->b68 & 1;
         o->anim = D_8013238C[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 != 2)
             break;
@@ -57,7 +57,7 @@ void shieldSpearPigFungaShout(TObj *o)
         o->state++;
         break;
     case 3:
-        o->b6b = FUN_8001f9e0() & 1;
+        o->b6b = Rand() & 1;
         o->state = 0;
         break;
     }

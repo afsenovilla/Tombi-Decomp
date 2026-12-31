@@ -5,7 +5,7 @@
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
 typedef struct { unsigned char v; } U8S;
-extern int func_8002E42C(int a, int b, Pos6 *p);
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern void topdownActorSetAnim(TObj *o, unsigned short i, short n);
 extern U8S D_8009E4E6;
 extern U8S D_8009E4E7;
@@ -13,7 +13,7 @@ extern U8S D_8009E4EA;
 extern TObj *D_800A0E94;
 extern U8S D_800A7B7C;
 extern U8S D_800A7B7D;
-extern U8S D_800A7B7E;
+extern U8S PLAYER_STEP;
 extern U8S D_800A7C24;
 
 /* Baccus Village scene: message of a character that turns to the player. */
@@ -28,12 +28,12 @@ void func_800FB3D0(TObj *o)
         n->step = 2;
         n->state = 0;
         D_800A7B7D.v = 4;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         D_8009E4E7.v = 1;
         D_8009E4EA.v = 1;
         n->animFrame = n->b69 - 1;
         p = *(Pos6 *)&n->a;
-        S32(n, 0x90) = func_8002E42C(2, 0x35, &p);
+        S32(n, 0x90) = showMessageBoxDirect(2, 0x35, &p);
         o->state++;
         break;
     case 1:
@@ -55,7 +55,7 @@ void func_800FB3D0(TObj *o)
         n->b6a = 0;
         D_800A7B7C.v = 1;
         D_800A7B7D.v = 0;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         n->step = 0;
         n->state = 0;
         break;

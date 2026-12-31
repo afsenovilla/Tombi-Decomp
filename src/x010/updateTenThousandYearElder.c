@@ -6,7 +6,7 @@ extern void selectTenThousandYearElderTalkStep(TObj *);
 extern void tenThousandYearElderTalk(TObj *);
 extern void tenThousandYearElderBeadsTalk(TObj *);
 extern void powerFishCollectorTalk(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
@@ -20,7 +20,7 @@ void updateTenThousandYearElder(TObj *o)
         initTenThousandYearElder(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             selectTenThousandYearElderTalkStep(o);

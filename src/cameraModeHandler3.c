@@ -2,7 +2,7 @@
 // MATCHING 8002a0fc 348
 // VERSION SLPM_80165 slpm80165 80029F00 300
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8002A0FC (func_8002A0FC.c): no +0x44 camera flags.
+// Demo version of PAL main0 8002A0FC (cameraModeHandler3.c): no +0x44 camera flags.
 #include "spad.h"
 #include "gcd.h"
 #include "gvars.h"
@@ -17,11 +17,11 @@ typedef struct { short v; } SV;
 extern SV D_1F8000E6;
 extern short VIEW_CAMERA_ROT_Y;
 extern unsigned char GAME_AREA00_INTRO_PHASE;
-extern void FUN_80027c74(S *o);
-extern void func_8002795C(S *o);
+extern void cameraFollowPlayerX(S *o);
+extern void cameraFollowPlayerY(S *o);
 
 /* Camera mode 3: straightens the tilt and follows the player in both axes until it has caught up. */
-void func_8002A0FC(S *o)
+void cameraModeHandler3(S *o)
 {
     short v;
     v = D_1F8000E6.v;
@@ -36,8 +36,8 @@ void func_8002A0FC(S *o)
             if (v > 0) VIEW_CAMERA_ROT_Y = 0;
         }
     }
-    FUN_80027c74(o);
-    func_8002795C(o);
+    cameraFollowPlayerX(o);
+    cameraFollowPlayerY(o);
     if ((unsigned short)(o->p34[1] - (*(unsigned short*)((char*)&SPAD.i168 + 2)) + 0x8c) < 0x118) {
         if ((unsigned short)((*(unsigned short*)((char*)&SPAD.if0 + 2)) - (*(unsigned short*)((char*)&SPAD.i16c + 2)) + 0xb4) < 0x168) {
             o->b3 = 1;

@@ -11,7 +11,7 @@ typedef struct {
 
 extern T8011977C FACTORY_NPC_DEFS[];
 extern int SPR_DATA[];
-extern short FUN_8005e420(int, int); /* GetClut */
+extern short GetClut(int, int);
 extern void AnimLoadDuration(TObj *);
 
 /* Sets up a character of the factory. */
@@ -29,14 +29,14 @@ void initFactoryNpc(TObj *o)
     o->d8c = 0;
     switch (o->subtype) {
     case 1:
-        o->w08 = FUN_8005e420(0xc0, 0x1e2);
+        o->w08 = GetClut(0xc0, 0x1e2);
         break;
     case 0:
     case 3:
-        o->w08 = FUN_8005e420(0xc0, 0x1e0);
+        o->w08 = GetClut(0xc0, 0x1e0);
         break;
     case 2:
-        o->w08 = FUN_8005e420(0xc0, 0x1e0);
+        o->w08 = GetClut(0xc0, 0x1e0);
         break;
     }
     *(signed char *)&o->b0f = -10;

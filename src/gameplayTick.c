@@ -90,11 +90,11 @@ extern unsigned char MOVIE_ID;
 extern unsigned short JOYPAD_STATE;
 extern unsigned char MOVIE_SKIP_REQUEST;
 extern unsigned short TICK_COUNT;
-extern void FUN_8001ca58(void);
+extern void updatePauseMenu(void);
 extern void updateAreaScreenEffect(void);
 extern void tickHud(void);
 extern void tickAreaScript(void);
-extern void FUN_8001d36c(void);
+extern void updateMainObjects(void);
 extern void updateObjectsLayer7(void);
 extern void updateObjectsUnlayered(void);
 extern void processObjectCollisions(void);
@@ -103,7 +103,7 @@ extern void callAreaModelLinkHook(void);
 extern void updateObjectsLayer8(void);
 extern void resetDrawLists(void);
 extern void drawGameplayScene(void);
-extern void FUN_8001dbdc(void);
+extern void updateSound(void);
 
 /* One frame of the main play mode: movies, pause, script, objects, collisions, drawing and sound. */
 void gameplayTick(void)
@@ -121,14 +121,14 @@ void gameplayTick(void)
             }
         }
     }
-    FUN_8001ca58();
+    updatePauseMenu();
     if (DRAW_FROZEN == 0) {
         TICK_COUNT++;
         updateAreaScreenEffect();
         tickHud();
         if (DRAW_FROZEN == 0) {
             tickAreaScript();
-            FUN_8001d36c();
+            updateMainObjects();
             updateObjectsLayer7();
             updateObjectsUnlayered();
             processObjectCollisions();
@@ -144,6 +144,6 @@ void gameplayTick(void)
         drawGameplayScene();
     else
         resetDrawLists();
-    FUN_8001dbdc();
+    updateSound();
 }
 #endif

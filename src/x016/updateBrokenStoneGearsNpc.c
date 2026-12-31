@@ -2,7 +2,7 @@
 // MATCHING 801179a4 412
 // VERSION SLPS_01144 x16 80116D54 412
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x016 801179A4 (x016/func_801179A4.c): 8192 -> 32, 16 -> 4096.
+// Japanese version of PAL x016 801179A4 (x016/updateBrokenStoneGearsNpc.c): 8192 -> 32, 16 -> 4096.
 #include "spad.h"
 #include "gcd.h"
 #include "gv6.h"
@@ -10,12 +10,12 @@
 #include "player.h"
 #include "TOBJ.H"
 
-extern void func_801174B8(TObj *);
-extern void func_8011767C(TObj *);
-extern void FUN_80018980(TObj *);
+extern void brokenStoneGearsTalk(TObj *);
+extern void brokenStoneGearsRepair(TObj *);
+extern void PoolFree_1F800210(TObj *);
 
 /* Controller of the broken stone gears. */
-void func_801179A4(TObj *o)
+void updateBrokenStoneGearsNpc(TObj *o)
 {
     switch (o->b04) {
     case 0:
@@ -41,10 +41,10 @@ void func_801179A4(TObj *o)
             }
             break;
         case 1:
-            func_801174B8(o);
+            brokenStoneGearsTalk(o);
             break;
         case 2:
-            func_8011767C(o);
+            brokenStoneGearsRepair(o);
             break;
         }
         break;
@@ -52,7 +52,7 @@ void func_801179A4(TObj *o)
         o->b04 = 3;
         break;
     case 3:
-        FUN_80018980(o);
+        PoolFree_1F800210(o);
         break;
     }
 }
@@ -66,7 +66,7 @@ void func_801179A4(TObj *o)
 
 extern void brokenStoneGearsTalk(TObj *);
 extern void brokenStoneGearsRepair(TObj *);
-extern void FUN_80018980(TObj *);
+extern void PoolFree_1F800210(TObj *);
 
 /* Controller of the broken stone gears. */
 void updateBrokenStoneGearsNpc(TObj *o)
@@ -106,7 +106,7 @@ void updateBrokenStoneGearsNpc(TObj *o)
         o->b04 = 3;
         break;
     case 3:
-        FUN_80018980(o);
+        PoolFree_1F800210(o);
         break;
     }
 }

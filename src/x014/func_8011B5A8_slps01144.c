@@ -9,7 +9,7 @@ typedef struct {
 extern unsigned char D_80122EF0[], D_80122ED0[], D_80122EE0[], D_80122FA8[];
 extern unsigned short D_80123038[];
 extern void (*D_80122F00[])(TObj *);
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern void ObjSetFacingToPlayer(TObj *);
 extern int Rand(void);
 extern int angleFromDelta(short, short);
@@ -19,7 +19,7 @@ extern int AnimAdvance(TObj *);
 /* Checks if the player is in the boss's room and near enough. */
 static __inline__ int chk(TObj *o)
 {
-    if (D_8009E50A != 7) return 0;
+    if (GAME_SELECTED_SECTION != 7) return 0;
     WC6(o) = 0;
     if ((unsigned short)(o->h->p.whole - (*(short*)((char*)&SPAD.i168 + 2)) + 0x40) > 0x80) return 0;
     if ((unsigned short)(o->y.p.whole - (*(short*)((char*)&SPAD.i16c + 2)) + 0x40) > 0x80) return 0;
@@ -50,7 +50,7 @@ void func_8011B5A8_slps01144(TObj *o)
         o->d38 = angleFromDelta((*(short*)((char*)&SPAD.i168 + 2)) - o->h->p.whole,
                                 (*(short*)((char*)&SPAD.i16c + 2)) - o->y.p.whole) & 0xff;
         asm("");
-        o->wb6 = D_8009E50A;
+        o->wb6 = GAME_SELECTED_SECTION;
         o->wb8 = ((o->d38 + 8) & 0xff) >> 4;
         o->state++;
         if (w->w12 < 2) {

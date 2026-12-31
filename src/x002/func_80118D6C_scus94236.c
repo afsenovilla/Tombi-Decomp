@@ -19,8 +19,8 @@ extern E D_8011BCAC[], D_8011BDC4[];
 extern E8 D_8011BC64[];
 extern TObj *D_8009E640[], *D_8009E6E0[], *D_8009E690[], *D_8009E648[];
 extern unsigned char D_8009C62B[], D_8009C344[], D_8009C1A9[];
-extern TObj *func_80018354(void);
-extern TObj *func_800183E4(void);
+extern TObj *allocObjectLayer2(void);
+extern TObj *ObjAlloc(void);
 
 /* Creates the characters and objects of the Evil Pig gate scene. */
 void func_80118D6C(TObj *o)
@@ -32,7 +32,7 @@ void func_80118D6C(TObj *o)
     TObj *q;
 
     for (i = 0, e = D_8011BCAC; e->flags != 0xff; e = &D_8011BCAC[++i]) {
-        p = func_80018354();
+        p = allocObjectLayer2();
         if (p == 0) continue;
         p->active = 3;
         if (p->subtype) p->active = 2;
@@ -67,7 +67,7 @@ void func_80118D6C(TObj *o)
     }
     if (D_8009C1A9[0] == 0) {
         for (i = 0, e = D_8011BDC4; e->flags != 0xff; e = &D_8011BDC4[++i]) {
-            p = func_80018354();
+            p = allocObjectLayer2();
             if (p == 0) continue;
             p->active = 2;
             p->type = 0x52;
@@ -114,7 +114,7 @@ void func_80118D6C(TObj *o)
     }
     for (i = 0; (f = &D_8011BC64[i])->x != 0xff; i++) {
         unsigned short t;
-        q = func_800183E4();
+        q = ObjAlloc();
         if (q == 0) continue;
         q->active = 1;
         q->type = 0x4c;

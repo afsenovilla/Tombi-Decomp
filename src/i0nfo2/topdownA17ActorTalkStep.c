@@ -2,10 +2,10 @@
 // MATCHING 800f4d3c 564
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n); /* AnimJump */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void AnimJump(TObj *o, int n);
+extern void AnimAdvance(TObj *o);
 extern short topdownA17ActorOpenDialogue(TObj *o);
-extern void func_8005A8A8(int e, int a, int b); /* setEventStarted */
+extern void setEventStarted(int e, int a, int b);
 extern unsigned char D_8009C942[];
 extern unsigned char SCRIPT_FLAGS[];
 extern unsigned char PLAYER_STATE[];
@@ -31,7 +31,7 @@ void topdownA17ActorTalkStep(TObj *o)
         f = o->b69 + 7;
         o->animFrame = o->b69 - 1;
         o->anim = TOPDOWN_A17_ACTOR_ANIMS[o->subtype][0][f];
-        func_8001FE94(o, 0);
+        AnimJump(o, 0);
         S16(o, 0xD2) = f;
         o->b68 = 2;
         o->state++;
@@ -42,7 +42,7 @@ void topdownA17ActorTalkStep(TObj *o)
         }
         break;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;
@@ -50,11 +50,11 @@ void topdownA17ActorTalkStep(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         if (((TObj *)o->d90)->b04 == 2) {
             ((TObj *)o->d90)->b04 = 3;
             if (SCRIPT_FLAGS[o->wac] == 0) {
-                func_8005A8A8(o->wac, 0, 0);
+                setEventStarted(o->wac, 0, 0);
                 o->timer = 0xC8;
             } else {
                 o->timer = 2;

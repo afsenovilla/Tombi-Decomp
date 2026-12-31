@@ -9,11 +9,11 @@ extern TObj *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_HURT_ANIM[];
 extern char PLAYER_IDLE_ANIM[];
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fe6c(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
+extern int AnimAdvance(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimLoadDuration(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void SfxPlay3(int, int);
 extern void ObjSetAnimFromTable(TObj *);
 
 #define U8F(o, n) (*(unsigned char *)((char *)(o) + (n)))
@@ -26,7 +26,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     if (p->animFrame != anim) {
         p->animTimer = anim;
         ObjSetAnimFromTable(o);
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
 }
@@ -61,7 +61,7 @@ void playerStepPerchLeap(TObj *o)
             o->d30 = hw;
         }
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (*(unsigned short *)o->anim == 0x87) {
             if (o->animFrame & 1)
                 v = -0x1c0;
@@ -112,7 +112,7 @@ void playerStepPerchLeap(TObj *o)
             if (o->d88 < 0xa0) {
             turn:
                 o->anim = PLAYER_HURT_ANIM;
-                FUN_8001fe94(o, 3);
+                AnimJump(o, 3);
                 o->d88 = 0x100;
                 o->timer = 0xc;
                 o->state++;
@@ -123,11 +123,11 @@ void playerStepPerchLeap(TObj *o)
         o->h->raw += o->velX << 8;
         o->y.raw += o->velY << 8;
         o->velY += 0x80;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             o->b9c = 0;
             o->anim = PLAYER_HURT_ANIM;
-            FUN_8001fe94(o, 4);
+            AnimJump(o, 4);
             o->d30 = 0;
             o->d34 = 0;
             o->d88 = 0;
@@ -152,12 +152,12 @@ void playerStepPerchLeap(TObj *o)
         o->velY += 0x80;
         if (o->velY > 0x680)
             o->velY = 0x680;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             o->b9c = 0;
             (*(unsigned char*)&o->waa) = 0;
             o->anim = PLAYER_HURT_ANIM;
-            FUN_8001fe94(o, 4);
+            AnimJump(o, 4);
             o->d88 = 0;
             b = SLOPE_TILT_TABLE[o->wb0];
             o->state++;
@@ -178,7 +178,7 @@ void playerStepPerchLeap(TObj *o)
         }
         break;
     case 5:
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             *(signed char *)&o->b0f = -8;
             (*(short*)&PLAYER_EXT->type) = 0;
             (*(unsigned char*)&o->waa) = 0;
@@ -187,7 +187,7 @@ void playerStepPerchLeap(TObj *o)
             b = SLOPE_TILT_TABLE[o->wb0];
             o->anim = PLAYER_IDLE_ANIM;
             o->d8c = b;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->step = 0;
             o->state = 0;
         }
@@ -202,11 +202,11 @@ extern TObj *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_HURT_ANIM[];
 extern char PLAYER_IDLE_ANIM[];
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fe6c(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
+extern int AnimAdvance(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimLoadDuration(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void SfxPlay3(int, int);
 extern void ObjSetAnimFromTable(TObj *);
 
 #define U8F(o, n) (*(unsigned char *)((char *)(o) + (n)))
@@ -219,7 +219,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     if (p->animFrame != anim) {
         p->animTimer = anim;
         ObjSetAnimFromTable(o);
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
 }
@@ -254,7 +254,7 @@ void playerStepPerchLeap(TObj *o)
             o->d30 = hw;
         }
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (*(unsigned short *)o->anim == 0x87) {
             if (o->animFrame & 1)
                 v = -0x1c0;
@@ -305,7 +305,7 @@ void playerStepPerchLeap(TObj *o)
             if (o->d88 < 0xa0) {
             turn:
                 o->anim = PLAYER_HURT_ANIM;
-                FUN_8001fe94(o, 3);
+                AnimJump(o, 3);
                 o->d88 = 0x100;
                 o->timer = 0xc;
                 o->state++;
@@ -316,11 +316,11 @@ void playerStepPerchLeap(TObj *o)
         o->h->raw += o->velX << 8;
         o->y.raw += o->velY << 8;
         o->velY += 0x80;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             o->b9c = 0;
             o->anim = PLAYER_HURT_ANIM;
-            FUN_8001fe94(o, 4);
+            AnimJump(o, 4);
             o->d30 = 0;
             o->d34 = 0;
             o->d88 = 0;
@@ -345,12 +345,12 @@ void playerStepPerchLeap(TObj *o)
         o->velY += 0x80;
         if (o->velY > 0x680)
             o->velY = 0x680;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             o->b9c = 0;
             (*(unsigned char*)&o->waa) = 0;
             o->anim = PLAYER_HURT_ANIM;
-            FUN_8001fe94(o, 4);
+            AnimJump(o, 4);
             o->d88 = 0;
             b = SLOPE_TILT_TABLE[o->wb0];
             o->state++;
@@ -371,7 +371,7 @@ void playerStepPerchLeap(TObj *o)
         }
         break;
     case 5:
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             *(signed char *)&o->b0f = -8;
             (*(short*)&PLAYER_EXT->type) = 0;
             (*(unsigned char*)&o->waa) = 0;
@@ -380,7 +380,7 @@ void playerStepPerchLeap(TObj *o)
             b = SLOPE_TILT_TABLE[o->wb0];
             o->anim = PLAYER_IDLE_ANIM;
             o->d8c = b;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->step = 0;
             o->state = 0;
         }
@@ -393,11 +393,11 @@ extern TObj *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_HURT_ANIM[];
 extern char PLAYER_IDLE_ANIM[];
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fe6c(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
+extern int AnimAdvance(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimLoadDuration(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void SfxPlay3(int, int);
 extern void ObjSetAnimFromTable(TObj *);
 
 #define U8F(o, n) (*(unsigned char *)((char *)(o) + (n)))
@@ -410,7 +410,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     if (p->animFrame != anim) {
         p->animTimer = anim;
         ObjSetAnimFromTable(o);
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
 }
@@ -445,7 +445,7 @@ void playerStepPerchLeap(TObj *o)
             o->d30 = hw;
         }
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (*(unsigned short *)o->anim == 0x61) {
             if (o->animFrame & 1)
                 v = -0x1c0;
@@ -496,7 +496,7 @@ void playerStepPerchLeap(TObj *o)
             if (o->d88 < 0xa0) {
             turn:
                 o->anim = PLAYER_HURT_ANIM;
-                FUN_8001fe94(o, 3);
+                AnimJump(o, 3);
                 o->d88 = 0x100;
                 o->timer = 0xc;
                 o->state++;
@@ -507,11 +507,11 @@ void playerStepPerchLeap(TObj *o)
         o->h->raw += o->velX << 8;
         o->y.raw += o->velY << 8;
         o->velY += 0x80;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             o->b9c = 0;
             o->anim = PLAYER_HURT_ANIM;
-            FUN_8001fe94(o, 4);
+            AnimJump(o, 4);
             o->d30 = 0;
             o->d34 = 0;
             o->d88 = 0;
@@ -536,12 +536,12 @@ void playerStepPerchLeap(TObj *o)
         o->velY += 0x80;
         if (o->velY > 0x680)
             o->velY = 0x680;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             o->b9c = 0;
             (*(unsigned char*)&o->waa) = 0;
             o->anim = PLAYER_HURT_ANIM;
-            FUN_8001fe94(o, 4);
+            AnimJump(o, 4);
             o->d88 = 0;
             b = SLOPE_TILT_TABLE[o->wb0];
             o->state++;
@@ -562,7 +562,7 @@ void playerStepPerchLeap(TObj *o)
         }
         break;
     case 5:
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             *(signed char *)&o->b0f = -8;
             (*(short*)&PLAYER_EXT->type) = 0;
             (*(unsigned char*)&o->waa) = 0;
@@ -571,7 +571,7 @@ void playerStepPerchLeap(TObj *o)
             b = SLOPE_TILT_TABLE[o->wb0];
             o->anim = PLAYER_IDLE_ANIM;
             o->d8c = b;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->step = 0;
             o->state = 0;
         }

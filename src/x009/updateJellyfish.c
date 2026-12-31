@@ -9,8 +9,8 @@
 extern TObj PLAYER;
 extern void *D_8012EE9C[];
 extern int ObjCullRegister(TObj *);
-extern int FUN_8001f9e0(void); /* Rand */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int Rand(void);
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern void playSFX(int);
 extern void freeObjectLayer2(TObj *);
@@ -93,7 +93,7 @@ void updateJellyfish(TObj *o)
                 WD2(o) = o->h->p.whole;
                 o->b9f = 0xf;
             } else {
-                { int r = FUN_8001f9e0() & 3; int w = WD2(o); w -= 2; o->h->p.whole = w + r; }
+                { int r = Rand() & 3; int w = WD2(o); w -= 2; o->h->p.whole = w + r; }
                 if (--o->b9f == 0) {
                     o->b9e = 0;
                     o->h->p.whole = WD2(o);
@@ -143,7 +143,7 @@ void updateJellyfish(TObj *o)
                 o->b0f = PLAYER.b0f + 1;
                 o->b0a = 0;
                 o->d8c = 0;
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->active = 2;
                 playSFX(0x9c);
             case 1:

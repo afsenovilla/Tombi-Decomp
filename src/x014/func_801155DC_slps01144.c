@@ -14,7 +14,7 @@ extern short D_80122980[];
 extern unsigned char D_8012295C[];
 extern unsigned char D_8009E94A, D_8009E4E2, D_8009E4E7, D_8009E4E8, D_8009E4E9, D_8009E51D, D_8009E4E4, D_8009EE6B;
 
-extern unsigned short D_8009E50A, D_8009E52A, D_8009E93C, D_8009E93E, D_8009E948;
+extern unsigned short GAME_SELECTED_SECTION, D_8009E52A, D_8009E93C, D_8009E93E, D_8009E948;
 extern void D_8001D5E0(void);
 extern unsigned int stepScrollReturnY(TObj *);
 extern unsigned int stepScrollClearX(TObj *);
@@ -42,7 +42,7 @@ void func_801155DC_slps01144(TObj *o)
         }
         o->subtype = 0;
         o->step++;
-        if (D_8009E50A == 7) {
+        if (GAME_SELECTED_SECTION == 7) {
             (*(unsigned char*)((char*)&o->box0 + 1)) = 1;
             (*(unsigned char*)&o->box1) = 2;
             (*(unsigned char*)((char*)&o->box1 + 1)) = 10;
@@ -61,7 +61,7 @@ void func_801155DC_slps01144(TObj *o)
         break;
     case 4:
         {
-        int idx = D_8009E50A;
+        int idx = GAME_SELECTED_SECTION;
         asm volatile("" : "=r"(idx) : "0"(idx) : "memory");
         D_8009E4E7 = 1;
         asm volatile("" ::: "memory");
@@ -72,7 +72,7 @@ void func_801155DC_slps01144(TObj *o)
         break;
     case 5:
         if (--o->w48 == -1) {
-            if (D_8009E50A == 7) o->step = 12;
+            if (GAME_SELECTED_SECTION == 7) o->step = 12;
             else o->step++;
         }
         break;
@@ -85,7 +85,7 @@ void func_801155DC_slps01144(TObj *o)
             (*(unsigned short*)&SPAD.s1c6) = 2;
             SoundStopAll();
             SPAD.b1cc = 1;
-            SPAD.b1cd = D_8012295C[D_8009E50A];
+            SPAD.b1cd = D_8012295C[GAME_SELECTED_SECTION];
             ThreadCreate(1, D_8001D5E0);
             o->step++;
         }
@@ -95,7 +95,7 @@ void func_801155DC_slps01144(TObj *o)
         break;
     case 9:
         (*(unsigned short*)&SPAD.s1c6) = 0;
-        if (D_8009E50A == 7) {
+        if (GAME_SELECTED_SECTION == 7) {
             o->subtype = 1;
             o->step = 3;
             D_8009E52A = 0;

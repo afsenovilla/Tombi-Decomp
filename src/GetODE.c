@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -355,7 +355,7 @@ DISPENV* GetDispEnv(DISPENV* env);
  */
 int GetODE(void)
 {
-    return D_80091930->status() >> 0x1F;
+    return gpu->status() >> 0x1F;
 }
 
 /**

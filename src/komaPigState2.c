@@ -10,7 +10,7 @@ extern unsigned short *D_8013A19C[], *D_8013A1A0[];
 extern void ObjSetFacingToPlayer(TObj *);
 extern void applyFrameVelocityXY(TObj *);
 extern void applyAnimVelocityXY(TObj *, unsigned short);
-extern unsigned FUN_8001f9e0(void); /* Rand */
+extern unsigned Rand(void);
 extern short probeSlopeWallSideAt(TObj *, short, short);
 extern int enemyProbeGround(TObj *);
 extern int enemyCheckWallAhead(TObj *);
@@ -150,7 +150,7 @@ void komaPigState2(TObj *o)
         if (c != 2) {
             t = KOMA_PIG_RAND_TABLE_FIRST;
             if (c != 0) t = KOMA_PIG_RAND_TABLE;
-            if (t[FUN_8001f9e0() & 0xf] == 0) goto ok;
+            if (t[Rand() & 0xf] == 0) goto ok;
         }
         o->state = 3;
         o->substep = 0;

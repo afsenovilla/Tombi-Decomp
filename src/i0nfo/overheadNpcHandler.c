@@ -2,11 +2,11 @@
 // MATCHING 800e8420 548
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n); /* AnimJump */
-extern void func_80020078(TObj *o, int a); /* cullObjectToDrawList */
-extern void func_800202B4(TObj *o); /* ObjCullRegister */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
-extern void func_800187E4(TObj *o); /* ObjFree */
+extern void AnimJump(TObj *o, int n);
+extern void cullObjectToDrawList(TObj *o, int a);
+extern void ObjCullRegister(TObj *o);
+extern void AnimAdvance(TObj *o);
+extern void ObjFree(TObj *o);
 extern unsigned char D_8009CDB8;
 extern unsigned char D_8009CDF4[];
 extern int SPR_DATA[];
@@ -23,7 +23,7 @@ void overheadNpcHandler(TObj *o)
         o->w08 = OVERHEAD_NPC_DEFS[o->subtype].w08;
         o->d3c = SPR_DATA[OVERHEAD_NPC_DEFS[o->subtype].spad];
         o->anim = OVERHEAD_NPC_DEFS[o->subtype].anims[S16(o, 0x74)];
-        func_8001FE94(o, S16(o, 0x76));
+        AnimJump(o, S16(o, 0x76));
         o->d8c = 0;
         o->b0a = 0xD;
         o->b0d = 0;
@@ -42,13 +42,13 @@ void overheadNpcHandler(TObj *o)
         switch (o->step) {
         case 0:
             if (o->b0c == 0x23) {
-                func_80020078(o, 0x6C);
+                cullObjectToDrawList(o, 0x6C);
             } else {
         case 1: case 2: case 3: case 4: case 5:
-                func_800202B4(o);
+                ObjCullRegister(o);
             }
             if (o->visible != 0) {
-                func_8001FEC0(o);
+                AnimAdvance(o);
             }
             break;
         case 6:
@@ -59,7 +59,7 @@ void overheadNpcHandler(TObj *o)
         o->b04 = s + 1;
         break;
     case 3:
-        func_800187E4(o);
+        ObjFree(o);
         break;
     }
 }

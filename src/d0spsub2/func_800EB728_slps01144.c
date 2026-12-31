@@ -6,8 +6,8 @@ typedef struct { char p[0x146]; short w146; } Card;
 asm(".set JS_,0x1f8001fc");
 extern unsigned short JS_;
 extern char *D_800F2A78[];
-extern void func_8001E388(int a, int b); /* SfxPlay2 */
-extern int func_8005853C(char *fs); /* format */
+extern void playSFXWithNote(int a, int b); /* SfxPlay2 */
+extern int format(char *fs);
 
 /* Step that asks whether to format the memory card and formats it. */
 int func_800EB728(Menu *m, Card *c)
@@ -22,13 +22,13 @@ int func_800EB728(Menu *m, Card *c)
     case 1:
         b = JS_;
         if (b & 0x40) {
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             return -1;
         }
         if (b & 0x10) {
             m->msg = 0xB;
             m->timer = 4;
-            func_8001E388(0xA, 0xA);
+            playSFXWithNote(0xA, 0xA);
             m->state++;
         }
         break;
@@ -41,7 +41,7 @@ int func_800EB728(Menu *m, Card *c)
         m->msg = 8;
         m->state = 5;
         do {
-            if (func_8005853C(D_800F2A78[m->slot]) == 1) {
+            if (format(D_800F2A78[m->slot]) == 1) {
                 m->msg = 0xC;
                 m->state = 4;
                 i = 0;

@@ -8,7 +8,7 @@
 extern void mermaidNecklaceTalk(TObj *);
 extern void mermaidDivingOfferTalk(TObj *);
 extern void mermaidDivingLesson(TObj *);
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimAdvance(TObj *);
 
 /* Runs the conversations of the mermaid: necklace, diving offer and diving lesson. */
 void stepMermaidTalk(TObj *o)
@@ -40,5 +40,5 @@ void stepMermaidTalk(TObj *o)
         mermaidDivingLesson(o);
         break;
     }
-    FUN_8001fec0(o);
+    AnimAdvance(o);
 }

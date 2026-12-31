@@ -3,23 +3,23 @@
 // VERSION SLPS_01144 x01 8013822C 1084
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
-extern char *D_800A7B9C;
+extern char *PLAYER_ANIM;
 extern short *PLAYER_H;
-extern short D_800A7B8E;
+extern short PLAYER_Y;
 extern unsigned char D_8009E4E6, D_8009E4E7, D_8009E4EA, D_8009EA64, D_8009E95A;
 extern int D_8009E52C;
-extern unsigned short D_800A7BA6;
+extern unsigned short PLAYER_ANIM_FRAME;
 extern TObj *PLAYER_MESSAGE_BOX;
 extern unsigned char D_800A7C38;
-extern unsigned char D_800A7B7C, D_800A7B7D, D_800A7B7E;
+extern unsigned char D_800A7B7C, D_800A7B7D, PLAYER_STEP;
 
 /* halfword view of o->anim (+0x24): an in-struct store, so it does not depend on the raw PLAYER_EXT store */
 typedef struct { char pad[0x24]; unsigned short a; } AnimH;
 extern char D_800109F0[];
-extern void func_80020DE4(TObj *);
-extern TObj *func_8002E3B4(int, int, int, int);
-extern void func_80020C5C(TObj *);
-extern void func_8002EDB0(int, int);
+extern void AnimLoadDuration(TObj *);
+extern TObj *showMessageBox(int, int, int, int);
+extern void ObjApplyVelocity(TObj *);
+extern void printInfoMessage(int, int);
 
 /* Conversation with the crying child who looks for flower seeds and wants to be taken home. */
 void func_8013822C(TObj *o)
@@ -35,18 +35,18 @@ void func_8013822C(TObj *o)
         D_8009E4E7 = 1;
         D_8009E4E6 = 1;
         D_8009E4EA = 1;
-        q = &D_800A7B9C;
+        q = &PLAYER_ANIM;
         *q = D_800109F0;
-        func_80020DE4((TObj *)((char *)q - 0x24));
+        AnimLoadDuration((TObj *)((char *)q - 0x24));
         e->step = 1;
         e->state = 0;
         switch (D_8009EA64) {
         case 0:
-            PLAYER_MESSAGE_BOX = func_8002E3B4(2, 10, 0x80, 0x6c);
+            PLAYER_MESSAGE_BOX = showMessageBox(2, 10, 0x80, 0x6c);
             o->step++;
             break;
         case 1:
-            PLAYER_MESSAGE_BOX = func_8002E3B4(2, 11, 0x80, 0x6c);
+            PLAYER_MESSAGE_BOX = showMessageBox(2, 11, 0x80, 0x6c);
             o->step++;
             break;
         }
@@ -63,7 +63,7 @@ void func_8013822C(TObj *o)
             o->state = 0;
             D_800A7B7C = 1;
             D_800A7B7D = 0;
-            D_800A7B7E = 0;
+            PLAYER_STEP = 0;
             e->step = 0;
             e->state = 1;
             e->animFrame = e->b6b;
@@ -71,10 +71,10 @@ void func_8013822C(TObj *o)
             goto tail;
         case 1:
             p->b04 = 3;
-            D_800A7BA6 = 0;
+            PLAYER_ANIM_FRAME = 0;
             D_800A7B7C = 1;
             D_800A7B7D = 0;
-            D_800A7B7E = 0;
+            PLAYER_STEP = 0;
             o->step = 2;
             o->state = 0;
             *f = 2;
@@ -94,18 +94,18 @@ void func_8013822C(TObj *o)
             asm("" ::: "memory");
             e->velH = (PLAYER_H[1] - e->h->p.whole) * 8;
             asm("" ::: "memory");
-            e->velV = (D_800A7B8E - e->y.p.whole) * 8;
+            e->velV = (PLAYER_Y - e->y.p.whole) * 8;
             o->state = 1;
             break;
         case 1:
-            func_80020C5C(e);
+            ObjApplyVelocity(e);
             e->y.raw += e->velY << 8;
             e->velY += 0x30;
             if (e->velY > 0) o->state = 2;
             if (--o->w08 == 0) {
                 D_800A7B7C = 1;
                 D_800A7B7D = 0;
-                D_800A7B7E = 0;
+                PLAYER_STEP = 0;
                 e->b69 = 0;
                 e->velH = 0;
                 e->velV = 0;
@@ -119,7 +119,7 @@ void func_8013822C(TObj *o)
                 o->state = 0;
                 D_8009E95A = 2;
                 { int *q = &D_8009E52C; *q |= 0x100; }
-                func_8002EDB0(0x13, 2);
+                printInfoMessage(0x13, 2);
             tail:
                 D_8009E4E6 = 0;
                 D_8009E4EA = 0;
@@ -128,13 +128,13 @@ void func_8013822C(TObj *o)
             }
             break;
         case 2:
-            func_80020C5C(e);
+            ObjApplyVelocity(e);
             e->y.raw += e->velY << 8;
             e->velY += 0x30;
             if (--o->w08 == 0) {
                 D_800A7B7C = 1;
                 D_800A7B7D = 0;
-                D_800A7B7E = 0;
+                PLAYER_STEP = 0;
                 e->b69 = 0;
                 e->velH = 0;
                 e->velV = 0;
@@ -176,7 +176,7 @@ typedef struct { char pad[0x24]; unsigned short a; } AnimH;
 extern char PLAYER_IDLE_ANIM[];
 extern void AnimLoadDuration(TObj *);
 extern TObj *showMessageBox(int, int, int, int);
-extern void FUN_8001fce4(TObj *);
+extern void ObjApplyVelocity(TObj *);
 extern void printInfoMessage(int, int);
 
 /* Conversation with the crying child who looks for flower seeds and wants to be taken home. */
@@ -258,7 +258,7 @@ void lostSeedKidTalk(TObj *o)
             o->state = 1;
             break;
         case 1:
-            FUN_8001fce4(e);
+            ObjApplyVelocity(e);
             e->y.raw += e->velY << 8;
             e->velY += 0x30;
             if (e->velY > 0) o->state = 2;
@@ -288,7 +288,7 @@ void lostSeedKidTalk(TObj *o)
             }
             break;
         case 2:
-            FUN_8001fce4(e);
+            ObjApplyVelocity(e);
             e->y.raw += e->velY << 8;
             e->velY += 0x30;
             if (--o->w08 == 0) {

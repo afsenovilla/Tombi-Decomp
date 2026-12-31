@@ -3,8 +3,8 @@
 // Beta version: USA C of src/drawHud.c with the three-argument drawHudVitality (no vitality value passed).
 // USA version of PAL main0 80058680 (drawHud.c): PAL C of src/drawHud.c (1.000 masked), edited (tools/jp_autofix.py edits) [-O2 -G0] (tools/demo_sweep.py)
 typedef struct { short x, y; } Pt;
-extern void FUN_8005f990(char *);
-extern void FUN_80059464(int, int);
+extern void GetDrawEnv(char *);
+extern void AddDrawMode(int, int);
 extern void drawHudLives(char *, int, int);
 extern void drawHudAP(char *, int, int);
 extern void drawHudVitality(char *, int, int);
@@ -20,8 +20,8 @@ void drawHud(char *o)
 {
     char env[0x60];
     int i;
-    FUN_8005f990(env);
-    FUN_80059464(*(short *)(env + 0x14), 1);
+    GetDrawEnv(env);
+    AddDrawMode(*(short *)(env + 0x14), 1);
     drawHudLives(o, 0x18, 0xd0);
     drawHudAP(o, 0x12c, 0x10);
     drawHudVitality(o, 0x24, 0x1c);

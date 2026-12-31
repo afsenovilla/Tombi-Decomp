@@ -20,10 +20,10 @@ static __inline__ void demoSetFacingFromPad(void *o)
     }
 }
 extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_80040278(TObj *, int, int);
-extern int FUN_8003facc(TObj *);
+extern void ObjAddVelY7E(TObj *);
+extern void AnimAdvance(TObj *);
+extern void TileCollideAt(TObj *, int, int);
+extern int ObjCheckHeadCollision(TObj *);
 
 /* Moves the player and the object they hold through the air. No caller found. */
 void playerBittenCarryAirStep(TObj *o)
@@ -34,16 +34,16 @@ void playerBittenCarryAirStep(TObj *o)
     p->y.p.whole = o->y.p.whole + p->box2;
     demoSetFacingFromPad(o);
     FUN_8010f0f4(o);
-    FUN_8001fd94(o);
-    FUN_8001fec0(o);
+    ObjAddVelY7E(o);
+    AnimAdvance(o);
     if (o->velY > 0) {
         o->b9c = 2;
         o->d84 = 0;
         o->velY = 0;
         o->substep = 1;
     }
-    FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
-    if (FUN_8003facc(o) != 0) {
+    TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
+    if (ObjCheckHeadCollision(o) != 0) {
         o->b9c = 2;
         o->d84 = 0;
         o->velY = 0;

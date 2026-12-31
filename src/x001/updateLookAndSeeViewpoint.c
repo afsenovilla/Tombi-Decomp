@@ -10,12 +10,12 @@
 #include "gamestate.h"
 extern char D_8001D5E0[];
 extern int ObjCullRegister(TObj *);
-extern void func_8001F050(int);
+extern void stopBgm(int);
 extern void func_8001F2D0(void);
-extern void func_8001EAD0(void);
-extern void func_80016740(int, char *);
+extern void startAreaBgm(void);
+extern void ThreadCreate(int, char *);
 extern void func_8001C988(int, int);
-extern void func_80017E0C(TObj *);
+extern void ObjFreeDup(TObj *);
 
 /* Handler of the viewpoint: pressing up on it shows the scene of the view and moves event 0x16 on. */
 void func_8011C690(TObj *o)
@@ -52,7 +52,7 @@ void func_8011C690(TObj *o)
         case 1:
             switch (o->state) {
             case 0:
-                func_8001F050(1);
+                stopBgm(1);
                 PLAYER.obj.b04 = 5;
                 PLAYER.obj.step = 98;
                 GVARS.b3f = 1;
@@ -65,7 +65,7 @@ void func_8011C690(TObj *o)
                 if (GCD.bce40) SPAD.b1cd = 8;
                 else SPAD.b1cd = 5;
                 SPAD.s1c6 = 2;
-                func_80016740(1, D_8001D5E0);
+                ThreadCreate(1, D_8001D5E0);
                 o->state = 0;
                 o->step++;
                 break;
@@ -75,7 +75,7 @@ void func_8011C690(TObj *o)
             switch (o->state) {
             case 0:
                 GAME.fadeScreenControl = 4;
-                func_8001EAD0();
+                startAreaBgm();
                 o->state++;
             case 1:
                 if (GAME.fadeScreenControl) break;
@@ -95,7 +95,7 @@ void func_8011C690(TObj *o)
         o->b04++;
         break;
     case 3:
-        func_80017E0C(o);
+        ObjFreeDup(o);
         break;
     }
 }
@@ -108,12 +108,12 @@ void func_8011C690(TObj *o)
 #include "gamestate.h"
 
 extern signed char GAME_PLAYER_MODE;
-extern char D_8001D6A4[];
+extern char moviePlayerTask[];
 extern int ObjCullRegister(TObj *);
-extern void FUN_8001f110(int);
-extern void FUN_8001f4bc(void);
+extern void stopBgm(int);
+extern void SoundStopAll(void);
 extern void startAreaBgm(void);
-extern void FUN_800171b8(int, char *);
+extern void ThreadCreate(int, char *);
 extern void setEventComplete(int, int);
 extern void ObjFreeDup(TObj *);
 
@@ -156,13 +156,13 @@ void updateLookAndSeeViewpoint(TObj *o)
         case 1:
             switch (o->state) {
             case 0:
-                FUN_8001f110(1);
+                stopBgm(1);
                 GVARS.b3f = 1;
                 GAME.fadeScreenControl = 3;
                 o->state++;
             case 1:
                 if (GAME.fadeScreenControl != 1) break;
-                FUN_8001f4bc();
+                SoundStopAll();
                 SPAD.b1cc = 1;
                 if (GCD.bce40) {
                     SPAD.b1cd = 8;
@@ -182,7 +182,7 @@ void updateLookAndSeeViewpoint(TObj *o)
                     }
                 }
                 SPAD.s1c6 = 2;
-                FUN_800171b8(1, D_8001D6A4);
+                ThreadCreate(1, moviePlayerTask);
                 o->state = 0;
                 o->step++;
                 break;

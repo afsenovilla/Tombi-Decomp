@@ -8,8 +8,8 @@
 #include "raw7.h"
 #include "spad.h"
 #include "gamestate.h"
-extern void func_8001FE6C(TObj *o);
-extern int func_8005EFE4(void);
+extern void AnimLoadDuration(TObj *o);
+extern int GetGraphType(void);
 extern void *MAP_PLAYER_IDLE_ANIM_D2;
 extern char D_80011790[];
 extern unsigned short D_8007A024[][2];
@@ -36,7 +36,7 @@ void tunnelPlayerInit(TObj *o)
     PLAYER_EXT = (P330 *)((char *)o + 0xF8);
     if (o->step == 0) {
         o->anim = D_80011790;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         PLAYER_EXT->w14 = (0 == 1 || 0 == 2) ? 0 : 0;
         o->w1e = 0;
         D_800A60FA[0] = GAME_EQUIPPED_PANTS[0];
@@ -66,7 +66,7 @@ void tunnelPlayerInit(TObj *o)
         *(signed char *)&o->b0f = -8;
         o->d3c = SPAD.i2f0;
         o->anim = MAP_PLAYER_IDLE_ANIM_D2;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         D_800A60A3[0] = 0;
         o->step = 0x63;
         o->b04 = 1;
@@ -85,8 +85,8 @@ void tunnelPlayerInit(TObj *o)
 #include "raw7.h"
 #include "spad.h"
 #include "gamestate.h"
-extern void func_8001FE6C(TObj *o);
-extern int func_8005EFE4(void);
+extern void AnimLoadDuration(TObj *o);
+extern int GetGraphType(void);
 extern void *MAP_PLAYER_IDLE_ANIM_D2;
 extern char D_80011790[];
 extern unsigned short D_8007A024[][2];
@@ -113,8 +113,8 @@ void tunnelPlayerInit(TObj *o)
     PLAYER_EXT = (P330 *)((char *)o + 0xF8);
     if (o->step == 0) {
         o->anim = D_80011790;
-        func_8001FE6C(o);
-        PLAYER_EXT->w14 = (func_8005EFE4() == 1 || func_8005EFE4() == 2) ? 0 : 0;
+        AnimLoadDuration(o);
+        PLAYER_EXT->w14 = (GetGraphType() == 1 || GetGraphType() == 2) ? 0 : 0;
         o->w1e = 0;
         D_800A60FA[0] = GAME_EQUIPPED_PANTS[0];
         D_800A6040[0] = D_8007A024[D_8009C990[0]][0];
@@ -143,7 +143,7 @@ void tunnelPlayerInit(TObj *o)
         *(signed char *)&o->b0f = -8;
         o->d3c = SPAD.i2f0;
         o->anim = MAP_PLAYER_IDLE_ANIM_D2;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         D_800A60A3[0] = 0;
         o->step = 0x63;
         o->b04 = 1;

@@ -4,7 +4,7 @@
 // VERSION SLPS_01144 x00 800FBC9C 216
 // VERSION BETA_980203 x00 80100640 216
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 800FC02C (FUN_800fc02c.c): sets active 2, clears +0x9c, no DAT_8009c934 reset, flag at
+// Demo version of PAL x000 800FC02C (playerReleaseBittenAirborne.c): sets active 2, clears +0x9c, no DAT_8009c934 reset, flag at
 // +0xcf (PAL +0xe3).
 extern unsigned char *PLAYER_HELD_OBJECT;
 extern unsigned char *BITTEN_OBJECT;
@@ -13,7 +13,7 @@ extern unsigned char *PLAYER_EXT;
 extern unsigned char *GRABBED_OBJECT;
 
 /* Makes the player let go of the bitten object in the air. */
-void FUN_800fc02c(unsigned char *o)
+void playerReleaseBittenAirborne(unsigned char *o)
 {
     unsigned char *p;
     o[0] = 2;

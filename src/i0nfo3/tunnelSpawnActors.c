@@ -2,7 +2,7 @@
 // MATCHING 800ee260 436
 #include "TOBJ.H"
 #include "raw7.h"
-extern TObj *func_800183B8(void); /* allocObjectLayer2 */
+extern TObj *allocObjectLayer2(void);
 extern unsigned char D_8009CE34;
 extern TObj *SCRIPT_OBJECTS[];
 typedef struct { short s[14]; } EntE260;
@@ -24,7 +24,7 @@ void tunnelSpawnActors(TObj *o)
     for (; e[0] != ff; e = base[++i].s) {
         tbl = SCRIPT_OBJECTS;
         if (e[8] < 6) if (e[8] >= 4) if (D_8009CE34 != 0) continue;
-        n = func_800183B8();
+        n = allocObjectLayer2();
         if (n == 0) continue;
         n->active = 1;
         n->type = 0x45;

@@ -16,7 +16,7 @@ typedef struct {
     unsigned char b164;
 } L;
 extern int getScrollOffsetX(void);
-extern void FUN_8005f488(RECT *, int, int);
+extern void MoveImage(RECT *, int, int);
 extern void loadArea3ClutRows(L *);
 
 #define FILL() \
@@ -100,7 +100,7 @@ typedef struct {
     unsigned char b164;
 } L;
 extern int getScrollOffsetX(void);
-extern void FUN_8005f488(RECT *, int, int);
+extern void MoveImage(RECT *, int, int);
 extern void loadArea3ClutRows(L *);
 
 #define FILL() \
@@ -170,12 +170,12 @@ void animateArea3Palettes(L *o, unsigned char *tbl)
             r.y = 0x1e0;
             r.w = 0x10;
             r.h = 0x20;
-            FUN_8005f488(&r, 0x90, 0x1e0);
+            MoveImage(&r, 0x90, 0x1e0);
             r.x = 0x280;
             r.y = 0;
             r.w = 0x40;
             r.h = 0xe0;
-            FUN_8005f488(&r, 0x80, 0x100);
+            MoveImage(&r, 0x80, 0x100);
             o->b164++;
         }
         base = ((*(short*)((char*)&SPAD.i174 + 2)) + getScrollOffsetX()) / 80;

@@ -4,13 +4,13 @@
 #include "TOBJ.H"
 extern void *D_8013A70C[];
 extern void spawnItemNotification(int, int);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern void AnimLoadDuration(TObj *);
+extern short TileCollideAt(TObj *, short, short);
 
 /* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
 {
-    if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (o->b69 == 1 || TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         return 1;
     }
@@ -30,7 +30,7 @@ void wingedForkPigGrabbed(TObj *o)
         o->wac = 0x1d;
         o->state++;
         o->anim = D_8013A70C[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         o->state++;

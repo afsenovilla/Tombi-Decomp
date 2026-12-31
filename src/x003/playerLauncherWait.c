@@ -5,7 +5,7 @@
 extern unsigned char PLAYER;
 extern void *D_80139864[];
 extern unsigned short D_8007A1F0[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void playerLauncherTurnToward(TObj *, int, int);
 
 /* Checks if the player is near enough to the object. */
@@ -32,7 +32,7 @@ void playerLauncherWait(TObj *o)
         o->wac = 0;
         o->state++;
         o->anim = D_80139864[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         playerLauncherTurnToward(o, 1, 0);

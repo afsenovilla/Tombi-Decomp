@@ -2,7 +2,7 @@
 // MATCHING 8012632c 2108
 #include "spad.h"
 #include "TOBJ.H"
-extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern short TileCollideAt(TObj *, int, int);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int Rand(void);
@@ -48,7 +48,7 @@ static __inline__ void slope(TObj *o)
 
     if (o->b69 == 1) {
         o->b69 = 0;
-    } else if (FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0xe))) {
+    } else if (TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0xe))) {
         if (o->wac >= 0xc) {
             o->d8c = 0;
         } else {

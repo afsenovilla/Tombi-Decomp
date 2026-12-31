@@ -22,7 +22,7 @@ extern unsigned char PLAYER_DRAW_DEPTH[];
 extern signed char DAT_80011eb4[];
 extern unsigned char DAT_80011dad[];
 extern unsigned char DAT_800a6101[];
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 
 /* Type 0x12 effect, subtype 1: follows the player with an animation that depends on their jump. */
 void poolType12FollowPlayerStep(TObj *o)
@@ -32,17 +32,17 @@ void poolType12FollowPlayerStep(TObj *o)
     o->visible = PLAYER_VISIBLE;
     if (PLAYER_SUBSTATE == 2 && PLAYER_VEL_Y >= -0xc7 && DAT_800a60d4 != 0) {
         o->anim = POOL_TYPE12_ANIM;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (PLAYER_VEL_Y > 0 && *PLAYER_ANIM[0] == 0x55)
             o->d8c = DAT_800a60c4;
     } else if (PLAYER_SUBSTATE == 4 && PLAYER_VEL_Y >= -0xc7) {
         o->anim = POOL_TYPE12_ANIM;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (PLAYER_VEL_Y > 0)
             o->d8c = DAT_800a60c4;
     } else {
         o->anim = DAT_80014740;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         d = DAT_800a60c4;
         o->d8c = (unsigned char)((PLAYER_ANIM_FRAME & 1) ? d - 0x20 : d + 0x20);
     }
@@ -75,7 +75,7 @@ extern unsigned char PLAYER_DRAW_DEPTH[];
 extern signed char DAT_80011eb4[];
 extern unsigned char DAT_80011dad[];
 extern unsigned char DAT_800a6101[];
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 
 /* Type 0x12 effect, subtype 1: follows the player with an animation that depends on their jump. */
 void poolType12FollowPlayerStep(TObj *o)
@@ -85,17 +85,17 @@ void poolType12FollowPlayerStep(TObj *o)
     o->visible = PLAYER_VISIBLE;
     if (PLAYER_SUBSTATE == 2 && PLAYER_VEL_Y >= -0xc7 && DAT_800a60d4 != 0) {
         o->anim = POOL_TYPE12_ANIM;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (PLAYER_VEL_Y > 0 && *PLAYER_ANIM[0] == 0x55)
             o->d8c = DAT_800a60c4;
     } else if (PLAYER_SUBSTATE == 4 && PLAYER_VEL_Y >= -0xc7) {
         o->anim = POOL_TYPE12_ANIM;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (PLAYER_VEL_Y > 0)
             o->d8c = DAT_800a60c4;
     } else {
         o->anim = DAT_80014740;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         d = DAT_800a60c4;
         o->d8c = (unsigned char)((PLAYER_ANIM_FRAME & 1) ? d - 0x20 : d + 0x20);
     }
@@ -126,7 +126,7 @@ extern unsigned char PLAYER_DRAW_DEPTH[];
 extern signed char DAT_80011eb4[];
 extern unsigned char DAT_80011dad[];
 extern unsigned char DAT_800a6101[];
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 
 /* Type 0x12 effect, subtype 1: follows the player with an animation that depends on their jump. */
 void poolType12FollowPlayerStep(TObj *o)
@@ -136,17 +136,17 @@ void poolType12FollowPlayerStep(TObj *o)
     o->visible = PLAYER_VISIBLE;
     if (PLAYER_SUBSTATE == 2 && PLAYER_VEL_Y >= -0xc7 && DAT_800a60d4 != 0) {
         o->anim = POOL_TYPE12_ANIM;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (PLAYER_VEL_Y > 0 && *PLAYER_ANIM[0] == 0x47)
             o->d8c = DAT_800a60c4;
     } else if (PLAYER_SUBSTATE == 4 && PLAYER_VEL_Y >= -0xc7) {
         o->anim = POOL_TYPE12_ANIM;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (PLAYER_VEL_Y > 0)
             o->d8c = DAT_800a60c4;
     } else {
         o->anim = DAT_80014740;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         d = DAT_800a60c4;
         o->d8c = (unsigned char)((PLAYER_ANIM_FRAME & 1) ? d - 0x20 : d + 0x20);
     }

@@ -13,7 +13,7 @@ extern unsigned char *PLAYER_EXT;
 extern void AnimAdvance(TObj *);
 extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_8003e300(int, int, Fix16 *); /* ObjSpawnType0 */
+extern void ObjSpawnType0(int, int, Fix16 *);
 extern void playerSetAnim(TObj *, int, int);
 extern void setEventStarted(int, int, int);
 
@@ -31,7 +31,7 @@ void mermaidDivingLesson(TObj *o)
             break;
         }
         v.v[1] = 0;
-        FUN_8003e300(0x7e, 0, (Fix16 *)&v);
+        ObjSpawnType0(0x7e, 0, (Fix16 *)&v);
         GVARS.b3f = 1;
         GVARS.b42 = 1;
         GVARS.b3e = 0;

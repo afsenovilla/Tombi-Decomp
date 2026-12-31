@@ -32,30 +32,30 @@ extern unsigned char GAME_EQUIPPED_WEAPON;
 extern short D_8007A038[];
 extern char D_80010E80[], D_80010EA0[], D_80010EC0[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
 extern TObj *allocObjectLayer1(void);
 extern void playerSetJumpRiseVelocity(TObj *);
 extern void playerAttackDecelerate(TObj *);
 extern void playerAirAccelerateX(TObj *);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern void FUN_80040278(TObj *, short, short);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001fec0(TObj *);
+extern void ObjGravityStep(TObj *);
+extern void ObjAddVelY7E(TObj *);
+extern void TileCollideAt(TObj *, short, short);
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void AnimAdvance(TObj *);
 extern void setVelXFromPadLR(TObj *);
 extern void adjustVelYFromPadDown(TObj *);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e4f0(int);
+extern void SfxPlay3(int, int);
+extern void playSFX(int);
 extern void spawnGroundDebris(int, short, int, int);
 
 #define SETANIM_IF(n) \
     PLAYER_EXT->w2c = n; \
     if (PLAYER_EXT->w2e != n) { \
         PLAYER_EXT->w2c = n; \
-        FUN_800efc04(o); \
-        FUN_8001fe94(o, 0); \
+        ObjSetAnimFromTable(o); \
+        AnimJump(o, 0); \
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
@@ -98,7 +98,7 @@ void func_800F343C(TObj *o)
             (*(char **)&PLAYER.obj.anim) = D_80010EC0;
             break;
         }
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         if ((*(unsigned char*)&o->wac) == 2) {
             BITTEN_OBJECT = PTR(o, 0xd4);
             PLAYER_EXT->b8 = 0;
@@ -153,8 +153,8 @@ void func_800F343C(TObj *o)
         playerAttackDecelerate(o);
         playerAirAccelerateX(o);
         o->h->raw += o->velX << 8;
-        FUN_8010f0f4(o);
-        FUN_8001fd94(o);
+        ObjGravityStep(o);
+        ObjAddVelY7E(o);
         if (o->velY > 0) {
             d = 0x10;
             o->timer = 10;
@@ -166,8 +166,8 @@ void func_800F343C(TObj *o)
             o->d8c = 0;
             o->state = 3;
         }
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10);
-        if (FUN_8003facc(o)) {
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10);
+        if (ObjCheckHeadCollision(o)) {
             d = 0x10;
             o->timer = 10;
             o->d84 = 0;
@@ -218,7 +218,7 @@ void func_800F343C(TObj *o)
         o->d8c = 0;
         PLAYER_EXT->b8 = 1;
         if (U8(o, 0xc9) != 0) {
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             *(int *)o->h += GVARS_PLAYER_DRIFT_H << 7;
             o->y.raw += GVARS_PLAYER_DRIFT_Y << 7;
             setVelXFromPadLR(o);
@@ -226,13 +226,13 @@ void func_800F343C(TObj *o)
             if (--o->timer <= 0) {
                 o->timer = 0;
                 adjustVelYFromPadDown(o);
-                FUN_8001fd94(o);
+                ObjAddVelY7E(o);
             }
         } else {
             playerAirAccelerateX(o);
             o->h->raw += o->velX << 8;
-            FUN_8010f0f4(o);
-            FUN_8001fd94(o);
+            ObjGravityStep(o);
+            ObjAddVelY7E(o);
         }
         if ((*(unsigned char*)&o->wac) == 2) {
             BITTEN_OBJECT = PTR(o, 0xd4);
@@ -251,8 +251,8 @@ void func_800F343C(TObj *o)
             o->state = 0;
             break;
         }
-        if (o->b69 == 1 || FUN_8003fd78(o, 0, 0) != 0) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 == 1 || probeSidesAndApplyTileResponse(o, 0, 0) != 0) {
+            SfxPlay3(0x1c, 0x7f);
             PLAYER_EXT->b8 = 0;
             o->step = 3;
             o->state = 1;
@@ -261,7 +261,7 @@ void func_800F343C(TObj *o)
             o->b9c = 0;
             o->d8c = SLOPE_TILT_TABLE[o->wb0];
             if (o->bbe & 0x20) {
-                FUN_8001e4f0(0x3e);
+                playSFX(0x3e);
                 spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
                 spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
             }
@@ -316,30 +316,30 @@ extern unsigned char GAME_EQUIPPED_WEAPON;
 extern short D_8007A038[];
 extern char D_80010E80[], D_80010EA0[], D_80010EC0[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
 extern TObj *allocObjectLayer1(void);
 extern void playerSetJumpRiseVelocity(TObj *);
 extern void playerAttackDecelerate(TObj *);
 extern void playerAirAccelerateX(TObj *);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern void FUN_80040278(TObj *, short, short);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001fec0(TObj *);
+extern void ObjGravityStep(TObj *);
+extern void ObjAddVelY7E(TObj *);
+extern void TileCollideAt(TObj *, short, short);
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void AnimAdvance(TObj *);
 extern void setVelXFromPadLR(TObj *);
 extern void adjustVelYFromPadDown(TObj *);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e4f0(int);
+extern void SfxPlay3(int, int);
+extern void playSFX(int);
 extern void spawnGroundDebris(int, short, int, int);
 
 #define SETANIM_IF(n) \
     PLAYER_EXT->w2c = n; \
     if (PLAYER_EXT->w2e != n) { \
         PLAYER_EXT->w2c = n; \
-        FUN_800efc04(o); \
-        FUN_8001fe94(o, 0); \
+        ObjSetAnimFromTable(o); \
+        AnimJump(o, 0); \
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
@@ -382,7 +382,7 @@ void func_800F343C(TObj *o)
             (*(char **)&PLAYER.obj.anim) = D_80010EC0;
             break;
         }
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         if ((*(unsigned char*)&o->wac) == 2) {
             BITTEN_OBJECT = PTR(o, 0xd8);
             PLAYER_EXT->b8 = 0;
@@ -437,8 +437,8 @@ void func_800F343C(TObj *o)
         playerAttackDecelerate(o);
         playerAirAccelerateX(o);
         o->h->raw += o->velX << 8;
-        FUN_8010f0f4(o);
-        FUN_8001fd94(o);
+        ObjGravityStep(o);
+        ObjAddVelY7E(o);
         if (o->velY > 0) {
             d = 0x10;
             o->timer = 10;
@@ -450,8 +450,8 @@ void func_800F343C(TObj *o)
             o->d8c = 0;
             o->state = 3;
         }
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10);
-        if (FUN_8003facc(o)) {
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10);
+        if (ObjCheckHeadCollision(o)) {
             d = 0x10;
             o->timer = 10;
             o->d84 = 0;
@@ -502,7 +502,7 @@ void func_800F343C(TObj *o)
         o->d8c = 0;
         PLAYER_EXT->b8 = 1;
         if (U8(o, 0xc9) != 0) {
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             *(int *)o->h += GVARS_PLAYER_DRIFT_H << 7;
             o->y.raw += GVARS_PLAYER_DRIFT_Y << 7;
             setVelXFromPadLR(o);
@@ -510,13 +510,13 @@ void func_800F343C(TObj *o)
             if (--o->timer <= 0) {
                 o->timer = 0;
                 adjustVelYFromPadDown(o);
-                FUN_8001fd94(o);
+                ObjAddVelY7E(o);
             }
         } else {
             playerAirAccelerateX(o);
             o->h->raw += o->velX << 8;
-            FUN_8010f0f4(o);
-            FUN_8001fd94(o);
+            ObjGravityStep(o);
+            ObjAddVelY7E(o);
         }
         if ((*(unsigned char*)&o->wac) == 2) {
             BITTEN_OBJECT = PTR(o, 0xd8);
@@ -535,8 +535,8 @@ void func_800F343C(TObj *o)
             o->state = 0;
             break;
         }
-        if (o->b69 == 1 || FUN_8003fd78(o, 0, 0) != 0) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 == 1 || probeSidesAndApplyTileResponse(o, 0, 0) != 0) {
+            SfxPlay3(0x1c, 0x7f);
             PLAYER_EXT->b8 = 0;
             o->step = 3;
             o->state = 1;
@@ -545,7 +545,7 @@ void func_800F343C(TObj *o)
             o->b9c = 0;
             o->d8c = SLOPE_TILT_TABLE[o->wb0];
             if (o->bbe & 0x20) {
-                FUN_8001e4f0(0x3e);
+                playSFX(0x3e);
                 spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
                 spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
             }
@@ -599,30 +599,30 @@ extern unsigned char GAME_EQUIPPED_WEAPON;
 extern short D_8007A038[];
 extern char D_80010E80[], D_80010EA0[], D_80010EC0[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
 extern TObj *allocObjectLayer1(void);
 extern void playerSetJumpRiseVelocity(TObj *);
 extern void playerAttackDecelerate(TObj *);
 extern void playerAirAccelerateX(TObj *);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern void FUN_80040278(TObj *, short, short);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001fec0(TObj *);
+extern void ObjGravityStep(TObj *);
+extern void ObjAddVelY7E(TObj *);
+extern void TileCollideAt(TObj *, short, short);
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void AnimAdvance(TObj *);
 extern void setVelXFromPadLR(TObj *);
 extern void adjustVelYFromPadDown(TObj *);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e4f0(int);
+extern void SfxPlay3(int, int);
+extern void playSFX(int);
 extern void spawnGroundDebris(int, short, int, int);
 
 #define SETANIM_IF(n) \
     PLAYER_EXT->w2c = n; \
     if (PLAYER_EXT->w2e != n) { \
         PLAYER_EXT->w2c = n; \
-        FUN_800efc04(o); \
-        FUN_8001fe94(o, 0); \
+        ObjSetAnimFromTable(o); \
+        AnimJump(o, 0); \
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
@@ -665,7 +665,7 @@ void playerStepAirWeaponAttack(TObj *o)
             (*(char **)&PLAYER.obj.anim) = D_80010EC0;
             break;
         }
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         if ((*(unsigned char*)&o->wac) == 2) {
             BITTEN_OBJECT = PTR(o, 0xe4);
             PLAYER_EXT->b8 = 0;
@@ -720,8 +720,8 @@ void playerStepAirWeaponAttack(TObj *o)
         playerAttackDecelerate(o);
         playerAirAccelerateX(o);
         o->h->raw += o->velX << 8;
-        FUN_8010f0f4(o);
-        FUN_8001fd94(o);
+        ObjGravityStep(o);
+        ObjAddVelY7E(o);
         if ((*(unsigned char*)&o->wac) == 2) {
             BITTEN_OBJECT = PTR(o, 0xe4);
             PLAYER_EXT->b8 = 0;
@@ -741,8 +741,8 @@ void playerStepAirWeaponAttack(TObj *o)
             o->d8c = 0;
             o->state = 3;
         }
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10);
-        if (FUN_8003facc(o)) {
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10);
+        if (ObjCheckHeadCollision(o)) {
             d = 0x10;
             o->timer = 10;
             o->d84 = 0;
@@ -785,7 +785,7 @@ void playerStepAirWeaponAttack(TObj *o)
         o->d8c = 0;
         PLAYER_EXT->b8 = 1;
         if (U8(o, 0xc9) != 0) {
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             *(int *)o->h += GVARS_PLAYER_DRIFT_H << 7;
             o->y.raw += GVARS_PLAYER_DRIFT_Y << 7;
             setVelXFromPadLR(o);
@@ -793,13 +793,13 @@ void playerStepAirWeaponAttack(TObj *o)
             if (--o->timer <= 0) {
                 o->timer = 0;
                 adjustVelYFromPadDown(o);
-                FUN_8001fd94(o);
+                ObjAddVelY7E(o);
             }
         } else {
             playerAirAccelerateX(o);
             o->h->raw += o->velX << 8;
-            FUN_8010f0f4(o);
-            FUN_8001fd94(o);
+            ObjGravityStep(o);
+            ObjAddVelY7E(o);
         }
         if ((*(unsigned char*)&o->wac) == 2) {
             BITTEN_OBJECT = PTR(o, 0xe4);
@@ -818,8 +818,8 @@ void playerStepAirWeaponAttack(TObj *o)
             o->state = 0;
             break;
         }
-        if (o->b69 == 1 || FUN_8003fd78(o, 0, 0) != 0) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        if (o->b69 == 1 || probeSidesAndApplyTileResponse(o, 0, 0) != 0) {
+            SfxPlay3(0x1c, 0x7f);
             PLAYER_EXT->b8 = 0;
             o->step = 3;
             o->state = 1;
@@ -828,7 +828,7 @@ void playerStepAirWeaponAttack(TObj *o)
             o->b9c = 0;
             o->d8c = SLOPE_TILT_TABLE[o->wb0];
             if (o->bbe & 0x20) {
-                FUN_8001e4f0(0x3e);
+                playSFX(0x3e);
                 spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
                 spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
             }

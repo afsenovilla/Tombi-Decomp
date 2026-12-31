@@ -4,7 +4,7 @@
 typedef struct O_44694 { char pad[0x44]; short *h; } O_44694;
 extern unsigned short *getCollisionPlaneAt(int, int);
 extern unsigned short *COLLISION_SEG_PTR;
-extern unsigned char D_1F800284; /* COLLISION_HIT_SURFACE */
+extern unsigned char COLLISION_HIT_SURFACE;
 
 /* Returns the height of the slope at a point and stores the segment it found. */
 int probeSlopeFloorAt(O_44694 *o, short x, short y)

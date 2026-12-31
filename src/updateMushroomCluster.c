@@ -5,10 +5,10 @@ extern unsigned char PLAYER_DRAW_DEPTH[];
 extern short DAT_800a60ea[];
 extern void *MUSHROOM_CLUSTER_ANIMS, *PTR_DAT_8013b1d0;
 extern int DAT_1f8002d4[];
-extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
-extern void FUN_8001fec0(TObj *o); /* AnimAdvance */
-extern int FUN_800202b4(TObj *o); /* ObjCullRegister */
-extern void FUN_8001e4f0(int id); /* playSFX */
+extern void AnimLoadDuration(TObj *o);
+extern void AnimAdvance(TObj *o);
+extern int ObjCullRegister(TObj *o);
+extern void playSFX(int id);
 extern void spawnMushroomClusterDebris(TObj *o, int x, int y, int z);
 extern void freeObjectLayer2(TObj *o);
 
@@ -34,10 +34,10 @@ void updateMushroomCluster(TObj *o)
         o->w1e = 9;
         o->anim = MUSHROOM_CLUSTER_ANIMS;
         o->d3c = DAT_1f8002d4[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        if (FUN_800202b4(o) == 0)
+        if (ObjCullRegister(o) == 0)
             break;
         switch (o->step) {
         case 0:
@@ -45,7 +45,7 @@ void updateMushroomCluster(TObj *o)
                 o->step = 1;
                 o->b69 = 0;
                 o->anim = PTR_DAT_8013b1d0;
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
             }
             break;
         case 1:
@@ -53,26 +53,26 @@ void updateMushroomCluster(TObj *o)
                 o->step = 0;
                 o->anim = MUSHROOM_CLUSTER_ANIMS;
                 o->timer = 0;
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
             } else if (o->b69 == 1) {
                 o->b69 = 0;
                 t = o->timer + 1;
                 o->timer = t;
                 if (DAT_800a60ea[0] != 0) {
                     if (t % 32 == 0)
-                        FUN_8001e4f0(0x2e);
+                        playSFX(0x2e);
                     else if (t % 16 == 0)
-                        FUN_8001e4f0(0x2f);
+                        playSFX(0x2f);
                 }
             }
             break;
         }
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         break;
     case 2:
         o->b04++;
         if (o->b6a != 0)
-            FUN_8001e4f0(0x31);
+            playSFX(0x31);
         spawnMushroomClusterDebris(o, (short)(o->a.p.whole + 8), (short)(o->y.p.whole - 6), o->b.p.whole);
         break;
     case 3:

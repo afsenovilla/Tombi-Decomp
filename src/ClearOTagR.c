@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -297,7 +297,7 @@ OT_TYPE* ClearOTagR(OT_TYPE* ot, int n)
     if (GPU_INFO.level >= 2) {
         GPU_printf("ClearOTagR(%08x,%d)...\n", ot, n);
     }
-    D_80091930->otc(ot, n);
+    gpu->otc(ot, n);
     TERM_PRIM(ot, &D_800919F4);
     return ot;
 }

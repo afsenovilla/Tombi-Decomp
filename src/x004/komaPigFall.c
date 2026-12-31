@@ -5,15 +5,15 @@ typedef struct { unsigned char _p[0xa]; unsigned char ba, bb; short wc, we; } EX
 extern void applyFrameVelocityX(TObj *);
 extern void komaPigCheckWall(TObj *);
 extern int komaPigCheckLanded(TObj *);
-extern void func_8011FB1C(TObj *); /* AnimAdvanceWithBox */
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern void AnimAdvanceWithBox(TObj *);
+extern TObj *ObjAlloc(void);
 extern char MOVE_TABLE_1[], MOVE_TABLE_0[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short *D_80133BD4[], *D_80133BD0[], *D_80133BD8[], *D_80133BB8[];
 
 #define SPAWN()                                         \
     if (!(o->b69 & 8)) {                                \
-        q = FUN_80018448();                             \
+        q = ObjAlloc();                             \
         if (q != 0) {                                   \
             q->active = 1;                              \
             q->type = 0x10;                             \
@@ -152,7 +152,7 @@ void komaPigFall(TObj *o)
         o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
         break;
     case 7:
-        func_8011FB1C(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->state = x->ba;
             o->substep = x->bb;

@@ -3,7 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 
-extern unsigned char D_8009EE6B, D_8009E4E0;
+extern unsigned char D_8009EE6B, GVARS_PLAYER_HURT_STATE;
 extern void playSFX(int);
 extern void ObjListPush_1F800230(TObj *);
 extern void func_80116458_slps01144(TObj *);
@@ -34,7 +34,7 @@ void func_80116278_slps01144(TObj *o)
     case 1:
         o->visible = 1;
         ObjListPush_1F800230(o);
-        if (D_8009E4E0) {
+        if (GVARS_PLAYER_HURT_STATE) {
             o->b04 = 2;
             o->step = 0;
             break;

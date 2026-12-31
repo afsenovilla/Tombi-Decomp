@@ -19,17 +19,17 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern short PLAYER_ROPE_SWING_AMPLITUDES[][2];
 extern volatile unsigned short PAD_PRESSED[];
 extern unsigned short JOYPAD_STATE;
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay3(int, int);
+extern void SfxPlay2(int, int);
 extern short playerRopeGetSwingSpeed(void);
 extern short objCollideSideWalls(TObj *);
-extern int FUN_8003facc(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
 extern void playerRopeAdjustLength(TObj *);
 extern void playerRopeCheckRelease(TObj *);
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern int MulCosDup(int, int);
+extern int MulNegSin(int, int);
 
 /* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short x)
@@ -38,8 +38,8 @@ static __inline__ void setanim(TObj *o, unsigned short x)
     p->w2c = x;
     if (p->w2e != x) {
         p->w2c = x;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     }
 }
@@ -56,19 +56,19 @@ static __inline__ void anim31(TObj *o)
     if (o->wb4 > 0x28) {
         unsigned u = (o->d84 >> 3) & 0xf;
         PLAYER_EXT->w2c = 0x31;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, u);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, u);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     } else {
         PLAYER_EXT->w2c = 0x31;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0xf);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0xf);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     }
 }
 
 /* Step 0x32 of the player: swings on a rope. */
-void func_800FB094(TObj *o)
+void playerStepRopeSwing(TObj *o)
 {
     P *p;
     int v;
@@ -103,7 +103,7 @@ void func_800FB094(TObj *o)
             PLAYER_EXT->w22 = 0;
             PLAYER_EXT->b8 = 0;
             DAT_8009c934 = 0;
-            FUN_8001e5f4(0x1c, 0x7f);
+            SfxPlay3(0x1c, 0x7f);
             ((PO *)o)->bc7 = 1;
             o->b9c = 0;
             *(unsigned char *)&o->wac = 0;
@@ -160,7 +160,7 @@ void func_800FB094(TObj *o)
         o->d88 = 0;
         o->d8c = 0;
         o->b9d = 0;
-        FUN_8001e5f4(0x26, 0x7f);
+        SfxPlay3(0x26, 0x7f);
         setanim(o, 0x31);
         PLAYER_EXT->b9 = PLAYER_EXT->b7 & 1;
         if (o->animFrame & 1) o->d84 = 0x100 - o->w7a; else o->d84 = o->w7a;
@@ -181,7 +181,7 @@ void func_800FB094(TObj *o)
             if ((unsigned)f < 4) {
                 if (o->wb2 >= 4) o->wb2 = 3;
                 o->d84 = 0x41;
-                FUN_8001e560(3, 0);
+                SfxPlay2(3, 0);
                 if (PAD_PRESSED[0] & 0x8000) o->wb2 = inc3(o->wb2);
                 if (PAD_PRESSED[0] & 0x2000) { int q = o->wb2; if (q > 0) q--; o->wb2 = q; }
             }
@@ -190,7 +190,7 @@ void func_800FB094(TObj *o)
             if ((unsigned)f < 4) {
                 if (o->wb2 >= 4) o->wb2 = 3;
                 o->d84 = 0xc1;
-                FUN_8001e560(3, 0);
+                SfxPlay2(3, 0);
                 if (PAD_PRESSED[0] & 0x2000) o->wb2 = inc3(o->wb2);
                 if (PAD_PRESSED[0] & 0x8000) { int q = o->wb2; if (q > 0) q--; o->wb2 = q; }
             }
@@ -200,10 +200,10 @@ void func_800FB094(TObj *o)
         p = PLAYER_EXT;
         if (p->b0a == 0) {
             f = 0;
-            o->d88 = (short)FUN_8001fe3c((unsigned char)o->d84, PLAYER_ROPE_SWING_AMPLITUDES[o->wb2][0]);
-            o->h->p.whole = FUN_8001fe3c((o->d88 + 0xc0) & 0xff, o->wb4) + o->d30;
-            o->y.p.whole = FUN_8001fe0c((o->d88 + 0xc0) & 0xff, o->wb4) + o->d34;
-            if (objCollideSideWalls(o) == 0) f = FUN_8003facc(o) == 0;
+            o->d88 = (short)MulCosDup((unsigned char)o->d84, PLAYER_ROPE_SWING_AMPLITUDES[o->wb2][0]);
+            o->h->p.whole = MulCosDup((o->d88 + 0xc0) & 0xff, o->wb4) + o->d30;
+            o->y.p.whole = MulNegSin((o->d88 + 0xc0) & 0xff, o->wb4) + o->d34;
+            if (objCollideSideWalls(o) == 0) f = ObjCheckHeadCollision(o) == 0;
             if ((f << 16) == 0) {
                 PLAYER_EXT->b0a = 1;
                 x = (unsigned char)o->d84;
@@ -237,8 +237,8 @@ void func_800FB094(TObj *o)
         o->d84 = *(unsigned char *)&o->d84;
         break;
     case 2:
-        o->h->p.whole = FUN_8001fe3c(0xc0, o->wb4) + o->d30;
-        o->y.p.whole = FUN_8001fe0c(0xc0, o->wb4) + o->d34;
+        o->h->p.whole = MulCosDup(0xc0, o->wb4) + o->d30;
+        o->y.p.whole = MulNegSin(0xc0, o->wb4) + o->d34;
         playerRopeAdjustLength(o);
         if (JOYPAD_STATE & 0xa000) {
             o->wb2 = 1;
@@ -266,17 +266,17 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern short PLAYER_ROPE_SWING_AMPLITUDES[][2];
 extern volatile unsigned short PAD_PRESSED[];
 extern unsigned short JOYPAD_STATE;
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay3(int, int);
+extern void SfxPlay2(int, int);
 extern short playerRopeGetSwingSpeed(void);
 extern void objCollideSideWalls(TObj *);
-extern int FUN_8003facc(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
 extern void playerRopeAdjustLength(TObj *);
 extern void playerRopeCheckRelease(TObj *);
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern int MulCosDup(int, int);
+extern int MulNegSin(int, int);
 
 /* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short x)
@@ -285,8 +285,8 @@ static __inline__ void setanim(TObj *o, unsigned short x)
     p->w2c = x;
     if (p->w2e != x) {
         p->w2c = x;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     }
 }
@@ -303,13 +303,13 @@ static __inline__ void anim31(TObj *o)
     if (o->wb4 > 0x28) {
         unsigned u = (o->d84 >> 3) & 0xf;
         PLAYER_EXT->w2c = 0x31;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, u);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, u);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     } else {
         PLAYER_EXT->w2c = 0x31;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0xf);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0xf);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     }
 }
@@ -350,7 +350,7 @@ void playerStepRopeSwing(TObj *o)
             PLAYER_EXT->w22 = 0;
             PLAYER_EXT->b8 = 0;
             DAT_8009c934 = 0;
-            FUN_8001e5f4(0x1c, 0x7f);
+            SfxPlay3(0x1c, 0x7f);
             ((PO *)o)->bc7 = 1;
             o->b9c = 0;
             *(unsigned char *)&o->wac = 0;
@@ -407,7 +407,7 @@ void playerStepRopeSwing(TObj *o)
         o->d88 = 0;
         o->d8c = 0;
         o->b9d = 0;
-        FUN_8001e5f4(0x26, 0x7f);
+        SfxPlay3(0x26, 0x7f);
         setanim(o, 0x31);
         PLAYER_EXT->b9 = PLAYER_EXT->b7 & 1;
         if (o->animFrame & 1) o->d84 = 0x100 - o->w7a; else o->d84 = o->w7a;
@@ -428,7 +428,7 @@ void playerStepRopeSwing(TObj *o)
             if ((unsigned)f < 4) {
                 if (o->wb2 >= 4) o->wb2 = 3;
                 o->d84 = 0x41;
-                FUN_8001e560(3, 0);
+                SfxPlay2(3, 0);
                 if (PAD_PRESSED[0] & 0x80) o->wb2 = inc3(o->wb2);
                 if (PAD_PRESSED[0] & 0x20) { int q = o->wb2; if (q > 0) q--; o->wb2 = q; }
             }
@@ -437,7 +437,7 @@ void playerStepRopeSwing(TObj *o)
             if ((unsigned)f < 4) {
                 if (o->wb2 >= 4) o->wb2 = 3;
                 o->d84 = 0xc1;
-                FUN_8001e560(3, 0);
+                SfxPlay2(3, 0);
                 if (PAD_PRESSED[0] & 0x20) o->wb2 = inc3(o->wb2);
                 if (PAD_PRESSED[0] & 0x80) { int q = o->wb2; if (q > 0) q--; o->wb2 = q; }
             }
@@ -447,11 +447,11 @@ void playerStepRopeSwing(TObj *o)
         p = PLAYER_EXT;
         if (p->b0a == 0) {
             f = 0;
-            o->d88 = (short)FUN_8001fe3c((unsigned char)o->d84, PLAYER_ROPE_SWING_AMPLITUDES[o->wb2][0]);
-            o->h->p.whole = FUN_8001fe3c((o->d88 + 0xc0) & 0xff, o->wb4) + o->d30;
-            o->y.p.whole = FUN_8001fe0c((o->d88 + 0xc0) & 0xff, o->wb4) + o->d34;
+            o->d88 = (short)MulCosDup((unsigned char)o->d84, PLAYER_ROPE_SWING_AMPLITUDES[o->wb2][0]);
+            o->h->p.whole = MulCosDup((o->d88 + 0xc0) & 0xff, o->wb4) + o->d30;
+            o->y.p.whole = MulNegSin((o->d88 + 0xc0) & 0xff, o->wb4) + o->d34;
             objCollideSideWalls(o);
-            if (o->ba6 == 0) f = FUN_8003facc(o) == 0;
+            if (o->ba6 == 0) f = ObjCheckHeadCollision(o) == 0;
             if ((f << 16) == 0) {
                 PLAYER_EXT->b0a = 1;
                 x = (unsigned char)o->d84;
@@ -485,8 +485,8 @@ void playerStepRopeSwing(TObj *o)
         o->d84 = *(unsigned char *)&o->d84;
         break;
     case 2:
-        o->h->p.whole = FUN_8001fe3c(0xc0, o->wb4) + o->d30;
-        o->y.p.whole = FUN_8001fe0c(0xc0, o->wb4) + o->d34;
+        o->h->p.whole = MulCosDup(0xc0, o->wb4) + o->d30;
+        o->y.p.whole = MulNegSin(0xc0, o->wb4) + o->d34;
         playerRopeAdjustLength(o);
         if (JOYPAD_STATE & 0xa0) {
             o->wb2 = 1;
@@ -513,17 +513,17 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern short PLAYER_ROPE_SWING_AMPLITUDES[][2];
 extern volatile unsigned short PAD_PRESSED[];
 extern unsigned short JOYPAD_STATE;
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay3(int, int);
+extern void SfxPlay2(int, int);
 extern short playerRopeGetSwingSpeed(void);
 extern void objCollideSideWalls(TObj *);
-extern int FUN_8003facc(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
 extern void playerRopeAdjustLength(TObj *);
 extern void playerRopeCheckRelease(TObj *);
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern int MulCosDup(int, int);
+extern int MulNegSin(int, int);
 
 /* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short x)
@@ -532,8 +532,8 @@ static __inline__ void setanim(TObj *o, unsigned short x)
     p->w2c = x;
     if (p->w2e != x) {
         p->w2c = x;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     }
 }
@@ -550,13 +550,13 @@ static __inline__ void anim31(TObj *o)
     if (o->wb4 > 0x28) {
         unsigned u = (o->d84 >> 3) & 0xf;
         PLAYER_EXT->w2c = 0x31;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, u);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, u);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     } else {
         PLAYER_EXT->w2c = 0x31;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0xf);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0xf);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     }
 }
@@ -597,7 +597,7 @@ void playerStepRopeSwing(TObj *o)
             PLAYER_EXT->w22 = 0;
             PLAYER_EXT->b8 = 0;
             DAT_8009c934 = 0;
-            FUN_8001e5f4(0x1c, 0x7f);
+            SfxPlay3(0x1c, 0x7f);
             ((PO *)o)->bc7 = 1;
             o->b9c = 0;
             *(unsigned char *)&o->wac = 0;
@@ -654,7 +654,7 @@ void playerStepRopeSwing(TObj *o)
         o->d88 = 0;
         o->d8c = 0;
         o->b9d = 0;
-        FUN_8001e5f4(0x26, 0x7f);
+        SfxPlay3(0x26, 0x7f);
         setanim(o, 0x31);
         PLAYER_EXT->b9 = PLAYER_EXT->b7 & 1;
         if (o->animFrame & 1) o->d84 = 0x100 - o->w7a; else o->d84 = o->w7a;
@@ -675,7 +675,7 @@ void playerStepRopeSwing(TObj *o)
             if ((unsigned)f < 4) {
                 if (o->wb2 >= 4) o->wb2 = 3;
                 o->d84 = 0x41;
-                FUN_8001e560(3, 0);
+                SfxPlay2(3, 0);
                 if (PAD_PRESSED[0] & 0x80) o->wb2 = inc3(o->wb2);
                 if (PAD_PRESSED[0] & 0x20) { int q = o->wb2; if (q > 0) q--; o->wb2 = q; }
             }
@@ -684,7 +684,7 @@ void playerStepRopeSwing(TObj *o)
             if ((unsigned)f < 4) {
                 if (o->wb2 >= 4) o->wb2 = 3;
                 o->d84 = 0xc1;
-                FUN_8001e560(3, 0);
+                SfxPlay2(3, 0);
                 if (PAD_PRESSED[0] & 0x20) o->wb2 = inc3(o->wb2);
                 if (PAD_PRESSED[0] & 0x80) { int q = o->wb2; if (q > 0) q--; o->wb2 = q; }
             }
@@ -694,11 +694,11 @@ void playerStepRopeSwing(TObj *o)
         p = PLAYER_EXT;
         if (p->b0a == 0) {
             f = 0;
-            o->d88 = (short)FUN_8001fe3c((unsigned char)o->d84, PLAYER_ROPE_SWING_AMPLITUDES[o->wb2][0]);
-            o->h->p.whole = FUN_8001fe3c((o->d88 + 0xc0) & 0xff, o->wb4) + o->d30;
-            o->y.p.whole = FUN_8001fe0c((o->d88 + 0xc0) & 0xff, o->wb4) + o->d34;
+            o->d88 = (short)MulCosDup((unsigned char)o->d84, PLAYER_ROPE_SWING_AMPLITUDES[o->wb2][0]);
+            o->h->p.whole = MulCosDup((o->d88 + 0xc0) & 0xff, o->wb4) + o->d30;
+            o->y.p.whole = MulNegSin((o->d88 + 0xc0) & 0xff, o->wb4) + o->d34;
             objCollideSideWalls(o);
-            if (o->ba6 == 0) f = FUN_8003facc(o) == 0;
+            if (o->ba6 == 0) f = ObjCheckHeadCollision(o) == 0;
             if ((f << 16) == 0) {
                 PLAYER_EXT->b0a = 1;
                 x = (unsigned char)o->d84;
@@ -732,8 +732,8 @@ void playerStepRopeSwing(TObj *o)
         o->d84 = *(unsigned char *)&o->d84;
         break;
     case 2:
-        o->h->p.whole = FUN_8001fe3c(0xc0, o->wb4) + o->d30;
-        o->y.p.whole = FUN_8001fe0c(0xc0, o->wb4) + o->d34;
+        o->h->p.whole = MulCosDup(0xc0, o->wb4) + o->d30;
+        o->y.p.whole = MulNegSin(0xc0, o->wb4) + o->d34;
         playerRopeAdjustLength(o);
         if (JOYPAD_STATE & 0xa0) {
             o->wb2 = 1;

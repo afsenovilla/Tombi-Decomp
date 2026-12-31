@@ -3,7 +3,8 @@
 #include "globals.h"
 extern int LZ_FILE_CTRL;
 extern int D_1f800074;
-extern void FUN_8005bd24(unsigned char *, unsigned char *, int); /* bcopy */
+/* bcopy, called by its address on purpose: the copies overlap and compilers turn a call named bcopy into memmove */
+extern void FUN_8005bd24(unsigned char *, unsigned char *, int);
 
 /* Goes to the next bit of the compressed data. Returns 1 when a new word is needed. */
 static __inline__ short step(void)

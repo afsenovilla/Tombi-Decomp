@@ -6,11 +6,11 @@
 extern unsigned char SPEAR_PIG_ANIM_BOXES[];
 extern void *SPEAR_PIG_ANIMS[];
 extern int UPDATE_OBJECT_INDEX;
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void ObjSetFacingToPlayer(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void playSFX(int);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 #define SETBOX(o, n) { \
     int b0 = SPEAR_PIG_ANIM_BOXES[(n) * 4], b1 = SPEAR_PIG_ANIM_BOXES[(n) * 4 + 1]; \
@@ -21,13 +21,13 @@ extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
     o->box2 = b2; \
     o->box3 = b3; \
     o->anim = SPEAR_PIG_ANIMS[n]; \
-    FUN_8001fe6c(o); }
+    AnimLoadDuration(o); }
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Handles the landing on the ground. */
@@ -37,7 +37,7 @@ static __inline__ short land(TObj *o)
         o->b69 = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x1a)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x1a)) {
         o->b69 = 0;
         return 1;
     }
@@ -54,7 +54,7 @@ void spearPigActC(TObj *o)
 
     switch (o->state) {
     case 0:
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->state++;
         o->velH = ((o->w74 << 16) - o->h->raw) >> 15;
         o->velV = (((int*)&SPAD.i16c)[0] - o->y.raw) >> 15;
@@ -105,7 +105,7 @@ void spearPigActC(TObj *o)
         }
         break;
     case 4:
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->state++;
         o->d34 = o->y.p.whole;
         o->velV = -0x400;

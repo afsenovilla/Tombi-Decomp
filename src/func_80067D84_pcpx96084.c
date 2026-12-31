@@ -10,7 +10,7 @@ extern short D_800AE50C[];
 extern SPR D_800E2454;
 extern int D_1F800174;
 extern unsigned char D_800DE21C[];
-extern void func_8006897C(void);
+extern void stopIntr(void);
 
 void func_80067D84_pcpx96084(TObj *o)
 {
@@ -27,7 +27,7 @@ void func_80067D84_pcpx96084(TObj *o)
             if (D_800DE21C[k] == 2) {
                 D_800E2454.img = (*(void ***)((char *)o + 0x5c))[k - 1];
                 D_800E2454.clut = D_1F800174;
-                func_8006897C();
+                stopIntr();
             }
         }
         p += 4;

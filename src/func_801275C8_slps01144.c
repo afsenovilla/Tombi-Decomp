@@ -1,7 +1,7 @@
 // near-twin of PAL updateA00L2Type2C (tools/jp_autofix.py)
 // VERSION SLPS_01144 x00 801275C8 1788
 // FLAGS -O2 -G0 -fno-strength-reduce
-// JP names: playSFX -> func_8001E2D4, MOVE_TABLE_1/2 -> D_800716DC/D_800716F4, the anim tables D_8013A1E0.. -> D_80137E68..,
+// JP names: playSFX -> playSFX, MOVE_TABLE_1/2 -> D_800716DC/D_800716F4, the anim tables D_8013A1E0.. -> D_80137E68..,
 // KOMA_PIG_ANIM_BOXES -> D_801374F4, probeWallAt -> func_80041224, enemyProbeGround -> func_801261DC (the PAL names
 // do not link in the JP build: the report showed 97.9 % while the code was identical).
 #if defined(VERSION_SLPS_01144)
@@ -17,7 +17,7 @@ extern void *D_80137E90[];
 extern void *D_80137E94[];
 extern void *D_80137E98[];
 extern unsigned char D_801374F4[];
-extern void func_8001E2D4(int);
+extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short func_80041224_slps01144(TObj *, short, short, short);
 extern int AnimAdvanceWithBox(TObj *);
@@ -64,7 +64,7 @@ void func_801275C8(TObj *o)
 
     switch (o->substep) {
     case 0:
-        func_8001E2D4(7);
+        playSFX(7);
         o->timer = 4;
         o->velV = -0x400;
         o->movetab = D_800716F4;

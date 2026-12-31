@@ -1,8 +1,8 @@
 // FUNC 80119a4c 268 X014
 // MATCHING 80119a4c 268
 #include "TOBJ.H"
-extern int func_800205D8(int, int); /* angleFromDelta */
-extern int FUN_800638cc(int); /* SquareRoot0 */
+extern int angleFromDelta(int, int);
+extern int SquareRoot0(int);
 
 /* Checks if the defeated Evil Pig is near enough and in front of the bag that captures it. */
 int bossCaptureBossInReach(TObj *o, TObj *p)
@@ -21,12 +21,12 @@ int bossCaptureBossInReach(TObj *o, TObj *p)
         return 0;
     dx = p->h->p.whole - o->h->p.whole;
     dy = p->y.p.whole - o->y.p.whole;
-    a = func_800205D8(dx, dy);
+    a = angleFromDelta(dx, dy);
     o->wb0 = (unsigned char)a;
     o->d38 = a & 0xff;
     if ((unsigned char)(a - o->d8c + 0x20) > 0x40) {
     fail:
         return 0;
     }
-    return FUN_800638cc(dx * dx + dy * dy) < 0x29;
+    return SquareRoot0(dx * dx + dy * dy) < 0x29;
 }

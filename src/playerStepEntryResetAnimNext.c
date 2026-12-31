@@ -8,7 +8,7 @@ typedef struct D { char pad0[8]; char a; char pad1[0x20-9]; short b; char pad2[0
 typedef struct O { char pad0[6]; unsigned char n; char pad1[0x24-7]; void *fn; char pad2[0x7c-0x28]; short s7c; short s7e; char pad3[0x8c-0x80]; int v8c; char pad4[0x9c-0x90]; char c9c; char pad5[0xa5-0x9d]; char ca5; char pad6[0xac-0xa6]; char cac; char pad7[0xb0-0xad]; short sb0; short sb2; } O;
 extern D *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001fe6c(void);
+extern void AnimLoadDuration(void);
 extern void PLAYER_IDLE_ANIM(void);
 
 /* Start of a player step that leaves them standing still. No caller found. */
@@ -25,7 +25,7 @@ PLAYER_EXT->b = 0;
 PLAYER_EXT->c = 0;
 PLAYER_EXT->d = 0;
 o->fn = PLAYER_IDLE_ANIM;
-FUN_8001fe6c();
+AnimLoadDuration();
 o->n++;
 }
 #else
@@ -33,7 +33,7 @@ typedef struct D { char pad0[8]; char a; char pad1[0x20-9]; short b; char pad2[0
 typedef struct O { char pad0[6]; unsigned char n; char pad1[0x24-7]; void *fn; char pad2[0x7c-0x28]; short s7c; short s7e; char pad3[0x8c-0x80]; int v8c; char pad4[0x9c-0x90]; char c9c; char pad5[0xa5-0x9d]; char ca5; char pad6[0xac-0xa6]; char cac; char pad7[0xb0-0xad]; short sb0; short sb2; } O;
 extern D *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001fe6c(void);
+extern void AnimLoadDuration(void);
 extern void PLAYER_IDLE_ANIM(void);
 
 /* Start of a player step that leaves them standing still. No caller found. */
@@ -50,7 +50,7 @@ PLAYER_EXT->b = 0;
 PLAYER_EXT->c = 0;
 PLAYER_EXT->d = 0;
 o->fn = PLAYER_IDLE_ANIM;
-FUN_8001fe6c();
+AnimLoadDuration();
 o->v8c = SLOPE_TILT_TABLE[o->sb0];
 o->n++;
 }

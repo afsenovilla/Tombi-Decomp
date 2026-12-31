@@ -2,7 +2,7 @@
 // MATCHING 80122044 464
 // VERSION SLPM_80165 x00 800F96F0 500
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x001 80122044 (func_80122044.c): player animation change inline (PAL calls
+// Demo version of PAL x001 80122044 (playerStepSinkToGround.c): player animation change inline (PAL calls
 // PlayerSetAnimIfChanged). On landing: no tile response, +0x8c kept.
 #include "spad.h"
 #include "gvars.h"
@@ -10,13 +10,13 @@
 typedef struct { char p_[0x2c]; unsigned short animTimer, animFrame; } AnimP_;
 extern AnimP_ *D_8009C330_anim;
 extern void func_800EDA04(void *);
-extern void func_80020554(void *);
+extern void AnimLoadDuration(void *);
 #define PlayerSetAnimIfChanged(o, n) {                                                   \
     AnimP_ *p_ = D_8009C330_anim;                                     \
     p_->animTimer = (n);                                              \
     if (p_->animFrame != (n)) {                                       \
         func_800EDA04(o);                                             \
-        func_80020554(o);                                             \
+        AnimLoadDuration(o);                                             \
         D_8009C330_anim->animFrame = D_8009C330_anim->animTimer;      \
     }                                                                 \
 }
@@ -32,7 +32,7 @@ extern void applyCollisionTileResponse(TObj *);
 extern void SfxPlay2(int, int);
 
 /* Player step: goes down through a platform to the ground below. */
-void func_80122044(TObj *o)
+void playerStepSinkToGround(TObj *o)
 {
     switch (o->state) {
     case 0:

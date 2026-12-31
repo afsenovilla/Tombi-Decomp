@@ -11,8 +11,8 @@ typedef struct { int n; char *b8; int tab[4]; short val[2]; } E;
 extern int **VILLAGER_NPC_SPRING_PARAMS[];
 extern char DAT_80114c7c[];
 extern char MODEL_PRIM_BUFFERS[];
-extern void FUN_80025aa8(int, char *);
-extern void FUN_80024ea0(char *, int, int);
+extern void copyModelPrimGroups(int, char *);
+extern void subtractScaledVertices(char *, int, int);
 extern void applyItemEffect(int d, void *arg, short x, short y, int flag);
 
 #define INIT(o, b)                       \
@@ -54,7 +54,7 @@ void villagerNpcSpringMotion(TObj *o)
         }
         e->b8 = MODEL_PRIM_BUFFERS + o->b0c * 0x1600;
         *(char **)&o->wa8 = e->b8;
-        FUN_80025aa8(o->da0, e->b8);
+        copyModelPrimGroups(o->da0, e->b8);
         o->state = 1;
         if (o->b68 == 2 && o->w1e != 0xff) o->w98 = 1;
         o->b68 = 0;
@@ -78,7 +78,7 @@ void villagerNpcSpringMotion(TObj *o)
             o->b68 = 0;
             INIT(o, b);
         }
-        FUN_80025aa8(o->da0, e->b8);
+        copyModelPrimGroups(o->da0, e->b8);
         for (i = 0; i < e->n; i++) {
             if ((&o->timer)[i] >= 0) {
                 if (b->cnt[i] < 4) {
@@ -99,7 +99,7 @@ void villagerNpcSpringMotion(TObj *o)
                 e->val[i] = 0;
             }
             (&o->timer)[i]++;
-            FUN_80024ea0(e->b8, e->tab[i], e->val[i]);
+            subtractScaledVertices(e->b8, e->tab[i], e->val[i]);
         }
         if (b->cnt[0] < 4) break;
         if (b->cnt[1] < 4) break;
@@ -137,7 +137,7 @@ static char DAT_80114c7c[148] = {
 #endif
 extern char MODEL_PRIM_BUFFERS[];
 extern void copyModelPrimGroups(int, char *);
-extern void FUN_80024ea0(char *, int, int);
+extern void subtractScaledVertices(char *, int, int);
 extern void applyItemEffect(void *d, void *arg, short x, short y, int flag);
 
 #define INIT(o, b)                       \
@@ -224,7 +224,7 @@ void villagerNpcSpringMotion(TObj *o)
                 e->val[i] = 0;
             }
             (&o->timer)[i]++;
-            FUN_80024ea0(e->b8, e->tab[i], e->val[i]);
+            subtractScaledVertices(e->b8, e->tab[i], e->val[i]);
         }
         if (b->cnt[0] < 4) break;
         if (b->cnt[1] < 4) break;

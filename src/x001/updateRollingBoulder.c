@@ -10,12 +10,12 @@ extern unsigned char D_800A4553[];
 extern short D_800A45AC[];
 extern int CAMERA_TARGET_H_FIX, CAMERA_TARGET_Y_FIX;
 extern int ObjCullRegister(TObj *);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 extern short probeWallAt(TObj *, short, short, short);
 extern void setAreaFlagBit(int);
 extern void playSFXWithPitchSlide(int, int, int, int);
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
-extern void FUN_800189b8(TObj *); /* freeObjectByLayer */
+extern void SfxPlay2(int, int);
+extern void freeObjectByLayer(TObj *);
 
 /* Handler of a rolling boulder: is pushed, rolls and stays where it falls. */
 void updateRollingBoulder(TObj *o)
@@ -41,7 +41,7 @@ void updateRollingBoulder(TObj *o)
         switch (o->step) {
         case 0:
             o->y.p.whole += 4;
-            if (FUN_80040278(o, o->h->p.whole + 0x20, o->y.p.whole + 0x18)) {
+            if (TileCollideAt(o, o->h->p.whole + 0x20, o->y.p.whole + 0x18)) {
                 o->d8c = (-SPAD.s27e << 6) & 0xfc0;
                 o->step++;
             }
@@ -53,7 +53,7 @@ void updateRollingBoulder(TObj *o)
             }
             o->y.p.whole += 2;
             probeWallAt(o, o->h->p.whole + 0x20, o->y.p.whole, 0);
-            if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x18)) o->d8c = (-SPAD.s27e << 6) & 0xfc0;
+            if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x18)) o->d8c = (-SPAD.s27e << 6) & 0xfc0;
             if (o->h->p.whole >= 0x2d0) break;
             setAreaFlagBit(*(unsigned short *)&o->wb4);
             o->type = 0xc;
@@ -76,7 +76,7 @@ void updateRollingBoulder(TObj *o)
             if (o->velH >= 0x300) o->velH = 0x300;
             o->h->raw -= o->velH << 8;
             o->y.p.whole += 3;
-            if (!FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x18)) {
+            if (!TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x18)) {
                 o->b69 = 0;
                 o->velV = 0;
                 o->step++;
@@ -100,8 +100,8 @@ void updateRollingBoulder(TObj *o)
             if (o->velV > 0x400) o->velV = 0x400;
             o->y.raw += o->velV << 8;
             probeWallAt(o, o->h->p.whole + 0x20, o->y.p.whole, 0);
-            if (o->b69 || FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x18)) {
-                FUN_8001e560(5, 0);
+            if (o->b69 || TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x18)) {
+                SfxPlay2(5, 0);
                 o->step++;
                 ((unsigned char*)&GCD.bceae)[0] = 2;
             }
@@ -111,11 +111,11 @@ void updateRollingBoulder(TObj *o)
         case 5:
             if (((unsigned char*)&GCD.bceae)[0] == 3) o->step++;
             o->y.p.whole += 4;
-            FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x1e);
+            TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x1e);
             break;
         case 6:
             o->y.p.whole += 4;
-            FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x1e);
+            TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x1e);
             if (((unsigned char*)&GCD.bceae)[0] == 4) o->b04++;
             break;
         }
@@ -124,7 +124,7 @@ void updateRollingBoulder(TObj *o)
         o->b04 = t + 1;
         break;
     case 3:
-        FUN_800189b8(o);
+        freeObjectByLayer(o);
         break;
     }
 }

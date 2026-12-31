@@ -3,9 +3,9 @@
 #include "TOBJ.H"
 #include "spad.h"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 extern void overheadItemSpotUpdate(TObj *o);
-extern void func_80018790(TObj *o); /* freeObjectLayer2 */
+extern void freeObjectLayer2(TObj *o);
 extern unsigned char D_8009D064[];
 extern void *OVERHEAD_ITEM_SPOT_ANIM;
 extern void *OVERHEAD_ITEM_SPOT_TAKEN_ANIM;
@@ -26,7 +26,7 @@ void overheadItemSpotHandler(TObj *o)
         o->b0f = 0;
         S32(o, 0x3C) = t;
         o->anim = OVERHEAD_ITEM_SPOT_ANIM;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         o->b04 = 1;
         o->step = D_8009D064[o->b0c];
         o->state = 0;
@@ -38,12 +38,12 @@ void overheadItemSpotHandler(TObj *o)
     case 2:
         if (o->state == 0) {
             o->anim = OVERHEAD_ITEM_SPOT_TAKEN_ANIM;
-            func_8001FE6C(o);
+            AnimLoadDuration(o);
             o->state++;
         }
         break;
     case 3:
-        func_80018790(o);
+        freeObjectLayer2(o);
         break;
     }
 }

@@ -27,11 +27,11 @@ extern Hdr MESSAGE_SLOTS[];
 extern Ent MESSAGE_GLYPHS[][128];
 #define G MESSAGE_GLYPHS[o->idx][j]
 extern Img DAT_800a5de4[];
-extern void FUN_8005f990(char *);
-extern void FUN_80060008(void *, int, int, int, int);
-extern void FUN_8005e580(int, void *);
-extern void FUN_8005e74c(Sprt *);
-extern int FUN_8005efe4(void);
+extern void GetDrawEnv(char *);
+extern void SetDrawMode(void *, int, int, int, int);
+extern void AddPrim(int, void *);
+extern void SetSprt(Sprt *);
+extern int GetGraphType(void);
 extern void drawBalloonFrame(L *, int, int);
 
 /* Draws the characters of a message box and, behind them, its balloon. */
@@ -47,10 +47,10 @@ void func_800492AC(O *o)
     int j;
     Sprt *s;
 
-    FUN_8005f990(env);
+    GetDrawEnv(env);
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, *(unsigned short *)(env + 0x14), 0);
-    FUN_8005e580(CURRENT_OT + 8, r);
+    SetDrawMode(r, 0, 0, *(unsigned short *)(env + 0x14), 0);
+    AddPrim(CURRENT_OT + 8, r);
     NEXT_PRIM = (char *)NEXT_PRIM + 0xc;
     s = (Sprt *)0x1f800000;
     for (i = 0, j = 0; i < MESSAGE_SLOTS[o->idx].n; j++, i++) {
@@ -58,7 +58,7 @@ void func_800492AC(O *o)
         if (*(short *)&G.f & 0x8000) {
             G.f = f - (f & 0x8000);
         } else if (!(f & 0x4000) || o->v22 < 0x1f) {
-            FUN_8005e74c(s);
+            SetSprt(s);
             s->r0 = 0x80;
             s->g0 = 0x80;
             s->b0 = 0x80;
@@ -88,7 +88,7 @@ void func_800492AC(O *o)
             {
                 Sprt *q = NEXT_PRIM;
                 *q = *s;
-                FUN_8005e580(CURRENT_OT + 8, q);
+                AddPrim(CURRENT_OT + 8, q);
             }
             NEXT_PRIM = (char *)NEXT_PRIM + 0x14;
         }
@@ -96,8 +96,8 @@ void func_800492AC(O *o)
     if (0 != 1)
         0;
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 8, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 8, r);
     l.m = o->m;
     l.a = o->a;
     l.b = o->b;
@@ -127,11 +127,11 @@ extern int CURRENT_OT;
 extern Hdr MESSAGE_SLOTS[];
 extern Ent MESSAGE_GLYPHS[][128];
 extern Img DAT_800a5de4[];
-extern void FUN_8005f990(char *);
-extern void FUN_80060008(void *, int, int, int, int);
-extern void FUN_8005e580(int, void *);
-extern void FUN_8005e74c(Sprt *);
-extern int FUN_8005efe4(void);
+extern void GetDrawEnv(char *);
+extern void SetDrawMode(void *, int, int, int, int);
+extern void AddPrim(int, void *);
+extern void SetSprt(Sprt *);
+extern int GetGraphType(void);
 extern void drawBalloonFrame(L *, int, int);
 
 /* Draws the characters of a message box and, behind them, its balloon. */
@@ -145,10 +145,10 @@ void drawMessageBox(O *o)
     int j;
     Sprt *s;
 
-    FUN_8005f990(env);
+    GetDrawEnv(env);
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, *(unsigned short *)(env + 0x14), 0);
-    FUN_8005e580(CURRENT_OT + 8, r);
+    SetDrawMode(r, 0, 0, *(unsigned short *)(env + 0x14), 0);
+    AddPrim(CURRENT_OT + 8, r);
     NEXT_PRIM = (char *)NEXT_PRIM + 0xc;
     s = (Sprt *)0x1f800000;
     for (i = 0, j = 0; i < MESSAGE_SLOTS[o->idx].n; j++, i++) {
@@ -156,7 +156,7 @@ void drawMessageBox(O *o)
         if (*(short *)&MESSAGE_GLYPHS[o->idx][j].f & 0x8000) {
             MESSAGE_GLYPHS[o->idx][j].f = f - (f & 0x8000);
         } else if (!(f & 0x4000) || o->v22 < 0x1f) {
-            FUN_8005e74c(s);
+            SetSprt(s);
             s->r0 = 0x80;
             s->g0 = 0x80;
             s->b0 = 0x80;
@@ -181,7 +181,7 @@ void drawMessageBox(O *o)
             {
                 Sprt *q = NEXT_PRIM;
                 *q = *s;
-                FUN_8005e580(CURRENT_OT + 8, q);
+                AddPrim(CURRENT_OT + 8, q);
             }
             NEXT_PRIM = (char *)NEXT_PRIM + 0x14;
         }
@@ -189,8 +189,8 @@ void drawMessageBox(O *o)
     if (0 != 1)
         0;
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 8, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 8, r);
     l.m = o->m;
     l.a = o->a;
     l.b = o->b;
@@ -223,11 +223,11 @@ extern Hdr MESSAGE_SLOTS[];
 extern Ent MESSAGE_GLYPHS[][128];
 #define G MESSAGE_GLYPHS[o->idx][j]
 extern Img DAT_800a5de4[];
-extern void FUN_8005f990(char *);
-extern void FUN_80060008(void *, int, int, int, int);
-extern void FUN_8005e580(int, void *);
-extern void FUN_8005e74c(Sprt *);
-extern int FUN_8005efe4(void);
+extern void GetDrawEnv(char *);
+extern void SetDrawMode(void *, int, int, int, int);
+extern void AddPrim(int, void *);
+extern void SetSprt(Sprt *);
+extern int GetGraphType(void);
 extern void drawBalloonFrame(L *, int, int);
 
 /* Draws the characters of a message box and, behind them, its balloon. */
@@ -243,10 +243,10 @@ void func_800492AC(O *o)
     int j;
     Sprt *s;
 
-    FUN_8005f990(env);
+    GetDrawEnv(env);
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, *(unsigned short *)(env + 0x14), 0);
-    FUN_8005e580(CURRENT_OT + 8, r);
+    SetDrawMode(r, 0, 0, *(unsigned short *)(env + 0x14), 0);
+    AddPrim(CURRENT_OT + 8, r);
     NEXT_PRIM = (char *)NEXT_PRIM + 0xc;
     s = (Sprt *)0x1f800000;
     for (i = 0, j = 0; i < MESSAGE_SLOTS[o->idx].n; j++, i++) {
@@ -254,7 +254,7 @@ void func_800492AC(O *o)
         if (*(short *)&G.f & 0x8000) {
             G.f = f - (f & 0x8000);
         } else if (!(f & 0x4000) || o->v22 < 0x1f) {
-            FUN_8005e74c(s);
+            SetSprt(s);
             s->r0 = 0x80;
             s->g0 = 0x80;
             s->b0 = 0x80;
@@ -284,16 +284,16 @@ void func_800492AC(O *o)
             {
                 Sprt *q = NEXT_PRIM;
                 *q = *s;
-                FUN_8005e580(CURRENT_OT + 8, q);
+                AddPrim(CURRENT_OT + 8, q);
             }
             NEXT_PRIM = (char *)NEXT_PRIM + 0x14;
         }
     }
-    if (FUN_8005efe4() != 1)
-        FUN_8005efe4();
+    if (GetGraphType() != 1)
+        GetGraphType();
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 8, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 8, r);
     l.m = o->m;
     l.a = o->a;
     l.b = o->b;
@@ -323,11 +323,11 @@ extern int CURRENT_OT;
 extern Hdr MESSAGE_SLOTS[];
 extern Ent MESSAGE_GLYPHS[][128];
 extern Img DAT_800a5de4[];
-extern void FUN_8005f990(char *);
-extern void FUN_80060008(void *, int, int, int, int);
-extern void FUN_8005e580(int, void *);
-extern void FUN_8005e74c(Sprt *);
-extern int FUN_8005efe4(void);
+extern void GetDrawEnv(char *);
+extern void SetDrawMode(void *, int, int, int, int);
+extern void AddPrim(int, void *);
+extern void SetSprt(Sprt *);
+extern int GetGraphType(void);
 extern void drawBalloonFrame(L *, int, int);
 
 /* Draws the characters of a message box and, behind them, its balloon. */
@@ -341,10 +341,10 @@ void drawMessageBox(O *o)
     int j;
     Sprt *s;
 
-    FUN_8005f990(env);
+    GetDrawEnv(env);
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, *(unsigned short *)(env + 0x14), 0);
-    FUN_8005e580(CURRENT_OT + 8, r);
+    SetDrawMode(r, 0, 0, *(unsigned short *)(env + 0x14), 0);
+    AddPrim(CURRENT_OT + 8, r);
     NEXT_PRIM = (char *)NEXT_PRIM + 0xc;
     s = (Sprt *)0x1f800000;
     for (i = 0, j = 0; i < MESSAGE_SLOTS[o->idx].n; j++, i++) {
@@ -352,7 +352,7 @@ void drawMessageBox(O *o)
         if (*(short *)&MESSAGE_GLYPHS[o->idx][j].f & 0x8000) {
             MESSAGE_GLYPHS[o->idx][j].f = f - (f & 0x8000);
         } else if (!(f & 0x4000) || o->v22 < 0x1f) {
-            FUN_8005e74c(s);
+            SetSprt(s);
             s->r0 = 0x80;
             s->g0 = 0x80;
             s->b0 = 0x80;
@@ -377,16 +377,16 @@ void drawMessageBox(O *o)
             {
                 Sprt *q = NEXT_PRIM;
                 *q = *s;
-                FUN_8005e580(CURRENT_OT + 8, q);
+                AddPrim(CURRENT_OT + 8, q);
             }
             NEXT_PRIM = (char *)NEXT_PRIM + 0x14;
         }
     }
-    if (FUN_8005efe4() != 1)
-        FUN_8005efe4();
+    if (GetGraphType() != 1)
+        GetGraphType();
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 8, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 8, r);
     l.m = o->m;
     l.a = o->a;
     l.b = o->b;

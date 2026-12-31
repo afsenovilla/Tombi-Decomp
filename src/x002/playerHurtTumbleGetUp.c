@@ -11,10 +11,10 @@ typedef struct {
 
 extern P800FA35C *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
-extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern int AnimAdvance(TObj *);
 extern void playerHandleHazardContact(TObj *, int);
 
 /* Sets an animation of the object. */
@@ -24,8 +24,8 @@ static __inline__ void setanim(TObj *o, unsigned short x)
     p->w2c = x;
     if (p->w2e != x) {
         p->w2c = x;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     }
 }
@@ -65,7 +65,7 @@ void playerHurtTumbleGetUp(TObj *o)
         playerHandleHazardContact(o, 0);
     case 1:
         if (o->timer != 0) o->timer--;
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         {
             int d0 = o->d8c;
             if (o->animFrame & 1) t = (d0 - 0x10) & 0xff;
@@ -81,7 +81,7 @@ void playerHurtTumbleGetUp(TObj *o)
             setanim(o, 0x2f);
             o->timer = 0x1e;
             o->substep++;
-        } else if (FUN_8003fd78(o, 0, 0)) {
+        } else if (probeSidesAndApplyTileResponse(o, 0, 0)) {
             o->b69 = 0;
             o->velY = 0;
             if (o->timer <= 0) {
@@ -94,12 +94,12 @@ void playerHurtTumbleGetUp(TObj *o)
         }
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY += 0x800;
         if (o->velY > 0x680) o->velY = 0x680;
         if (o->timer != 0 && --o->timer <= 0) o->substep++;
-        if (o->b69 != 0 || FUN_8003fd78(o, 0, 0)) {
+        if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, 0, 0)) {
             o->velY = 0;
             playerHandleHazardContact(o, 0);
         }
@@ -121,11 +121,11 @@ void playerHurtTumbleGetUp(TObj *o)
         o->y.raw += o->velY << 8;
         o->velY += 0x800;
         if (o->velY > 0x680) o->velY = 0x680;
-        if (o->b69 != 0 || FUN_8003fd78(o, 0, 0)) {
+        if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, 0, 0)) {
             o->velY = 0;
             playerHandleHazardContact(o, 0);
         }
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             PLAYER_EXT->b8 = 0;
             o->active = 1;
             o->b04 = 1;

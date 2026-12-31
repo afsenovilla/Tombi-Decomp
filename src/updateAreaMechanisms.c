@@ -10,9 +10,9 @@
 extern unsigned short PLAYER_Y_WHOLE;
 extern unsigned char D_8009D13F;
 extern unsigned char PLAYER_STATE;
-int func_800202B4(TObj *o);
-void func_8011E1B0(TObj *o);
-void func_80018838(TObj *o);
+int ObjCullRegister(TObj *o);
+void a00SwingGateMechanism(TObj *o);
+void ObjFreeDup(TObj *o);
 
 /* Handler of the switches, doors and moving parts of the area. */
 void func_8011D2FC_slps01144(TObj *o)
@@ -26,7 +26,7 @@ void func_8011D2FC_slps01144(TObj *o)
         break;
         o->ba4 = 0;
     case 1:
-        if (func_800202B4(o)) {
+        if (ObjCullRegister(o)) {
             switch (o->subtype) {
             case 0:
                 switch (o->state) {
@@ -43,7 +43,7 @@ void func_8011D2FC_slps01144(TObj *o)
                 }
                 break;
             case 1:
-                if (GCD.bce0b) func_8011E1B0(o);
+                if (GCD.bce0b) a00SwingGateMechanism(o);
                 break;
             case 2:
                 switch (o->state) {
@@ -162,7 +162,7 @@ void func_8011D2FC_slps01144(TObj *o)
     case 2:
         break;
     case 3:
-        func_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
@@ -175,9 +175,9 @@ void func_8011D2FC_slps01144(TObj *o)
 extern unsigned short PLAYER_Y_WHOLE;
 extern unsigned char D_8009D13F;
 extern unsigned char PLAYER_STATE;
-int func_800202B4(TObj *o);
-void func_8011E1B0(TObj *o);
-void func_80018838(TObj *o);
+int ObjCullRegister(TObj *o);
+void a00SwingGateMechanism(TObj *o);
+void ObjFreeDup(TObj *o);
 
 /* Handler of the switches, doors and moving parts of the area. */
 void updateAreaMechanisms(TObj *o)
@@ -191,7 +191,7 @@ void updateAreaMechanisms(TObj *o)
         o->ba4 = 0;
         break;
     case 1:
-        if (func_800202B4(o)) {
+        if (ObjCullRegister(o)) {
             switch (o->subtype) {
             case 0:
                 switch (o->state) {
@@ -208,7 +208,7 @@ void updateAreaMechanisms(TObj *o)
                 }
                 break;
             case 1:
-                if (GCD.bce0b) func_8011E1B0(o);
+                if (GCD.bce0b) a00SwingGateMechanism(o);
                 break;
             case 2:
                 switch (o->state) {
@@ -327,7 +327,7 @@ void updateAreaMechanisms(TObj *o)
     case 2:
         break;
     case 3:
-        func_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

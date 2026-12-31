@@ -2,7 +2,7 @@
 // MATCHING 800371c0 660
 // VERSION PCPX_96084 tomba 80057ED0 660
 // ASPSX.PCPX_96084 2.34
-extern unsigned char *FUN_80037454(int, unsigned char *, int); /* fillBytesUnrolled */
+extern unsigned char *fillBytesUnrolled(int, unsigned char *, int);
 
 /* Decompresses sprite frame b of a sheet (runs of repeated bytes), with an optional header. */
 void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
@@ -31,7 +31,7 @@ void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
             int x = *p++;
             int y = *p++;
             n = n - 2;
-            dst = FUN_80037454(x, dst, y);
+            dst = fillBytesUnrolled(x, dst, y);
         } else {
             *dst = *p++;
             n = n - 1;
@@ -41,7 +41,7 @@ void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
             int x = *p++;
             int y = *p++;
             n = n - 2;
-            dst = FUN_80037454(x, dst, y);
+            dst = fillBytesUnrolled(x, dst, y);
         } else {
             *dst = *p++;
             n = n - 1;
@@ -51,7 +51,7 @@ void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
             int x = *p++;
             int y = *p++;
             n = n - 2;
-            dst = FUN_80037454(x, dst, y);
+            dst = fillBytesUnrolled(x, dst, y);
         } else {
             *dst = *p++;
             n = n - 1;
@@ -61,7 +61,7 @@ void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
             int x = *p++;
             int y = *p++;
             n = n - 2;
-            dst = FUN_80037454(x, dst, y);
+            dst = fillBytesUnrolled(x, dst, y);
         } else {
             *dst = *p++;
             n = n - 1;
@@ -71,7 +71,7 @@ void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
             int x = *p++;
             int y = *p++;
             n = n - 2;
-            dst = FUN_80037454(x, dst, y);
+            dst = fillBytesUnrolled(x, dst, y);
         } else {
             *dst = *p++;
             n = n - 1;
@@ -81,7 +81,7 @@ void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
             int x = *p++;
             int y = *p++;
             n = n - 2;
-            dst = FUN_80037454(x, dst, y);
+            dst = fillBytesUnrolled(x, dst, y);
         } else {
             *dst = *p++;
             n = n - 1;
@@ -91,7 +91,7 @@ void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
             int x = *p++;
             int y = *p++;
             n = n - 2;
-            dst = FUN_80037454(x, dst, y);
+            dst = fillBytesUnrolled(x, dst, y);
         } else {
             *dst = *p++;
             n = n - 1;
@@ -101,7 +101,7 @@ void unpackSpriteFrame(int a, int b, unsigned char *dst, int d)
             int x = *p++;
             int y = *p++;
             n = n - 2;
-            dst = FUN_80037454(x, dst, y);
+            dst = fillBytesUnrolled(x, dst, y);
         } else {
             *dst = *p++;
             n = n - 1;

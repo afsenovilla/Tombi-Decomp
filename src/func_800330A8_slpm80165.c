@@ -1,6 +1,6 @@
 // VERSION SLPM_80165 slpm80165 800330A8 320
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80031664 (FUN_80031664.c):  Inline GetClut, CLUT rows 0x1e8/0x1e9 (PAL 0x1ef/0x1f0).
+// Demo version of PAL main0 80031664 (weapon0Init.c):  Inline GetClut, CLUT rows 0x1e8/0x1e9 (PAL 0x1ef/0x1f0).
 #include "TOBJ.H"
 extern short *DAT_8009c338;
 extern short DAT_8009d600[], DAT_8009d602[], DAT_8009d604[];
@@ -11,7 +11,7 @@ extern int GetGraphType(void);
 extern unsigned short GetClut(int, int);
 
 /* Psy-Q libgpu: returns the identifier of a palette from its position in video memory. */
-void FUN_80031664(TObj *o)
+void weapon0Init(TObj *o)
 {
     short *p;
     int v;

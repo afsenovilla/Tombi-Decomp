@@ -5,7 +5,7 @@
 typedef struct {
     short type, w2, frame, w6, w8, wA, wC, wE, w10, w12, x, y, sub, bc;
 } SpawnA;
-extern TObj *func_800183B8(); /* allocObjectLayer2 */
+extern TObj *allocObjectLayer2();
 extern unsigned char D_8009CF01;
 extern unsigned char D_8009CFC9;
 extern TObj *SCRIPT_OBJECTS[];
@@ -45,7 +45,7 @@ void spawnNpcSet0C(TObj *o0)
     for (; p->type != 0xFF; p = &tbl[++i]) {
         k = i;
         if (k == one && D_8009CF01 != 0) continue;
-        n = func_800183B8(n);
+        n = allocObjectLayer2(n);
         if (n != 0) {
             n->active = one;
             do { } while (0);  /* keeps the active store ahead of the others */

@@ -7,9 +7,9 @@ extern T12 D_8011846C[];
 extern unsigned char D_800ABB21;
 extern unsigned char D_800ABB2F;
 extern void AnimLoadDuration(TObj *);
-extern void func_80022350(TObj *);
-extern int func_8002223C(int, int);
-extern int func_8002226C(int, int);
+extern void AnimAdvance(TObj *);
+extern int MulNegSinScaled(int, int);
+extern int MulCos(int, int);
 
 /* Makes a trail object turn around the weapon. */
 void weaponTrailOrbitStep(TObj *o)
@@ -32,19 +32,19 @@ void weaponTrailOrbitStep(TObj *o)
         o->velY = 0;
         o->state++;
     case 1:
-        func_80022350(o);
+        AnimAdvance(o);
         q = (TObj *)o->d90;
         r = 0xc0;
         if (q->waa + (o->b0c & 1)) r = 0x40;
-        a = func_8002223C(o->velY, o->velX);
-        o->velH = func_8002226C(r, a);
-        o->velV = func_8002223C(r, a);
+        a = MulNegSinScaled(o->velY, o->velX);
+        o->velH = MulCos(r, a);
+        o->velV = MulNegSinScaled(r, a);
         o->h->p.whole = q->h->p.whole + o->velH;
         o->y.p.whole = q->y.p.whole + o->velV;
         o->d->p.whole = q->d->p.whole;
         a = (q->waa + 0x80) & 0xff;
-        o->velH = func_8002226C(a, 0x10);
-        o->velV = func_8002223C(a, 0x10);
+        o->velH = MulCos(a, 0x10);
+        o->velV = MulNegSinScaled(a, 0x10);
         o->h->p.whole += o->velH;
         o->y.p.whole += o->velV;
         o->velY = (o->velY + 0x10) & 0xff;

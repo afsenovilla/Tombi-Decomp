@@ -27,7 +27,7 @@ extern unsigned char D_800A60DA, D_800A60E0, D_800A60D8, PLAYER_STATE, PLAYER_SU
 extern signed char GAME_PLAYER_MODE;
 extern unsigned short PLAYER_ANIM_FRAME;
 extern S2 *PLAYER_H[];
-#define D_800A6078 PLAYER_H[0]
+#define PLAYER_H PLAYER_H[0]
 extern short PLAYER_H_WHOLE, PLAYER_Y_WHOLE, PLAYER_D_WHOLE;
 extern unsigned int stepScrollReturnY(O *);
 extern unsigned int stepScrollClearX(O *);
@@ -243,8 +243,8 @@ void updateAreaScroll(O *o)
     }
     case 5:
         AnimAdvance(&PLAYER);
-        D_800A6078->s2--;
-        if (D_800A6078->s2 < 0x6ae) {
+        PLAYER_H->s2--;
+        if (PLAYER_H->s2 < 0x6ae) {
             o->step++;
             setEventComplete(0x18, 0);
             o->w4a = 0x154;
@@ -256,8 +256,8 @@ void updateAreaScroll(O *o)
         if (o->w4a == 0) {
             pl = &PLAYER;
             AnimAdvance(pl);
-            D_800A6078->s2--;
-            if (D_800A6078->s2 < 0x67c) {
+            PLAYER_H->s2--;
+            if (PLAYER_H->s2 < 0x67c) {
                 o->step++;
                 playerSetAnim(pl, 0, 0);
                 o->w4a = 0x3c;

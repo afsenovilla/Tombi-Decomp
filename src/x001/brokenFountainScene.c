@@ -13,7 +13,7 @@ extern char D_8013FAF4[];
 extern char D_8013FAFC[];
 extern char D_8013FB04[];
 extern char D_8013FB0C[];
-static void *D_8013FA90[8] = {
+static void *D_8013FA90[8] = {   /* FLOWER_TOWER_KEEPER_ANIMS */
     D_8013FAD4, D_8013FADC, D_8013FAE4, D_8013FAEC,
     D_8013FAF4, D_8013FAFC, D_8013FB04, D_8013FB0C,
 };

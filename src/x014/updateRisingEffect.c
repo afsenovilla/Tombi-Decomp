@@ -10,11 +10,11 @@ static void *D_80129FF4[4] = {
     D_8012A214, D_8012A26C, D_8012A290, D_8012A2B4,
 };
 extern unsigned short D_80125C20[], D_80125C28[];
-extern int FUN_8001f9e0(void); /* Rand */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern int Rand(void);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of a small effect that rises and vanishes. */
 void updateRisingEffect(TObj *o)
@@ -32,20 +32,20 @@ void updateRisingEffect(TObj *o)
         o->d3c = ((int*)&SPAD.i2dc)[0];
         o->wac = 0;
         o->anim = D_80129FF4[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->subtype) {
         case 0:
-            if (FUN_8001fec0(o)) o->b04 = 3;
+            if (AnimAdvance(o)) o->b04 = 3;
             break;
         case 1:
         case 2:
         case 3:
             switch (o->step) {
             case 0:
-                o->timer = D_80125C20[FUN_8001f9e0() & 3];
+                o->timer = D_80125C20[Rand() & 3];
                 o->step++;
                 o->velV = D_80125C28[o->subtype];
                 break;
@@ -54,13 +54,13 @@ void updateRisingEffect(TObj *o)
                 if (--o->timer == -1) o->b04 = 3;
                 break;
             }
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             break;
         }
         break;
     case 2:
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

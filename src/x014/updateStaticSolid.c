@@ -2,7 +2,7 @@
 // MATCHING 80119610 148
 // VERSION SLPM_80165 x00 8011753C 160
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x014 80119610 (func_80119610.c): culls with a 360 margin, state 2 advances.
+// Demo version of PAL x014 80119610 (updateStaticSolid.c): culls with a 360 margin, state 2 advances.
 #include "TOBJ.H"
 
 extern int ObjCullRegister(TObj *);
@@ -11,7 +11,7 @@ extern void ObjFreeDup(TObj *);
 extern void func_80020760(TObj *, int);
 
 /* Handler of a solid object that does not move. */
-void func_80119610(TObj *o)
+void updateStaticSolid(TObj *o)
 {
     unsigned char s = o->b04;
     switch (s) {

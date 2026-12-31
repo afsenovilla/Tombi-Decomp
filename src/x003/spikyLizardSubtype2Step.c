@@ -4,7 +4,7 @@
 // VERSION SCUS_94236 x03 80126288 788
 #include "camera.h"
 #if defined(VERSION_SLPS_01144) || defined(VERSION_SCUS_94236)
-// Japanese version of PAL x003 80126F38 (x003/func_80126F38.c): 160 -> 152.
+// Japanese version of PAL x003 80126F38 (x003/spikyLizardSubtype2Step.c): 160 -> 152.
 #include "spad.h"
 #include "TOBJ.H"
 
@@ -15,11 +15,11 @@ extern void playSFX(int);
 extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern void applyFrameVelocityX(TObj *);
-extern short FUN_8004065c(TObj *, short, short, short);
+extern short probeWallAt(TObj *, short, short, short);
 extern short TileCollideAt(TObj *, short, short);
 
 /* Start of the third kind of spiky lizard: rolls along the ground with its sound. */
-void func_80126F38(TObj *o)
+void spikyLizardSubtype2Step(TObj *o)
 {
     unsigned char *b;
     int v;
@@ -48,7 +48,7 @@ void func_80126F38(TObj *o)
             v = -0x18;
         else
             v = 0x18;
-        if (FUN_8004065c(o, o->h->p.whole + v, o->y.p.whole, o->animFrame)
+        if (probeWallAt(o, o->h->p.whole + v, o->y.p.whole, o->animFrame)
             || TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0xe)
             || (unsigned short)(v = (unsigned short)(*(short*)((char*)&SPAD.i168 + 2)) - (unsigned short)o->h->p.whole + 0x40) < 0x80) {
             o->b9c = 2;
@@ -63,7 +63,7 @@ void func_80126F38(TObj *o)
             v = -0x18;
         else
             v = 0x18;
-        FUN_8004065c(o, o->h->p.whole + v, o->y.p.whole, o->animFrame);
+        probeWallAt(o, o->h->p.whole + v, o->y.p.whole, o->animFrame);
         if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0xe)) {
             o->d8c = (-SPAD.s27e << 2) & 0xff;
             o->state = 1;

@@ -13,10 +13,10 @@ static char D_8012A1B0[72] = {
     0x37, 0, 0, 0, 0, 0, 4, 0, 0x38, 0, 0, 0, 0, 0, 3, 0,
     0x39, 0, 0, 0, 0, 0, 2, -0x80,
 };
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 /* Handler of the flash of the Evil Pig's attack. */
 void updateEvilPigAttackFlash(TObj *o)
@@ -35,7 +35,7 @@ void updateEvilPigAttackFlash(TObj *o)
         *(void **)((char *)o + 0x94) = D_80125C00[((unsigned short*)&GAME.selectedSection)[0]];
         o->d3c = SPAD.i2dc;
         o->b04++;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 9;
         break;
     case 1:
@@ -57,7 +57,7 @@ void updateEvilPigAttackFlash(TObj *o)
         o->b04 = t + 1;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

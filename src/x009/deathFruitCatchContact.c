@@ -2,7 +2,7 @@
 // MATCHING 801203cc 176
 // VERSION SLPS_01144 x09 8011F5AC 176
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x009 801203CC (x009/func_801203CC.c): 228 -> 212.
+// Japanese version of PAL x009 801203CC (x009/deathFruitCatchContact.c): 228 -> 212.
 #include "gcd.h"
 #include "TOBJ.H"
 typedef struct {
@@ -14,7 +14,7 @@ extern short pushObjectOutOfObjectBoxA(TObjX *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
 
 /* The player lands on a death fruit, which is caught during its event. */
-void func_801203CC(TObjX *o, TObj *e)
+void deathFruitCatchContact(TObjX *o, TObj *e)
 {
     short r = pushObjectOutOfObjectBoxA(o, e);
 

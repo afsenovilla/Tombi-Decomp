@@ -6,9 +6,9 @@ extern unsigned char D_8012F448[];
 extern unsigned char D_8012F420[];
 extern void *D_80132384[];
 extern void *D_8013235C[];
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern void ObjSetFacingToPlayer(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern short TileCollideAt(TObj *, short, short);
 
 /* The spear pig falls to the ground and looks at the player. */
 void spearPigInitB(TObj *o)
@@ -17,7 +17,7 @@ void spearPigInitB(TObj *o)
 
     switch (o->state) {
     case 0:
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->timer = 8;
         o->state++;
         if (*(unsigned short *)&o->wb4) {
@@ -31,7 +31,7 @@ void spearPigInitB(TObj *o)
             o->box2 = b2;
             o->box3 = b3;
             o->anim = D_80132384[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         } else {
             b0 = D_8012F420[0];
             b1 = D_8012F420[1];
@@ -43,7 +43,7 @@ void spearPigInitB(TObj *o)
             o->box2 = b2;
             o->box3 = b3;
             o->anim = D_8013235C[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     case 1:
@@ -51,7 +51,7 @@ void spearPigInitB(TObj *o)
         if (--o->timer == 0) {
             o->active = 1;
             o->y.p.whole += 8;
-            if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x1a)) o->b69 = 0;
+            if (o->b69 == 1 || TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x1a)) o->b69 = 0;
             o->state = 0;
             o->step++;
         }

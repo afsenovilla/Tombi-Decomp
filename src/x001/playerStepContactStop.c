@@ -9,7 +9,7 @@ extern unsigned short PAD_PRESSED;
 extern int GAME_AREA00_EVENT_CONTROL[];
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_A, BUTTON_MASK_B;
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void startPadVibration(int, int, int, int);
 extern void spawnGroundDebris(int, short, int, int);
 extern void playerApplySpeedFriction(TObj *);
@@ -25,7 +25,7 @@ void func_80120A8C(TObj *o)
     *(char *)&o->wac = 0;
     switch (o->state) {
     case 0:
-        FUN_8001e4f0(0x3e);
+        playSFX(0x3e);
         spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
         o->state++;
     case 1:
@@ -59,10 +59,10 @@ void func_80120A8C(TObj *o)
     case 4:
         setFacingAndUpDownFromPad(o);
         if (JOYPAD_STATE & 0xa000) {
-            FUN_8001e4f0(0x3e);
+            playSFX(0x3e);
         }
         if (JOYPAD_STATE & BUTTON_MASK_B) {
-            FUN_8001e4f0(0x3e);
+            playSFX(0x3e);
             spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
             o->b9c = 1;
             o->b04 = 1;
@@ -84,7 +84,7 @@ extern unsigned short PAD_PRESSED;
 extern int GAME_AREA00_EVENT_CONTROL[];
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_A, BUTTON_MASK_B;
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void startPadVibration(int, int, int, int);
 extern void spawnGroundDebris(int, short, int, int);
 extern void playerApplySpeedFriction(TObj *);
@@ -100,7 +100,7 @@ void playerStepContactStop(TObj *o)
     *(char *)&o->wac = 0;
     switch (o->state) {
     case 0:
-        FUN_8001e4f0(0x3e);
+        playSFX(0x3e);
         startPadVibration(0, 0, 0xff, 0x14);
         spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
         o->state++;
@@ -135,11 +135,11 @@ void playerStepContactStop(TObj *o)
     case 4:
         setFacingAndUpDownFromPad(o);
         if (JOYPAD_STATE & 0xa0) {
-            FUN_8001e4f0(0x3e);
+            playSFX(0x3e);
         }
         if (JOYPAD_STATE & BUTTON_MASK_B) {
             GV2.bb0 = 0;
-            FUN_8001e4f0(0x3e);
+            playSFX(0x3e);
             spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
             o->b9c = 1;
             o->b04 = 1;

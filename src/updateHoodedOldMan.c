@@ -9,17 +9,17 @@
 typedef struct { char pad[0x4c]; short w4c; short w4e; } C4C;
 typedef struct { short p0, x, p4, y, p8, z; } Pos;
 extern unsigned char GAME_PLAYER_HEALTH[];
-#define D_8009C970 GAME_PLAYER_HEALTH[0]
+#define GAME_PLAYER_HEALTH GAME_PLAYER_HEALTH[0]
 extern unsigned char D_8009C93F_[];
 #define D_8009C93F D_8009C93F_[0]
 extern unsigned char D_8009C93B_[];
 #define D_8009C93B D_8009C93B_[0]
 extern unsigned char GVARS_PLAYER_LANDED[];
-#define D_8009C93A GVARS_PLAYER_LANDED[0]
+#define GVARS_PLAYER_LANDED GVARS_PLAYER_LANDED[0]
 extern unsigned char GAME_FADE_SCREEN_CONTROL[];
-#define D_8009C975 GAME_FADE_SCREEN_CONTROL[0]
+#define GAME_FADE_SCREEN_CONTROL GAME_FADE_SCREEN_CONTROL[0]
 extern signed char GAME_PLAYER_MODE[];
-#define D_8009D2B0 GAME_PLAYER_MODE[0]
+#define GAME_PLAYER_MODE GAME_PLAYER_MODE[0]
 extern void *HOODED_OLD_MAN_ANIMS[], *D_8013B2D0[], *D_8013B2D4[], *D_8013B2D8[], *D_8013B2DC[], *D_8013B2E0[], *D_8013B2EC[];
 extern void *D_1F8002D4;
 extern char MOVE_TABLE_0[];
@@ -43,23 +43,23 @@ static short *D_801396A0[9] = {
 };
 extern unsigned short BUTTON_MASK_A, JOYPAD_STATE;
 extern unsigned char PLAYER_STEP[];
-#define D_800A603E PLAYER_STEP[0]
+#define PLAYER_STEP PLAYER_STEP[0]
 extern unsigned char PLAYER_SUBSTATE[];
-#define D_800A603D PLAYER_SUBSTATE[0]
+#define PLAYER_SUBSTATE PLAYER_SUBSTATE[0]
 extern unsigned char PLAYER_STATE[];
-#define D_800A603C PLAYER_STATE[0]
+#define PLAYER_STATE PLAYER_STATE[0]
 extern int GAME_AREA00_EVENT_CONTROL[];
-#define D_8009C984 GAME_AREA00_EVENT_CONTROL[0]
+#define GAME_AREA00_EVENT_CONTROL GAME_AREA00_EVENT_CONTROL[0]
 extern unsigned char MOVIE_ID[];
-#define D_1F8001CD MOVIE_ID[0]
+#define MOVIE_ID MOVIE_ID[0]
 extern unsigned char MOVIE_PLAY_STATE[];
-#define D_1F8001CC MOVIE_PLAY_STATE[0]
+#define MOVIE_PLAY_STATE MOVIE_PLAY_STATE[0]
 extern short DRAW_FROZEN[];
-#define D_1F8001C6 DRAW_FROZEN[0]
+#define DRAW_FROZEN DRAW_FROZEN[0]
 extern short D_800A60EA_[];
 #define D_800A60EA D_800A60EA_[0]
 extern short PLAYER_ANIM_FRAME[];
-#define D_800A6066 PLAYER_ANIM_FRAME[0]
+#define PLAYER_ANIM_FRAME PLAYER_ANIM_FRAME[0]
 extern C4C *TASK_C;
 extern short D_8009CD94_[];
 #define D_8009CD94 D_8009CD94_[0]
@@ -70,23 +70,23 @@ extern short D_8009CD96_[];
 extern short D_800A60D2_[];
 #define D_800A60D2 D_800A60D2_[0]
 extern short PLAYER_HEALTH[];
-#define D_800A60D0 PLAYER_HEALTH[0]
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
+#define PLAYER_HEALTH PLAYER_HEALTH[0]
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern void applyAnimVelocityY(TObj *, int);
 extern int showMessageBox(int, int, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_8001f110(int);
-extern void FUN_800171b8(int, void *);
-extern void FUN_8001d6a4();
+extern void stopBgm(int);
+extern void ThreadCreate(int, void *);
+extern void moviePlayerTask();
 extern void startAreaBgm(void);
 extern void dispatchAreaItemUpdate(TObj *, Pos *, int);
-extern void FUN_80026c50(int, int, int);
-extern void FUN_8001e4f0(int);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void addItemToInventory(int, int, int);
+extern void playSFX(int);
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of the old man with white hair, who talks to the player and starts and completes his event. */
@@ -130,14 +130,14 @@ void func_80133618(TObj *o)
         o->w1e = 1;
         o->wb6 = 0;
         o->b0d = 1;
-        o->w08 = FUN_8005e420(0xc0, 0x1e0);
+        o->w08 = GetClut(0xc0, 0x1e0);
         {
             int d = (int)D_1F8002D4;
             void *a = HOODED_OLD_MAN_ANIMS[0];
             o->d3c = d;
             o->anim = a;
         }
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b0a = 0;
         o->b0f = 0;
         o->animFrame = 0;
@@ -163,7 +163,7 @@ void func_80133618(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_8013B2DC[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->h->raw = 0x880000;
                 o->y.raw = -0x3c0000;
                 o->step++;
@@ -172,13 +172,13 @@ void func_80133618(TObj *o)
                 if ((unsigned short)((*(Fix16 **)&PLAYER.obj.h)->p.whole - o->h->p.whole + 32) >= 64) break;
                 if (!(JOYPAD_STATE & *(unsigned short *)0x1F8003C8)) break;
                 if (PLAYER.obj.b69 == 0) break;
-                if (D_800A603C != 1) break;
+                if (PLAYER_STATE != 1) break;
                 if ((*(Fix16 **)&PLAYER.obj.h)->p.whole - o->h->p.whole > 0) o->animFrame = 0;
                 else o->animFrame = 1;
-                D_8009D2B0 = 0;
+                GAME_PLAYER_MODE = 0;
                 D_8009C93F = 1;
                 o->anim = D_8013B2E0[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->w22 = 60;
                 o->step++;
                 break;
@@ -191,10 +191,10 @@ void func_80133618(TObj *o)
             if ((unsigned short)((*(Fix16 **)&PLAYER.obj.h)->p.whole - o->h->p.whole + 32) >= 64) break;
             if (!(JOYPAD_STATE & *(unsigned short *)0x1F8003C8)) break;
             if (PLAYER.obj.b69 == 0) break;
-            if (D_800A603C != 1) break;
+            if (PLAYER_STATE != 1) break;
             if ((*(Fix16 **)&PLAYER.obj.h)->p.whole - o->h->p.whole > 0) o->animFrame = 0;
             else o->animFrame = 1;
-            D_8009D2B0 = 0;
+            GAME_PLAYER_MODE = 0;
             D_8009C93F = 1;
             o->wb6++;
             break;
@@ -202,7 +202,7 @@ void func_80133618(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_8013B2D0[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->step++;
             case 1:
                 if (o->h->p.whole < 40) o->animFrame = 0;
@@ -213,11 +213,11 @@ void func_80133618(TObj *o)
                     if (p->p.whole >= 180) break;
                     p->p.whole = 180;
                 }
-                D_800A603C = 5;
-                D_800A603D = 0;
-                D_800A603E = 0;
-                D_8009C93A = 1;
-                D_8009C984 |= 0x10;
+                PLAYER_STATE = 5;
+                PLAYER_SUBSTATE = 0;
+                PLAYER_STEP = 0;
+                GVARS_PLAYER_LANDED = 1;
+                GAME_AREA00_EVENT_CONTROL |= 0x10;
                 o->step = 0;
                 o->wb6++;
                 break;
@@ -231,7 +231,7 @@ void func_80133618(TObj *o)
                     break;
                 }
                 o->anim = D_8013B2EC[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->w22 = 21;
                 o->step++;
                 break;
@@ -252,7 +252,7 @@ void func_80133618(TObj *o)
             break;
         case 6:
             o->anim = D_8013B2D4[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         case 7:
             o->d90 = showMessageBox(1, e[1], 120, 156);
             o->wb6++;
@@ -260,7 +260,7 @@ void func_80133618(TObj *o)
         case 8:
             if (((unsigned char *)o->d90)[4] < 2) break;
             o->anim = HOODED_OLD_MAN_ANIMS[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             ((unsigned char *)o->d90)[4]++;
             o->wb6++;
             break;
@@ -273,25 +273,25 @@ void func_80133618(TObj *o)
             o->wb6++;
             break;
         case 11:
-            D_8009C975 = 3;
+            GAME_FADE_SCREEN_CONTROL = 3;
             o->wb6++;
             break;
         case 12:
-            if (D_8009C975 == 1) o->wb6++;
+            if (GAME_FADE_SCREEN_CONTROL == 1) o->wb6++;
             break;
         case 13:
-            D_8009C975 = 4;
+            GAME_FADE_SCREEN_CONTROL = 4;
             o->wb6++;
             break;
         case 14:
-            if (D_8009C975 == 0) o->wb6++;
+            if (GAME_FADE_SCREEN_CONTROL == 0) o->wb6++;
             break;
         case 15:
-            D_1F8001CC = 1;
-            D_1F8001CD = 3;
-            D_1F8001C6 = 2;
-            FUN_8001f110(0);
-            FUN_800171b8(1, FUN_8001d6a4);
+            MOVIE_PLAY_STATE = 1;
+            MOVIE_ID = 3;
+            DRAW_FROZEN = 2;
+            stopBgm(0);
+            ThreadCreate(1, moviePlayerTask);
             o->wb6++;
             break;
         case 16:
@@ -299,28 +299,28 @@ void func_80133618(TObj *o)
             o->wb6++;
             break;
         case 17:
-            D_800A603C = 5;
-            D_800A603D = 0;
-            D_800A603E = 0;
+            PLAYER_STATE = 5;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
             {
                 short t = (*(Fix16 **)&PLAYER.obj.h)->p.whole > o->h->p.whole;
                 D_8009C93F = 1;
-                D_800A6066 = t;
+                PLAYER_ANIM_FRAME = t;
             }
             o->wb6++;
             break;
         case 18:
             D_800A60EA = 0;
-            D_800A603C = 1;
-            D_800A603D = 0;
-            D_800A603E = 0;
+            PLAYER_STATE = 1;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
             D_8009C93F = 0;
             o->wb6++;
             break;
         case 19:
-            D_800A603C = 5;
-            D_800A603D = 3;
-            D_800A603E = 0;
+            PLAYER_STATE = 5;
+            PLAYER_SUBSTATE = 3;
+            PLAYER_STEP = 0;
             o->wb6++;
             break;
         case 20:
@@ -355,7 +355,7 @@ void func_80133618(TObj *o)
             case 0:
                 o->animFrame = 1;
                 o->anim = D_8013B2D0[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->movetab = MOVE_TABLE_0;
                 o->step++;
             case 1:
@@ -367,7 +367,7 @@ void func_80133618(TObj *o)
                 applyAnimVelocityX(o, o->animFrame);
                 if (o->h->p.whole < 110) {
                     o->anim = D_8013B2D8[0];
-                    FUN_8001fe6c(o);
+                    AnimLoadDuration(o);
                     D_8009C93B = 1;
                     o->w22 = 60;
                     o->step++;
@@ -386,7 +386,7 @@ void func_80133618(TObj *o)
             case 0:
                 o->animFrame = 1;
                 o->anim = D_8013B2D8[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->w22 = 60;
                 o->step++;
                 break;
@@ -414,7 +414,7 @@ void func_80133618(TObj *o)
             }
             break;
         case 25:
-            FUN_80026c50(6, 1, 1);
+            addItemToInventory(6, 1, 1);
             o->wb6++;
             break;
         case 26:
@@ -429,7 +429,7 @@ void func_80133618(TObj *o)
             o->wb6 = o->wb8;
             break;
         }
-        if (FUN_800202b4(o)) FUN_8001fec0(o);
+        if (ObjCullRegister(o)) AnimAdvance(o);
         break;
     case 2:
         o->b04++;
@@ -447,17 +447,17 @@ void func_80133618(TObj *o)
 typedef struct { char pad[0x4c]; short w4c; short w4e; } C4C;
 typedef struct { short p0, x, p4, y, p8, z; } Pos;
 extern unsigned char GAME_PLAYER_HEALTH[];
-#define D_8009C970 GAME_PLAYER_HEALTH[0]
+#define GAME_PLAYER_HEALTH GAME_PLAYER_HEALTH[0]
 extern unsigned char D_8009C93F_[];
 #define D_8009C93F D_8009C93F_[0]
 extern unsigned char D_8009C93B_[];
 #define D_8009C93B D_8009C93B_[0]
 extern unsigned char GVARS_PLAYER_LANDED[];
-#define D_8009C93A GVARS_PLAYER_LANDED[0]
+#define GVARS_PLAYER_LANDED GVARS_PLAYER_LANDED[0]
 extern unsigned char GAME_FADE_SCREEN_CONTROL[];
-#define D_8009C975 GAME_FADE_SCREEN_CONTROL[0]
+#define GAME_FADE_SCREEN_CONTROL GAME_FADE_SCREEN_CONTROL[0]
 extern signed char GAME_PLAYER_MODE[];
-#define D_8009D2B0 GAME_PLAYER_MODE[0]
+#define GAME_PLAYER_MODE GAME_PLAYER_MODE[0]
 extern void *HOODED_OLD_MAN_ANIMS[], *D_8013B2D0[], *D_8013B2D4[], *D_8013B2D8[], *D_8013B2DC[], *D_8013B2E0[], *D_8013B2EC[];
 extern void *D_1F8002D4;
 extern char MOVE_TABLE_0[];
@@ -481,23 +481,23 @@ static short *D_801396A0[9] = {
 };
 extern unsigned short BUTTON_MASK_A, JOYPAD_STATE;
 extern unsigned char PLAYER_STEP[];
-#define D_800A603E PLAYER_STEP[0]
+#define PLAYER_STEP PLAYER_STEP[0]
 extern unsigned char PLAYER_SUBSTATE[];
-#define D_800A603D PLAYER_SUBSTATE[0]
+#define PLAYER_SUBSTATE PLAYER_SUBSTATE[0]
 extern unsigned char PLAYER_STATE[];
-#define D_800A603C PLAYER_STATE[0]
+#define PLAYER_STATE PLAYER_STATE[0]
 extern int GAME_AREA00_EVENT_CONTROL[];
-#define D_8009C984 GAME_AREA00_EVENT_CONTROL[0]
+#define GAME_AREA00_EVENT_CONTROL GAME_AREA00_EVENT_CONTROL[0]
 extern unsigned char MOVIE_ID[];
-#define D_1F8001CD MOVIE_ID[0]
+#define MOVIE_ID MOVIE_ID[0]
 extern unsigned char MOVIE_PLAY_STATE[];
-#define D_1F8001CC MOVIE_PLAY_STATE[0]
+#define MOVIE_PLAY_STATE MOVIE_PLAY_STATE[0]
 extern short DRAW_FROZEN[];
-#define D_1F8001C6 DRAW_FROZEN[0]
+#define DRAW_FROZEN DRAW_FROZEN[0]
 extern short D_800A60EA_[];
 #define D_800A60EA D_800A60EA_[0]
 extern short PLAYER_ANIM_FRAME[];
-#define D_800A6066 PLAYER_ANIM_FRAME[0]
+#define PLAYER_ANIM_FRAME PLAYER_ANIM_FRAME[0]
 extern C4C *TASK_C;
 extern short D_8009CD94_[];
 #define D_8009CD94 D_8009CD94_[0]
@@ -508,23 +508,23 @@ extern short D_8009CD96_[];
 extern short D_800A60D2_[];
 #define D_800A60D2 D_800A60D2_[0]
 extern short PLAYER_HEALTH[];
-#define D_800A60D0 PLAYER_HEALTH[0]
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
+#define PLAYER_HEALTH PLAYER_HEALTH[0]
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern void applyAnimVelocityY(TObj *, int);
 extern int showMessageBox(int, int, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_8001f110(int);
-extern void FUN_800171b8(int, void *);
-extern void FUN_8001d6a4();
+extern void stopBgm(int);
+extern void ThreadCreate(int, void *);
+extern void moviePlayerTask();
 extern void startAreaBgm(void);
 extern void dispatchAreaItemUpdate(TObj *, Pos *, int);
-extern void FUN_80026c50(int, int, int);
-extern void FUN_8001e4f0(int);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void addItemToInventory(int, int, int);
+extern void playSFX(int);
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of the old man with white hair, who talks to the player and starts and completes his event. */
@@ -561,7 +561,7 @@ void updateHoodedOldMan(TObj *o)
                 o->wb4 = 5;
                 break;
             }
-        } else if (D_8009C970 < GAME.playerMaxHealth) {
+        } else if (GAME_PLAYER_HEALTH < GAME.playerMaxHealth) {
             o->wb4 = 7;
         } else {
             o->wb4 = 6;
@@ -570,14 +570,14 @@ void updateHoodedOldMan(TObj *o)
         o->w1e = 1;
         o->wb6 = 0;
         o->b0d = 1;
-        o->w08 = FUN_8005e420(0xc0, 0x1e0);
+        o->w08 = GetClut(0xc0, 0x1e0);
         {
             int d = (int)D_1F8002D4;
             void *a = HOODED_OLD_MAN_ANIMS[0];
             o->d3c = d;
             o->anim = a;
         }
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b0a = 0;
         o->b0f = 0;
         o->animFrame = 0;
@@ -603,26 +603,26 @@ void updateHoodedOldMan(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_8013B2DC[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->h->raw = 0x880000;
                 o->y.raw = -0x3c0000;
                 o->step++;
                 break;
             case 1:
-                if (D_8009D2B0 == 3) break;
+                if (GAME_PLAYER_MODE == 3) break;
                 if ((unsigned short)((*(Fix16 **)&PLAYER.obj.h)->p.whole - o->h->p.whole + 32) >= 64) break;
                 if (!(JOYPAD_STATE & BUTTON_MASK_A)) break;
                 if (PLAYER.obj.b69 == 0) break;
-                if (D_800A603C != 1) break;
+                if (PLAYER_STATE != 1) break;
                 if ((*(Fix16 **)&PLAYER.obj.h)->p.whole - o->h->p.whole > 0) o->animFrame = 0;
                 else o->animFrame = 1;
-                D_800A603C = 5;
-                D_800A603D = 0;
-                D_800A603E = 0;
-                D_8009D2B0 = 0;
+                PLAYER_STATE = 5;
+                PLAYER_SUBSTATE = 0;
+                PLAYER_STEP = 0;
+                GAME_PLAYER_MODE = 0;
                 D_8009C93F = 1;
                 o->anim = D_8013B2E0[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->w22 = 60;
                 o->step++;
                 break;
@@ -632,17 +632,17 @@ void updateHoodedOldMan(TObj *o)
             }
             break;
         case 3:
-            if (D_8009D2B0 == 3) break;
+            if (GAME_PLAYER_MODE == 3) break;
             if ((unsigned short)((*(Fix16 **)&PLAYER.obj.h)->p.whole - o->h->p.whole + 32) >= 64) break;
             if (!(JOYPAD_STATE & BUTTON_MASK_A)) break;
             if (PLAYER.obj.b69 == 0) break;
-            if (D_800A603C != 1) break;
+            if (PLAYER_STATE != 1) break;
             if ((*(Fix16 **)&PLAYER.obj.h)->p.whole - o->h->p.whole > 0) o->animFrame = 0;
             else o->animFrame = 1;
-            D_800A603C = 5;
-            D_800A603D = 0;
-            D_800A603E = 0;
-            D_8009D2B0 = 0;
+            PLAYER_STATE = 5;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
+            GAME_PLAYER_MODE = 0;
             D_8009C93F = 1;
             o->wb6++;
             break;
@@ -650,7 +650,7 @@ void updateHoodedOldMan(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_8013B2D0[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->step++;
             case 1:
                 if (o->h->p.whole < 40) o->animFrame = 0;
@@ -658,14 +658,14 @@ void updateHoodedOldMan(TObj *o)
                 applyAnimVelocityX(o, o->animFrame);
                 {
                     Fix16 *p = (*(Fix16 **)&PLAYER.obj.h);
-                    if (p->p.whole >= 180 && D_800A603C != 1) break;
+                    if (p->p.whole >= 180 && PLAYER_STATE != 1) break;
                     p->p.whole = 180;
                 }
-                D_800A603C = 5;
-                D_800A603D = 0;
-                D_800A603E = 0;
-                D_8009C93A = 1;
-                D_8009C984 |= 0x10;
+                PLAYER_STATE = 5;
+                PLAYER_SUBSTATE = 0;
+                PLAYER_STEP = 0;
+                GVARS_PLAYER_LANDED = 1;
+                GAME_AREA00_EVENT_CONTROL |= 0x10;
                 o->step = 0;
                 o->wb6++;
                 break;
@@ -679,7 +679,7 @@ void updateHoodedOldMan(TObj *o)
                     break;
                 }
                 o->anim = D_8013B2EC[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->w22 = 21;
                 o->step++;
                 break;
@@ -700,7 +700,7 @@ void updateHoodedOldMan(TObj *o)
             break;
         case 6:
             o->anim = D_8013B2D4[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         case 7:
             o->d90 = showMessageBox(1, e[1], 120, 156);
             o->wb6++;
@@ -708,7 +708,7 @@ void updateHoodedOldMan(TObj *o)
         case 8:
             if (((unsigned char *)o->d90)[4] < 2) break;
             o->anim = HOODED_OLD_MAN_ANIMS[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             ((unsigned char *)o->d90)[4]++;
             o->wb6++;
             break;
@@ -721,25 +721,25 @@ void updateHoodedOldMan(TObj *o)
             o->wb6++;
             break;
         case 11:
-            D_8009C975 = 3;
+            GAME_FADE_SCREEN_CONTROL = 3;
             o->wb6++;
             break;
         case 12:
-            if (D_8009C975 == 1) o->wb6++;
+            if (GAME_FADE_SCREEN_CONTROL == 1) o->wb6++;
             break;
         case 13:
-            D_8009C975 = 4;
+            GAME_FADE_SCREEN_CONTROL = 4;
             o->wb6++;
             break;
         case 14:
-            if (D_8009C975 == 0) o->wb6++;
+            if (GAME_FADE_SCREEN_CONTROL == 0) o->wb6++;
             break;
         case 15:
-            D_1F8001CC = 1;
-            D_1F8001CD = 3;
-            D_1F8001C6 = 2;
-            FUN_8001f110(0);
-            FUN_800171b8(1, FUN_8001d6a4);
+            MOVIE_PLAY_STATE = 1;
+            MOVIE_ID = 3;
+            DRAW_FROZEN = 2;
+            stopBgm(0);
+            ThreadCreate(1, moviePlayerTask);
             o->wb6++;
             break;
         case 16:
@@ -747,28 +747,28 @@ void updateHoodedOldMan(TObj *o)
             o->wb6++;
             break;
         case 17:
-            D_800A603C = 5;
-            D_800A603D = 0;
-            D_800A603E = 0;
+            PLAYER_STATE = 5;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
             {
                 short t = (*(Fix16 **)&PLAYER.obj.h)->p.whole > o->h->p.whole;
                 D_8009C93F = 1;
-                D_800A6066 = t;
+                PLAYER_ANIM_FRAME = t;
             }
             o->wb6++;
             break;
         case 18:
             D_800A60EA = 0;
-            D_800A603C = 1;
-            D_800A603D = 0;
-            D_800A603E = 0;
+            PLAYER_STATE = 1;
+            PLAYER_SUBSTATE = 0;
+            PLAYER_STEP = 0;
             D_8009C93F = 0;
             o->wb6++;
             break;
         case 19:
-            D_800A603C = 5;
-            D_800A603D = 3;
-            D_800A603E = 0;
+            PLAYER_STATE = 5;
+            PLAYER_SUBSTATE = 3;
+            PLAYER_STEP = 0;
             o->wb6++;
             break;
         case 20:
@@ -803,7 +803,7 @@ void updateHoodedOldMan(TObj *o)
             case 0:
                 o->animFrame = 1;
                 o->anim = D_8013B2D0[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->movetab = MOVE_TABLE_0;
                 o->step++;
             case 1:
@@ -815,7 +815,7 @@ void updateHoodedOldMan(TObj *o)
                 applyAnimVelocityX(o, o->animFrame);
                 if (o->h->p.whole < 110) {
                     o->anim = D_8013B2D8[0];
-                    FUN_8001fe6c(o);
+                    AnimLoadDuration(o);
                     D_8009C93B = 1;
                     o->w22 = 60;
                     o->step++;
@@ -834,7 +834,7 @@ void updateHoodedOldMan(TObj *o)
             case 0:
                 o->animFrame = 1;
                 o->anim = D_8013B2D8[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->w22 = 60;
                 o->step++;
                 break;
@@ -862,17 +862,17 @@ void updateHoodedOldMan(TObj *o)
             }
             break;
         case 25:
-            FUN_80026c50(6, 1, 1);
+            addItemToInventory(6, 1, 1);
             o->wb6++;
             break;
         case 26:
             {
                 int v = GAME.playerMaxHealth;
-                D_800A60D0 = v;
+                PLAYER_HEALTH = v;
                 D_800A60D2 = v;
-                D_8009C970 = v;
+                GAME_PLAYER_HEALTH = v;
             }
-            FUN_8001e4f0(10);
+            playSFX(10);
             o->wb6++;
             break;
         case 27:
@@ -883,7 +883,7 @@ void updateHoodedOldMan(TObj *o)
             o->wb6 = o->wb8;
             break;
         }
-        if (FUN_800202b4(o)) FUN_8001fec0(o);
+        if (ObjCullRegister(o)) AnimAdvance(o);
         break;
     case 2:
         o->b04++;

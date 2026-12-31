@@ -9,7 +9,7 @@ typedef struct { short v[6]; } V6;
 extern void *D_801399BC[];
 extern void *D_801399CC[];
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern void setEventStarted(int, int, int);
 
@@ -17,7 +17,7 @@ extern void setEventStarted(int, int, int);
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* The monkey says that the wind took their other trousers and asks the player to find them. */

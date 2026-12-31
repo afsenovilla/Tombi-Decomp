@@ -10,7 +10,7 @@ extern unsigned char D_8009C942A[];
 extern short DRAW_FROZEN;
 extern AT3 FACTORY_NPC_DEFS_ANIMS[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 
 /* First conversation with the boss of the factory. */
 void factoryBossTalk(TObj *o)
@@ -31,7 +31,7 @@ void factoryBossTalk(TObj *o)
         o->animFrame = o->b68 & 1;
         v = *(B12 *)&o->a;
         o->anim = FACTORY_NPC_DEFS_ANIMS[o->subtype].p[2];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->d90 = (int)showMessageBoxDirect(2, 0xc, &v);
         o->state++;
         break;
@@ -41,7 +41,7 @@ void factoryBossTalk(TObj *o)
             break;
         p->b04 = 3;
         o->anim = FACTORY_NPC_DEFS_ANIMS[o->subtype].p[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state++;
         break;
     case 2:

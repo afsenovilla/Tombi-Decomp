@@ -14,7 +14,7 @@ typedef struct P {
     char pad5[0xba - 0x98];
     unsigned short ba, bc, be, c0, c2, c4, c6, c8, ca, cc;
 } P;
-extern P *FUN_80018448(void);
+extern P *ObjAlloc(void);
 #if defined(VERSION_SCUS_94236)  /* USA: the PAL pointers are other addresses; the retail table at its USA address */
 extern int D_8013A504[];
 #define DAT_8013b1bc D_8013A504
@@ -39,7 +39,7 @@ void spawnA00TornadoOrbiters(P *s, unsigned char t)
     int v, one;
     unsigned short x0, x1, x2;
     for (i = 0, one = 1, b = 4, c = 16, a = 5, tp = DAT_8013b1bc; i < 4; b += 4, c += 4, a += 2, i++, tp++) {
-        p = FUN_80018448();
+        p = ObjAlloc();
         if (p) {
             p->active = one;
             p->type = 9;

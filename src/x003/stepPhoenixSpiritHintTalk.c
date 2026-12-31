@@ -11,7 +11,7 @@ extern void phoenixSpiritHintLeaveB(TObj *);
 extern void phoenixSpiritHintWalkC(TObj *);
 extern void phoenixSpiritHintLeaveC(TObj *);
 extern void phoenixSpiritHintTalk(TObj *);
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int AnimAdvance(TObj *);
 
 /* Runs the characters who talk about the evil spirit of Phoenix Mountain, by their group. */
 void stepPhoenixSpiritHintTalk(TObj *o)
@@ -67,7 +67,7 @@ void stepPhoenixSpiritHintTalk(TObj *o)
             if ((*(short **)&PLAYER.obj.h)[1] > 0xa0) (*(short **)&PLAYER.obj.h)[1] = 0xa0;
         }
     anim:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         break;
     }
 }

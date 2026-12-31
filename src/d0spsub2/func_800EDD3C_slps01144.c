@@ -20,9 +20,9 @@ asm(".set OT_,0x1f8001e0");
 extern SPRT *NP_;
 extern unsigned long *OT_;
 extern unsigned short D_800F2C88[], D_800F2C8A[], D_800F2C8C[], D_800F2C8E[]; /* digit sprites u, v, w, h */
-extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
-extern unsigned short func_8005AC9C(int tp, int abr, int x, int y); /* GetTPage */
-extern void func_8005C954(DR_MODE *p, int dfe, int dtd, int tpage, void *tw); /* SetDrawMode */
+extern unsigned short GetClut(int x, int y);
+extern unsigned short GetTPage(int tp, int abr, int x, int y);
+extern void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, void *tw);
 
 /* Draws a number of two digits. */
 void func_800EDD3C(int n, short x, short y)
@@ -49,14 +49,14 @@ void func_800EDD3C(int n, short x, short y)
         S->v0 = D_800F2C8A[*q * 8];
         S->w = D_800F2C8C[*q * 8];
         S->h = D_800F2C8E[*q * 8];
-        S->clut = func_8005AD6C(0x130, 0x1F0);
+        S->clut = GetClut(0x130, 0x1F0);
         p = NP_;
         *p = *S;
         addPrim(OT_ + 6, p);
         NP_++;
     }
     d = (DR_MODE *)NP_;
-    func_8005C954(d, 0, 0, func_8005AC9C(0, 0, 0x40, 0), 0);
+    SetDrawMode(d, 0, 0, GetTPage(0, 0, 0x40, 0), 0);
     addPrim(OT_ + 6, d);
     NP_ = (SPRT *)((DR_MODE *)NP_ + 1);
 }

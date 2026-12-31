@@ -1,7 +1,7 @@
 // FUNC 8011ab10 328 X000
 // MATCHING 8011ab10 328
-extern void FUN_800202b4(unsigned char *), FUN_8001fe6c(unsigned char *), FUN_800187e4(unsigned char *);
-extern int FUN_8001fec0(unsigned char *); /* AnimAdvance */
+extern void ObjCullRegister(unsigned char *), AnimLoadDuration(unsigned char *), ObjFree(unsigned char *);
+extern int AnimAdvance(unsigned char *);
 extern unsigned char *A00_POOL_TYPE11_ANIM;
 extern int DAT_1f8002d4;
 extern unsigned char *PLAYER_EXT;
@@ -25,20 +25,20 @@ void updateA00PoolType11(unsigned char *o)
         u = A00_POOL_TYPE11_ANIM;
         *(int *)(o + 0x3c) = t;
         *(unsigned char **)(o + 0x24) = u;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o[5]) {
         case 0:
             if (PLAYER_EXT[10] == o[0xc]) {
                 *(unsigned char **)(o + 0x24) = A00_POOL_TYPE11_ANIM;
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o[5]++;
             }
             break;
         case 1:
-            if (FUN_8001fec0(o) != 0)
+            if (AnimAdvance(o) != 0)
                 o[5] = 0;
             break;
         }
@@ -46,7 +46,7 @@ void updateA00PoolType11(unsigned char *o)
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

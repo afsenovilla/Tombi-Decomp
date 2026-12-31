@@ -2,15 +2,15 @@
 // MATCHING 801212c4 368
 // VERSION SLPS_01144 x09 80120530 368
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x009 801212C4 (x009/func_801212C4.c): 234 -> 218.
+// Japanese version of PAL x009 801212C4 (x009/flowerPlatformGrabProbe.c): 234 -> 218.
 #include "spad.h"
 #include "TOBJ.H"
 #include "raw7.h"
 
-extern short func_80121540(TObj *, short, short, int);
+extern short columnProbeB(TObj *, short, short, int);
 
 /* Checks if the player can grab a flower platform. */
-void func_801212C4(TObj *o, TObj *p)
+void flowerPlatformGrabProbe(TObj *o, TObj *p)
 {
     int dx;
     short r;
@@ -33,7 +33,7 @@ void func_801212C4(TObj *o, TObj *p)
     {
         short a = x - (ph - p->box0);
         short b = y - (py + (p->box3 - p->box2));
-        r = func_80121540(o, a, b, p->subtype);
+        r = columnProbeB(o, a, b, p->subtype);
     }
     if (r == 0) return;
     if (r == 2) {

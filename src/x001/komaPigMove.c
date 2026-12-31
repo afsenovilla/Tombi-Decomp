@@ -14,13 +14,13 @@ extern AH *D_8013DAF0[], *D_8013DAF4[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short D_8013C8E8[];
 extern char D_80077D30[];
-extern short FUN_8001fddc(short, int); /* MulCos */
-extern short FUN_8001fdac(short, int); /* MulNegSinScaled */
+extern short MulCos(short, int);
+extern short MulNegSinScaled(short, int);
 extern short TileCollideAt(TObj *o, short x, short y);
 extern void spawnGroundDebris(short, int, int, int);
 extern void applyFrameVelocityY(TObj *);
-extern void FUN_8001e4f0(int); /* playSFX */
-extern void func_8012BB18(TObj *o); /* AnimAdvanceWithBox */
+extern void playSFX(int);
+extern void AnimAdvanceWithBox(TObj *o);
 
 /* Checks if the object that falls has reached the ground. */
 static __inline__ int land2(TObj *o)
@@ -63,8 +63,8 @@ static __inline__ int land2(TObj *o)
     }
 
 #define MOVE { \
-    c = FUN_8001fddc(s->b, 0x250); \
-    d = FUN_8001fdac(s->b, 0x250); \
+    c = MulCos(s->b, 0x250); \
+    d = MulNegSinScaled(s->b, 0x250); \
     if (o->animFrame) o->h->raw -= c << 8; \
     else o->h->raw += c << 8; \
     o->y.raw += d << 8; \
@@ -96,7 +96,7 @@ void komaPigMove(TObj *o)
         o->animTimer = ((AH *)o->anim)->w6 & 0x3fff;
         CHK
     case 1:
-        func_8012BB18(o);
+        AnimAdvanceWithBox(o);
         MOVE
         if (o->velV > 0) {
             o->b9c = 2;
@@ -114,7 +114,7 @@ void komaPigMove(TObj *o)
                 if (o->animFrame) s->wb8 = -0x10;
                 else s->wb8 = 0x10;
                 spawnGroundDebris(o->a.p.whole + s->wb8, o->y.p.whole, o->b.p.whole, 1);
-                FUN_8001e4f0(0x3f);
+                playSFX(0x3f);
             }
             o->timer = 0xf;
             o->velH = 0x250;
@@ -131,7 +131,7 @@ void komaPigMove(TObj *o)
                     if (o->animFrame) s->wb8 = -0x10;
                     else s->wb8 = 0x10;
                     spawnGroundDebris(o->a.p.whole + s->wb8, o->y.p.whole, o->b.p.whole, 1);
-                    FUN_8001e4f0(0x3f);
+                    playSFX(0x3f);
                 }
                 o->timer = 0xf;
             }
@@ -144,7 +144,7 @@ void komaPigMove(TObj *o)
         if (o->animFrame) o->h->raw -= o->velH << 8;
         else o->h->raw += o->velH << 8;
         if (o->velH < 0x150) {
-            func_8012BB18(o);
+            AnimAdvanceWithBox(o);
             if (o->velH < 0) {
                 o->velH = 0;
                 o->substep++;
@@ -164,7 +164,7 @@ void komaPigMove(TObj *o)
         o->box3 = *p1;
         o->animTimer = ((AH *)o->anim)->w6 & 0x3fff;
     case 5:
-        func_8012BB18(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             if (o->b0c == 0) {
                 if (o->animFrame) {

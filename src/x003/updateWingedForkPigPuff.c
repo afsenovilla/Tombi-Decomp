@@ -5,8 +5,8 @@
 extern void *D_8013A704[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern int ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the puff of smoke of the winged pig. */
 void updateWingedForkPigPuff(TObj *o)
@@ -27,11 +27,11 @@ void updateWingedForkPigPuff(TObj *o)
     case 1:
         if (AnimAdvance(o))
             o->b04++;
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

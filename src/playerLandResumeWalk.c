@@ -5,12 +5,12 @@
 // Demo version of PAL x000 800F434C (playerLandResumeWalk.c): Does not reset +0x8c from the per-object table.
 #include "TOBJ.H"
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void func_8001e5f4(int a, int b);
+extern void SfxPlay3(int a, int b);
 
 /* Landing that goes on walking, or slides if the floor is a slope. */
 void playerLandResumeWalk(TObj *o)
 {
-    func_8001e5f4(0x1c, 0x7f);
+    SfxPlay3(0x1c, 0x7f);
     o->b9c = 0;
     o->ba7 = 0;
     *(char *)&o->wac = 0;
@@ -26,12 +26,12 @@ void playerLandResumeWalk(TObj *o)
 #else
 #include "TOBJ.H"
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void func_8001e5f4(int a, int b);
+extern void SfxPlay3(int a, int b);
 
 /* Landing that goes on walking, or slides if the floor is a slope. */
 void playerLandResumeWalk(TObj *o)
 {
-    func_8001e5f4(0x1c, 0x7f);
+    SfxPlay3(0x1c, 0x7f);
     o->b9c = 0;
     o->ba7 = 0;
     *(char *)&o->wac = 0;

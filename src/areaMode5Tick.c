@@ -5,9 +5,9 @@ extern short FRAME_BUFFER_INDEX;
 extern short DRAW_FROZEN;
 extern unsigned short TICK_COUNT;
 extern unsigned int NEXT_PRIM;
-extern void FUN_8001ca58(void); /* updatePauseMenu */
+extern void updatePauseMenu(void);
 extern void updateAreaScreenEffect(void);
-extern void FUN_8001d36c(void); /* updateMainObjects */
+extern void updateMainObjects(void);
 extern void updateObjectsUnlayered(void);
 extern void FUN_800edeec(void);
 extern void updateInventoryOverlay(void);
@@ -22,12 +22,12 @@ extern void SoundUpdate(void);
 void areaMode5Tick(void)
 {
     NEXT_PRIM = (unsigned int)(LOAD_BUFFER_ALT + FRAME_BUFFER_INDEX * 0xc000) & 0xffffff;
-    FUN_8001ca58();
+    updatePauseMenu();
     if (DRAW_FROZEN == 0) {
         TICK_COUNT = TICK_COUNT + 1;
         updateAreaScreenEffect();
         if (DRAW_FROZEN == 0) {
-            FUN_8001d36c();
+            updateMainObjects();
             updateObjectsUnlayered();
             FUN_800edeec();
         }

@@ -12,7 +12,7 @@ extern int D_1F800174;
 extern unsigned short D_800DE31E;
 extern unsigned char D_800DE3A0[];
 extern void func_80068BD0(int);
-extern void func_8006897C(void);
+extern void stopIntr(void);
 
 void func_8006809C_pcpx96084(TObj *o)
 {

@@ -152,7 +152,7 @@ setup:
             }
         }
     }
-    func_80069A60();
+    sioWaitRxReady();
     port->response_3c[port->response_index++] = *padif_sio;
     _padFuncNextPort(0);
     result = 0;

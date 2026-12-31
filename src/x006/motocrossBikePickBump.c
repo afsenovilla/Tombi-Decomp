@@ -2,8 +2,8 @@
 // MATCHING 8011866c 420
 #include "TOBJ.H"
 
-extern unsigned int FUN_8001f9e0(void); /* Rand */
-extern int FUN_8006347c(int); /* rsin */
+extern unsigned int Rand(void);
+extern int rsin(int);
 
 /* Moves the bike up and down at random with the bumps of the ground. */
 void motocrossBikePickBump(TObj *o)
@@ -19,12 +19,12 @@ void motocrossBikePickBump(TObj *o)
         o->w74 = 0;
         break;
     case 1:
-        o->w74 = FUN_8001f9e0() & 3;
+        o->w74 = Rand() & 3;
         if (o->wb6 == 0)
             o->w74 = 2;
         break;
     case 2:
-        o->w74 = (FUN_8001f9e0() & 3) + 2;
+        o->w74 = (Rand() & 3) + 2;
         if (o->wb6 == 0)
             o->w74 = 4;
         break;
@@ -45,7 +45,7 @@ void motocrossBikePickBump(TObj *o)
             o->velV = 0x600;
         o->y.raw += o->velV << 8;
     } else {
-        o->y.raw += (FUN_8006347c(q[3]) * q[1]) >> 4;
+        o->y.raw += (rsin(q[3]) * q[1]) >> 4;
         o->velV = 0;
         o->y.p.whole++;
     }

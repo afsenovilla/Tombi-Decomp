@@ -13,7 +13,7 @@ extern int D_8009A810;
 extern int D_8009A818;
 extern unsigned short D_8009B5C0;
 extern unsigned char D_8009D645, D_8009D646, D_8009D647, D_8009F6D5, D_8009F6D6, D_8009F6D7;
-extern void InitSubsystems(void), func_800167F0(void), func_80018254(char *), func_800215CC(void);
+extern void InitSubsystems(void), func_800167F0(void), clearMenuState(char *), func_800215CC(void);
 extern void func_80021894(void), func_8004E8E4_slpm80165(void), func_80025FF0(void), func_8001E96C(void);
 extern void func_8001A9EC(void), func_8001EB30(void), func_8001EA1C(int);
 
@@ -26,7 +26,7 @@ void func_8001A7F0(void)
     case 0:
         InitSubsystems();
         func_800167F0();
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         D_1F8001CF = 1;
         func_800215CC();
         func_80021894();
@@ -54,7 +54,7 @@ void func_8001A7F0(void)
         }
         break;
     case 2:
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         D_8009D645 = 0;
         D_8009D646 = 0;
         D_8009D647 = 0;

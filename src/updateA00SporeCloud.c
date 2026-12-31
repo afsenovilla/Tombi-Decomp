@@ -7,13 +7,13 @@
 // 24-bit display modes; GetGraphType() is 0 here)
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
-extern int FUN_8005efe4(void);
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int GetGraphType(void);
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void a00SporeCloudStunPigs(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int AnimAdvance(TObj *);
+extern void ObjFree(TObj *);
 extern int DAT_1f8002d4[];
 extern void *A00_SPORE_CLOUD_ANIMS[];
 
@@ -34,17 +34,17 @@ void func_801180EC(TObj *o)
             o->w1e = (0 == 1 || 0 == 2) ? 0xa : 0xa;
         else
             o->w1e = (0 == 1 || 0 == 2) ? 0x8a : 0x2a;
-        o->w08 = FUN_8005e420(0xe0, 0x1e0);
+        o->w08 = GetClut(0xe0, 0x1e0);
         o->b0d = 0x80;
         o->d3c = DAT_1f8002d4[0];
         o->anim = A00_SPORE_CLOUD_ANIMS[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 0x38;
         o->w22 = 0;
         o->b04++;
         break;
     case 1:
-        if (FUN_800202b4(o) == 0) {
+        if (ObjCullRegister(o) == 0) {
             o->b04 = 3;
             break;
         }
@@ -62,25 +62,25 @@ void func_801180EC(TObj *o)
             }
             if (o->subtype == 1 && o->b0c == 1) a00SporeCloudStunPigs(o);
         }
-        if (FUN_8001fec0(o)) o->b04++;
+        if (AnimAdvance(o)) o->b04++;
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }
 #else
 #include "TOBJ.H"
-extern int FUN_8005efe4(void);
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int GetGraphType(void);
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void a00SporeCloudStunPigs(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int AnimAdvance(TObj *);
+extern void ObjFree(TObj *);
 extern int DAT_1f8002d4[];
 extern void *A00_SPORE_CLOUD_ANIMS[];
 
@@ -96,17 +96,17 @@ void updateA00SporeCloud(TObj *o)
         o->wb8 = 0;
         o->wba = 0;
         o->w1e = (0 == 1 || 0 == 2) ? 0x8a : 0x2a;
-        o->w08 = FUN_8005e420(0xe0, 0x1e0);
+        o->w08 = GetClut(0xe0, 0x1e0);
         o->b0d = 0x80;
         o->d3c = DAT_1f8002d4[0];
         o->anim = A00_SPORE_CLOUD_ANIMS[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 0x38;
         o->w22 = 0;
         o->b04++;
         break;
     case 1:
-        if (FUN_800202b4(o) == 0) {
+        if (ObjCullRegister(o) == 0) {
             o->b04 = 3;
             break;
         }
@@ -122,13 +122,13 @@ void updateA00SporeCloud(TObj *o)
             }
         }
         if (o->subtype == 1 && o->b0c == 1) a00SporeCloudStunPigs(o);
-        if (FUN_8001fec0(o)) o->b04++;
+        if (AnimAdvance(o)) o->b04++;
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }
@@ -136,13 +136,13 @@ void updateA00SporeCloud(TObj *o)
 #else
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
-extern int FUN_8005efe4(void);
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int GetGraphType(void);
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void a00SporeCloudStunPigs(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int AnimAdvance(TObj *);
+extern void ObjFree(TObj *);
 extern int DAT_1f8002d4[];
 extern void *A00_SPORE_CLOUD_ANIMS[];
 
@@ -160,20 +160,20 @@ void func_801180EC(TObj *o)
         o->wb8 = 0;
         o->wba = 0;
         if (o->subtype == 0)
-            o->w1e = (FUN_8005efe4() == 1 || FUN_8005efe4() == 2) ? 0xa : 0xa;
+            o->w1e = (GetGraphType() == 1 || GetGraphType() == 2) ? 0xa : 0xa;
         else
-            o->w1e = (FUN_8005efe4() == 1 || FUN_8005efe4() == 2) ? 0x8a : 0x2a;
-        o->w08 = FUN_8005e420(0xe0, 0x1e0);
+            o->w1e = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x8a : 0x2a;
+        o->w08 = GetClut(0xe0, 0x1e0);
         o->b0d = 0x80;
         o->d3c = DAT_1f8002d4[0];
         o->anim = A00_SPORE_CLOUD_ANIMS[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 0x38;
         o->w22 = 0;
         o->b04++;
         break;
     case 1:
-        if (FUN_800202b4(o) == 0) {
+        if (ObjCullRegister(o) == 0) {
             o->b04 = 3;
             break;
         }
@@ -191,25 +191,25 @@ void func_801180EC(TObj *o)
             }
             if (o->subtype == 1 && o->b0c == 1) a00SporeCloudStunPigs(o);
         }
-        if (FUN_8001fec0(o)) o->b04++;
+        if (AnimAdvance(o)) o->b04++;
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }
 #else
 #include "TOBJ.H"
-extern int FUN_8005efe4(void);
-extern short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int GetGraphType(void);
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void a00SporeCloudStunPigs(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_800187e4(TObj *);
+extern int AnimAdvance(TObj *);
+extern void ObjFree(TObj *);
 extern int DAT_1f8002d4[];
 extern void *A00_SPORE_CLOUD_ANIMS[];
 
@@ -224,18 +224,18 @@ void updateA00SporeCloud(TObj *o)
         o->wb6 = 0x80;
         o->wb8 = 0;
         o->wba = 0;
-        o->w1e = (FUN_8005efe4() == 1 || FUN_8005efe4() == 2) ? 0x8a : 0x2a;
-        o->w08 = FUN_8005e420(0xe0, 0x1e0);
+        o->w1e = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x8a : 0x2a;
+        o->w08 = GetClut(0xe0, 0x1e0);
         o->b0d = 0x80;
         o->d3c = DAT_1f8002d4[0];
         o->anim = A00_SPORE_CLOUD_ANIMS[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 0x38;
         o->w22 = 0;
         o->b04++;
         break;
     case 1:
-        if (FUN_800202b4(o) == 0) {
+        if (ObjCullRegister(o) == 0) {
             o->b04 = 3;
             break;
         }
@@ -251,13 +251,13 @@ void updateA00SporeCloud(TObj *o)
             }
         }
         if (o->subtype == 1 && o->b0c == 1) a00SporeCloudStunPigs(o);
-        if (FUN_8001fec0(o)) o->b04++;
+        if (AnimAdvance(o)) o->b04++;
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

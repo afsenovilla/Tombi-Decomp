@@ -1,7 +1,7 @@
 // FUNC 800ecf18 192 I0NFO
 // MATCHING 800ecf18 192
 #include "TOBJ.H"
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void AnimAdvance(TObj *o);
 extern signed char D_8009C93F[];
 extern signed char D_8009C942[];
 extern signed char PLAYER_SUBSTATE;
@@ -17,7 +17,7 @@ void overheadActorWaitMessageStep(TObj *o)
     case 0:
         o->state++;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;

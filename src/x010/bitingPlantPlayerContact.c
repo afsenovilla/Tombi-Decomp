@@ -3,7 +3,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 
-short func_80043C74();
+short pushOutOfBoxX();
 void decreaseObjectTimer(TObj *o, int n);
 
 /* Contact of the player with a biting plant, which hurts them. */
@@ -14,7 +14,7 @@ void bitingPlantPlayerContact(TObj *o, TObj *p)
     unsigned short u;
 
     if (p->subtype == 0) {
-        if (!func_80043C74(o, p)) return;
+        if (!pushOutOfBoxX(o, p)) return;
         if (o->active & 2) return;
         if (SPAD.b1a4) return;
         goto kill;

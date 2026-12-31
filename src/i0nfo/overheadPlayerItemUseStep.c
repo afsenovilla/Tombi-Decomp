@@ -5,7 +5,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 extern void overheadPlayerSetMoveAnim(TObj *o);
-extern void func_80026E0C(int item, int n);
+extern void removeItemFromInventory(int item, int n);
 extern TObj *PLAYER_EXT;
 extern unsigned char D_8009C93F[];
 extern unsigned char GVARS_USE_ITEM_PENDING[];
@@ -45,12 +45,12 @@ void overheadPlayerItemUseStep(TObj *o)
         switch (GVARS_USE_ITEM_PENDING[1]) {
         case 0xF:
             D_8009CE55 = 5;
-            func_80026E0C(GVARS_USE_ITEM_PENDING[1], 1);
+            removeItemFromInventory(GVARS_USE_ITEM_PENDING[1], 1);
             GVARS_USE_ITEM_PENDING[0] = 0;
             break;
         case 0x11:
             D_8009CE57 = 4;
-            func_80026E0C(GVARS_USE_ITEM_PENDING[1], 1);
+            removeItemFromInventory(GVARS_USE_ITEM_PENDING[1], 1);
             GVARS_USE_ITEM_PENDING[0] = 0;
             break;
         case 0x9A:
@@ -82,7 +82,7 @@ void overheadPlayerItemUseStep(TObj *o)
             D_8009C93F[0] = 1;
             D_8009C942[0] = 1;
             GAME_PLAYER_MODE[0] = 3;
-            func_80026E0C(GVARS_USE_ITEM_PENDING[1], 1);
+            removeItemFromInventory(GVARS_USE_ITEM_PENDING[1], 1);
             break;
         case 0xE:
             o->active = 4;
@@ -127,7 +127,7 @@ void overheadPlayerItemUseStep(TObj *o)
 #include "TOBJ.H"
 #include "raw7.h"
 extern void overheadPlayerSetMoveAnim(TObj *o);
-extern void func_80026E0C(int item, int n);
+extern void removeItemFromInventory(int item, int n);
 extern TObj *PLAYER_EXT;
 extern unsigned char D_8009C93F[];
 extern unsigned char GVARS_USE_ITEM_PENDING[];
@@ -167,12 +167,12 @@ void overheadPlayerItemUseStep(TObj *o)
         switch (GVARS_USE_ITEM_PENDING[1]) {
         case 0xF:
             D_8009CE55 = 5;
-            func_80026E0C(GVARS_USE_ITEM_PENDING[1], 1);
+            removeItemFromInventory(GVARS_USE_ITEM_PENDING[1], 1);
             GVARS_USE_ITEM_PENDING[0] = 0;
             break;
         case 0x11:
             D_8009CE57 = 4;
-            func_80026E0C(GVARS_USE_ITEM_PENDING[1], 1);
+            removeItemFromInventory(GVARS_USE_ITEM_PENDING[1], 1);
             GVARS_USE_ITEM_PENDING[0] = 0;
             break;
         case 0x9A:
@@ -204,7 +204,7 @@ void overheadPlayerItemUseStep(TObj *o)
             D_8009C93F[0] = 1;
             D_8009C942[0] = 1;
             GAME_PLAYER_MODE[0] = 3;
-            func_80026E0C(GVARS_USE_ITEM_PENDING[1], 1);
+            removeItemFromInventory(GVARS_USE_ITEM_PENDING[1], 1);
             break;
         case 0xE:
             o->active = 4;

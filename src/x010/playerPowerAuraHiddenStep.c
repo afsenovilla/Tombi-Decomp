@@ -3,8 +3,8 @@
 #include "TOBJ.H"
 typedef struct { unsigned short a; short p0; short b; short p1; int *c; } E8;
 extern E8 PLAYER_POWER_AURA_DEFS[];
-extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
-extern void FUN_8001fec0(TObj *o); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *o);
+extern void AnimAdvance(TObj *o);
 typedef struct G { char p0[0xf]; unsigned char b0f; char p1[0x16 - 0x10]; unsigned short y; char p2[0x40 - 0x18]; Fix16 *h; Fix16 *d; } G;
 extern G PLAYER;
 
@@ -15,13 +15,13 @@ void playerPowerAuraHiddenStep(TObj *o)
     switch (o->state) {
     case 0:
         o->anim = (void *)PLAYER_POWER_AURA_DEFS[o->subtype].c[o->b0c];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->ba5 = 1;
         o->d88 = 0;
         o->timer = 0xb4;
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->timer--;
         o->visible = 0;
         if (o->timer >= 0x3d) {

@@ -5,10 +5,10 @@
 #include "TOBJ.H"
 
 extern void *D_80134DC8[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_8001ffa4(TObj *); /* tickAnimationFixedRate */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void tickAnimationFixedRate(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of a large translucent effect that plays at a fixed speed. */
 void updateL3Type3CObject(TObj *o)
@@ -33,7 +33,7 @@ void updateL3Type3CObject(TObj *o)
             o->d3c = t;
             o->anim = a;
         }
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         if (o->subtype == 0) {
@@ -42,13 +42,13 @@ void updateL3Type3CObject(TObj *o)
             o->d64 -= 0x18;
             if (--o->w22 == -1) o->b04 = 3;
         }
-        if (FUN_800202b4(o)) FUN_8001ffa4(o);
+        if (ObjCullRegister(o)) tickAnimationFixedRate(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

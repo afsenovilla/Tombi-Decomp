@@ -7,8 +7,8 @@
 /* Case 5 states 1 and 6 are written out in full (a goto to the shared L400c tail made them identical
  * call;call;j blocks that cross-jumping merged).
  * D_8013B18C, D_800A607C, D_800A60C4 now use only their [0] array names.
- * Debt: D_8009C984s / D_800A60xx scalars alias fields of D_8009C984 / PLAYER.
- * Tried (debt2): D_8009C984s as [0]/pointer/temp forms keeps la+lw 0(reg) (score 8), all-scalar D_8009C984 465. */
+ * Debt: D_8009C984s / D_800A60xx scalars alias fields of GAME_AREA00_EVENT_CONTROL / PLAYER.
+ * Tried (debt2): D_8009C984s as [0]/pointer/temp forms keeps la+lw 0(reg) (score 8), all-scalar GAME_AREA00_EVENT_CONTROL 465. */
 #include "TOBJ.H"
 #include "gamestate.h"
 typedef struct { signed char anim, z, ang, rad; } E4;
@@ -22,7 +22,7 @@ extern int D_800A609C;
 extern Fix16 *PLAYER_D[];
 extern int D_800A60C4a[];
 extern int GAME_AREA00_EVENT_CONTROL[];
-#define D_8009C984 GAME_AREA00_EVENT_CONTROL[0]
+#define GAME_AREA00_EVENT_CONTROL GAME_AREA00_EVENT_CONTROL[0]
 extern int D_8009C984s;
 extern int D_1F8002D4[];
 extern void *FROG_ANIMS[];
@@ -61,7 +61,7 @@ void func_8013210C(TObj *o)
     case 0:
         switch (o->step) {
         case 0:
-            if (D_8009C984 & 6) {
+            if (GAME_AREA00_EVENT_CONTROL & 6) {
                 o->b04 = 3;
                 break;
             }
@@ -100,7 +100,7 @@ void func_8013210C(TObj *o)
         ObjCullRegister(o);
         switch (o->step) {
         case 0:
-            D_8009C984 |= 2;
+            GAME_AREA00_EVENT_CONTROL |= 2;
             setEventStarted(3, 0, 0);
             addItemToInventory(1, 1, 1);
             o->step = 1;
@@ -109,7 +109,7 @@ void func_8013210C(TObj *o)
             AnimAdvance(o);
             break;
         case 2:
-            D_8009C984 &= ~2;
+            GAME_AREA00_EVENT_CONTROL &= ~2;
             o->step = 5;
             o->state = 0;
             break;
@@ -138,14 +138,14 @@ void func_8013210C(TObj *o)
             o->d8c = D_800A60C4a[0];
             o->b0f = PLAYER_DRAW_DEPTH + (unsigned char)e->z;
             if (PLAYER_STATE == 2) {
-                D_8009C984 &= ~2;
+                GAME_AREA00_EVENT_CONTROL &= ~2;
                 o->b04 = 2;
                 o->step = 5;
                 o->state = 0;
             }
             if (GAME.selectedArea != 0) break;
-            if (D_8009C984 & 4) break;
-            if (!(D_8009C984 & 2)) break;
+            if (GAME_AREA00_EVENT_CONTROL & 4) break;
+            if (!(GAME_AREA00_EVENT_CONTROL & 2)) break;
             if (D_800A609C != 0) {
                 o->b04 = 2;
                 o->step = 5;
@@ -193,7 +193,7 @@ void func_8013210C(TObj *o)
                 GVARS.b3e = 0;
                 o->b04 = 3;
                 spawnFlashEffect(1, o->a.p.whole, (short)(o->y.p.whole - 0x20), o->b.p.whole);
-                D_8009C984 = (D_8009C984 | 4) & ~2;
+                GAME_AREA00_EVENT_CONTROL = (GAME_AREA00_EVENT_CONTROL | 4) & ~2;
                 break;
             }
             }
@@ -210,7 +210,7 @@ void func_8013210C(TObj *o)
                 o->movetab = D_80077D3C;
                 o->animFrame = !(PLAYER.h->p.whole < o->h->p.whole);
                 o->velY = -0x400;
-                D_8009C984 &= ~2;
+                GAME_AREA00_EVENT_CONTROL &= ~2;
                 printInfoMessage(0x10, 2);
                 o->state++;
             case 1:
@@ -280,7 +280,7 @@ void func_8013210C(TObj *o)
                 o->movetab = D_80077D18;
                 o->velY = -0x200;
                 removeItemFromInventory(1, 1);
-                D_8009C984 &= ~2;
+                GAME_AREA00_EVENT_CONTROL &= ~2;
                 showMessageBox(5, 1, 0x100, 0x9c);
                 goto L4034;
             L3ffc:
@@ -315,8 +315,8 @@ void func_8013210C(TObj *o)
 /* Case 5 states 1 and 6 are written out in full (a goto to the shared L400c tail made them identical
  * call;call;j blocks that cross-jumping merged).
  * D_8013B18C, D_800A607C, D_800A60C4 now use only their [0] array names.
- * Debt: D_8009C984s / D_800A60xx scalars alias fields of D_8009C984 / PLAYER.
- * Tried (debt2): D_8009C984s as [0]/pointer/temp forms keeps la+lw 0(reg) (score 8), all-scalar D_8009C984 465. */
+ * Debt: D_8009C984s / D_800A60xx scalars alias fields of GAME_AREA00_EVENT_CONTROL / PLAYER.
+ * Tried (debt2): D_8009C984s as [0]/pointer/temp forms keeps la+lw 0(reg) (score 8), all-scalar GAME_AREA00_EVENT_CONTROL 465. */
 #include "TOBJ.H"
 #include "gamestate.h"
 typedef struct { signed char anim, z, ang, rad; } E4;
@@ -330,7 +330,7 @@ extern int D_800A609C;
 extern Fix16 *PLAYER_D[];
 extern int D_800A60C4a[];
 extern int GAME_AREA00_EVENT_CONTROL[];
-#define D_8009C984 GAME_AREA00_EVENT_CONTROL[0]
+#define GAME_AREA00_EVENT_CONTROL GAME_AREA00_EVENT_CONTROL[0]
 extern int D_8009C984s;
 extern int D_1F8002D4[];
 extern void *FROG_ANIMS[];
@@ -369,7 +369,7 @@ void updateFrog(TObj *o)
     case 0:
         switch (o->step) {
         case 0:
-            if (D_8009C984 & 6) {
+            if (GAME_AREA00_EVENT_CONTROL & 6) {
                 o->b04 = 3;
                 break;
             }
@@ -412,7 +412,7 @@ void updateFrog(TObj *o)
             case 0:
                 PLAYER.visible = 1;
                 PLAYER.d8c = 0;
-                D_8009C984 |= 2;
+                GAME_AREA00_EVENT_CONTROL |= 2;
                 playerSetAnim(&PLAYER, 0xd, 0);
                 o->timer = 2;
                 if (((unsigned char*)&GCD.bcda7)[0] == 0) {
@@ -443,7 +443,7 @@ void updateFrog(TObj *o)
                 GVARS.b42 = 0;
                 GVARS.b3f = 0;
             }
-            D_8009C984 &= ~2;
+            GAME_AREA00_EVENT_CONTROL &= ~2;
             o->step = 5;
             o->state = 0;
             break;
@@ -472,7 +472,7 @@ void updateFrog(TObj *o)
             o->d8c = D_800A60C4a[0];
             o->b0f = PLAYER_DRAW_DEPTH + (unsigned char)e->z;
             if (PLAYER_STATE == 2) {
-                D_8009C984 &= ~2;
+                GAME_AREA00_EVENT_CONTROL &= ~2;
                 o->b04 = 2;
                 o->step = 5;
                 o->state = 0;
@@ -485,8 +485,8 @@ void updateFrog(TObj *o)
                 o->step = 5;
                 o->state = 0;
             }
-            if (D_8009C984 & 4) break;
-            if (!(D_8009C984 & 2)) break;
+            if (GAME_AREA00_EVENT_CONTROL & 4) break;
+            if (!(GAME_AREA00_EVENT_CONTROL & 2)) break;
             if (D_800A609C != 0) {
                 o->b04 = 2;
                 o->step = 5;
@@ -536,7 +536,7 @@ void updateFrog(TObj *o)
                 ObjSpawnType5(0x10, 0, &v);
                 setEventComplete(3, 0);
                 spawnFlashEffect(1, o->a.p.whole, (short)(o->y.p.whole - 0x20), o->b.p.whole);
-                D_8009C984 = (D_8009C984 | 4) & ~2;
+                GAME_AREA00_EVENT_CONTROL = (GAME_AREA00_EVENT_CONTROL | 4) & ~2;
                 o->timer = 300;
                 o->state++;
                 break;
@@ -562,7 +562,7 @@ void updateFrog(TObj *o)
                 o->movetab = D_80077D3C;
                 o->animFrame = !(PLAYER.h->p.whole < o->h->p.whole);
                 o->velY = -0x400;
-                D_8009C984 &= ~2;
+                GAME_AREA00_EVENT_CONTROL &= ~2;
                 printInfoMessage(0x10, 2);
                 o->state++;
             case 1:
@@ -632,7 +632,7 @@ void updateFrog(TObj *o)
                 o->movetab = D_80077D18;
                 o->velY = -0x200;
                 removeItemFromInventory(1, 1);
-                D_8009C984 &= ~2;
+                GAME_AREA00_EVENT_CONTROL &= ~2;
                 showMessageBox(5, 1, 0x100, 0x9c);
                 goto L4034;
             L3ffc:

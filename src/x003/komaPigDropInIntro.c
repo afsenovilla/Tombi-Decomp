@@ -19,14 +19,14 @@ extern char D_80138B1C[];
 extern char D_80138BAC[];
 extern char D_80138BD4[];
 extern char D_80138BFC[];
-static A *D_801386F8[6] = {
+static A *D_801386F8[6] = {   /* KOMA_PIG_ANIMS */
     (A *)D_80138A0C, (A *)D_80138A8C, (A *)D_80138B1C, (A *)D_80138BAC,
     (A *)D_80138BD4, (A *)D_80138BFC,
 };
 extern int CAMERA_TARGET_H_FIX, CAMERA_TARGET_Y_FIX;
 extern TObj *ObjAlloc(void);
 extern int komaPigCheckLanded(TObj *);
-extern void func_80120438(TObj *); /* AnimAdvanceWithBox */
+extern void AnimAdvanceWithBox(TObj *);
 extern void setEventStarted(int, int, int);
 
 #define SETANIM(k) \
@@ -177,7 +177,7 @@ void komaPigDropInIntro(TObj *o)
         CAMERA_TARGET_H_FIX = o->h->raw;
         break;
     case 8:
-        func_80120438(o);
+        AnimAdvanceWithBox(o);
         if (!((unsigned char*)&GVARS.b3f)[0]) {
             o->state++;
             D_800A4553[0] = 6;
@@ -186,7 +186,7 @@ void komaPigDropInIntro(TObj *o)
         }
         break;
     case 9:
-        func_80120438(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) o->state++;
         break;
     case 10:

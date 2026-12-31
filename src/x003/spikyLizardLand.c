@@ -2,7 +2,7 @@
 // MATCHING 80125834 376
 #include "spad.h"
 #include "TOBJ.H"
-extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern short TileCollideAt(TObj *, int, int);
 extern void AnimLoadDuration(TObj *);
 extern void *D_80139578;
 extern unsigned char SPIKY_LIZARD_ANIM_BOXES[];
@@ -34,7 +34,7 @@ void spikyLizardLand(TObj *o)
         o->y.p.whole = yy + 1;
         if (o->b69 == 1) {
             o->b69 = 0;
-        } else if (FUN_80040278(o, o->h->p.whole, (short)(yy + 0xf))) {
+        } else if (TileCollideAt(o, o->h->p.whole, (short)(yy + 0xf))) {
             if (o->wac >= 0xc) {
                 o->d8c = 0;
             } else {

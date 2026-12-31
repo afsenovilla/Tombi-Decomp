@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 #define VX (*(unsigned short *)&o->velX)
 extern int cullObjectToDrawList(TObj *, int);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 static short D_8013C6D0[22] = {
     0x8a, 0x8a, 0x46, 0x46, 0x22, 0x22, 0xbe, 0xbe,
     0x4e, 0x4e, 0x76, 0x76, 0x50, 0x50, 0x12, 0x12,
@@ -122,7 +122,7 @@ void updateSwingingRope(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

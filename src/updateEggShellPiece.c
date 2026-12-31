@@ -2,7 +2,7 @@
 // MATCHING 800ea284 704
 // VERSION SLPM_80165 x00 800E8FA8 644
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 800EA284 (func_800EA284.c): one animation table (no area 0 split).
+// Demo version of PAL x000 800EA284 (updateEggShellPiece.c): one animation table (no area 0 split).
 #include "TOBJ.H"
 #include "gamestate.h"
 
@@ -17,7 +17,7 @@ short probeCollisionAtDepthB(TObj *o, int x, int y);
 void ObjFree(TObj *o);
 
 /* Handler of a piece of eggshell, which falls to the ground. */
-void func_800EA284(TObj *o)
+void updateEggShellPiece(TObj *o)
 {
     short *v = &o->wb4;
     char pad[8];

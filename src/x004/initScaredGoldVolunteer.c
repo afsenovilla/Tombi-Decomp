@@ -12,7 +12,7 @@ typedef struct {
 
 extern T80129914 SCARED_GOLD_VOLUNTEER_DEFS[];
 extern int SPR_DATA[];
-extern short FUN_8005e420(int, int); /* GetClut */
+extern short GetClut(int, int);
 extern void AnimLoadDuration(TObj *);
 
 /* Sets up the character who is scared of the Evil Pigs but wants to go. */
@@ -28,7 +28,7 @@ void initScaredGoldVolunteer(TObj *o)
     AnimLoadDuration(o);
     o->d8c = 0;
     o->b0d = 1;
-    o->w08 = FUN_8005e420(0x120, 0x1e0);
+    o->w08 = GetClut(0x120, 0x1e0);
     o->b0a = 0;
     o->b0f = 0;
     o->step = 0;

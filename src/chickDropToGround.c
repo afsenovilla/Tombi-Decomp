@@ -1,10 +1,10 @@
 // FUNC 8012dcfc 400 X000
 // MATCHING 8012dcfc 400
 #include "TOBJ.H"
-extern void FUN_8001fec0(TObj *o); /* AnimAdvance */
-extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
-extern unsigned FUN_8001f9e0(void); /* Rand */
-extern short FUN_80040278(TObj *o, int x, int y); /* TileCollideAt */
+extern void AnimAdvance(TObj *o);
+extern void AnimLoadDuration(TObj *o);
+extern unsigned Rand(void);
+extern short TileCollideAt(TObj *o, int x, int y);
 extern void *CHICK_ANIM;
 extern char MOVE_TABLE_0[];
 
@@ -17,7 +17,7 @@ void chickDropToGround(TObj *o)
     case 0:
         o->active = 2;
         o->movetab = MOVE_TABLE_0;
-        o->animFrame = FUN_8001f9e0() & 1;
+        o->animFrame = Rand() & 1;
         o->wac = 0;
         o->anim = CHICK_ANIM;
         if (o->b0c == 0) o->velY = -0x400;
@@ -25,21 +25,21 @@ void chickDropToGround(TObj *o)
         v = o->h->p.whole;
         o->velV = o->y.p.whole;
         o->velH = v;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state = 1;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY * 0x100;
         o->velY += 0x20;
         if (o->velY > 0) o->state = 2;
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY * 0x100;
         v = o->y.p.whole + 0x10;
         o->velY += 0x20;
-        if (FUN_80040278(o, o->h->p.whole, (short)(v - o->b0c * 16)) != 0) {
+        if (TileCollideAt(o, o->h->p.whole, (short)(v - o->b0c * 16)) != 0) {
             if (o->w7a == 0) o->active = 1;
             o->step = 1;
             o->state = 0;

@@ -33,19 +33,19 @@ extern unsigned char GAME_PLAYER_MODE, GAME_BITTEN_JUMP_KIND, DAT_8009d2c3;
 extern unsigned char DAT_8009ce55, DAT_8009ce56, DAT_8009ce57, DAT_8009cee2, DAT_8009cf03, DAT_8009cdcc;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
 extern void spawnColorBurst(int);
-extern void FUN_80026e0c(int, int);
-extern void FUN_80030b9c(int, int, int, int);
+extern void removeItemFromInventory(int, int);
+extern void spawnEffectObject(int, int, int, int);
 extern void spawnPlayerPoolType12Object(void);
 
 #define SETANIM_IF(n) \
     PLAYER_EXT->w2c = n; \
     if (PLAYER_EXT->w2e != n) { \
         PLAYER_EXT->w2c = n; \
-        FUN_800efc04(o); \
-        FUN_8001fe94(o, 0); \
+        ObjSetAnimFromTable(o); \
+        AnimJump(o, 0); \
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
@@ -95,7 +95,7 @@ void func_800FF590(TObj *o)
         o->visible = 1;
         if ((GAME[0] & 0x3ffff) != 0x3000a) {
             o->anim = PLAYER_IDLE_ANIM;
-            FUN_8001fe94(o, 0);
+            AnimJump(o, 0);
             PLAYER_EXT->w2e = 0xffff;
             PLAYER_EXT->w28 = 0xffff;
             PLAYER_EXT->w2a = 0xffff;
@@ -129,7 +129,7 @@ void func_800FF590(TObj *o)
             break;
         case 0x7d:
         case 0x75:
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             break;
         case 3:
             if (*(unsigned short *)GAME != 0) break;
@@ -141,12 +141,12 @@ void func_800FF590(TObj *o)
         case 9:
             GVARS_USE_ITEM_PENDING[0] = 0;
             GAME_BITTEN_JUMP_KIND = 0;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             break;
         case 10:
             GVARS_USE_ITEM_PENDING[0] = 0;
             if (GAME[0] == 0x30001 && DAT_8009ce55 < 3) {
-                FUN_80030b9c(1, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+                spawnEffectObject(1, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             }
             break;
         case 0x12:
@@ -154,7 +154,7 @@ void func_800FF590(TObj *o)
             if (GAME[0] != 1) break;
             if (DAT_8009ce55 >= 2) break;
             if ((unsigned short)(o->h->p.whole - 0x74b) >= 0xf0) break;
-            FUN_80030b9c(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+            spawnEffectObject(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             DAT_8009c93f = 1;
             DAT_8009c942 = 1;
             DAT_8009c93e = 1;
@@ -171,7 +171,7 @@ void func_800FF590(TObj *o)
             o->step = 5;
             o->state = 0;
             o->substep = 0;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             o->d64 = 1;
             break;
         case 0x10:
@@ -187,7 +187,7 @@ void func_800FF590(TObj *o)
             break;
         case 0x11:
             DAT_8009ce57 = 4;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
         case 0x3f: case 0x9a:
         c3f:
             GVARS_USE_ITEM_PENDING[0] = 0;
@@ -197,7 +197,7 @@ void func_800FF590(TObj *o)
             goto c3f;
         case 0x8d:
             GVARS_USE_ITEM_PENDING[0] = 0;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             DAT_8009cf03 = 3;
             break;
         case 0xd: case 0x8a:
@@ -213,7 +213,7 @@ void func_800FF590(TObj *o)
         case 0xc:
             GVARS_USE_ITEM_PENDING[0] = 0;
             if (GAME[0] == 9 && DAT_8009cdcc != 0xff) {
-                FUN_80030b9c(0, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+                spawnEffectObject(0, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             }
             break;
         case 0xe:
@@ -280,19 +280,19 @@ extern unsigned char GAME_PLAYER_MODE, GAME_BITTEN_JUMP_KIND, DAT_8009d2c3;
 extern unsigned char DAT_8009ce55, DAT_8009ce56, DAT_8009ce57, DAT_8009cee2, DAT_8009cf03, DAT_8009cdcc;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
 extern void spawnColorBurst(int);
-extern void FUN_80026e0c(int, int);
-extern void FUN_80030b9c(int, int, int, int);
+extern void removeItemFromInventory(int, int);
+extern void spawnEffectObject(int, int, int, int);
 extern void spawnPlayerPoolType12Object(void);
 
 #define SETANIM_IF(n) \
     PLAYER_EXT->w2c = n; \
     if (PLAYER_EXT->w2e != n) { \
         PLAYER_EXT->w2c = n; \
-        FUN_800efc04(o); \
-        FUN_8001fe94(o, 0); \
+        ObjSetAnimFromTable(o); \
+        AnimJump(o, 0); \
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
@@ -345,7 +345,7 @@ void playerStepUseItem(TObj *o)
         sub(o);
         if ((GAME[0] & 0x3ffff) != 0x3000a) {
             o->anim = PLAYER_IDLE_ANIM;
-            FUN_8001fe94(o, 0);
+            AnimJump(o, 0);
             PLAYER_EXT->w2e = 0xffff;
             PLAYER_EXT->w28 = 0xffff;
             PLAYER_EXT->w2a = 0xffff;
@@ -399,12 +399,12 @@ void playerStepUseItem(TObj *o)
             DAT_8009c93e = 1;
             break;
         case 0x7d:
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             break;
         case 0x75:
             DAT_8009c93f = 1;
             DAT_8009c942 = 1;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             break;
         case 3:
             if (*(unsigned short *)GAME != 0) break;
@@ -416,12 +416,12 @@ void playerStepUseItem(TObj *o)
         case 9:
             GVARS_USE_ITEM_PENDING[0] = 0;
             GAME_BITTEN_JUMP_KIND = 0;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             break;
         case 10:
             GVARS_USE_ITEM_PENDING[0] = 0;
             if (GAME[0] == 0x30001 && DAT_8009ce55 < 3) {
-                FUN_80030b9c(1, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+                spawnEffectObject(1, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             }
             break;
         case 0x12:
@@ -429,7 +429,7 @@ void playerStepUseItem(TObj *o)
             if (GAME[0] != 1) break;
             if (DAT_8009ce55 >= 2) break;
             if ((unsigned short)(o->h->p.whole - 0x74b) >= 0xf0) break;
-            FUN_80030b9c(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+            spawnEffectObject(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             DAT_8009c93f = 1;
             DAT_8009c942 = 1;
             DAT_8009c93e = 1;
@@ -452,7 +452,7 @@ void playerStepUseItem(TObj *o)
             o->step = 5;
             o->state = 0;
             o->substep = 0;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             o->d64 = 1;
             break;
         case 0x10:
@@ -476,7 +476,7 @@ void playerStepUseItem(TObj *o)
             break;
         case 0x11:
             DAT_8009ce57 = 4;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
         case 0x3f: case 0x9a:
         c3f:
             GVARS_USE_ITEM_PENDING[0] = 0;
@@ -486,7 +486,7 @@ void playerStepUseItem(TObj *o)
             goto c3f;
         case 0x8d:
             GVARS_USE_ITEM_PENDING[0] = 0;
-            FUN_80026e0c(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             DAT_8009cf03 = 3;
             break;
         case 0xd: case 0x8a:
@@ -502,7 +502,7 @@ void playerStepUseItem(TObj *o)
         case 0xc:
             GVARS_USE_ITEM_PENDING[0] = 0;
             if (GAME[0] == 9 && DAT_8009cdcc != 0xff) {
-                FUN_80030b9c(0, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+                spawnEffectObject(0, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             }
             break;
         case 0xe:

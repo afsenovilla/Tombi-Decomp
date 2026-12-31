@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -256,7 +256,7 @@ int LoadImage(RECT* rect, u_long* p);
 int StoreImage(RECT* rect, u_long* p)
 {
     checkRECT("StoreImage", rect);
-    return D_80091930->addque2(D_80091930->drs, rect, sizeof(RECT), p);
+    return gpu->addque2(gpu->drs, rect, sizeof(RECT), p);
 }
 
 /**

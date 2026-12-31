@@ -10,7 +10,7 @@
 #include "player.h"
 
 typedef struct { char pad[0x18]; int velY; } CamScroll;   /* D_800A60B0: the JP CAMERA_SCROLL.velY */
-extern CamScroll D_800A6098;
+extern CamScroll CAMERA_SCROLL;
 extern unsigned char D_800A609B[];                        /* PAL D_800A4553 */
 extern int CAMERA_TARGET_Y_FIX, CAMERA_TARGET_H_FIX;      /* scratchpad 0x1F800190 / 0x1F80018C */
 extern unsigned char PLAYER_STATE[], PLAYER_SUBSTATE[];   /* D_800A7B7C / D_800A7B7D */
@@ -33,7 +33,7 @@ void func_80115A80_slps01144(TObj *o)
         ((unsigned char*)&GVARS.b3e)[0] = 1;
         ((unsigned char*)&GVARS.b42)[0] = 1;
         D_800A609B[0] = 3;
-        D_800A6098.velY = 0;
+        CAMERA_SCROLL.velY = 0;
         CAMERA_TARGET_Y_FIX = o->y.raw;
         CAMERA_TARGET_H_FIX = o->h->raw;
         o->timer = 10;

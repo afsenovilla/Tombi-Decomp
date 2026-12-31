@@ -107,7 +107,7 @@ int PadChkMtap(int port);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", func_80068AA8);
 
-INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", func_80068B68);
+INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", longjmp);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", func_80068C60);
 
@@ -197,7 +197,7 @@ INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", func_8006A524);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", func_8006A5E4);
 
-INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", func_8006A670);
+INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", padQueueActInfoCmd);
 
 INCLUDE_ASM("asm/scus_942.36/nonmatchings/psyq/libetc/vmode", func_8006A9EC);
 

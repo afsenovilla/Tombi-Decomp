@@ -1,6 +1,6 @@
 // FUNC 801043f4 96 X005
 // MATCHING 801043f4 96
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern void PlayerSetAnimIfChanged(void *o, int a);
 extern void spawnImpactEffect(int a, int b, int c, int d);
 
@@ -8,7 +8,7 @@ extern void spawnImpactEffect(int a, int b, int c, int d);
 void playerStepEntryImpactSfx9(char *o)
 {
     *(short *)(o + 0x20) = 0;
-    FUN_8001e4f0(9);
+    playSFX(9);
     PlayerSetAnimIfChanged(o, 0xd);
     spawnImpactEffect(2, *(short *)(o + 0x12), *(short *)(o + 0x16), *(short *)(o + 0x1a));
     o[6]++;

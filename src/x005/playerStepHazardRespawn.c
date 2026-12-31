@@ -34,14 +34,14 @@ extern G960 GAME;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char D_80010A04[];
 extern char D_800116B8[];
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void AnimJump(TObj *, int);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void SfxPlay2(int, int);
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001fce4(TObj *); /* ObjApplyVelocity */
+extern void ObjApplyVelocity(TObj *);
 extern int AnimAdvance(TObj *);
-extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
-extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern void playerHandleHazardContact(TObj *, int);
 
 typedef struct { int a[90]; } AnimTable;
@@ -127,24 +127,24 @@ void playerStepHazardRespawn(TObj *o)
         PLAYER_EXT->w2c = 0x10;
         PLAYER_EXT->w2e = 0x10;
         o->anim = D_80010A04;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         spawnImpactEffect(3, o->a.p.whole, o->y.p.whole, o->b.p.whole);
-        FUN_8001e560(0x23, 0x24);
+        SfxPlay2(0x23, 0x24);
         startPadVibration(0, 0x81, 0x81, 0x3c);
         o->state = 1;
         break;
     case 1:
         o->d8c = (unsigned char)o->d88;
         o->d88 += PLAYER_EXT->wE;
-        FUN_8001fce4(o);
+        ObjApplyVelocity(o);
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
         if (o->velY > 0x680)
             o->velY = 0x680;
-        FUN_8003facc(o);
+        ObjCheckHeadCollision(o);
         if (--o->timer < 0x10) {
             o->anim = D_80010A04;
-            FUN_8001fe94(o, 0);
+            AnimJump(o, 0);
         }
         if (o->timer == 0) {
             PLAYER_EXT->wE = 0;
@@ -181,7 +181,7 @@ void playerStepHazardRespawn(TObj *o)
         U8(o, 0xc7) = 1;
         PLAYER_EXT->w2c = 0x3c;
         SetAnimFromTable(o);
-        FUN_8001fe94(o, 1);
+        AnimJump(o, 1);
         if (--o->timer == 0) {
             o->state = 3;
             GAME.cf06 = 0;
@@ -194,7 +194,7 @@ void playerStepHazardRespawn(TObj *o)
         o->d8c = (unsigned char)o->d88;
         o->d88 += PLAYER_EXT->wE;
         o->y.raw += 0x50000;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) {
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) {
             o->d8c = 0;
             o->state++;
         }
@@ -206,13 +206,13 @@ void playerStepHazardRespawn(TObj *o)
         break;
     case 5:
         o->anim = D_800116B8;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->state++;
     case 6:
         o->y.raw += 0x50000;
         if (AnimAdvance(o))
             o->state = 9;
-        FUN_8003fd78(o, 0, 0);
+        probeSidesAndApplyTileResponse(o, 0, 0);
         playerHandleHazardContact(o, 0);
         break;
     case 9:

@@ -4,7 +4,7 @@
 #if defined(VERSION_SLPS_01144)
 extern unsigned short PAD_PRESSED;
 extern unsigned short GAME;
-extern short FUN_8001fe3c(int, int);
+extern short MulCosDup(int, int);
 
 /* Sets the direction and speed of the player's floating from the pad. */
 void playerFloatDirFromPad(char *o)
@@ -35,12 +35,12 @@ void playerFloatDirFromPad(char *o)
         *(int *)(o + 0x84) = *(int *)(o + 0x84) + 6;
     else
         *(int *)(o + 0x84) = *(int *)(o + 0x84) + 4;
-    *(int *)(o + 0x8c) = (*(int *)(o + 0x88) + FUN_8001fe3c(*(unsigned char *)(o + 0x84), a)) & 0xff;
+    *(int *)(o + 0x8c) = (*(int *)(o + 0x88) + MulCosDup(*(unsigned char *)(o + 0x84), a)) & 0xff;
 }
 #else
 extern unsigned short PAD_PRESSED;
 extern unsigned short GAME;
-extern short FUN_8001fe3c(int, int);
+extern short MulCosDup(int, int);
 
 /* Sets the direction and speed of the player's floating from the pad. */
 void playerFloatDirFromPad(char *o)
@@ -71,6 +71,6 @@ void playerFloatDirFromPad(char *o)
         *(int *)(o + 0x84) = *(int *)(o + 0x84) + 6;
     else
         *(int *)(o + 0x84) = *(int *)(o + 0x84) + 4;
-    *(int *)(o + 0x8c) = (*(int *)(o + 0x88) + FUN_8001fe3c(*(unsigned char *)(o + 0x84), a)) & 0xff;
+    *(int *)(o + 0x8c) = (*(int *)(o + 0x88) + MulCosDup(*(unsigned char *)(o + 0x84), a)) & 0xff;
 }
 #endif

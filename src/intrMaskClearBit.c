@@ -4,7 +4,7 @@
 // AS gnu
 // I_MASK &= ~bit (libapi, built by a newer compiler): GNU as keeps the symbol+index macro in $v0.
 extern int *_interruptReg;
-static int D_800982D0[6] = {
+static int D_800982D0[6] = {   /* _interruptMasks */
     16, 32, 64, 1,
 };
 

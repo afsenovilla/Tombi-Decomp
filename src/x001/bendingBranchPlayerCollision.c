@@ -2,7 +2,7 @@
 // MATCHING 801251b0 476
 // VERSION SLPS_01144 x01 80123BD8 476
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x001 801251B0 (x001/func_801251B0.c): 4 -> 3.
+// Japanese version of PAL x001 801251B0 (x001/bendingBranchPlayerCollision.c): 4 -> 3.
 #include "TOBJ.H"
 
 /* Collision between the two objects. */
@@ -54,7 +54,7 @@ static __inline__ void coll(TObj *a, TObj *b)
 }
 
 /* Collision of the player with the solid part of a bending branch. */
-void func_801251B0(TObj *o, TObj *e)
+void bendingBranchPlayerCollision(TObj *o, TObj *e)
 {
     if (o->active != 3 && e->subtype == 6) coll(o, e);
 }

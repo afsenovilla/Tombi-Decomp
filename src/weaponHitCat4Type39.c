@@ -7,7 +7,7 @@
 extern unsigned short LIST_COUNTER;
 extern int weaponOnHitGetResult(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 
 /* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
@@ -69,7 +69,7 @@ void weaponHitCat4Type39(TObj *a, TObj *b)
         }
         if (r >= 0) {
             spawnImpactEffect(1, a->a.p.whole, a->y.p.whole, a->b.p.whole);
-            FUN_8001e4f0((b->category & 0x7f) == 4 ? 6 : 7);
+            playSFX((b->category & 0x7f) == 4 ? 6 : 7);
         }
         LIST_COUNTER = 0;
     }

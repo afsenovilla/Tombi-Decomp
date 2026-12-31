@@ -10,7 +10,7 @@
 #define D_8009AFE8 D_8009BC80
 #define D_8009EB5A D_8009F7F2
 #define D_800A1890 D_800A2528
-#define D_8009C8A8 D_8009D540
+#define D_8009C8A8 DEBUG_NEXT_PRIM
 #include "common.h"
 #include "game.h"
 #include "psyq/libcd.h"

@@ -8,7 +8,7 @@
 
 extern unsigned char D_8009D11D[];
 extern void *D_8012E04C;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void deathFruitCollected(TObj *);
@@ -42,7 +42,7 @@ void updateDeathFruit(TObj *o)
         o->d84 = 0;
         o->d88 = 0;
         o->d8c = 0;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b04++;
         if (((unsigned char*)&GCD.bcfe5)[o->b0c]) o->b04 = 3;
         if (GCD.bcdca == 0xff) o->b04 = 3;

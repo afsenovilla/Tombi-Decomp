@@ -6,14 +6,14 @@ extern TObj *PLAYER_EXT;
 extern short FREE_OBJECT_COUNT;
 extern unsigned short TICK_COUNT;
 extern XY PLAYER_FOOT_OFFSET_BY_DIR[];
-extern void FUN_800efc04(TObj *, TObj *); /* ObjSetAnimFromTable */
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void ObjSetAnimFromTable(TObj *, TObj *);
+extern void AnimJump(TObj *, int);
 extern short spawnPlayerFootstepEffect(void);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern void playerAirSpinToFall(TObj *);
 extern void playerAirAccelerateX(TObj *);
-extern void FUN_8010f0f4(TObj *); /* ObjGravityStep */
-extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
+extern void ObjGravityStep(TObj *);
+extern void ObjAddVelY7E(TObj *);
 
 /* Moves the player while they fall. */
 void playerUpdateFall(TObj *o)
@@ -25,15 +25,15 @@ void playerUpdateFall(TObj *o)
     p->animTimer = 4;
     if (p->animFrame != 4) {
         p->animTimer = 4;
-        FUN_800efc04(o, p);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o, p);
+        AnimJump(o, 0);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
     if (o->ba7 != 0) {
         x = o->a.p.whole;
         y = o->y.p.whole;
         z = o->b.p.whole;
-        if (spawnPlayerFootstepEffect() == 0 && FREE_OBJECT_COUNT >= 6 && (q = FUN_80018448()) != 0) {
+        if (spawnPlayerFootstepEffect() == 0 && FREE_OBJECT_COUNT >= 6 && (q = ObjAlloc()) != 0) {
             q->active = 1;
             q->type = 0x31;
             q->subtype = 1;
@@ -48,6 +48,6 @@ void playerUpdateFall(TObj *o)
     playerAirSpinToFall(o);
     playerAirAccelerateX(o);
     o->h->raw += o->velX << 8;
-    FUN_8010f0f4(o);
-    FUN_8001fd94(o);
+    ObjGravityStep(o);
+    ObjAddVelY7E(o);
 }

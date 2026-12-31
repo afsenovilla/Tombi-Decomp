@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 
 extern unsigned char D_8009E500[];
-extern unsigned char D_8009EE6B, D_8009EAAE, D_8009E4E7, D_8009E4E0, D_8009E4E6;
+extern unsigned char D_8009EE6B, D_8009EAAE, D_8009E4E7, GVARS_PLAYER_HURT_STATE, D_8009E4E6;
 extern void playSFX(int);
 extern short func_80042A84_slps01144(TObj *, int, int);
 
@@ -73,7 +73,7 @@ void func_80117378_slps01144(TObj *o)
                     if (o->b6a) {
                         D_8009EAAE = 0;
                         D_8009E4E7 = 1;
-                        D_8009E4E0 = 1;
+                        GVARS_PLAYER_HURT_STATE = 1;
                         D_8009E4E6 = 1;
                         D_8009E500[0]++;
                     }

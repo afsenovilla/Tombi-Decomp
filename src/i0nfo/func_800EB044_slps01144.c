@@ -2,7 +2,7 @@
 // JP version of PAL i0nfo 800e9870 (overheadPlayerMainStep.c)
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
-extern void func_80020E38(TObj *o);
+extern void AnimAdvance(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern void overheadPlayerWalkStep(TObj *o);
 extern void overheadPlayerItemUseStep(TObj *o);
@@ -48,7 +48,7 @@ void func_800EB044(TObj *o)
                 o->state++;
             case 1:
                 overheadPlayerSetMoveAnim(o);
-                func_80020E38(o);
+                AnimAdvance(o);
                 if (!(o->animFrame & 8)) {
                     o->step = 1;
                     o->state = 0;

@@ -14,28 +14,28 @@ typedef struct O {
     int d7c;
 } O;
 
-extern unsigned char D_8009E4E0, D_8009E94A;
+extern unsigned char GVARS_PLAYER_HURT_STATE, D_8009E94A;
 typedef struct { unsigned char b; } SB;
 typedef struct { unsigned short w; } SW;
 extern SB D_8009E4E7, D_8009E4EA;
-extern SW D_8009E50A, D_8009E52A;
+extern SW GAME_SELECTED_SECTION, D_8009E52A;
 extern short SPAWN_AXIS_SWAP;
 extern void func_8002AAC4(O *);
-extern unsigned int func_80029230(O *);
-extern unsigned int func_80029890(O *);
+extern unsigned int stepScrollReturnY(O *);
+extern unsigned int stepScrollAndAngle(O *);
 extern int func_80115A14_slps01144(O *);
 extern void func_800217A0(void);
 
 /* Camera controller of an area: follows the player and changes the plane. */
 void func_80115BE4_slps01144(O *o)
 {
-    if (D_8009E4E0) {
+    if (GVARS_PLAYER_HURT_STATE) {
         func_8002AAC4(o);
         return;
     }
     switch (o->state) {
     case 0:
-        if (func_80029230(o) & func_80029890(o)) {
+        if (stepScrollReturnY(o) & stepScrollAndAngle(o)) {
             o->substep = 0;
             o->state++;
         }
@@ -60,7 +60,7 @@ void func_80115BE4_slps01144(O *o)
         o->state = 0;
         D_8009E4E7.b = 0;
         D_8009E4EA.b = 0;
-        D_8009E50A.w = o->p68->b6;
+        GAME_SELECTED_SECTION.w = o->p68->b6;
         D_8009E52A.w = o->p68->b7;
         break;
     }

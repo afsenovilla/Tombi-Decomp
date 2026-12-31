@@ -3,10 +3,10 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern void topdownA17ActorSetDirAnim(TObj *o, int i, short n);
-extern void func_80026C50(int item, int a, int b); /* addItemToInventory */
-extern void func_8005A9A4(int e, int a); /* setEventComplete */
+extern void addItemToInventory(int item, int a, int b);
+extern void setEventComplete(int e, int a);
 extern unsigned char D_8009C93E;
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
@@ -24,7 +24,7 @@ void npcSet0FSceneStep4(TObj *o)
     switch (o->state) {
     case 0:
         p = *(Pos6 *)&n->a;
-        S32(n, 0x90) = func_8002DCC8(2, 7, &p);
+        S32(n, 0x90) = showMessageBoxDirect(2, 7, &p);
         topdownA17ActorSetDirAnim(n, 8, 0);
         o->state++;
         PLAYER_SUBSTATE = 2;
@@ -44,7 +44,7 @@ void npcSet0FSceneStep4(TObj *o)
         break;
     case 2:
         if (--o->w08 <= 0) {
-            S32(n, 0x90) = func_8002DCC8(2, 8, &p);
+            S32(n, 0x90) = showMessageBoxDirect(2, 8, &p);
             n->animFrame = 3;
             topdownA17ActorSetDirAnim(n, 8, 0);
             o->state++;
@@ -54,10 +54,10 @@ void npcSet0FSceneStep4(TObj *o)
         b = (TObj *)S32(n, 0x90);
         if (b->b04 == 2) {
             b->b04 = 3;
-            func_80026C50(0x3E, 1, 1);
+            addItemToInventory(0x3E, 1, 1);
             topdownA17ActorSetDirAnim(n, 0, 0);
             o->state++;
-            func_8005A9A4(0x62, 1);
+            setEventComplete(0x62, 1);
         }
         break;
     case 4:

@@ -9,7 +9,7 @@ typedef struct {
 } ObjInit;
 extern ObjInit TOPDOWN_A18_ACTOR_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 
 /* Sets up a character of the Civilization Village: box, graphics and animation. */
 void topdownA18ActorInit(TObj *o)
@@ -21,7 +21,7 @@ void topdownA18ActorInit(TObj *o)
     o->w1e = TOPDOWN_A18_ACTOR_DEFS[o->subtype].w1e;
     o->d3c = SPR_DATA[TOPDOWN_A18_ACTOR_DEFS[o->subtype].spad];
     o->anim = TOPDOWN_A18_ACTOR_DEFS[o->subtype].anims[(unsigned short)o->wb4];
-    func_8001FE6C(o);
+    AnimLoadDuration(o);
     o->b6b = 0x7F;
     o->d8c = 0;
     o->b0d = 0;

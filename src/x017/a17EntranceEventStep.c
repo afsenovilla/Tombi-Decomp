@@ -10,10 +10,10 @@ extern TObj PLAYER;
 extern unsigned char D_800A60E0, D_8009C939, GVARS_PLAYER_LANDED;
 extern unsigned char PLAYER_STATE[], PLAYER_SUBSTATE[], PLAYER_STEP[], TALK_POSE[], D_8009C939A[];
 extern short VIEW_CAMERA_X[], VIEW_CAMERA_Y[];
-extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
-extern unsigned int FUN_8001f9e0(void); /* Rand */
+extern void SfxPlay3(int, int);
+extern unsigned int Rand(void);
 extern void playerSetAnim(TObj *, int, int);
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void PlayerSetAnimIfChanged(TObj *, int);
 
 /* Scene of the entrance: the player comes in from the background and stops to look. */
 void a17EntranceEventStep(TObj *o)
@@ -42,7 +42,7 @@ void a17EntranceEventStep(TObj *o)
         o->a.raw = VIEW_CAMERA_X[0];
         o->y.raw = VIEW_CAMERA_Y[0];
         D_8009C939A[0] = 1;
-        FUN_8001e5f4(0x28, 0x7f);
+        SfxPlay3(0x28, 0x7f);
         o->state = 3;
         GCD.bd007 = 1;
         GVARS.b3f = 1;
@@ -55,9 +55,9 @@ void a17EntranceEventStep(TObj *o)
     case 3:
         s = &VIEW_CAMERA.pos[0].p.hi;
         k = 4;
-        *s = o->a.raw - k + (int)(FUN_8001f9e0() & 7);
+        *s = o->a.raw - k + (int)(Rand() & 7);
         k = 2;
-        VIEW_CAMERA_Y[0] = o->y.raw - k + (int)(FUN_8001f9e0() & 3);
+        VIEW_CAMERA_Y[0] = o->y.raw - k + (int)(Rand() & 3);
         if (--o->w08 > 0)
             break;
         TALK_POSE[0] = 0;
@@ -78,7 +78,7 @@ void a17EntranceEventStep(TObj *o)
     case 5:
         if (--o->w08 > 0)
             break;
-        FUN_800eeb5c(&PLAYER, 0x2b);
+        PlayerSetAnimIfChanged(&PLAYER, 0x2b);
         o->state++;
         break;
     case 6:

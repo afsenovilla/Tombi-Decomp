@@ -5,7 +5,7 @@
 // VERSION SCUS_94236 scus94236 8004DFA0 676
 // FLAGS -O2 -G0 -fno-strength-reduce
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL main0 80058168 (FUN_80058168.c): 257 -> 241.
+// Japanese version of PAL main0 80058168 (drawScreenSpriteObject.c): 257 -> 241.
 #include "TOBJ.H"
 typedef struct {
     unsigned int tag;
@@ -23,7 +23,7 @@ extern void SetSprt(void *);
 extern void SetSemiTrans(void *, int);
 
 /* Draws the object's sprite frame at its screen position. */
-void FUN_80058168(TObj *o)
+void drawScreenSpriteObject(TObj *o)
 {
     short pri;
     SP *s;
@@ -74,7 +74,7 @@ void FUN_80058168(TObj *o)
 }
 #elif defined(VERSION_BETA_980203)
 // Beta version of PAL main0 80058168 (drawScreenSpriteObject.c): SLPS_01144 branch of src/drawScreenSpriteObject.c (0.988 masked) [-O2 -G0 -fno-strength-reduce] (tools/demo_sweep.py)
-// Japanese version of PAL main0 80058168 (FUN_80058168.c): 257 -> 241.
+// Japanese version of PAL main0 80058168 (drawScreenSpriteObject.c): 257 -> 241.
 #include "TOBJ.H"
 typedef struct {
     unsigned int tag;
@@ -92,7 +92,7 @@ extern void SetSprt(void *);
 extern void SetSemiTrans(void *, int);
 
 /* Draws the object's sprite frame at its screen position. */
-void FUN_80058168(TObj *o)
+void drawScreenSpriteObject(TObj *o)
 {
     short pri;
     SP *s;
@@ -143,7 +143,7 @@ void FUN_80058168(TObj *o)
 }
 #elif defined(VERSION_SCUS_94236)
 // USA version of PAL main0 80058168 (drawScreenSpriteObject.c): SLPS_01144 branch of src/drawScreenSpriteObject.c (0.988 masked) [-O2 -G0 -fno-strength-reduce] (tools/demo_sweep.py)
-// Japanese version of PAL main0 80058168 (FUN_80058168.c): 257 -> 241.
+// Japanese version of PAL main0 80058168 (drawScreenSpriteObject.c): 257 -> 241.
 #include "TOBJ.H"
 typedef struct {
     unsigned int tag;
@@ -161,7 +161,7 @@ extern void SetSprt(void *);
 extern void SetSemiTrans(void *, int);
 
 /* Draws the object's sprite frame at its screen position. */
-void FUN_80058168(TObj *o)
+void drawScreenSpriteObject(TObj *o)
 {
     short pri;
     SP *s;

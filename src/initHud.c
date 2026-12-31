@@ -63,7 +63,7 @@ void initHud(void)
     *(s8* )0x1F8003D0 = 0;
     GAME.playerIdleState = 0;
     initAreaScripts();
-    func_80020CB0();
+    restoreAreaBgmVolume();
     
     tmp = D_800B07AC;
     *tmp++ = (GAME.playerAP / 10000000) % 10;

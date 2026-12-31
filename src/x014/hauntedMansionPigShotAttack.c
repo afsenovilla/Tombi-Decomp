@@ -5,7 +5,7 @@
 #include "gamestate.h"
 extern unsigned short TICK_COUNT;
 extern TObj *ObjAlloc(void);
-extern int func_800202B4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void playSFX(int);
 extern void spawnEvilPigEffectEmitter(int, int, int);
 extern void loadEvilPigRoomClutRow(int, int);
@@ -17,7 +17,7 @@ void hauntedMansionPigShotAttack(TObj *o)
     TObj *n;
 
     if (GVARS.b42 == 1) {
-        if (o->visible) func_800202B4(o);
+        if (o->visible) ObjCullRegister(o);
         return;
     }
     {
@@ -87,5 +87,5 @@ void hauntedMansionPigShotAttack(TObj *o)
             break;
         }
     }
-    if (o->visible) func_800202B4(o);
+    if (o->visible) ObjCullRegister(o);
 }

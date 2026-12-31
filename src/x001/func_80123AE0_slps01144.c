@@ -3,7 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #define pushObjectOutOfObjectBoxC func_8004EDE8
 #define swingingRopeOverlapTest func_8012366C_slps01144
-#define decreaseObjectTimer func_8004D980
+#define decreaseObjectTimer decreaseObjectTimer
 extern short LIST_COUNTER;
 #include "spad.h"
 #include "TOBJ.H"

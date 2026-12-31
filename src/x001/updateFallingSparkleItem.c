@@ -2,7 +2,7 @@
 // MATCHING 80123b30 800
 // VERSION SLPM_80165 slpm80165 8003B788 816
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x001 80123B30 (func_80123B30.c): handler index from a 20-byte item table.
+// Demo version of PAL x001 80123B30 (updateFallingSparkleItem.c): handler index from a 20-byte item table.
 #include "spad.h"
 #include "TOBJ.H"
 
@@ -20,7 +20,7 @@ extern void setSectionFlagBit(int);
 extern void freeObjectLayer5(TObj *);
 
 /* Handler of an item that falls leaving sparkles behind, with the camera on it. */
-void func_80123B30(TObj *o)
+void updateFallingSparkleItem(TObj *o)
 {
     TObj *n;
 

@@ -7,7 +7,7 @@ extern G *TASK_C;
 extern unsigned char LOAD_COMPLETE_SYM, MOVIE_PLAY_STATE, MOVIE_ID;
 extern short FRAME_BUFFER_INDEX;
 extern int NEXT_PRIM;
-extern void func_8001D6A4();
+extern void moviePlayerTask();
 extern void SetDispMask(int);
 extern void loadSoundSet(int);
 extern void queueSystemLoadList(int);
@@ -48,7 +48,7 @@ void bootLogoState(void)
         TASK_C->w4a++;
         MOVIE_PLAY_STATE = 1;
         MOVIE_ID = 0x15;
-        ThreadCreate(1, func_8001D6A4);
+        ThreadCreate(1, moviePlayerTask);
         break;
     case 3:
         if (MOVIE_PLAY_STATE != 0) break;

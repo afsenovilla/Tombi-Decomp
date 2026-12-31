@@ -5,8 +5,8 @@
 // no landing angle or position copy; leaves for mode 2 when the byte at D_8009A7EB is set.
 #include "TOBJ.H"
 extern unsigned char D_8009A7EB;
-extern short FUN_80040278(TObj *, int, int);
-extern void FUN_800202b4(TObj *);
+extern short TileCollideAt(TObj *, int, int);
+extern void ObjCullRegister(TObj *);
 
 /* Treasure chest: rests on the ground, tilted by the slope. */
 void treasureChestSettleOnGround(TObj *o)
@@ -17,14 +17,14 @@ void treasureChestSettleOnGround(TObj *o)
         yy = o->y.p.whole;
         o->active = 4;
         o->y.p.whole = yy + 4;
-        if (FUN_80040278(o, o->h->p.whole, (short)(yy + 0x14)))
+        if (TileCollideAt(o, o->h->p.whole, (short)(yy + 0x14)))
             o->step++;
     case 1:
         if (D_8009A7EB != 0) {
             o->b04 = 2;
             o->step = 0;
         }
-        FUN_800202b4(o);
+        ObjCullRegister(o);
     }
 }
 #endif

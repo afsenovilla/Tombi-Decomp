@@ -2,7 +2,7 @@
 // MATCHING 8012f524 1148
 // VERSION SLPS_01144 x03 8012E744 1148
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x003 8012F524 (x003/func_8012F524.c): 2550 -> 2575.
+// Japanese version of PAL x003 8012F524 (x003/updateWingedForkPig.c): 2550 -> 2575.
 #include "spad.h"
 #include "gvars.h"
 #include "TOBJ.H"
@@ -13,20 +13,20 @@ typedef struct { short f0, f1, f2, f3, f4, f5; } XS;
 extern int ObjCullRegister(TObj *);
 extern int Rand(void);
 extern void despawnObjectOffscreen(TObj *);
-extern void func_8012D740(TObj *);
-extern void func_8012D914(TObj *);
-extern void func_8012DA68(TObj *);
-extern void func_8012DCAC(TObj *);
-extern void func_8012DDD4(TObj *);
-extern void func_8012E378(TObj *);
-extern void func_8012E6B0(TObj *);
-extern void func_8012F234(TObj *);
-extern void func_8012EB2C(TObj *);
-extern void func_8012EF3C(TObj *);
-extern void func_8012F3B0(TObj *);
+extern void wingedForkPigWaitAppear(TObj *);
+extern void wingedForkPigRise(TObj *);
+extern void wingedForkPigFlyAcross(TObj *);
+extern void wingedForkPigRiseB(TObj *);
+extern void wingedForkPigWander(TObj *);
+extern void wingedForkPigChase(TObj *);
+extern void wingedForkPigThrow(TObj *);
+extern void wingedForkPigGrabbed(TObj *);
+extern void wingedForkPigHit(TObj *);
+extern void wingedForkPigGrabbedB(TObj *);
+extern void wingedForkPigDefeated(TObj *);
 
 /* Handler of the winged pig with a fork: flies, chases the player, throws shots, is hit and defeated. */
-void func_8012F524(TObj *o)
+void updateWingedForkPig(TObj *o)
 {
     XS *x = (XS *)((char *)o + 0xb4);
 
@@ -62,7 +62,7 @@ void func_8012F524(TObj *o)
             break;
         case 1:
             if (GVARS.b42 == 0) {
-                func_8012D740(o);
+                wingedForkPigWaitAppear(o);
             }
             break;
         }
@@ -78,26 +78,26 @@ void func_8012F524(TObj *o)
             case 0:
                 switch (o->step) {
                 case 0:
-                    func_8012D914(o);
+                    wingedForkPigRise(o);
                     break;
                 case 1:
-                    func_8012DA68(o);
+                    wingedForkPigFlyAcross(o);
                     break;
                 }
                 break;
             case 1:
                 switch (o->step) {
                 case 0:
-                    func_8012DCAC(o);
+                    wingedForkPigRiseB(o);
                     break;
                 case 1:
-                    func_8012DDD4(o);
+                    wingedForkPigWander(o);
                     break;
                 case 2:
-                    func_8012E378(o);
+                    wingedForkPigChase(o);
                     break;
                 case 3:
-                    func_8012E6B0(o);
+                    wingedForkPigThrow(o);
                     break;
                 }
                 break;
@@ -128,12 +128,12 @@ void func_8012F524(TObj *o)
         case 0:
             switch (o->step) {
             case 1:
-                func_8012F234(o);
+                wingedForkPigGrabbed(o);
                 ObjCullRegister(o);
                 break;
             case 0:
             case 2:
-                func_8012F3B0(o);
+                wingedForkPigDefeated(o);
                 if (!ObjCullRegister(o)) {
                     o->b04 = 3;
                 }
@@ -143,15 +143,15 @@ void func_8012F524(TObj *o)
         case 1:
             switch (o->step) {
             case 0:
-                func_8012EB2C(o);
+                wingedForkPigHit(o);
                 ObjCullRegister(o);
                 break;
             case 1:
-                func_8012EF3C(o);
+                wingedForkPigGrabbedB(o);
                 ObjCullRegister(o);
                 break;
             case 2:
-                func_8012F3B0(o);
+                wingedForkPigDefeated(o);
                 if (!ObjCullRegister(o)) {
                     o->b04 = 3;
                 }

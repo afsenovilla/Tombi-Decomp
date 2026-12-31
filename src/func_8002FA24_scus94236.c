@@ -10,7 +10,7 @@
 #include "game.h"
 #include "game/gte.h"
 // INCLUDE_ASM("nonmatchings/main/game/effect2", func_8002EBC4);
-extern void func_80023020(GameObject *);
+extern void despawnObjectOffscreen(GameObject *);
 extern s16 fixedMulCos(s32, s32);
 extern s16 fixedMulSin(s32, s32);
 // INCLUDE_ASM("nonmatchings/main/game/effect2", clearTalkPose);

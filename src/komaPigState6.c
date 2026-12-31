@@ -3,9 +3,9 @@
 #include "TOBJ.H"
 typedef struct { unsigned char _p[0xa]; unsigned char ba, bb; short wc, we; } EX;
 extern void applyFrameVelocityX(TObj *);
-extern void FUN_80127214(TObj *);
+extern void AnimAdvanceWithBox(TObj *);
 extern int enemyProbeGround(TObj *);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern char MOVE_TABLE_0[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short *PTR_DAT_8013a1b8[];
@@ -36,7 +36,7 @@ void komaPigState6(TObj *o)
         goto common;
     case 2:
         applyFrameVelocityX(o);
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         o->velV += 0x20;
         o->y.raw += o->velV << 8;
         if (o->velV > 0) o->b9c = 2;
@@ -46,13 +46,13 @@ void komaPigState6(TObj *o)
         break;
     case 3:
         if (o->velV < 0x400) applyFrameVelocityX(o);
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         o->velV += 0x20;
         if (o->velV > 0x500) o->velV = 0x500;
         o->y.raw += o->velV << 8;
         if (enemyProbeGround(o)) {
             if (!(o->b69 & 8)) {
-                q = FUN_80018448();
+                q = ObjAlloc();
                 if (q != 0) {
                     q->active = 1;
                     q->type = 0x10;
@@ -85,7 +85,7 @@ void komaPigState6(TObj *o)
         o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
         break;
     case 5:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->state = x->ba;
             o->substep = x->bb;

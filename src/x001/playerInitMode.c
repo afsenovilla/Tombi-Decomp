@@ -29,9 +29,9 @@ typedef struct {
 typedef struct { unsigned char c, f, a, b; } E;
 typedef struct { unsigned short a, b; } T2;
 
-extern int FUN_8005efe4(void); /* GetGraphType */
+extern int GetGraphType(void);
 extern void loadCompressedTIM(int);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void spawnPlayerPoolType12Object(void);
 extern void spawnPlayerPoolType13Object(TObj *, int, int);
 extern void FUN_80118910(void);
@@ -105,7 +105,7 @@ void playerInitMode(TObj *o)
     switch (o->step) {
     case 0:
         pl = PLAYER_EXT;
-        if (FUN_8005efe4() != 1) FUN_8005efe4();
+        if (GetGraphType() != 1) GetGraphType();
         pl->w14 = 0;
         o->w1e = 0;
         switch (GAME_EQUIPPED_WEAPON[0]) {
@@ -144,7 +144,7 @@ void playerInitMode(TObj *o)
         o->w98 = DAT_8009c970b[0];
         o->d3c = SPR_DATA[0];
         o->anim = PLAYER_IDLE_ANIM;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->step++;
         if (DAT_8009cef8) {
             X(o)->bc9 = 1;

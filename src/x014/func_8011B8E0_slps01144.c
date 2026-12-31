@@ -6,7 +6,7 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern unsigned char D_80122ED0[];
 extern unsigned char D_80122EE0[];
 extern unsigned char D_80122EF0[];
@@ -23,7 +23,7 @@ void func_8011B8E0_slps01144(TObj *o)
     unsigned char *t;
     int x;
 
-    if (D_8009E50A == 7) {
+    if (GAME_SELECTED_SECTION == 7) {
         func_8011B5A8(o);
     } else switch (o->state) {
     case 0:
@@ -43,12 +43,12 @@ void func_8011B8E0_slps01144(TObj *o)
         }
         o->d38 = angleFromDelta((short)((*(unsigned short*)((char*)&SPAD.i168 + 2)) - o->h->p.whole), (short)((*(unsigned short*)((char*)&SPAD.i16c + 2)) - o->y.p.whole)) & 0xff;
         asm("" ::: "memory");
-        o->wb6 = D_8009E50A;
+        o->wb6 = GAME_SELECTED_SECTION;
         x = ((o->d38 + 8) & 0xff) >> 4;
         o->wb8 = x;
         o->state++;
     case 1:
-        D_80122F00[D_8009E50A](o);
+        D_80122F00[GAME_SELECTED_SECTION](o);
         break;
     case 2:
         AnimAdvance(o);

@@ -1,8 +1,8 @@
 // FUNC 80113888 300 X019
 // MATCHING 80113888 300
 #include "TOBJ.H"
-extern void FUN_8001fec0(TObj *o); /* AnimAdvance */
-extern void FUN_80040278(TObj *o, int x, int y); /* TileCollideAt */
+extern void AnimAdvance(TObj *o);
+extern void TileCollideAt(TObj *o, int x, int y);
 extern unsigned short GAME;
 
 /* Actor of a scene script: walks for a time. */
@@ -12,7 +12,7 @@ void scriptActorWalk(TObj *o)
     case 0:
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->h->raw += o->velX * 0x100;
         *(volatile int *)&o->y.raw += 0x40000;
         if (GAME == 2) {
@@ -21,7 +21,7 @@ void scriptActorWalk(TObj *o)
             if (o->h->p.whole > 0x130)
                 o->h->p.whole = 0x130;
         }
-        FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + o->box3 - o->box2));
+        TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + o->box3 - o->box2));
         if (--o->timer == 0) {
             o->b6a = 0;
             o->step = 0;

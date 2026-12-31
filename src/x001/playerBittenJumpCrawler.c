@@ -2,7 +2,7 @@
 // MATCHING 801213d0 960
 // VERSION SLPS_01144 x01 801202D8 960
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x001 801213D0 (x001/func_801213D0.c): 64 -> 16384.
+// Japanese version of PAL x001 801213D0 (x001/playerBittenJumpCrawler.c): 64 -> 16384.
 #include "spad.h"
 #include "gv6.h"
 #include "gvars.h"
@@ -20,8 +20,8 @@ typedef struct {
 extern P *PLAYER_EXT;
 extern TObj *BITTEN_OBJECT;
 extern TObj *allocObjectLayer1(void);
-extern void FUN_8010eaf8(TObj *);
-extern void FUN_80104dc8(TObj *);
+extern void playerAirAccelerateX(TObj *);
+extern void playerBittenCarryAirStep(TObj *);
 extern void playerCheckJumpPressedA(TObj *);
 extern void setFacingFromPad(TObj *);
 extern void ObjMotionStep(TObj *);
@@ -32,11 +32,11 @@ extern void ObjSetAnimFromTable(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern void SfxPlay2(int, int);
 extern void PlayerSetAnimIfChanged(TObj *, int);
-extern void FUN_80104cd8(TObj *);
-extern void func_80104A04(TObj *);
+extern void playerPlaceBittenObject(TObj *);
+extern void playerBittenJumpAirMove(TObj *);
 
 /* The player jumps with a bitten segmented crawler. */
-void func_801213D0(TObj *o)
+void playerBittenJumpCrawler(TObj *o)
 {
     TObj *n;
     TObj *e;
@@ -47,9 +47,9 @@ void func_801213D0(TObj *o)
         BITTEN_OBJECT->d84 = o->d88 - 0xc0;
         o->h->raw += ((short*)&GVARS.driftH)[0] << 8;
         o->y.raw += ((short*)&GVARS.driftY)[0] << 8;
-        FUN_8010eaf8(o);
+        playerAirAccelerateX(o);
         o->h->raw += o->velX << 8;
-        FUN_80104dc8(o);
+        playerBittenCarryAirStep(o);
         playerCheckJumpPressedA(o);
         break;
     case 1:
@@ -97,7 +97,7 @@ void func_801213D0(TObj *o)
             o->d8c = 0x200;
             o->substep = 3;
         } else {
-            FUN_80104cd8(o);
+            playerPlaceBittenObject(o);
         }
         break;
     case 3:
@@ -112,7 +112,7 @@ void func_801213D0(TObj *o)
         o->substep = 4;
         break;
     case 4:
-        func_80104A04(o);
+        playerBittenJumpAirMove(o);
         break;
     }
 }

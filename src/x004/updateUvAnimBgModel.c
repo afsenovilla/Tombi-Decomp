@@ -5,7 +5,7 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
-extern void FUN_80018d2c(TObj *); /* ObjListPush_1F800230 */
+extern void ObjListPush_1F800230(TObj *);
 extern void uvAnimBgModelFlip(TObj *);
 extern void uvAnimBgModelStepB(TObj *);
 extern void uvAnimBgModelStepC(TObj *);
@@ -34,7 +34,7 @@ void updateUvAnimBgModel(TObj *o)
             if (k == 0 && (unsigned short)((*(unsigned short*)((char*)&SPAD.i174 + 2)) - 0x1d5) < 0x191) break;
             if (k == 1 && (unsigned short)((*(unsigned short*)((char*)&SPAD.i174 + 2)) - 0x191) < 0x207 && (*(short*)&SPAD.s186) < -0xa0) break;
             o->visible = 1;
-            FUN_80018d2c(o);
+            ObjListPush_1F800230(o);
             uvAnimBgModelFlip(o);
             break;
         case 1:
@@ -43,7 +43,7 @@ void updateUvAnimBgModel(TObj *o)
             if (k == 0 && (short)(*(unsigned short*)((char*)&SPAD.i174 + 2)) < 0x30c) break;
             if (k == 1 && (short)(*(unsigned short*)((char*)&SPAD.i174 + 2)) >= 0x201) break;
             o->visible = 1;
-            FUN_80018d2c(o);
+            ObjListPush_1F800230(o);
             uvAnimBgModelStepB(o);
             break;
         case 2:
@@ -54,14 +54,14 @@ void updateUvAnimBgModel(TObj *o)
                 break;
             }
             o->visible = 1;
-            FUN_80018d2c(o);
+            ObjListPush_1F800230(o);
             uvAnimBgModelStepC(o);
             break;
         }
         break;
     case 2:
         o->visible = 1;
-        FUN_80018d2c(o);
+        ObjListPush_1F800230(o);
         if (o->step) break;
         switch (o->subtype) {
         case 0:

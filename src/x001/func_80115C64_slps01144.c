@@ -37,21 +37,21 @@ asm(".set PCY32_,0x1f8000f0");
 extern unsigned char D_8009E4E2, D_8009E4E7, D_8009E4EA, D_8009E4E4, D_8009E51D, D_8009E94A, D_8009E95D, D_8009E964, D_8009E999, D_8009E9F0, D_8009EA00, D_8009EE58;
 extern unsigned short D_8009E52A, D_8009E93C, D_8009E93E, D_8009E948, GAME_SELECTED_SECTION;
 extern unsigned int D_8009E514;
-extern unsigned char D_800A7B78, D_800A7B79, D_800A7B7C, D_800A7B7D, D_800A7B7E, D_800A7C18, D_800A7C1A, D_800A7C20;
-extern unsigned short D_800A7BA6;
+extern unsigned char D_800A7B78, D_800A7B79, D_800A7B7C, D_800A7B7D, PLAYER_STEP, D_800A7C18, D_800A7C1A, D_800A7C20;
+extern unsigned short PLAYER_ANIM_FRAME;
 extern S2 *PLAYER_H[];
 extern Fn D_8007582C[];
 
-extern unsigned int func_80029230(O *);
-extern unsigned int func_80029950(O *);
+extern unsigned int stepScrollReturnY(O *);
+extern unsigned int stepScrollClearX(O *);
 extern void func_80028A84(O *);
-extern void func_80028608(O *);
+extern void syncObjectTargetY(O *);
 extern void func_80029E88(O *);
-extern void func_80022098(void);
-extern void func_80027F50(int);
+extern void markSectionVisited(void);
+extern void stepPlayerXToward(int);
 extern int func_80027EA8(O *, int, unsigned char);
 extern void func_800EEC38(void *, int, int);
-extern void func_80020E38(void *);
+extern void AnimAdvance(void *);
 extern void func_8001C988(int, int);
 extern void func_8002B1E0(O *);
 
@@ -62,7 +62,7 @@ void func_80115C64_slps01144(O *o)
     case 0: {
         unsigned char *f = &D_8009E94A;
         if (*f != 0) {
-            if (func_80029230(o) & func_80029950(o)) *f = 0;
+            if (stepScrollReturnY(o) & stepScrollClearX(o)) *f = 0;
             break;
         }
         o->subtype = 0;
@@ -73,7 +73,7 @@ void func_80115C64_slps01144(O *o)
         if (D_8009E4E2 != 0) o->step++;
         func_80028A84(o);
         o->b3c = 0;
-        func_80028608(o);
+        syncObjectTargetY(o);
         func_80029E88(o);
         break;
     case 2:
@@ -86,7 +86,7 @@ void func_80115C64_slps01144(O *o)
                 break;
             }
             if (XS >= 0xb6e && YS < -0x1d6) {
-                func_80022098();
+                markSectionVisited();
                 GAME_SELECTED_SECTION = 1;
                 *p = 0;
                 break;
@@ -109,7 +109,7 @@ void func_80115C64_slps01144(O *o)
             x = XS;
             if (x < 0xb6d) {
                 GAME_SELECTED_SECTION = 0;
-                func_80022098();
+                markSectionVisited();
                 *p = 0;
                 break;
             }
@@ -117,7 +117,7 @@ void func_80115C64_slps01144(O *o)
             if (D_8009E95D == 0) break;
             if (D_800A7C1A != 2) break;
             if ((unsigned short)(XU - 0x102f) >= 0x60) break;
-            func_80027F50(0x105f);
+            stepPlayerXToward(0x105f);
             if (DS < 0x51) break;
             goto t11;
         }
@@ -141,7 +141,7 @@ void func_80115C64_slps01144(O *o)
             switch (k) {
             case 0:
                 if (YS < -0x5dc && (unsigned short)(XU - 0x50f) < 0x60 && D_800A7C1A != 0) {
-                    func_80027F50(0x53f);
+                    stepPlayerXToward(0x53f);
                     break;
                 }
                 if (D_8009E999 == 0xff && (unsigned short)(XU - 0x69c) < 0x13 && YS >= -0x29d) {
@@ -152,7 +152,7 @@ void func_80115C64_slps01144(O *o)
                     D_800A7B78 = 5;
                     D_800A7B7C = 5;
                     D_800A7B7D = 0;
-                    D_800A7B7E = 0;
+                    PLAYER_STEP = 0;
                     break;
                 }
                 if (XS < 0x17e && YS >= -0x18f) goto t10;
@@ -188,13 +188,13 @@ void func_80115C64_slps01144(O *o)
                     D_800A7C20 = 8;
                     D_800A7C18 = 0x21;
                     if (DS >= 0x881) {
-                        func_80027F50(0xb6c);
+                        stepPlayerXToward(0xb6c);
                         if (DS >= 0x8d1) {
                             o->step = 8;
                             D_800A7B7C = 5;
                             D_800A7B79 = 0;
                             D_800A7B7D = 0x41;
-                            D_800A7B7E = 0;
+                            PLAYER_STEP = 0;
                             break;
                         }
                     }
@@ -205,7 +205,7 @@ void func_80115C64_slps01144(O *o)
                     break;
                 }
                 if ((unsigned short)(XU - 0x72e) < 0x20 && DS >= 0x881) {
-                    func_80027F50(0x73e);
+                    stepPlayerXToward(0x73e);
                     if (DS >= 0x895) {
                     t12:
                         func_80027EA8(o, 1, 2);
@@ -213,7 +213,7 @@ void func_80115C64_slps01144(O *o)
                     }
                 }
                 if ((unsigned short)(XU - 0xb28) < 0x80 && DS < 0x880) {
-                    func_80027F50(0xb68);
+                    stepPlayerXToward(0xb68);
                     if (DS < 0x80c) func_80027EA8(o, 1, 1);
                 }
                 if (DS < 0x87a) {
@@ -233,13 +233,13 @@ void func_80115C64_slps01144(O *o)
         if (D_8009E4E7 == 0) D_8007582C[o->subtype](o);
         break;
     case 4: {
-        unsigned char *f = &D_800A7B7E;
+        unsigned char *f = &PLAYER_STEP;
         if (*f == 2) {
             func_800EEC38(f - 6, 1, 0);
             D_800A7B7C = 5;
             D_800A7B7D = 0x41;
             *f = 0;
-            D_800A7BA6 = 1;
+            PLAYER_ANIM_FRAME = 1;
             if (D_8009E964 == 0xff) {
                 o->step = 6;
                 o->w4a = 0;
@@ -251,7 +251,7 @@ void func_80115C64_slps01144(O *o)
         break;
     }
     case 5:
-        func_80020E38(&D_800A7B78);
+        AnimAdvance(&D_800A7B78);
         PLAYER_H[0]->s2--;
         if (PLAYER_H[0]->s2 < 0x6ae) {
             o->step++;
@@ -264,7 +264,7 @@ void func_80115C64_slps01144(O *o)
         unsigned char *pl;
         if (o->w4a == 0) {
             pl = &D_800A7B78;
-            func_80020E38(pl);
+            AnimAdvance(pl);
             PLAYER_H[0]->s2--;
             if (PLAYER_H[0]->s2 < 0x67c) {
                 o->step++;

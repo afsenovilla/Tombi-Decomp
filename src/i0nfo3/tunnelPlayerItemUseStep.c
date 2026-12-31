@@ -5,9 +5,9 @@
 #include "TOBJ.H"
 #include "raw7.h"
 extern void tunnelPlayerSetMoveAnim(TObj *o);
-extern void func_80026E0C(int item, int n);
-extern void func_8004D620(int a, int b);
-extern void func_8005A9A4(int a, int b);
+extern void removeItemFromInventory(int item, int n);
+extern void printInfoMessage(int a, int b);
+extern void setEventComplete(int a, int b);
 extern TObj *PLAYER_EXT;
 extern unsigned char D_8009C93F[];
 extern unsigned char GVARS_USE_ITEM_PENDING, GVARS_USE_ITEM_ID;
@@ -48,12 +48,12 @@ void tunnelPlayerItemUseStep(TObj *o)
         switch (GVARS_USE_ITEM_ID) {
         case 0xF:
             D_8009CE55 = 5;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 0x11:
             D_8009CE57 = 4;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 3:
@@ -93,12 +93,12 @@ void tunnelPlayerItemUseStep(TObj *o)
             D_8009C93F[0] = 1;
             D_8009C942[0] = 1;
             GAME_PLAYER_MODE[0] = 3;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             break;
         case 0x95:
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
-            func_8004D620(0x27, 2);
-            func_8005A9A4(0x7D, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
+            printInfoMessage(0x27, 2);
+            setEventComplete(0x7D, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 0xE:
@@ -133,9 +133,9 @@ void tunnelPlayerItemUseStep(TObj *o)
 #include "TOBJ.H"
 #include "raw7.h"
 extern void tunnelPlayerSetMoveAnim(TObj *o);
-extern void func_80026E0C(int item, int n);
-extern void func_8004D620(int a, int b);
-extern void func_8005A9A4(int a, int b);
+extern void removeItemFromInventory(int item, int n);
+extern void printInfoMessage(int a, int b);
+extern void setEventComplete(int a, int b);
 extern TObj *PLAYER_EXT;
 extern unsigned char D_8009C93F[];
 extern unsigned char GVARS_USE_ITEM_PENDING, GVARS_USE_ITEM_ID;
@@ -176,12 +176,12 @@ void tunnelPlayerItemUseStep(TObj *o)
         switch (GVARS_USE_ITEM_ID) {
         case 0xF:
             D_8009CE55 = 5;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 0x11:
             D_8009CE57 = 4;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 3:
@@ -221,12 +221,12 @@ void tunnelPlayerItemUseStep(TObj *o)
             D_8009C93F[0] = 1;
             D_8009C942[0] = 1;
             GAME_PLAYER_MODE[0] = 3;
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
             break;
         case 0x95:
-            func_80026E0C(GVARS_USE_ITEM_ID, 1);
-            func_8004D620(0x27, 2);
-            func_8005A9A4(0x7D, 1);
+            removeItemFromInventory(GVARS_USE_ITEM_ID, 1);
+            printInfoMessage(0x27, 2);
+            setEventComplete(0x7D, 1);
             GVARS_USE_ITEM_PENDING = 0;
             break;
         case 0xE:

@@ -45,7 +45,7 @@ static short *D_8012F270[5] = {
     (short *)D_8012F228,
 };
 extern int ObjCullRegister(TObj *);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 #define g ((G2 *)e)
 
@@ -123,7 +123,7 @@ void updatePointsBalloon(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

@@ -1,9 +1,9 @@
 // FUNC 800ee0f0 380 I0NFO
 // MATCHING 800ee0f0 380
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
-extern void func_80026C50(int a, int b, int c); /* addItemToInventory */
-extern void func_8004D620(int a, int b); /* printInfoMessage */
+extern void AnimLoadDuration(TObj *o);
+extern void addItemToInventory(int a, int b, int c);
+extern void printInfoMessage(int a, int b);
 extern unsigned char D_8009D064[];
 extern unsigned char D_8009D0AA, D_8009D0C8, D_8009D0D0, D_8009D0D1;
 extern signed char PLAYER_SUBSTATE[], PLAYER_STEP[], D_800A60E4[];
@@ -17,7 +17,7 @@ void overheadItemSpotCheckStep(TObj *o)
     switch (o->state) {
     case 0:
         o->anim = OVERHEAD_ITEM_SPOT_ANIM;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         o->b68 = 0;
         o->state++;
         break;
@@ -37,13 +37,13 @@ void overheadItemSpotCheckStep(TObj *o)
                 got = D_8009D0D1 != 0;
                 break;
             default:
-                func_8004D620(0, 2);
+                printInfoMessage(0, 2);
                 got = 0;
                 break;
             }
             if (got) {
                 D_8009D064[o->b0c] = 2;
-                func_80026C50(7, 1, 1);
+                addItemToInventory(7, 1, 1);
                 o->step = 2;
                 o->state = 0;
             }

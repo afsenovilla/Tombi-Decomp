@@ -6,8 +6,8 @@
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
 extern void func_800EDA04(TObj *);
-extern void func_80020554(TObj *);
-extern void func_800205A8(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
 
 /* Forced step of the player: is held still. */
 void func_80103580(TObj *o)
@@ -27,13 +27,13 @@ void func_80103580(TObj *o)
             p->animTimer = 0x1e;
             if (p->animFrame != 0x1e) {
                 func_800EDA04(o);
-                func_80020554(o);
+                AnimLoadDuration(o);
                 PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
             }
         }
         o->state++;
     case 1:
-        func_800205A8(o);
+        AnimAdvance(o);
     }
 }
 #endif

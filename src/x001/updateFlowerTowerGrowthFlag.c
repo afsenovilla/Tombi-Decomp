@@ -2,7 +2,7 @@
 // MATCHING 8011ffbc 304
 // VERSION SLPS_01144 x01 8011EEE4 304
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x001 8011FFBC (x001/func_8011FFBC.c): 144 -> 128.
+// Japanese version of PAL x001 8011FFBC (x001/updateFlowerTowerGrowthFlag.c): 144 -> 128.
 #include "gcd.h"
 #include "gv2.h"
 #include "TOBJ.H"
@@ -10,7 +10,7 @@ extern void cullObjectToDrawListMargin(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
 /* Handler of the object that shows the flower tower grown once its event says so. */
-void func_8011FFBC(TObj *o)
+void updateFlowerTowerGrowthFlag(TObj *o)
 {
     switch (o->b04) {
     case 0:

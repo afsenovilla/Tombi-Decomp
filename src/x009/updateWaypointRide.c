@@ -20,8 +20,8 @@ extern void loadImageRect(unsigned long *, short, short, short, short);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void waypointRideStep(TObj *);
-extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjListPush_1F800220(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the ride that carries the hidden player along a path in the air. */
 void updateWaypointRide(TObj *o)
@@ -59,11 +59,11 @@ void updateWaypointRide(TObj *o)
         waypointRideStep(o);
         AnimAdvance(o);
         o->visible = 1;
-        FUN_80018ca4(o);
+        ObjListPush_1F800220(o);
         break;
     case 2:
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

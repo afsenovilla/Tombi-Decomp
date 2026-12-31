@@ -1,9 +1,9 @@
 // FUNC 800eb9f0 344 X006
 // MATCHING 800eb9f0 344
 #include "TOBJ.H"
-extern void FUN_800202b4(TObj *o); /* ObjCullRegister */
-extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
-extern void FUN_800187e4(TObj *o); /* ObjFree */
+extern void ObjCullRegister(TObj *o);
+extern void AnimLoadDuration(TObj *o);
+extern void ObjFree(TObj *o);
 extern void *TBL_80012150[];
 extern int D_1f8002d8[];
 extern unsigned short TICK_COUNT;
@@ -20,10 +20,10 @@ void updateDigitSprite(TObj *o)
         o->b0d = 0;
         o->d3c = D_1f8002d8[0];
         o->anim = TBL_80012150[o->b0c];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         switch (o->step) {
@@ -33,14 +33,14 @@ void updateDigitSprite(TObj *o)
             break;
         case 1:
             if ((TICK_COUNT >> 2) & 1)
-                FUN_800202b4(o);
+                ObjCullRegister(o);
             if (--o->timer == -1)
                 o->b04 = 3;
             break;
         }
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

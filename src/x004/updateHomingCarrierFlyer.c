@@ -5,9 +5,9 @@
 
 extern void *D_80134D84;
 extern int DAT_1f8002d4[];
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int ObjCullRegister(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void homingCarrierFlyerChase(TObj *);
 extern void homingCarrierFlyerReturn(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -28,7 +28,7 @@ void updateHomingCarrierFlyer(TObj *o)
         o->d38 = o->d->p.whole;
         break;
     case 1:
-        if (FUN_800202b4(o) == 0)
+        if (ObjCullRegister(o) == 0)
             break;
         switch (o->step) {
         case 0:
@@ -38,9 +38,9 @@ void updateHomingCarrierFlyer(TObj *o)
                 o->velV = -0x20;
                 o->velY = 1;
                 o->anim = D_80134D84;
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
             case 1:
-                FUN_8001fec0(o);
+                AnimAdvance(o);
                 o->y.raw += o->velV << 8;
                 o->velV += o->velY;
                 if ((unsigned short)(o->velV + 0x1f) >= 0x3f)

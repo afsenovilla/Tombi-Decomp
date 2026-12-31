@@ -4,9 +4,9 @@
 #include "TOBJ.H"
 
 extern unsigned short D_80135E20[];
-extern int FUN_8001f9e0(void); /* Rand */
-extern int FUN_80020448(short, short); /* isOnScreen */
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern int Rand(void);
+extern int isOnScreen(short, short);
+extern TObj *ObjAlloc(void);
 
 /* Checks if the object is on the screen. */
 static __inline__ int inview(TObj *o)
@@ -23,13 +23,13 @@ void wingedForkPigWaitAppear(TObj *o)
     switch (o->state) {
     case 0:
         if (((SPAD.s1f8 + SPAD.i198) & 3) == 0 && inview(o)) {
-            o->timer = D_80135E20[FUN_8001f9e0() & 0xf];
+            o->timer = D_80135E20[Rand() & 0xf];
             o->state++;
         }
         break;
     case 1:
         if (--o->timer == -1) {
-            if ((o->subtype = FUN_8001f9e0() & 1) == 0) {
+            if ((o->subtype = Rand() & 1) == 0) {
                 o->box0 = 8;
                 o->box1 = 0x10;
                 o->box2 = 8;
@@ -46,8 +46,8 @@ void wingedForkPigWaitAppear(TObj *o)
             o->state = 0;
             o->substep = 0;
             o->anim = 0;
-            if (FUN_80020448(o->a.p.whole, o->y.p.whole)) {
-                e = FUN_80018448();
+            if (isOnScreen(o->a.p.whole, o->y.p.whole)) {
+                e = ObjAlloc();
                 if (e) {
                     e->active = 2;
                     e->type = 0x43;

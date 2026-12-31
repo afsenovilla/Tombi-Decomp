@@ -8,7 +8,7 @@ typedef struct { TObj o; char pc0[0xd2 - 0xc0]; unsigned short wd2; } TX;
 extern AT D_80119560[];
 extern TObj PLAYER;
 extern unsigned char D_8009EE58, D_8009E4E6, D_8009E4E7, D_8009E4E8, D_8009E4E9, D_8009E4EA;
-extern unsigned char D_800A7B7C, D_800A7B7D, D_800A7B7E;
+extern unsigned char D_800A7B7C, D_800A7B7D, PLAYER_STEP;
 extern unsigned char D_8009EB98[];
 extern short D_800A7C2A;
 extern short DRAW_FROZEN;
@@ -48,7 +48,7 @@ void func_80118854_slps01144(TObj *o)
         D_8009E4E6 = k;
         D_800A7B7C = 5;
         D_800A7B7D = 0;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         asm volatile("" ::: "memory");
         o->wbc = o->animFrame;
         o->animFrame = PLAYER.h->p.whole < o->h->p.whole;
@@ -171,7 +171,7 @@ void func_80118854_slps01144(TObj *o)
         asm volatile("" ::: "memory");
         D_800A7B7C = 1;
         D_800A7B7D = 0;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         o->b68 = 0;
         o->step = 0;
         o->state = 0;

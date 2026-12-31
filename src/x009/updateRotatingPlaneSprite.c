@@ -9,8 +9,8 @@ extern void initRotatingPlaneSprite(TObj *);
 extern void followParentRotation(TObj *);
 extern void rotatingPlaneSpriteBStep(TObj *);
 extern void rotatingPlaneSpriteStep(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern int ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of the sprites that stand on the turning platform. */
 void updateRotatingPlaneSprite(TObj *o)
@@ -46,7 +46,7 @@ void updateRotatingPlaneSprite(TObj *o)
         if (o->animFrame & 0x80) {
             rotatingPlaneSpriteBStep(o);
         } else {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->subtype != 0)
                 rotatingPlaneSpriteStep(o);
         }
@@ -56,7 +56,7 @@ void updateRotatingPlaneSprite(TObj *o)
             o->b04--;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

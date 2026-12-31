@@ -1,6 +1,6 @@
 // FUNC 80118d8c 228 X000
 // MATCHING 80118d8c 228
-extern char *FUN_80018448(void); /* ObjAlloc */
+extern char *ObjAlloc(void);
 
 /* Creates the pieces of a broken cluster of mushrooms. */
 void spawnMushroomClusterDebris(char *o, short b, short c, int d)
@@ -12,7 +12,7 @@ void spawnMushroomClusterDebris(char *o, short b, short c, int d)
     char *n;
     unsigned short t;
     do {
-        n = FUN_80018448();
+        n = ObjAlloc();
         if (n != 0) {
             n[0] = 1;
             n[2] = 2;

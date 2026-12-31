@@ -5,8 +5,8 @@
 typedef struct { unsigned char b0, b1, b2, b3; unsigned short w4; short idx; void **anims; } T12;
 extern T12 SEVEN_FRIENDS_NPC_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern short FUN_8005e420(int, int); /* GetClut */
+extern void AnimLoadDuration(TObj *);
+extern short GetClut(int, int);
 
 /* Sets up one of the characters of the Seven Friends event. */
 void initSevenFriendsNpc(TObj *o)
@@ -18,16 +18,16 @@ void initSevenFriendsNpc(TObj *o)
     o->w1e = SEVEN_FRIENDS_NPC_DEFS[o->subtype].w4;
     o->d3c = SPR_DATA[SEVEN_FRIENDS_NPC_DEFS[o->subtype].idx];
     o->anim = SEVEN_FRIENDS_NPC_DEFS[o->subtype].anims[(unsigned short)o->wb4];
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
     o->d8c = 0;
     o->b0d = 0;
     if (o->subtype == 9) {
         o->b0d = 1;
-        o->w08 = FUN_8005e420(0x90, 0x1f0);
+        o->w08 = GetClut(0x90, 0x1f0);
     }
     if (o->subtype == 1) {
         o->b0d = 0x81;
-        o->w08 = FUN_8005e420(0x80, 0x1f9);
+        o->w08 = GetClut(0x80, 0x1f9);
         o->d3c = ((int*)&SPAD.i304)[0];
     }
     if (o->subtype != 0) o->active = 2;

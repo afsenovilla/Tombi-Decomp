@@ -8,7 +8,7 @@
 
 extern int ObjCullRegister(TObj *);
 extern void setEventStarted(int, int, int);
-extern void FUN_80026c50(int, int, int);
+extern void addItemToInventory(int, int, int);
 extern void freeObjectLayer5(TObj *);
 
 /* Handler of the item that starts event 0x16 when the player touches it. */
@@ -41,7 +41,7 @@ void updateLookAndSeeEventStart(TObj *o)
     case 2:
         if (GCD.bcdba == 0) {
             setEventStarted(0x16, 0, 1);
-            FUN_80026c50(0xb, 1, 1);
+            addItemToInventory(0xb, 1, 1);
         }
         o->b04++;
         break;
@@ -57,7 +57,7 @@ void updateLookAndSeeEventStart(TObj *o)
 
 extern int ObjCullRegister(TObj *);
 extern void setEventStarted(int, int, int);
-extern void FUN_80026c50(int, int, int);
+extern void addItemToInventory(int, int, int);
 extern void freeObjectLayer5(TObj *);
 
 /* Handler of the item that starts event 0x16 when the player touches it. */
@@ -90,7 +90,7 @@ void updateLookAndSeeEventStart(TObj *o)
     case 2:
         if (GCD.bcdba == 0) {
             setEventStarted(0x16, 0, 0);
-            FUN_80026c50(0xb, 1, 1);
+            addItemToInventory(0xb, 1, 1);
         }
         o->b04++;
         break;

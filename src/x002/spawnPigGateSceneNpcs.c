@@ -21,7 +21,7 @@ extern E PIG_GATE_SCENE_ACTORS[], PIG_GATE_SCENE_ACTORS_B[];
 extern E8 D_8011C93C[];
 extern TObj *SCRIPT_OBJECTS[], *D_8009F378[], *D_8009F328[], *D_8009F2E0[];
 extern TObj *allocObjectLayer2(void);
-extern TObj *FUN_80018448(void);
+extern TObj *ObjAlloc(void);
 
 /* Creates the characters and objects of the Evil Pig gate scene. */
 void func_80118CB8(TObj *o)
@@ -115,7 +115,7 @@ void func_80118CB8(TObj *o)
     }
     for (i = 0; (f = &D_8011C93C[i])->x != 0xff; i++) {
         unsigned short t;
-        q = FUN_80018448();
+        q = ObjAlloc();
         if (q == 0) continue;
         q->active = 1;
         q->type = 0x4c;
@@ -149,7 +149,7 @@ extern E PIG_GATE_SCENE_ACTORS[], PIG_GATE_SCENE_ACTORS_B[];
 extern E8 D_8011C93C[];
 extern TObj *SCRIPT_OBJECTS[], *D_8009F378[], *D_8009F328[], *D_8009F2E0[];
 extern TObj *allocObjectLayer2(void);
-extern TObj *FUN_80018448(void);
+extern TObj *ObjAlloc(void);
 
 /* Creates the characters and objects of the Evil Pig gate scene. */
 void spawnPigGateSceneNpcs(TObj *o)
@@ -243,7 +243,7 @@ void spawnPigGateSceneNpcs(TObj *o)
     }
     for (i = 0; (f = &D_8011C93C[i])->x != 0xff; i++) {
         unsigned short t;
-        q = FUN_80018448();
+        q = ObjAlloc();
         if (q == 0) continue;
         q->active = 1;
         q->type = 0x4c;

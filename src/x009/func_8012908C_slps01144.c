@@ -4,12 +4,12 @@
 #include "TOBJ.H"
 typedef struct { char c[12]; } B12;
 
-extern TObj *D_800A0E68;
+extern TObj *SCRIPT_OBJECTS;
 extern Fix16 *PLAYER_H;
-extern unsigned char D_8009E9FB, D_8009E9FC, D_8009EE59, D_8009E4E7, D_8009E4EA, D_8009E4E6;
-extern unsigned char D_800A7B78[], D_800A7B7C[], D_800A7B7D, D_800A7B7E;
+extern unsigned char D_8009E9FB, D_8009E9FC, GAME_BITTEN_JUMP_KIND, D_8009E4E7, D_8009E4EA, D_8009E4E6;
+extern unsigned char D_800A7B78[], D_800A7B7C[], D_800A7B7D, PLAYER_STEP;
 extern short D_800A7C2A;
-extern short D_800A7BA6;
+extern short PLAYER_ANIM_FRAME;
 extern int showMessageBoxDirect(int, int, B12 *);
 extern void func_80127C80_slps01144(TObj *, int, int);
 extern void playSFX(int);
@@ -21,7 +21,7 @@ extern void playerSetAnim(void *, int, int);
 /* Runs the scene of the guard who wants to be an actor. */
 void func_8012908C_slps01144(TObj *o)
 {
-    TObj *p = D_800A0E68;
+    TObj *p = SCRIPT_OBJECTS;
     B12 v;
 
     switch (o->state) {
@@ -35,9 +35,9 @@ void func_8012908C_slps01144(TObj *o)
         D_8009E4EA = 1;
         D_800A7B7C[0] = 5;
         D_800A7B7D = 100;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         o->state++;
-        if (D_8009E9FB == 1 && D_8009EE59 == 1) {
+        if (D_8009E9FB == 1 && GAME_BITTEN_JUMP_KIND == 1) {
             playSFX(32);
             playerSetAnim(D_800A7B7C - 4, 40, 0);
             o->w08 = 120;
@@ -45,7 +45,7 @@ void func_8012908C_slps01144(TObj *o)
         }
         if (D_8009E9FB == 255) {
             o->state = 6;
-            if (D_8009E9FC == 1 && D_8009EE59 == 2) {
+            if (D_8009E9FC == 1 && GAME_BITTEN_JUMP_KIND == 2) {
                 playSFXWithNote(37, 40);
                 playerSetAnim(D_800A7B78, 41, 0);
                 o->w08 = 120;
@@ -70,7 +70,7 @@ void func_8012908C_slps01144(TObj *o)
             setEventStarted(175, 0, 0);
         }
         o->state = 20;
-        if (D_8009EE59 == 1) {
+        if (GAME_BITTEN_JUMP_KIND == 1) {
             playSFX(32);
             playerSetAnim(D_800A7B78, 40, 0);
             o->w08 = 200;
@@ -110,7 +110,7 @@ void func_8012908C_slps01144(TObj *o)
             setEventStarted(176, 0, 0);
         }
         o->state = 20;
-        if (D_8009EE59 == 2) {
+        if (GAME_BITTEN_JUMP_KIND == 2) {
             playSFXWithNote(37, 40);
             playerSetAnim(D_800A7B78, 41, 0);
             o->w08 = 200;
@@ -178,14 +178,14 @@ void func_8012908C_slps01144(TObj *o)
         D_800A7C2A = 0;
         D_800A7B7C[0] = 1;
         D_800A7B7D = 0;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         p->b68 = 0;
         o->b04 = 1;
         o->step = 0;
         o->state = 0;
         break;
     case 21:
-        D_800A7BA6 = p->h->p.whole < PLAYER_H->p.whole;
+        PLAYER_ANIM_FRAME = p->h->p.whole < PLAYER_H->p.whole;
         if (p->visible) break;
         D_800A7B7C[0] = 1;
         D_8009E4E7 = 0;
@@ -193,7 +193,7 @@ void func_8012908C_slps01144(TObj *o)
         D_8009E4E6 = 0;
         D_800A7C2A = 0;
         D_800A7B7D = 0;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         p->b04 = 3;
         o->b04 = 3;
         break;

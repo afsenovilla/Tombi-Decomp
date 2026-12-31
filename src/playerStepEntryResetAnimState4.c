@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001fe6c(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 extern char PLAYER_IDLE_ANIM[];
 
 /* Start of a player step that leaves them standing still, in state 4. No caller found. */
@@ -23,7 +23,7 @@ void playerStepEntryResetAnimState4(TObj *o)
     p->timer = 0;
     p->animTimer = 0;
     o->anim = PLAYER_IDLE_ANIM;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
     o->d8c = SLOPE_TILT_TABLE[o->wb0];
     o->state = 4;
 }
