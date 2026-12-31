@@ -346,12 +346,14 @@ def resident(area, sub, seq, first, anims, order=None):
             w, h, ax = bb[2] - bb[0] + 1, bb[3] - bb[1] + 1, anchor(p, bb)
             im = Image.new("RGBA", (w, h))
             im.putdata([P[p[y][x]] for y in range(bb[1], bb[3] + 1) for x in range(bb[0], bb[2] + 1)])
-            if (pg, abs(int(fig))) == ("A07600", 2) and not flip and sub == 2:      # the strong man's back touches page marks and the boy's head
-                for y in range(22):
-                    for x in range(w):
-                        if y < 10 or not 5 <= x <= 30:
-                            im.putpixel((x, y), (0, 0, 0, 0))
-                bb, im = [bb[0], bb[1] + 10, bb[0] + 49, bb[3]], im.crop((0, 10, 50, h))
+            if (pg, abs(int(fig))) == ("A07600", 2) and not flip and sub == 2:
+                # the strong man's back is stored in two parts, split at v 208: the head is 8 pixels to the left of where it joins the body
+                # (the ears' rows run on exactly); page marks and the boy's head touch it
+                head, body = im.crop((5, 10, 31, 22)), im.crop((0, 22, 50, h))
+                im = Image.new("RGBA", (50, h - 10))
+                im.paste(head, (13, 0))
+                im.paste(body, (0, 12))
+                bb = [bb[0], bb[1] + 10, bb[0] + 49, bb[3]]
                 w, h, ax = 50, h - 10, 25
             if flip:
                 im, ax = ImageOps.mirror(im), w - 1 - ax
