@@ -321,18 +321,35 @@ binaries, **[I]** inferred. Nothing here is restored in the port.
 
 ### Place names of the save list, room by room (2026-12-31)
 
-A save stores only the area and the section; the list looks the name up in `MEMCARD_LOCATION_STRINGS[area][section]` (its own
-strings, not the signs' dialogue). PAL: `SYSTEM/DnSPSUB2.BIN`, one per language. USA: the single `SYSTEM/DSPSUB2.BIN` (table at
-0x800F5C10, glyph = ASCII + 0x4A). The PAL and USA English tables hold the same 136 names in the same order, except "Keyhole Room",
-which is "Large Keyhole Room" in the USA [V]. Checked by forcing a save (PAL i386 build, English, every room that loads; USA only 13:0,
-13:1, 9:1, 6:0 and 9:6). What does not fit the room:
-- **13:1** (the ending's hut) shows "Evil Pig Area One": area 13 has one name only, so the index runs into area 14's list [V].
-- **9:1** (the beach with the cave) shows "Mansion"; the JP table has 屋敷 there too [V].
-- **Names with no playable room**: "Lumberjack Town", "Stonestown", "Iron Town" (cut towns; their rooms crash from the debug select) and
-  area 15's "Village of All Beginnings" (JP ？？？？？).
-- **JP table only, not seen on screen** (a forced save does not show its row in the JP build): area 2 has one more 森の地下迷宮, so 2:5
-  would read "Underground Maze"; area 4 has one more 泣きの部屋 at index 11, so 4:11 on would be one name off; area 3 has an
-  extra かくれ里; 6:1 is モトクロスコース (PAL "The Mermaid's Singing Rock"); 2:1 is ドワーフの広場 (PAL "Dwarf Elder's Hut").
+**Page with every room and its name: <https://afsenovilla.github.io/Tombi-Decomp/unusedsaves/>** (`tools/save_names_page.py`).
+
+A save stores only the area and the section; the save list looks the name up in `MEMCARD_LOCATION_STRINGS[area][section]`, its own
+strings, not the signs' dialogue. English retail, checked on screen by forcing a save in the 121 rooms that load, on both discs [V]:
+
+| Version | Where the list is | Names |
+|---|---|---|
+| USA, SCUS-94236 | `SYSTEM/DSPSUB2.BIN`, table at 0x800F5C10 | 136 |
+| Europe, SCES-01331, English | `SYSTEM/D0SPSUB2.BIN` (one `DnSPSUB2.BIN` per language) | the same 136, but "Keyhole Room" for the American "Large Keyhole Room" |
+
+Names that do not match the place, the same in both:
+
+| Room | Name shown | Why |
+|---|---|---|
+| 13:0, top of the Flower Tower | Outer Walls of Pig Island | the list's own name for it (see "The Flower Tower area") |
+| 13:1, the ending's hut | Evil Pig Area One | area 13 has one name only, so index 1 is the first name of area 14 |
+| 9:1, the beach with the cave | Mansion | sections 1 to 5 of area 9 all have that name |
+
+Names in the list that no save can show:
+
+- "Lumberjack Town" (11:0), "Stonestown" (16:0) and "Iron Town" (17:0): the cut towns; their rooms crash from the debug select [V].
+- "Village of All Beginnings" of area 15, an area with no rooms.
+- The lists of areas 7, 12 and 19 (sections 0 and 1): `resolveAreaVariant` turns them into 1, 4 and 2 first. Area 12's has the
+  mansion's four sides in another order (South, East, West, North).
+
+Japanese disc (SLPS-01144), **read in the table only**: a forced save does not show its row in the JP build, so none of this was seen
+on screen. 13:0 is ミリオンの塔 and 9:1 is 屋敷, as in English. Area 2 has one more 森の地下迷宮, so 2:5 (Strange Small Room) gets
+"Underground Maze"; area 4 has one more 泣きの部屋 at index 11, so 4:11 to 4:19 each get the name of the room before (4:11 "Crying Room").
+Area 3 has an extra かくれ里; 6:1 is モトクロスコース (English "The Mermaid's Singing Rock"); 2:1 is ドワーフの広場 (English "Dwarf Elder's Hut").
 
 ### Builds: code present in one build only
 - **USA (SCUS-94236) vs PAL** [V]: `tools/xmatch.py` + `tools/fn_vs_pal.py` over the USA exe and all 17 `SYSTEM/Xnn.BIN`

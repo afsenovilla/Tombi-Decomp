@@ -325,18 +325,35 @@ Solo analisis estatico: escaneres desechables y desensamblado (capstone), sin co
 
 ### Nombres de lugar de la lista de guardado, sala por sala (2026-12-31)
 
-Una partida guarda solo el area y la seccion; la lista busca el nombre en `MEMCARD_LOCATION_STRINGS[area][section]` (textos propios, no
-los de los carteles). PAL: `SYSTEM/DnSPSUB2.BIN`, uno por idioma. USA: un unico `SYSTEM/DSPSUB2.BIN` (tabla en 0x800F5C10, glifo = ASCII +
-0x4A). Las tablas en ingles PAL y USA tienen los mismos 136 nombres en el mismo orden, salvo "Keyhole Room", que en la USA es "Large
-Keyhole Room" [V]. Comprobado forzando un guardado (PAL i386, ingles, todas las salas que cargan; USA solo 13:0, 13:1, 9:1, 6:0 y 9:6). Lo
-que no encaja con la sala:
-- **13:1** (la choza del final) sale "Evil Pig Area One": el area 13 solo tiene un nombre y el indice cae en la lista del area 14 [V].
-- **9:1** (la playa con la cueva) sale "Mansion"; la tabla JP tambien pone 屋敷 [V].
-- **Nombres sin sala jugable**: "Lumberjack Town", "Stonestown", "Iron Town" (pueblos recortados; sus salas fallan desde el selector) y
-  "Village of All Beginnings" del area 15 (JP ？？？？？).
-- **Solo en la tabla JP, no visto en pantalla** (el guardado forzado no muestra su fila en la version JP): el area 2 tiene un 森の地下迷宮 de
-  mas, asi que 2:5 diria "Laberinto subterraneo"; el area 4 tiene un 泣きの部屋 de mas en el indice 11, asi que desde 4:11 iria todo
-  corrido uno; el area 3 tiene un かくれ里 de mas; 6:1 es モトクロスコース (PAL "The Mermaid's Singing Rock"); 2:1 es ドワーフの広場.
+**Pagina con todas las salas y su nombre: <https://afsenovilla.github.io/Tombi-Decomp/unusedsaves/>** (`tools/save_names_page.py`).
+
+Una partida guarda solo el area y la seccion; la lista busca el nombre en `MEMCARD_LOCATION_STRINGS[area][section]`, textos propios y no
+los de los carteles. Retail en ingles, comprobado en pantalla forzando un guardado en las 121 salas que cargan, en los dos discos [V]:
+
+| Version | Donde esta la lista | Nombres |
+|---|---|---|
+| USA, SCUS-94236 | `SYSTEM/DSPSUB2.BIN`, tabla en 0x800F5C10 | 136 |
+| Europa, SCES-01331, ingles | `SYSTEM/D0SPSUB2.BIN` (un `DnSPSUB2.BIN` por idioma) | los mismos 136, salvo "Keyhole Room", que en la USA es "Large Keyhole Room" |
+
+Nombres que no encajan con el sitio, iguales en las dos:
+
+| Sala | Nombre que sale | Por que |
+|---|---|---|
+| 13:0, lo alto de la Torre de flores | Outer Walls of Pig Island | es el nombre que le da la lista (ver "La zona de la Torre de flores") |
+| 13:1, la choza del final | Evil Pig Area One | el area 13 solo tiene un nombre, asi que el indice 1 es el primero del area 14 |
+| 9:1, la playa con la cueva | Mansion | las secciones 1 a 5 del area 9 llevan todas ese nombre |
+
+Nombres de la lista que ninguna partida puede mostrar:
+
+- "Lumberjack Town" (11:0), "Stonestown" (16:0) y "Iron Town" (17:0): los pueblos recortados; sus salas fallan desde el selector [V].
+- "Village of All Beginnings" del area 15, que no tiene salas.
+- Las listas de las areas 7, 12 y 19 (secciones 0 y 1): `resolveAreaVariant` las cambia antes por 1, 4 y 2. La del area 12 tiene los
+  cuatro lados de la mansion en otro orden (sur, este, oeste, norte).
+
+Disco japones (SLPS-01144), **leido solo en la tabla**: el guardado forzado no muestra su fila en la version JP, asi que nada de esto se ha
+visto en pantalla. 13:0 es ミリオンの塔 y 9:1 es 屋敷, como en ingles. El area 2 tiene un 森の地下迷宮 de mas, asi que 2:5 lleva "Laberinto
+subterraneo"; el area 4 tiene un 泣きの部屋 de mas en el indice 11, asi que de 4:11 a 4:19 cada una lleva el nombre de la anterior. El area 3
+tiene un かくれ里 de mas; 6:1 es モトクロスコース (ingles "The Mermaid's Singing Rock"); 2:1 es ドワーフの広場 (ingles "Dwarf Elder's Hut").
 
 ### Versiones: codigo presente en una sola
 - **USA (SCUS-94236) frente a PAL** [V]: pasamos `tools/xmatch.py` + `tools/fn_vs_pal.py` por el exe USA y los 17 `SYSTEM/Xnn.BIN` (base

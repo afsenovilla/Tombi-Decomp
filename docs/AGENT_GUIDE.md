@@ -223,7 +223,8 @@ The players' site is GitHub Pages from the `gh-pages` branch: English at the roo
   Look at it: `python3 -m http.server -d build/site 8765` + Playwright (`require('playwright')`, Chromium is
   installed), at 1280 and 390 px.
 - Publish: a worktree of `gh-pages`, replace its contents with `build/site/`, commit, push (no force):
-  `git worktree add -B gh-pages /tmp/ghp origin/gh-pages && (cd /tmp/ghp && git rm -rfq . && cp -a ../../path/to/repo/build/site/. . && git add -A)`
+  `git worktree add -B gh-pages /tmp/ghp origin/gh-pages && (cd /tmp/ghp && git rm -rfq . && git checkout -q HEAD -- unusedsaves && cp -a ../../path/to/repo/build/site/. . && git add -A)`
+  (`unusedsaves/` is a page of its own, made by `tools/save_names_page.py`: keep it, and never link it from the site; the user, 2026-12-31)
   (no rsync in the container; give `cp` the repo's real path)
   (`git add -A` is fine there: the worktree holds nothing but the site), then `git worktree remove /tmp/ghp`.
 - After a release nothing needs rebuilding: site.js points every download button (the Steam patcher's included) at
