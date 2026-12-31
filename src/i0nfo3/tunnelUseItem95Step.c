@@ -2,8 +2,8 @@
 // MATCHING 800ee414 400
 #include "TOBJ.H"
 typedef struct { short a, x, b, y, c, d; } BoxXY;
-extern int func_8002DCC8(int a, int b, BoxXY *p); /* showMessageBoxDirect */
-extern void func_8005A9A4(int e, int a); /* setEventComplete */
+extern int showMessageBoxDirect(int a, int b, BoxXY *p);
+extern void setEventComplete(int e, int a);
 extern unsigned char D_8009C93F;
 extern unsigned char GVARS_USE_ITEM_PENDING[];
 extern unsigned char GVARS_USE_ITEM_ID;
@@ -43,7 +43,7 @@ void tunnelUseItem95Step(TObj *o)
             u[0] = 1;
             D_8009C942 = 1;
             u[1] = 0;
-            PLAYER_MESSAGE_BOX = (TObj *)func_8002DCC8(6, 0, &b);
+            PLAYER_MESSAGE_BOX = (TObj *)showMessageBoxDirect(6, 0, &b);
             o->state++;
             break;
         }
@@ -51,7 +51,7 @@ void tunnelUseItem95Step(TObj *o)
     case 1:
         if (PLAYER_MESSAGE_BOX->b04 == 2) {
             PLAYER_MESSAGE_BOX->b04 = 3;
-            func_8005A9A4(0x7D, 0);
+            setEventComplete(0x7D, 0);
             o->w08 = 0xC8;
             o->state = 9;
         }

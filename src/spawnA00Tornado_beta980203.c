@@ -25,7 +25,7 @@ typedef struct {
     S3 c6;
     short cc;
 } OX;
-extern OX *FUN_80018448(void);
+extern OX *ObjAlloc(void);
 extern void spawnA00TornadoOrbiters(OX *, int);
 extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern unsigned char D_800A2B88;
@@ -40,7 +40,7 @@ void spawnA00Tornado(int x, int y, int z, unsigned char sub)
     void *a;
 
     if (D_800A2B88 == 0 && GAME_AREA00_INTRO_PHASE < 3) {
-        o = FUN_80018448();
+        o = ObjAlloc();
         if (o != 0) {
             o->active = 1;
             o->type = 9;
@@ -68,7 +68,7 @@ void spawnA00Tornado(int x, int y, int z, unsigned char sub)
             o->c6.x = *(volatile short *)&o->c0.x;
             o->c6.y = *(volatile short *)&o->c0.y;
             o->c6.z = *(volatile short *)&o->c0.z;
-            p = FUN_80018448();
+            p = ObjAlloc();
             if (p != 0) {
                 p->active = 1;
                 p->type = 9;

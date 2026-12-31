@@ -65,7 +65,7 @@ extern void playerStepWalkIntoDepth(TObj *);
 extern void playerStepRopeSwing(TObj *);
 extern void FUN_8011e358(TObj *);
 extern void FUN_8011e6b0(TObj *);
-extern void FUN_80122c10(TObj *);
+extern void playerStepThrownOffBite(TObj *);
 extern void FUN_8011eae8(TObj *);
 extern void playerStepRopeJumpOff(TObj *, int);
 extern void FUN_8011dc0c(TObj *);
@@ -370,7 +370,7 @@ void func_800FFC74(TObj *o, int p2)
         FUN_8011e6b0(o);
         break;
     case 0x35:
-        FUN_80122c10(o);
+        playerStepThrownOffBite(o);
         break;
     case 0x36:
         FUN_8011eae8(o);
@@ -531,7 +531,7 @@ extern void playerStepWalkIntoDepth(TObj *);
 extern void playerStepRopeSwing(TObj *);
 extern void FUN_8011e358(TObj *);
 extern void FUN_8011e6b0(TObj *);
-extern void FUN_80122c10(TObj *);
+extern void playerStepThrownOffBite(TObj *);
 extern void FUN_8011eae8(TObj *);
 extern void playerStepRopeJumpOff(TObj *, int);
 extern void FUN_8011dc0c(TObj *);
@@ -837,7 +837,7 @@ void playerNormalModeDispatch(TObj *o, int p2)
         FUN_8011e6b0(o);
         break;
     case 0x35:
-        FUN_80122c10(o);
+        playerStepThrownOffBite(o);
         break;
     case 0x36:
         FUN_8011eae8(o);
@@ -992,7 +992,7 @@ extern void playerStepWalkIntoDepth(TObj *);
 extern void playerStepRopeSwing(TObj *);
 extern void FUN_8011e358(TObj *);
 extern void FUN_8011e6b0(TObj *);
-extern void FUN_80122c10(TObj *);
+extern void playerStepThrownOffBite(TObj *);
 extern void FUN_8011eae8(TObj *);
 extern void playerStepRopeJumpOff(TObj *, int);
 extern void FUN_8011dc0c(TObj *);
@@ -1300,7 +1300,7 @@ void playerNormalModeDispatch(TObj *o, int p2)
         FUN_8011e6b0(o);
         break;
     case 0x35:
-        FUN_80122c10(o);
+        playerStepThrownOffBite(o);
         break;
     case 0x36:
         FUN_8011eae8(o);

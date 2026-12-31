@@ -5,9 +5,9 @@
 extern unsigned short GAME[], GAME_SELECTED_SECTION[];
 extern int DAT_1f8002d0[], DAT_1f8002e4[];
 extern void *D_8013DE3C[], *D_8013DDE4[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void initForestDwarf(TObj *);
 extern void stepForestDwarfWander(TObj *);
 extern void wrongWayHintTalk(TObj *);
@@ -36,14 +36,14 @@ void updateForestDwarf(TObj *o)
             o->anim = D_8013DDE4[0];
         }
         o->category |= 0x80;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b04++;
         } else {
             initForestDwarf(o);
         }
         break;
     case 1:
-        if (FUN_800202b4(o) == 0)
+        if (ObjCullRegister(o) == 0)
             break;
         if (o->subtype == 0) {
             stepForestDwarfWander(o);
@@ -62,12 +62,12 @@ void updateForestDwarf(TObj *o)
             break;
         case 2:
         case 3:
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             break;
         }
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (*(int *)GAME == 0x20001)
             o->w1e = 2;
         else
@@ -79,7 +79,7 @@ void updateForestDwarf(TObj *o)
                 o->step = 1;
                 break;
             case 1:
-                FUN_8001fec0(o);
+                AnimAdvance(o);
                 break;
             case 2:
                 o->b04 = 3;

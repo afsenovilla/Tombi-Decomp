@@ -35,7 +35,7 @@ extern void playerStepForcedJump(TObj *);
 extern void playerStepForcedLaunch(TObj *);
 extern void playerStepTossed(TObj *);
 extern void objCollideSideWalls(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void AnimJump(TObj *, int);
 
 typedef struct { void *p[74]; } AnimTblJ; /* JP: 74 anim entries (PAL 90) */
 #define RESET(o) \
@@ -50,7 +50,7 @@ typedef struct { void *p[74]; } AnimTblJ; /* JP: 74 anim entries (PAL 90) */
         PLAYER_EXT->w2c = 0x2f; \
         *(AnimTblJ *)tp = *(AnimTblJ *)&PLAYER_ANIM_TABLE; \
         o->anim = tp[PLAYER_EXT->w2c]; \
-        FUN_8001fe94(o, 1); \
+        AnimJump(o, 1); \
     }
 
 /* Handler of the player: reads the pad and runs the current mode (start, normal, hurt, event or forced). */
@@ -266,7 +266,7 @@ extern void playerStepForcedJump(TObj *);
 extern void playerStepForcedLaunch(TObj *);
 extern void playerStepTossed(TObj *);
 extern void objCollideSideWalls(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void AnimJump(TObj *, int);
 
 #define RESET(o) \
     { \
@@ -280,7 +280,7 @@ extern void FUN_8001fe94(TObj *, int);
         PLAYER_EXT->w2c = 0x2f; \
         *(AnimTbl *)tp = PLAYER_ANIM_TABLE; \
         o->anim = tp[PLAYER_EXT->w2c]; \
-        FUN_8001fe94(o, 1); \
+        AnimJump(o, 1); \
     }
 
 /* Handler of the player: reads the pad and runs the current mode (start, normal, hurt, event or forced). */

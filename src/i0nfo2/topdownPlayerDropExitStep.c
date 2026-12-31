@@ -1,9 +1,9 @@
 // FUNC 800eaaa0 448 I0NFO2
 // MATCHING 800eaaa0 448
 #include "TOBJ.H"
-extern void func_8001E4F0(int a); /* playSFX */
-extern void func_8001F110(int a); /* stopBgm */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void playSFX(int a);
+extern void stopBgm(int a);
+extern void AnimAdvance(TObj *o);
 extern void topdownPlayerSetMoveAnim(TObj *o);
 extern TObj *PLAYER_EXT;
 extern int GAME[];
@@ -31,15 +31,15 @@ void topdownPlayerDropExitStep(TObj *o)
         GAME_PLAYER_MODE[0] = 3;
         o->d8c = 0;
         if (GAME[0] != D_8009CD94[0]) {
-            func_8001F110(1);
+            stopBgm(1);
         }
         o->state++;
         break;
     case 1:
         if (o->substep != 0 && !(*(unsigned short *)0x1F8001F8 & 3)) {
-            func_8001E4F0(0x16);
+            playSFX(0x16);
         }
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 8;
         if (--o->timer <= 0) {
@@ -48,7 +48,7 @@ void topdownPlayerDropExitStep(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 8;
         if (GAME_FADE_SCREEN_CONTROL[0] == 1) {

@@ -15,11 +15,11 @@ extern unsigned char D_80114514[][2];
 extern unsigned char D_80114674[];
 extern char D_800111F4[];
 extern void func_800EFD70(TObj *);
-extern void func_80020E0C(TObj *, int);
-extern void func_80020E38(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimAdvance(TObj *);
 extern void func_8001E458(int, int);
 extern void startPadVibration(int, int, int, int);
-extern void func_8001E388(int, int);
+extern void playSFXWithNote(int, int);
 extern void playerSpinPlaceAndAccelerate(TObj *, int, short);
 extern void func_80109C5C(TObj *);
 extern void func_8010A00C(TObj *);
@@ -32,7 +32,7 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     if (p->animFrame != anim) {
         p->animTimer = anim;
         func_800EFD70(o);
-        func_80020E0C(o, 0);
+        AnimJump(o, 0);
         D_8009DEE0->animFrame = D_8009DEE0->animTimer;
     }
 }
@@ -57,12 +57,12 @@ static __inline__ void rot(TObj *o)
     }
 
 #define SND(k) \
-    func_8001E388(3, k); \
+    playSFXWithNote(3, k); \
     D_8009DEE0->b0a = D_800A0C7C->b0c;
 
 #define SNDB(k) \
     D_8009DEE0->b0a = D_800A0C7C->b0c; \
-    func_8001E388(3, k);
+    playSFXWithNote(3, k);
 
 #define INC1(o, n) \
     { \
@@ -108,10 +108,10 @@ static __inline__ void swing(TObj *o, short i, short a)
     playerSpinPlaceAndAccelerate(o, i, a);
     o->anim = D_800111F4;
     if (o->animFrame & 1) {
-        func_80020E0C(o, D_80114674[i]);
+        AnimJump(o, D_80114674[i]);
         o->d8c = 0x100 - (i << 2);
     } else {
-        func_80020E0C(o, D_80114674[i]);
+        AnimJump(o, D_80114674[i]);
         o->d8c = i << 2;
     }
 }
@@ -181,7 +181,7 @@ void func_800F4CDC_slps01144(TObj *o)
             }
         }
         setanim(o, 6);
-        func_80020E38(o);
+        AnimAdvance(o);
         D_8009DEE0->visible = 0x20;
         a = (short)o->wb6 >> 4;
         i = ((unsigned short)((short)o->wb6 >> 4) >> 2) & 0x3f;
@@ -243,7 +243,7 @@ void func_800F4CDC_slps01144(TObj *o)
         i = ((unsigned short)((short)o->wb6 >> 4) >> 2) & 0x3f;
         D_8009DEE0->animFrame = 0xffff;
         o->anim = D_800111F4;
-        func_80020E0C(o, D_80114674[i]);
+        AnimJump(o, D_80114674[i]);
         D_8009DEE0->visible = 0x20;
         QBLK(o);
         playerSpinPlaceAndAccelerate(o, i, a);
@@ -282,7 +282,7 @@ void func_800F4CDC_slps01144(TObj *o)
         i = ((unsigned short)((short)o->wb6 >> 4) >> 2) & 0x3f;
         D_8009DEE0->animFrame = 0xffff;
         o->anim = D_800111F4;
-        func_80020E0C(o, D_80114674[i]);
+        AnimJump(o, D_80114674[i]);
         QBLK(o);
         playerSpinPlaceAndAccelerate(o, i, a);
         if ((*(unsigned char*)((char*)&D_8009DEE0->w08 + 1)) != 0) break;

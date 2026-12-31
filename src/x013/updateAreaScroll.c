@@ -2,7 +2,7 @@
 // MATCHING 80115fb4 640
 // VERSION SLPS_01144 x13 801152B0 640
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x013 80115FB4 (x013/func_80115FB4.c): 80 -> 90.
+// Japanese version of PAL x013 80115FB4 (x013/updateAreaScroll.c): 80 -> 90.
 #include "spad.h"
 #include "gvars.h"
 #include "player.h"
@@ -14,14 +14,14 @@ typedef void (*Fn)(TObj *);
 extern Fn D_80079A98[];
 extern unsigned int stepScrollReturnY(TObj *);
 extern unsigned int stepScrollClearX(TObj *);
-extern void FUN_80027c74(TObj *);
-extern void func_8002795C(TObj *);
+extern void cameraFollowPlayerX(TObj *);
+extern void cameraFollowPlayerY(TObj *);
 extern void syncObjectTargetY(TObj *);
 extern void updateCameraScroll(TObj *);
 extern int stepPlayerXToward(int);
 
 /* Controller of the rooms of the area: camera, special scenes and the exits to other rooms. */
-void func_80115FB4(TObj *o)
+void updateAreaScroll(TObj *o)
 {
     switch (o->step) {
     case 0:
@@ -34,8 +34,8 @@ void func_80115FB4(TObj *o)
         break;
     case 1:
         if (GVARS.playerLanded != 0) o->step++;
-        FUN_80027c74(o);
-        func_8002795C(o);
+        cameraFollowPlayerX(o);
+        cameraFollowPlayerY(o);
         syncObjectTargetY(o);
         updateCameraScroll(o);
         GAME.selectedSpawnPoint = 0;

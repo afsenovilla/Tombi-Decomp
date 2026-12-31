@@ -3,10 +3,10 @@
 // VERSION SLPM_80165 x00 80119C8C 828
 #include "camera.h"
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 801236F0 (func_801236F0.c): handler index from the 20-byte item table.
+// Demo version of PAL x000 801236F0 (updateA00BitingPlantBait.c): handler index from the 20-byte item table.
 #include "gcd.h"
 #include "gvars.h"
-/* Covers splat entries func_801236F0 + func_801237E4 (split at the jump table).
+/* Covers splat entries updateA00BitingPlantBait + func_801237E4 (split at the jump table).
    animFrame is read once per table (no volatile). */
 #include "TOBJ.H"
 
@@ -24,7 +24,7 @@ extern unsigned char REWARD_HANDLER_BY_SUBTYPE[];
 extern void (*REWARD_HANDLERS[])(TObj *);
 
 /* Handler of the bait for the biting plant: is thrown when the player touches it. */
-void func_801236F0(TObj *o)
+void updateA00BitingPlantBait(TObj *o)
 {
     switch (o->b04) {
     case 0:

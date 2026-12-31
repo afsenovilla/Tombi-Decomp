@@ -5,10 +5,10 @@
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
 #define S16(o, k) (*(short *)((char *)(o) + (k)))
 extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay3(int, int);
+extern void AnimAdvance(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
+extern void SfxPlay2(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
@@ -34,10 +34,10 @@ void func_8010DD5C_beta980203(TObj *o)
         o->velV = 0;
         o->d8c = 0;
         o->timer = 0xf;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == 0) {
             o->timer = 8;
             FUN_800eeb5c(o, 0x17);
@@ -45,9 +45,9 @@ void func_8010DD5C_beta980203(TObj *o)
         }
         break;
     case 2:
-        if (FUN_8003facc(o) == 0) o->y.raw -= 0x18000;
-        FUN_8001fec0(o);
-        if ((TICK_COUNT & 0xf) == 0) FUN_8001e560(0x1d, 0);
+        if (ObjCheckHeadCollision(o) == 0) o->y.raw -= 0x18000;
+        AnimAdvance(o);
+        if ((TICK_COUNT & 0xf) == 0) SfxPlay2(0x1d, 0);
         v = o->y.p.whole - 8;
         hx = o->h->p.whole + 8;
         a = (short)(o->d->p.whole / 90) * 90;
@@ -59,7 +59,7 @@ void func_8010DD5C_beta980203(TObj *o)
         }
         break;
     case 3:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY += 0x10;
         v = o->y.p.whole - 8;

@@ -22,8 +22,8 @@ asm(".set OT_,0x1f8001e0");
 extern struct { SPRT *p; } NP1_, NP2_, NP3_;
 extern unsigned long *OT_;
 extern short D_800F3084;          /* draw tpage */
-extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
-extern void func_8004C7BC(int a, int b); /* AddDrawMode */
+extern unsigned short GetClut(int x, int y);
+extern void AddDrawMode(int a, int b);
 
 /* Draws the highlight around the selected save. */
 void func_800ECCE8(int pri, short x, short y)
@@ -44,11 +44,11 @@ void func_800ECCE8(int pri, short x, short y)
     S->w = 0xA0;
     S->u0 = 0;
     S->h = 0x30;
-    S->clut = func_8005AD6C(0x130, 0x1F2);
+    S->clut = GetClut(0x130, 0x1F2);
     p = NP1_.p;
     *p = *S;
     addPrim(OT_ + pri, p);
     NP3_.p = NP2_.p + 1;
-    func_8004C7BC(D_800F3084, pri);
+    AddDrawMode(D_800F3084, pri);
 }
 #endif

@@ -32,13 +32,13 @@ extern TObj *GRABBED_OBJECT;
 extern char D_80011108[];
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[][2];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e5f4(int, int);
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern int AnimAdvance(TObj *);
+extern void SfxPlay3(int, int);
+extern int MulCosDup(int, int);
+extern int MulNegSin(int, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern short playerSwingUpdatePivot(TObj *);
 extern void playerSwingPlaceOnCircle(TObj *, int);
 extern void playerSwingHandlePad(TObj *);
@@ -51,8 +51,8 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     p->w2c = anim;
     if (p->w2e != anim) {
         p->w2c = anim;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         D_8009C330->w2e = D_8009C330->w2c;
     }
 }
@@ -77,17 +77,17 @@ static __inline__ void swing(TObj *o, int p)
     int c = p & 0xff;
     if (o->animFrame & 1) {
         ang = 0x1bf; ang -= p;
-        s = FUN_8001fe3c(ang & 0xff, D_8009C330->b1);
+        s = MulCosDup(ang & 0xff, D_8009C330->b1);
         o->h->p.whole = s + (o->wb8 + o->d30);
-        s = FUN_8001fe0c(ang & 0xff, D_8009C330->b1);
+        s = MulNegSin(ang & 0xff, D_8009C330->b1);
         o->d84 = 0;
         o->d8c = 0x100 - c;
         r = s + (o->wba + o->d34);
     } else {
         ang = p + 0xc0;
-        s = FUN_8001fe3c(ang & 0xff, D_8009C330->b1);
+        s = MulCosDup(ang & 0xff, D_8009C330->b1);
         o->h->p.whole = s + (o->wb8 + o->d30);
-        s = FUN_8001fe0c(ang & 0xff, D_8009C330->b1);
+        s = MulNegSin(ang & 0xff, D_8009C330->b1);
         o->d84 = 0;
         o->d8c = c;
         r = s + (o->wba + o->d34);
@@ -177,7 +177,7 @@ void func_800F6CF0(TObj *o)
             o->wb8 += 6;
         }
         o->wba -= 0x10;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         o->state++;
     case 1:
         rot(o);
@@ -192,7 +192,7 @@ void func_800F6CF0(TObj *o)
         t1 = (short)o->wb6 >> 4;
         D_8009C330->w2e = 0xffff;
         o->anim = D_80011108;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         D_8009C330->b1 = 0x18;
         r = playerSwingUpdatePivot(o);
         playerSwingPlaceOnCircle(o, t1);
@@ -213,7 +213,7 @@ void func_800F6CF0(TObj *o)
             }
         }
         setanim(o, 6);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         t = (short)o->wb6 >> 4;
         r = playerSwingUpdatePivot(o);
         playerSwingPlaceOnCircle(o, t);
@@ -224,14 +224,14 @@ void func_800F6CF0(TObj *o)
             o->state++;
         }
         if (D_8009C330->b9 == 0) break;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) CATCH();
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) CATCH();
         playerSwingHandlePad(o);
         break;
     case 3:
         r = playerSwingUpdatePivot(o);
-        o->h->p.whole = FUN_8001fe3c(0xc0, D_8009C330->b1) + (o->wb8 + o->d30);
-        o->y.p.whole = FUN_8001fe0c(0xc0, D_8009C330->b1) + (o->wba + o->d34);
-        FUN_8001fec0(o);
+        o->h->p.whole = MulCosDup(0xc0, D_8009C330->b1) + (o->wb8 + o->d30);
+        o->y.p.whole = MulNegSin(0xc0, D_8009C330->b1) + (o->wba + o->d34);
+        AnimAdvance(o);
         if (o->b69) CATCH();
         playerSwingHandlePad(o);
         break;
@@ -268,13 +268,13 @@ extern TObj *GRABBED_OBJECT;
 extern char D_80011108[];
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[][2];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e5f4(int, int);
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern int AnimAdvance(TObj *);
+extern void SfxPlay3(int, int);
+extern int MulCosDup(int, int);
+extern int MulNegSin(int, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern short playerSwingUpdatePivot(TObj *);
 extern void playerSwingPlaceOnCircle(TObj *, int);
 extern void playerSwingHandlePad(TObj *);
@@ -287,8 +287,8 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     p->w2c = anim;
     if (p->w2e != anim) {
         p->w2c = anim;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         D_8009C330->w2e = D_8009C330->w2c;
     }
 }
@@ -313,17 +313,17 @@ static __inline__ void swing(TObj *o, int p)
     int c = p & 0xff;
     if (o->animFrame & 1) {
         ang = 0x1bf; ang -= p;
-        s = FUN_8001fe3c(ang & 0xff, D_8009C330->b1);
+        s = MulCosDup(ang & 0xff, D_8009C330->b1);
         o->h->p.whole = s + (o->wb8 + o->d30);
-        s = FUN_8001fe0c(ang & 0xff, D_8009C330->b1);
+        s = MulNegSin(ang & 0xff, D_8009C330->b1);
         o->d84 = 0;
         o->d8c = 0x100 - c;
         r = s + (o->wba + o->d34);
     } else {
         ang = p + 0xc0;
-        s = FUN_8001fe3c(ang & 0xff, D_8009C330->b1);
+        s = MulCosDup(ang & 0xff, D_8009C330->b1);
         o->h->p.whole = s + (o->wb8 + o->d30);
-        s = FUN_8001fe0c(ang & 0xff, D_8009C330->b1);
+        s = MulNegSin(ang & 0xff, D_8009C330->b1);
         o->d84 = 0;
         o->d8c = c;
         r = s + (o->wba + o->d34);
@@ -414,7 +414,7 @@ void playerStepSwingFromObject(TObj *o)
             o->wb8 += 6;
         }
         o->wba -= 0x10;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         o->state++;
     case 1:
         rot(o);
@@ -429,7 +429,7 @@ void playerStepSwingFromObject(TObj *o)
         t1 = (short)o->wb6 >> 4;
         D_8009C330->w2e = 0xffff;
         o->anim = D_80011108;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         D_8009C330->b1 = 0x18;
         r = playerSwingUpdatePivot(o);
         playerSwingPlaceOnCircle(o, t1);
@@ -450,7 +450,7 @@ void playerStepSwingFromObject(TObj *o)
             }
         }
         setanim(o, 6);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         t = (short)o->wb6 >> 4;
         r = playerSwingUpdatePivot(o);
         playerSwingPlaceOnCircle(o, t);
@@ -461,14 +461,14 @@ void playerStepSwingFromObject(TObj *o)
             o->state++;
         }
         if (D_8009C330->b9 == 0) break;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) CATCH();
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) CATCH();
         playerSwingHandlePad(o);
         break;
     case 3:
         r = playerSwingUpdatePivot(o);
-        o->h->p.whole = FUN_8001fe3c(0xc0, D_8009C330->b1) + (o->wb8 + o->d30);
-        o->y.p.whole = FUN_8001fe0c(0xc0, D_8009C330->b1) + (o->wba + o->d34);
-        FUN_8001fec0(o);
+        o->h->p.whole = MulCosDup(0xc0, D_8009C330->b1) + (o->wb8 + o->d30);
+        o->y.p.whole = MulNegSin(0xc0, D_8009C330->b1) + (o->wba + o->d34);
+        AnimAdvance(o);
         if (o->b69) CATCH();
         playerSwingHandlePad(o);
         break;
@@ -503,13 +503,13 @@ extern TObj *GRABBED_OBJECT;
 extern char D_80011108[];
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[][2];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e5f4(int, int);
-extern int FUN_8001fe3c(int, int);
-extern int FUN_8001fe0c(int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern int AnimAdvance(TObj *);
+extern void SfxPlay3(int, int);
+extern int MulCosDup(int, int);
+extern int MulNegSin(int, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern short playerSwingUpdatePivot(TObj *);
 extern void playerSwingPlaceOnCircle(TObj *, int);
 extern void playerSwingHandlePad(TObj *);
@@ -522,8 +522,8 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     p->w2c = anim;
     if (p->w2e != anim) {
         p->w2c = anim;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         D_8009C330->w2e = D_8009C330->w2c;
     }
 }
@@ -548,17 +548,17 @@ static __inline__ void swing(TObj *o, int p)
     int c = p & 0xff;
     if (o->animFrame & 1) {
         ang = 0x1bf; ang -= p;
-        s = FUN_8001fe3c(ang & 0xff, D_8009C330->b1);
+        s = MulCosDup(ang & 0xff, D_8009C330->b1);
         o->h->p.whole = s + (o->wb8 + o->d30);
-        s = FUN_8001fe0c(ang & 0xff, D_8009C330->b1);
+        s = MulNegSin(ang & 0xff, D_8009C330->b1);
         o->d84 = 0;
         o->d8c = 0x100 - c;
         r = s + (o->wba + o->d34);
     } else {
         ang = p + 0xc0;
-        s = FUN_8001fe3c(ang & 0xff, D_8009C330->b1);
+        s = MulCosDup(ang & 0xff, D_8009C330->b1);
         o->h->p.whole = s + (o->wb8 + o->d30);
-        s = FUN_8001fe0c(ang & 0xff, D_8009C330->b1);
+        s = MulNegSin(ang & 0xff, D_8009C330->b1);
         o->d84 = 0;
         o->d8c = c;
         r = s + (o->wba + o->d34);
@@ -649,7 +649,7 @@ void playerStepSwingFromObject(TObj *o)
             o->wb8 += 6;
         }
         o->wba -= 0x10;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         o->state++;
     case 1:
         rot(o);
@@ -664,7 +664,7 @@ void playerStepSwingFromObject(TObj *o)
         t1 = (short)o->wb6 >> 4;
         D_8009C330->w2e = 0xffff;
         o->anim = D_80011108;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         D_8009C330->b1 = 0x18;
         r = playerSwingUpdatePivot(o);
         playerSwingPlaceOnCircle(o, t1);
@@ -685,7 +685,7 @@ void playerStepSwingFromObject(TObj *o)
             }
         }
         setanim(o, 6);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         t = (short)o->wb6 >> 4;
         r = playerSwingUpdatePivot(o);
         playerSwingPlaceOnCircle(o, t);
@@ -696,14 +696,14 @@ void playerStepSwingFromObject(TObj *o)
             o->state++;
         }
         if (D_8009C330->b9 == 0) break;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) CATCH();
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) CATCH();
         playerSwingHandlePad(o);
         break;
     case 3:
         r = playerSwingUpdatePivot(o);
-        o->h->p.whole = FUN_8001fe3c(0xc0, D_8009C330->b1) + (o->wb8 + o->d30);
-        o->y.p.whole = FUN_8001fe0c(0xc0, D_8009C330->b1) + (o->wba + o->d34);
-        FUN_8001fec0(o);
+        o->h->p.whole = MulCosDup(0xc0, D_8009C330->b1) + (o->wb8 + o->d30);
+        o->y.p.whole = MulNegSin(0xc0, D_8009C330->b1) + (o->wba + o->d34);
+        AnimAdvance(o);
         if (o->b69) CATCH();
         playerSwingHandlePad(o);
         break;

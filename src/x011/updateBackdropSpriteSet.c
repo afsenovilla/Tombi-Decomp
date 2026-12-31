@@ -4,11 +4,11 @@
 #include "TOBJ.H"
 extern void *D_8011C2AC[];
 extern void *D_8011C2B8[];
-extern short FUN_8005e420(int, int); /* GetClut */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
+extern void ObjListPush_1F800220(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of a background sprite fixed to the camera. */
 void updateBackdropSpriteSet(TObj *o)
@@ -17,7 +17,7 @@ void updateBackdropSpriteSet(TObj *o)
     case 0:
         o->b04++;
         o->animFrame = 1;
-        o->w08 = FUN_8005e420(0x80, 0x1ff);
+        o->w08 = GetClut(0x80, 0x1ff);
         o->b0a = 7;
         o->d30 = o->a.p.whole;
         o->d34 = o->y.p.whole;
@@ -52,22 +52,22 @@ void updateBackdropSpriteSet(TObj *o)
             break;
         }
         o->d3c = SPAD.i2d4;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         if (o->subtype != 1) {
             o->visible = 1;
             o->a.p.whole = o->d30 - (*(unsigned short*)((char*)&SPAD.i174 + 2));
             o->y.p.whole = o->d34 - ((unsigned short*)&SPAD.s186)[0];
-            FUN_80018ca4(o);
-            FUN_8001fec0(o);
+            ObjListPush_1F800220(o);
+            AnimAdvance(o);
         }
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

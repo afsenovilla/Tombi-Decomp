@@ -68,7 +68,7 @@ extern char *WFM3_DATA;
 extern void playSFX(int);
 extern O *ObjAlloc(void);
 extern void drawInfoMessageText(O *, int);
-extern void func_8004DC10(O *, int); /* drawMessageGlyph */
+extern void drawMessageGlyph(O *, int);
 
 /* Works out the place of the text from its size, to keep it centred. */
 static __inline__ void setpos(O *o, short x, short y)
@@ -286,14 +286,14 @@ O *printInfoMessage(int a, int b)
                     if (b != 1 && b != 4) flag ^= 1;
                     break;
                 default:
-                    func_8004DC10(o, (short)k);
+                    drawMessageGlyph(o, (short)k);
                     break;
 #ifdef PORT2
                 case -3:
                     /* a name kept on two lines in the bank ("Lettera del vecchio dai{NL}10.000 anni") is drawn on one: the
                        line break becomes a space (runtime/msg_fixes.c), not "dai10.000" */
                     { extern int port_popup_space(int, int, int); int sp = port_popup_space((int)WFM3_DATA, p[-2], p[0]);
-                      if (sp) func_8004DC10(o, (short)sp); }
+                      if (sp) drawMessageGlyph(o, (short)sp); }
                     break;
                 case -7: case -4: case -2: case -1:
                     break;

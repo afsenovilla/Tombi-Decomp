@@ -5,7 +5,7 @@
 
 extern short NEG_SIN_TABLE[];
 extern short COS_TABLE[];
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 
 /* The spring vine swings after something hits it. */
 void springVineStep2(TObj *o)
@@ -80,7 +80,7 @@ void springVineStep2(TObj *o)
             o->d88 = 0;
             o->ba6 = 0x20;
             o->b6b = 0;
-            FUN_8001e4f0(((unsigned short*)&GAME.selectedSection)[0] == 0 ? 0x42 : 0x47);
+            playSFX(((unsigned short*)&GAME.selectedSection)[0] == 0 ? 0x42 : 0x47);
         }
         if (o->b68 != 0) {
             o->state = 0;

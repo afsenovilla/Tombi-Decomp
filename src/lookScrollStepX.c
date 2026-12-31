@@ -2,7 +2,7 @@
 // MATCHING 80028250 464
 // VERSION SLPM_80165 slpm80165 8002826C 440
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80028250 (FUN_80028250.c): does not set flag 8 at +0x44.
+// Demo version of PAL main0 80028250 (lookScrollStepX.c): does not set flag 8 at +0x44.
 extern int VIEW_CAMERA_Y_FIX;
 extern short VIEW_CAMERA_Y;
 extern int CAMERA_TARGET_Y_FIX;
@@ -10,7 +10,7 @@ extern void stepScrollApproachX(unsigned char *);
 #define W(o) (*(int *)((o) + 0x18))
 
 /* Speeds the look-around scroll up and moves the view one step, within the section's limits. */
-void FUN_80028250(unsigned char *o)
+void lookScrollStepX(unsigned char *o)
 {
     int *p, t;
     switch (*(short *)(o + 0x5c)) {

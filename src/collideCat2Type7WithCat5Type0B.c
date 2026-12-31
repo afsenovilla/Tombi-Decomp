@@ -2,7 +2,7 @@
 // MATCHING 800490ac 324
 // VERSION SLPM_80165 slpm80165 8004DA84 324
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 800490AC (FUN_800490ac.c): tests +3 before the type.
+// Demo version of PAL main0 800490AC (collideCat2Type7WithCat5Type0B.c): tests +3 before the type.
 extern int GAME;
 extern short CAT2_OBJECT_COUNT;
 extern unsigned char **CAT2_OBJECT_LIST;
@@ -13,7 +13,7 @@ extern void collideCat2Type7Cat5Type0BPair(unsigned char *a, unsigned char *b);
 
 /* In one room (AREA00, section 1): tests carried or thrown type 7 objects against category 5 objects of
  * type 0xB. */
-void FUN_800490ac(void)
+void collideCat2Type7WithCat5Type0B(void)
 {
     short n;
     unsigned char **pp, **qq;

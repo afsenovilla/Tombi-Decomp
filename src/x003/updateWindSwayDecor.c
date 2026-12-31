@@ -18,14 +18,14 @@ extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 
 /* Handler of a decoration that moves in the wind and stays still after the wind dies. */
 void updateWindSwayDecor(TObj *o)
 {
     switch (o->b04) {
     case 0:
-        if (D_8009E50A >= 4) o->subtype += 2;
+        if (GAME_SELECTED_SECTION >= 4) o->subtype += 2;
         o->w1e = 8;
         o->b0d = 0;
         o->b04++;

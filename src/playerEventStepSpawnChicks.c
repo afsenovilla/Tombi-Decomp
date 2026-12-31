@@ -41,13 +41,13 @@ void playerEventStepSpawnChicks(TObj *o)
 #include "tobj.h"
 extern TObj *D_8009C330_anim;
 extern void func_800EDA04(TObj *);
-extern void func_80020554(TObj *);
+extern void AnimLoadDuration(TObj *);
 #define f3(o, n) {                                                   \
     TObj *p_ = D_8009C330_anim;                                       \
     p_->animTimer = (n);                                              \
     if (p_->animFrame != (n)) {                                       \
         func_800EDA04((TObj *)(o));                                   \
-        func_80020554((TObj *)(o));                                   \
+        AnimLoadDuration((TObj *)(o));                                   \
         D_8009C330_anim->animFrame = D_8009C330_anim->animTimer;      \
     }                                                                 \
 }

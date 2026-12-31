@@ -9,8 +9,8 @@ typedef struct { short v[6]; } V6;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT WITCH_MIZUNO_DEFS_ANIMS[];
 extern short DRAW_FROZEN;
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimJump(TObj *, int);
+extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 
@@ -21,7 +21,7 @@ static __inline__ void setanim(TObj *o, short n)
 {
     if (WD2(o) != n) {
         o->anim = WITCH_MIZUNO_DEFS_ANIMS[o->subtype].anims[n];
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         WD2(o) = n;
     }
 }
@@ -50,7 +50,7 @@ void witchMizunoSneezeTalk(TObj *o)
         o->state++;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 != 2) break;
         p->b04 = 3;

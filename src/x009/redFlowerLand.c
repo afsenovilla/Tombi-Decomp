@@ -4,21 +4,21 @@
 #include "TOBJ.H"
 extern char MOVE_TABLE_1[];
 extern void *D_8012E9F8;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern void AnimLoadDuration(TObj *);
+extern short TileCollideAt(TObj *, short, short);
 extern void applyFrameVelocityY(TObj *);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *p, void *a)
 {
     p->anim = a;
-    FUN_8001fe6c(p);
+    AnimLoadDuration(p);
 }
 
 /* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
 {
-    if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (o->b69 == 1 || TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         return 1;
     }
@@ -36,7 +36,7 @@ void redFlowerLand(TObj *o)
         o->timer = 60;
         o->wac = 0;
         o->state++;
-        do { o->anim = D_8012E9F8; FUN_8001fe6c(o); } while (0);
+        do { o->anim = D_8012E9F8; AnimLoadDuration(o); } while (0);
         break;
     case 1:
         if (o->visible != 0) o->state++;

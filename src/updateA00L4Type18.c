@@ -9,8 +9,8 @@ typedef struct O {
 } O;
 extern int G_1f8002d4;
 extern int D_8013b150;
-extern O *FUN_80018448(void); /* ObjAlloc */
-extern void FUN_8001fe6c(O *), FUN_800202b4(O *), a00L4Type18Step(O *), FUN_80018838(O *);
+extern O *ObjAlloc(void);
+extern void AnimLoadDuration(O *), ObjCullRegister(O *), a00L4Type18Step(O *), ObjFreeDup(O *);
 
 /* Handler of an object of area 0 that carries the player, with a second part drawn in front. */
 void updateA00L4Type18(O *o)
@@ -33,7 +33,7 @@ void updateA00L4Type18(O *o)
             o->b69 = 0;
             o->b68 = 0;
             o->b0f = 4;
-            c = FUN_80018448();
+            c = ObjAlloc();
             if (c != 0) {
                 c->active = 1;
                 c->type = 4;
@@ -48,7 +48,7 @@ void updateA00L4Type18(O *o)
                 c->d3c = *g;
                 c->b1d = o->b1d;
                 c->anim = D_8013b150;
-                FUN_8001fe6c(c);
+                AnimLoadDuration(c);
                 o->child = c;
                 c->state = 1;
             }
@@ -63,14 +63,14 @@ void updateA00L4Type18(O *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->vis != 0) a00L4Type18Step(o);
         break;
     case 2:
         o->state = 3;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

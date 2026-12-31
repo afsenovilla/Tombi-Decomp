@@ -1,8 +1,8 @@
 // FUNC 800edc14 488 X018
 // MATCHING 800edc14 488
 #include "TOBJ.H"
-extern short FUN_8001fddc(int, int); /* MulCos */
-extern short FUN_8001fdac(int, int); /* MulNegSinScaled */
+extern short MulCos(int, int);
+extern short MulNegSinScaled(int, int);
 extern unsigned short PLAYER_ANIM_FRAME[];
 extern unsigned short DAT_800a60ee;
 extern unsigned char DAT_800a60d6[];
@@ -30,8 +30,8 @@ void l4Type03Step(TObj *o)
         ang = DAT_800a60ee;
         ang >>= 4;
         ang &= 0xff;
-        o->d84 = FUN_8001fddc(ang, o->velH) << 4;
-        o->d88 = FUN_8001fdac(ang, o->velH) << 4;
+        o->d84 = MulCos(ang, o->velH) << 4;
+        o->d88 = MulNegSinScaled(ang, o->velH) << 4;
         if (DAT_800a60d6[0] == 0) {
             o->active = 2;
             o->timer = 10;
@@ -45,8 +45,8 @@ void l4Type03Step(TObj *o)
         ang = 0x100;
         ang -= (short)DAT_800a60ee >> 4;
         ang &= 0xff;
-        o->d84 = FUN_8001fddc(ang, o->velH) << 4;
-        o->d88 = FUN_8001fdac(ang, o->velH) << 4;
+        o->d84 = MulCos(ang, o->velH) << 4;
+        o->d88 = MulNegSinScaled(ang, o->velH) << 4;
         if (DAT_800a60d6[0] == 0) {
             o->active = 2;
             o->timer = 10;

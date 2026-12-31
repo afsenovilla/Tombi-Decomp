@@ -11,7 +11,7 @@ extern char D_80133FCC[];
 extern char D_8013405C[];
 extern char D_80134084[];
 extern char D_801340AC[];
-static A *D_80133B5C[6] = {
+static A *D_80133B5C[6] = {   /* KOMA_PIG_ANIMS */
     (A *)D_80133EBC, (A *)D_80133F3C, (A *)D_80133FCC, (A *)D_8013405C,
     (A *)D_80134084, (A *)D_801340AC,
 };

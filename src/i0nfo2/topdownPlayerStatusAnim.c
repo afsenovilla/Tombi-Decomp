@@ -2,8 +2,8 @@
 // MATCHING 800e9c7c 520
 #include "TOBJ.H"
 extern int rand(void);
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
-extern int func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *o);
+extern int AnimAdvance(TObj *o);
 extern unsigned char TALK_POSE;
 extern TObj *PLAYER_EXT;
 extern void *D_800106F0[];
@@ -33,11 +33,11 @@ void topdownPlayerStatusAnim(TObj *arg)
             PLAYER_EXT->animTimer = 0x5A;
             if (PLAYER_EXT->animFrame != 0x5A) {
                 o->anim = D_800106F0[d];
-                func_8001FE6C(o);
+                AnimLoadDuration(o);
                 PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
             }
         }
-        if (func_8001FEC0(o)) {
+        if (AnimAdvance(o)) {
             PLAYER_EXT->animFrame = 0xFF;
         }
         break;
@@ -45,10 +45,10 @@ void topdownPlayerStatusAnim(TObj *arg)
         PLAYER_EXT->animTimer = 0x5B;
         if (PLAYER_EXT->animFrame != 0x5B) {
             o->anim = D_8001070C[d];
-            func_8001FE6C(o);
+            AnimLoadDuration(o);
             PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
         }
-        func_8001FEC0(o);
+        AnimAdvance(o);
         break;
     case 3: {
         TObj *p = PLAYER_EXT;
@@ -57,17 +57,17 @@ void topdownPlayerStatusAnim(TObj *arg)
             o->anim = D_8001070C[d];
             p->animTimer = p->animFrame;
         }
-        func_8001FEC0(o);
+        AnimAdvance(o);
         break;
     }
     case 4:
         PLAYER_EXT->animTimer = 0x5C;
         if (PLAYER_EXT->animFrame != 0x5C) {
             o->anim = D_80010700[d];
-            func_8001FE6C(o);
+            AnimLoadDuration(o);
             PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
         }
-        func_8001FEC0(o);
+        AnimAdvance(o);
         break;
     }
 }

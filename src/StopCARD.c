@@ -2,7 +2,7 @@
 // MATCHING 8005d300 48
 extern void StopCARD2(void);
 extern void _patch_card2(void);
-extern void func_8005D510(void); /* psyq_8005d510 */
+extern void func_8005D510(void);
 
 /* Psy-Q libcard: stops the memory card driver and removes its patches. */
 void StopCARD(void)

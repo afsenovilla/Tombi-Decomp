@@ -2,7 +2,7 @@
 // MATCHING 801037d8 1252
 // VERSION SLPS_01144 x00 801032E8 1252
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x000 801037D8 (FUN_801037d8.c): 128 -> 32768, 32 -> 8192.
+// Japanese version of PAL x000 801037D8 (playerBiteHoldGeneric.c): 128 -> 32768, 32 -> 8192.
 typedef struct { short s0, s2; } H;
 typedef struct O {
     char p0[2]; unsigned char b2, b3; char p0b; unsigned char b5, b6; char p1[0x12 - 7]; short x12; char p2[2]; short y16; char p3[2]; short z1a;
@@ -14,17 +14,17 @@ typedef struct O {
 extern O *BITTEN_OBJECT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
-extern void FUN_8010eaf8(O *);
-extern void FUN_8001fd94(O *);
-extern void FUN_80103628(O *);
+extern void playerAirAccelerateX(O *);
+extern void ObjAddVelY7E(O *);
+extern void playerBiteHoldAttach(O *);
 extern void playerSetSlopeTilt(O *, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 #define PADCHK() { volatile unsigned short *pad = &PAD_PRESSED; if (*pad & 0x8000) o->w2e = 1; if (*pad & 0x2000) o->w2e = 0; }
 
 /* The player holds on to a bitten object: fall with it, land and get ready to jump. Used by most kinds of
  * object. */
-void FUN_801037d8(O *o)
+void playerBiteHoldGeneric(O *o)
 {
     short flag;
     O *p;
@@ -35,8 +35,8 @@ void FUN_801037d8(O *o)
     switch (o->b6) {
     case 1:
         o->s20++;
-        FUN_8001fd94(o);
-        FUN_8010eaf8(o);
+        ObjAddVelY7E(o);
+        playerAirAccelerateX(o);
         *(int *)o->h += o->vx << 8;
         flag = 0;
         o->y16 += 8;
@@ -48,17 +48,17 @@ void FUN_801037d8(O *o)
             o->h->s2 -= 8;
             if (o->h->s2 <= BITTEN_OBJECT->h->s2) {
                 o->h->s2 = BITTEN_OBJECT->h->s2;
-                if (flag) FUN_80103628(o);
+                if (flag) playerBiteHoldAttach(o);
             }
         } else {
             o->h->s2 += 8;
             if (o->h->s2 >= BITTEN_OBJECT->h->s2) {
                 o->h->s2 = BITTEN_OBJECT->h->s2;
-                if (flag) FUN_80103628(o);
+                if (flag) playerBiteHoldAttach(o);
             }
         }
-        if (o->b69 != 0 || FUN_8003fd78(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70 + (BITTEN_OBJECT->s72 - BITTEN_OBJECT->s70)), 1) || o->s20 > 10) {
-            FUN_80103628(o);
+        if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70 + (BITTEN_OBJECT->s72 - BITTEN_OBJECT->s70)), 1) || o->s20 > 10) {
+            playerBiteHoldAttach(o);
         }
         return;
     case 2:
@@ -83,8 +83,8 @@ void FUN_801037d8(O *o)
             p->w2e = o->w2e & 1;
             p->h->s2 = o->h->s2;
             p->y16 = o->y16 + p->s70;
-            FUN_8001fd94(o);
-            if (o->b69 != 0 || FUN_8003fd78(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70 + (BITTEN_OBJECT->s72 - BITTEN_OBJECT->s70)), 1)) {
+            ObjAddVelY7E(o);
+            if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70 + (BITTEN_OBJECT->s72 - BITTEN_OBJECT->s70)), 1)) {
                 o->b69 = 0;
                 o->bac = 3;
                 o->b9c = 0;
@@ -140,10 +140,10 @@ extern O *BITTEN_OBJECT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
 extern void playerAirAccelerateX(O *);
-extern void FUN_8001fd94(O *);
+extern void ObjAddVelY7E(O *);
 extern void playerBiteHoldAttach(O *);
 extern void playerSetSlopeTilt(O *, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 #define PADCHK() { volatile unsigned short *pad = &PAD_PRESSED; if (*pad & 0x80) o->w2e = 1; if (*pad & 0x20) o->w2e = 0; }
 
@@ -160,7 +160,7 @@ void playerBiteHoldGeneric(O *o)
     switch (o->b6) {
     case 1:
         o->s20++;
-        FUN_8001fd94(o);
+        ObjAddVelY7E(o);
         playerAirAccelerateX(o);
         *(int *)o->h += o->vx << 8;
         flag = 0;
@@ -182,7 +182,7 @@ void playerBiteHoldGeneric(O *o)
                 if (flag) playerBiteHoldAttach(o);
             }
         }
-        if (o->b69 != 0 || FUN_8003fd78(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70 + (BITTEN_OBJECT->s72 - BITTEN_OBJECT->s70)), 1) || o->s20 > 10) {
+        if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70 + (BITTEN_OBJECT->s72 - BITTEN_OBJECT->s70)), 1) || o->s20 > 10) {
             playerBiteHoldAttach(o);
         }
         return;
@@ -208,8 +208,8 @@ void playerBiteHoldGeneric(O *o)
             p->w2e = o->w2e & 1;
             p->h->s2 = o->h->s2;
             p->y16 = o->y16 + p->s70;
-            FUN_8001fd94(o);
-            if (o->b69 != 0 || FUN_8003fd78(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70 + (BITTEN_OBJECT->s72 - BITTEN_OBJECT->s70)), 1)) {
+            ObjAddVelY7E(o);
+            if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70 + (BITTEN_OBJECT->s72 - BITTEN_OBJECT->s70)), 1)) {
                 o->b69 = 0;
                 o->bac = 3;
                 o->b9c = 0;

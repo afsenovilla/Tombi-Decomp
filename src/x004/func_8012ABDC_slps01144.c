@@ -11,7 +11,7 @@ extern void *D_80135784[];
 extern void *D_8013577C[];
 extern int showMessageBoxDirect(int, int, void *);
 extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern int AnimAdvance(TObj *);
 
 /* Conversation with a character who saw a mermaid leaving the mansion. */
 void func_8012ABDC(TObj *o)
@@ -54,7 +54,7 @@ void func_8012ABDC(TObj *o)
         break;
     case 2:
     case 4:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         e = (TObj *)o->d90;
         if (e->b04 == 2) {
             e->b04 = 3;

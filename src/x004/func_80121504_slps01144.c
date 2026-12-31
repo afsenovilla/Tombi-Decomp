@@ -7,7 +7,7 @@ typedef struct { short w0; unsigned short w2; unsigned short w4; unsigned short 
 extern unsigned char D_8012F47C[];
 extern A *D_8012FC1C[], *D_8012FBFC[], *D_8012FC00[], *D_8012FC20[], *D_8012FC24[], *D_8012FC28[];
 extern char MOVE_TABLE_2[], MOVE_TABLE_1[], MOVE_TABLE_0[];
-extern void func_8001E2D4(int);
+extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern int AnimAdvanceWithBox(TObj *);
@@ -46,7 +46,7 @@ void func_80121504(TObj *o)
     unsigned char *q = (unsigned char *)&o->wb4;
     switch (o->state) {
     case 0:
-        func_8001E2D4(15);
+        playSFX(15);
         o->velV = -0x400;
         o->movetab = MOVE_TABLE_2;
         o->b9c = 1;

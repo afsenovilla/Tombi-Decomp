@@ -2,7 +2,7 @@
 // MATCHING 8010ae94 304
 #include "TOBJ.H"
 extern unsigned char *PLAYER_EXT;
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimAdvance(TObj *);
 extern void playerReleaseBittenAndClearFlags(TObj *);
 extern void playerAirSpinToFall(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
@@ -36,7 +36,7 @@ void playerEventStepRiseUp(TObj *o)
         o->state = o->state + 1;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         playerAirSpinToFall(o);
         o->y.raw = o->y.raw + o->velY * 0x100;
         o->velY = o->velY - 0x30;

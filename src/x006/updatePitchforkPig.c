@@ -19,8 +19,8 @@ static void *D_80122FC4[9] = {
     D_801230A8, D_801230CC, D_801230F0, D_80123118,
     D_80123134,
 };
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern void freeObjectLayer2(TObj *);
 extern void cullObjectWideWindow(TObj *);
@@ -50,11 +50,11 @@ void updatePitchforkPig(TObj *o)
         setbox(o, 0x10, 0x20, 0x10, 0x20);
         o->d3c = ((int*)&SPAD.i2d0)[0];
         o->anim = PITCHFORK_PIG_ANIMS[o->b0c];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         cullObjectWideWindow(o);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         break;
     case 2:
         cullObjectWideWindow(o);
@@ -67,16 +67,16 @@ void updatePitchforkPig(TObj *o)
             o->movetab = MOVE_TABLE_2;
             o->step++;
             o->anim = D_80122FC4[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             break;
         case 1:
             if (o->velV > 0) {
                 o->anim = D_80122FBC;
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->step++;
             }
         case 2:
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             applyAnimVelocityX(o, 1 - o->animFrame);
             o->velV += 0x40;
             if (o->velV > 0x400)

@@ -1,7 +1,7 @@
 // FUNC 800fa424 408 I0NFO2
 // MATCHING 800fa424 408
 #include "TOBJ.H"
-extern void func_8005A8A8(int a, int b, int c); /* setEventStarted */
+extern void setEventStarted(int a, int b, int c);
 extern void npcSet07SceneStep1(TObj *o);
 extern void npcSet07SceneStep2(TObj *o);
 extern void npcSet07SceneStep3(TObj *o);
@@ -35,7 +35,7 @@ void stepNpcSet07(TObj *o)
         switch (o->state) {
         case 0:
             if (D_8009CDD9 == 0 && GVARS_PLAYER_LANDED != 0) {
-                func_8005A8A8(0x35, 0, 0);
+                setEventStarted(0x35, 0, 0);
                 o->state++;
             }
             break;

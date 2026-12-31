@@ -5,9 +5,9 @@
 
 extern void *LEAF_BURST_ANIMS[];
 extern TObj *ObjAlloc(void);
-extern int FUN_8001f9e0(void); /* Rand */
+extern int Rand(void);
 extern int ObjCullRegister(TObj *);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 /* Handler of a burst of leaves. */
 void updateLeafBurst(TObj *o)
@@ -32,10 +32,10 @@ void updateLeafBurst(TObj *o)
             e->h->p.whole += o->timer - 0x10;
             e->y.raw = o->y.raw;
             e->d->raw = o->d->raw;
-            e->b0c = FUN_8001f9e0() & 3;
+            e->b0c = Rand() & 3;
             e->wac = o->timer / 4;
-            e->timer = (FUN_8001f9e0() & 0x1f) + 0x30;
-            e->animFrame = FUN_8001f9e0() & 1;
+            e->timer = (Rand() & 0x1f) + 0x30;
+            e->animFrame = Rand() & 1;
             break;
         done:
             o->subtype = 1;
@@ -109,7 +109,7 @@ void updateLeafBurst(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

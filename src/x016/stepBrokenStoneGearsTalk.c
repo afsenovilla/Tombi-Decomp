@@ -2,7 +2,7 @@
 // MATCHING 80117870 296
 // VERSION SLPS_01144 x16 80116C20 296
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x016 80117870 (x016/func_80117870.c): 8192 -> 32, 16 -> 4096.
+// Japanese version of PAL x016 80117870 (x016/stepBrokenStoneGearsTalk.c): 8192 -> 32, 16 -> 4096.
 #include "spad.h"
 #include "gcd.h"
 #include "gv6.h"
@@ -11,11 +11,11 @@
 #include "TOBJ.H"
 typedef struct { short s0, s2; } S2;
 
-extern void func_801174B8(TObj *);
-extern void func_8011767C(TObj *);
+extern void brokenStoneGearsTalk(TObj *);
+extern void brokenStoneGearsRepair(TObj *);
 
 /* Runs the broken stone gears: wait, message and repair. */
-void func_80117870(TObj *o)
+void stepBrokenStoneGearsTalk(TObj *o)
 {
     switch (o->step) {
     case 0:
@@ -32,10 +32,10 @@ void func_80117870(TObj *o)
         }
         break;
     case 1:
-        func_801174B8(o);
+        brokenStoneGearsTalk(o);
         break;
     case 2:
-        func_8011767C(o);
+        brokenStoneGearsRepair(o);
         break;
     }
 }

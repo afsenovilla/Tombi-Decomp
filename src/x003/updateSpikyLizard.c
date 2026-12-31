@@ -18,7 +18,7 @@ static Fn D_80135D6C[4] = {
 extern unsigned short D_80135D3C[];
 extern int ObjCullRegister(TObj *);
 extern int Rand(void);
-extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern short TileCollideAt(TObj *, int, int);
 extern int spikyLizardCheckWall(TObj *, int);
 extern void spikyLizardLand(TObj *);
 extern void spikyLizardIdle(TObj *);
@@ -124,7 +124,7 @@ void updateSpikyLizard(TObj *o)
                         o->y.p.whole = yy + 2;
                         if (o->b69 == 1) {
                             o->b69 = 0;
-                        } else if (FUN_80040278(o, o->h->p.whole, (short)(yy + 0x10))) {
+                        } else if (TileCollideAt(o, o->h->p.whole, (short)(yy + 0x10))) {
                             if (o->wac >= 0xc) {
                                 o->d8c = 0;
                             } else {

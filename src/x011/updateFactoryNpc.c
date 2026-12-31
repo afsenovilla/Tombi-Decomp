@@ -2,7 +2,7 @@
 // MATCHING 80119940 168
 #include "TOBJ.H"
 extern void initFactoryNpc(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void stepFactoryNpcTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
@@ -14,7 +14,7 @@ void updateFactoryNpc(TObj *o)
         initFactoryNpc(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         stepFactoryNpcTalk(o);
         break;
     case 2:

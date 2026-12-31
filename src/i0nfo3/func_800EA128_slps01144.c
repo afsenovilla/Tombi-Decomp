@@ -11,7 +11,7 @@ extern unsigned char D_8009E4E2;
 extern unsigned char D_8009EB95;
 extern TObj D_800A7B78;
 extern short D_800A7B8A;
-extern short D_800A7B8E;
+extern short PLAYER_Y;
 
 /* Controller of the Underground Maze: camera, closed gates, scenes and its exits. */
 void func_800EA128(TObj *o)
@@ -30,7 +30,7 @@ void func_800EA128(TObj *o)
 #ifdef PORT2
         { extern int port_noclip; if (port_noclip) break; }   /* --noclip: the exits do not fire */
 #endif
-        if (D_800A7B8A >= 0x450 && D_800A7B8A < 0x470 && D_800A7B8E >= -0x46B && D_800A7B8E < -0x44F) {
+        if (D_800A7B8A >= 0x450 && D_800A7B8A < 0x470 && PLAYER_Y >= -0x46B && PLAYER_Y < -0x44F) {
             func_80027EA8(o, 1, 0);
         } else if (p->a.p.whole < 0x99 && p->y.p.whole >= -0x4FE && p->y.p.whole < -0x47E) {
             func_80027EA8(o, 1, 1);

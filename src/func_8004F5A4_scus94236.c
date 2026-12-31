@@ -34,7 +34,7 @@ typedef struct {
     char pad20[0x52 - 0x20];
     s16 n;
 } SPR_4E900;
-extern void func_8004F3DC(SPR_4E900 *s, s16 x, s16 y, u16 v);
+extern void drawSpriteFrameParts(SPR_4E900 *s, s16 x, s16 y, u16 v);
 // INCLUDE_ASM("nonmatchings/main/render/sprite", func_8004EB10);
 typedef struct { u8 a, pa, b, pb, c, pc; } Col6_4EB10;
 extern Col6_4EB10 D_8007EC80[];

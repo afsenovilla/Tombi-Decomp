@@ -11,7 +11,7 @@ extern unsigned char D_8013C47C[];
 extern void *D_8013E5AC, *SPRING_VINE_ANIMS;
 extern int cullObjectToDrawListMargin(TObj *, int);
 extern void stepSpringVine(TObj *);
-extern void FUN_80018838(TObj *);
+extern void ObjFreeDup(TObj *);
 
 #define E(i) (((E8 *)&o->wb4)[i])
 
@@ -127,7 +127,7 @@ void func_80119198(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
@@ -140,7 +140,7 @@ extern unsigned char D_8013C47C[];
 extern void *D_8013E5AC, *SPRING_VINE_ANIMS;
 extern int cullObjectToDrawListMargin(TObj *, int);
 extern void stepSpringVine(TObj *);
-extern void FUN_80018838(TObj *);
+extern void ObjFreeDup(TObj *);
 
 #define E(i) (((E8 *)&o->wb4)[i])
 
@@ -257,7 +257,7 @@ void updateSpringVine(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

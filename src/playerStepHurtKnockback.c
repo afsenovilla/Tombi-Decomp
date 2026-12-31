@@ -21,30 +21,30 @@ typedef struct {
 extern P800FD358 *PLAYER_EXT;
 extern TObj *BITTEN_OBJECT;
 extern TObj *GRABBED_OBJECT;
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001f110(int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern void stopBgm(int);
 extern void playJingle(int);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay2(int, int);
 extern void startPadVibration(int, int, int, int);
 extern int AnimAdvance(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern short playerHurtCheckFastFall(TObj *);
 extern void playerHurtLandRecover(TObj *);
 
 extern char MOVE_TABLE_3[];
 extern void spawnPlayerEffect4E(int, int, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, int);
 
 #define SETANIM_IF(n) \
     PLAYER_EXT->w2c = n; \
     if (PLAYER_EXT->w2e != n) { \
         PLAYER_EXT->w2c = n; \
-        FUN_800efc04(o); \
-        FUN_8001fe94(o, 0); \
+        ObjSetAnimFromTable(o); \
+        AnimJump(o, 0); \
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
@@ -103,7 +103,7 @@ void func_800FCE48(TObj *o)
             if (o->w98 <= 0) {
                 GVARS.b42 = 1;
                 GVARS.hurtState = 1;
-                FUN_8001f110(0);
+                stopBgm(0);
                 playJingle(3);
             }
         }
@@ -116,8 +116,8 @@ void func_800FCE48(TObj *o)
         o->y.raw += o->velY << 8;
         if (o->active != 1)
             spawnImpactEffect(3, o->a.p.whole, o->y.p.whole, o->b.p.whole);
-        FUN_8001e560(0x23, 0x24);
-        FUN_8001e4f0(0x1f);
+        SfxPlay2(0x23, 0x24);
+        playSFX(0x1f);
         o->state++;
         break;
     case 2:
@@ -134,7 +134,7 @@ void func_800FCE48(TObj *o)
             o->b9c = 2;
             o->state++;
         }
-        if (FUN_8003facc(o)) {
+        if (ObjCheckHeadCollision(o)) {
             SETANIM_IF(0x3a);
             o->b9c = 2;
             o->velY = 0;
@@ -151,7 +151,7 @@ void func_800FCE48(TObj *o)
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
         if (playerHurtCheckFastFall(o) == 0) {
-            if (o->b69 == 1 || FUN_8003fd78(o, 0, 0)) {
+            if (o->b69 == 1 || probeSidesAndApplyTileResponse(o, 0, 0)) {
                 SETANIM_IF(0x3b);
                 o->b04 = 2;
                 o->step = 0;
@@ -186,30 +186,30 @@ typedef struct {
 extern P800FD358 *PLAYER_EXT;
 extern TObj *BITTEN_OBJECT;
 extern TObj *GRABBED_OBJECT;
-extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001f110(int);
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern void stopBgm(int);
 extern void playJingle(int);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay2(int, int);
 extern void startPadVibration(int, int, int, int);
 extern int AnimAdvance(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern short playerHurtCheckFastFall(TObj *);
 extern void playerHurtLandRecover(TObj *);
 
 extern char MOVE_TABLE_3[];
 extern void spawnPlayerEffect4E(int, int, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, int);
 
 #define SETANIM_IF(n) \
     PLAYER_EXT->w2c = n; \
     if (PLAYER_EXT->w2e != n) { \
         PLAYER_EXT->w2c = n; \
-        FUN_800efc04(o); \
-        FUN_8001fe94(o, 0); \
+        ObjSetAnimFromTable(o); \
+        AnimJump(o, 0); \
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
@@ -268,7 +268,7 @@ void playerStepHurtKnockback(TObj *o)
             if (o->w98 <= 0) {
                 GVARS.b42 = 1;
                 GVARS.hurtState = 1;
-                FUN_8001f110(0);
+                stopBgm(0);
                 playJingle(3);
             }
         }
@@ -295,8 +295,8 @@ void playerStepHurtKnockback(TObj *o)
         o->y.raw += o->velY << 8;
         if (o->active != 1)
             spawnImpactEffect(3, o->a.p.whole, o->y.p.whole, o->b.p.whole);
-        FUN_8001e560(0x23, 0x24);
-        FUN_8001e4f0(0x1f);
+        SfxPlay2(0x23, 0x24);
+        playSFX(0x1f);
         startPadVibration(0, 0x81, 0x81, 0x3c);
         o->visible = 1;
         o->state++;
@@ -327,7 +327,7 @@ void playerStepHurtKnockback(TObj *o)
             o->b9c = 2;
             o->state++;
         }
-        if (FUN_8003facc(o)) {
+        if (ObjCheckHeadCollision(o)) {
             if (U8(o, 0xd1) == 1) {
                 SETANIM_IF(0x54);
             } else {
@@ -348,7 +348,7 @@ void playerStepHurtKnockback(TObj *o)
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
         if (playerHurtCheckFastFall(o) == 0) {
-            if (o->b69 == 1 || FUN_8003fd78(o, 0, 0)) {
+            if (o->b69 == 1 || probeSidesAndApplyTileResponse(o, 0, 0)) {
                 if (U8(o, 0xd1) == 1) {
                     SETANIM_IF(0x55);
                 } else {

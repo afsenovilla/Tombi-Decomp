@@ -11,7 +11,7 @@ typedef struct {
 } Ent;
 extern Ent MERMAID_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 
 /* Sets up the mermaid, once her event is open. */
 void initMermaid(TObj *o)
@@ -24,7 +24,7 @@ void initMermaid(TObj *o)
         o->w1e = MERMAID_DEFS[o->subtype].w1e;
         o->d3c = SPR_DATA[MERMAID_DEFS[o->subtype].idx];
         o->anim = *MERMAID_DEFS[o->subtype].tab;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b0d = 1;
         o->w08 = 0x7809;
         o->d8c = 0;

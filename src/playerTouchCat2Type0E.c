@@ -50,10 +50,10 @@ void playerTouchCat2Type0E(unsigned char *a, unsigned char *b)
     }
 }
 #elif defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80045684 (FUN_80045684.c): hit step 2 (PAL 7), no b[0] != 3 test, attached object at
+// Demo version of PAL main0 80045684 (playerTouchCat2Type0E.c): hit step 2 (PAL 7), no b[0] != 3 test, attached object at
 // +0xd0 (PAL +0xe4).
-extern short FUN_80043260(unsigned char *, unsigned char *);
-extern void FUN_8001f96c(int, int, int, int);
+extern short pushObjectOutOfObjectBoxA(unsigned char *, unsigned char *);
+extern void spawnImpactEffect(int, int, int, int);
 extern short LIST_COUNTER;
 
 #define U(p, o) (*(unsigned short *)((p) + (o)))
@@ -73,7 +73,7 @@ static __inline__ short HIT(unsigned char *a, unsigned char *b)
 
 /* Player contact with category 2 type 0xE (chest): pushes the player out, or opens it with an impact when
  * they are striking it. */
-void FUN_80045684(unsigned char *a, unsigned char *b)
+void playerTouchCat2Type0E(unsigned char *a, unsigned char *b)
 {
     short r;
     int h;
@@ -85,14 +85,14 @@ void FUN_80045684(unsigned char *a, unsigned char *b)
             b[5] = 2;
         }
     } else {
-        r = FUN_80043260(a, b);
+        r = pushObjectOutOfObjectBoxA(a, b);
         if (r != 0 && r == 1 && a[0xac] == 1) {
             b[0] = 6;
             b[4] = 2;
             b[5] = 0;
             *(unsigned char **)(a + 0xd0) = b;
             a[0xac] = 2;
-            FUN_8001f96c(2, S(a, 0x12), S(a, 0x16), S(a, 0x1a));
+            spawnImpactEffect(2, S(a, 0x12), S(a, 0x16), S(a, 0x1a));
             LIST_COUNTER = 0;
         }
     }

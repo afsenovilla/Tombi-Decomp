@@ -7,7 +7,7 @@
 
 extern void *SEGMENTED_CRAWLER_ANIMS[], *SEGMENTED_CRAWLER_GRABBED_ANIMS[];
 extern short COS_TABLE[], NEG_SIN_TABLE[];
-extern void func_80026BFC(int, int);
+extern void spawnItemNotification(int, int);
 extern void playSFX(int);
 
 /* The player holds the segmented crawler, and its segments hang. */
@@ -19,7 +19,7 @@ void func_8013294C(TObj *o)
     if (o->state == 0) {
         o->state++;
         o->d84 = 0;
-        func_80026BFC(2, 6);
+        spawnItemNotification(2, 6);
         playSFX(0x54);
     }
     o->d->p.whole = ((unsigned short*)&SPAD.s17e)[0];
@@ -90,7 +90,7 @@ void func_8013294C(TObj *o)
 
 extern void *SEGMENTED_CRAWLER_ANIMS[], *SEGMENTED_CRAWLER_GRABBED_ANIMS[];
 extern short COS_TABLE[], NEG_SIN_TABLE[];
-extern void func_80026BFC(int, int);
+extern void spawnItemNotification(int, int);
 extern void playSFX(int);
 
 /* The player holds the segmented crawler, and its segments hang. */
@@ -102,7 +102,7 @@ void segmentedCrawlerGrabbed(TObj *o)
     if (o->state == 0) {
         o->state++;
         o->d84 = 0;
-        func_80026BFC(2, 6);
+        spawnItemNotification(2, 6);
         playSFX(0x54);
     }
     o->d->p.whole = ((unsigned short*)&SPAD.s17e)[0];

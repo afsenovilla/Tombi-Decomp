@@ -2,7 +2,7 @@
 // MATCHING 80127d48 792
 // VERSION SLPS_01144 x03 80126BAC 792
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x003 80127D48 (x003/func_80127D48.c): 7 -> 2.
+// Japanese version of PAL x003 80127D48 (x003/spikyLizardGrabbed.c): 7 -> 2.
 #include "spad.h"
 #include "player.h"
 #include "TOBJ.H"
@@ -12,7 +12,7 @@ extern unsigned char D_80135D5B[];
 extern void *SPIKY_LIZARD_ANIMS[];
 extern void spawnItemNotification(int, int);
 extern void AnimLoadDuration(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 
 /* Sets an animation of the enemy together with its collision box. */
 static __inline__ void setAnimN(TObj *o, short n)
@@ -37,7 +37,7 @@ static __inline__ void fall(TObj *o)
         o->b69 = 0;
         return;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0xe)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0xe)) {
         if (o->wac >= 0xc) {
             o->d8c = 0;
         } else {
@@ -52,7 +52,7 @@ static __inline__ void fall(TObj *o)
 }
 
 /* The player holds the spiky lizard, which shakes. */
-void func_80127D48(TObj *o)
+void spikyLizardGrabbed(TObj *o)
 {
     short *w = &o->wb4;
     unsigned char t;
@@ -113,7 +113,7 @@ extern unsigned char D_80135D5B[];
 extern void *SPIKY_LIZARD_ANIMS[];
 extern void spawnItemNotification(int, int);
 extern void AnimLoadDuration(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 
 /* Sets an animation of the enemy together with its collision box. */
 static __inline__ void setAnimN(TObj *o, short n)
@@ -138,7 +138,7 @@ static __inline__ void fall(TObj *o)
         o->b69 = 0;
         return;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0xe)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0xe)) {
         if (o->wac >= 0xc) {
             o->d8c = 0;
         } else {

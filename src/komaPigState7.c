@@ -3,9 +3,9 @@
 #include "TOBJ.H"
 typedef struct { unsigned char _p[0xa]; unsigned char ba, bb; short wc, we; } EX;
 extern void applyFrameVelocityX(TObj *);
-extern void FUN_80127214(TObj *);
+extern void AnimAdvanceWithBox(TObj *);
 extern int enemyProbeGround(TObj *);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern char MOVE_TABLE_0[];
 extern char MOVE_TABLE_1[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
@@ -60,7 +60,7 @@ void komaPigState7(TObj *o)
         if (x->wc > 0xff) x->wc = 0x100;
         if (enemyProbeGround(o)) {
             if (!(o->b69 & 8)) {
-                q = FUN_80018448();
+                q = ObjAlloc();
                 if (q != 0) {
                     q->active = 1;
                     q->type = 0x10;
@@ -102,7 +102,7 @@ void komaPigState7(TObj *o)
             o->b9c = 2;
             if (enemyProbeGround(o)) {
                 if (!(o->b69 & 8)) {
-                    q = FUN_80018448();
+                    q = ObjAlloc();
                     if (q != 0) {
                         q->active = 1;
                         q->type = 0x10;
@@ -163,7 +163,7 @@ void komaPigState7(TObj *o)
             o->b9c = 2;
             if (enemyProbeGround(o)) {
                 if (!(o->b69 & 8)) {
-                    q = FUN_80018448();
+                    q = ObjAlloc();
                     if (q != 0) {
                         q->active = 1;
                         q->type = 0x10;
@@ -193,7 +193,7 @@ void komaPigState7(TObj *o)
         }
         break;
     case 7:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->state = x->ba;
             o->substep = x->bb;

@@ -7,7 +7,7 @@ extern short LIST_COUNTER, CAT2_OBJECT_COUNT;
 extern void topdownResolveNpcContact(unsigned char *s, TObj *o);
 extern unsigned char D_8009E4E2, D_8009E4EA[];
 extern unsigned char D_800A7B78[];
-extern TObj *D_800A7B9C;
+extern TObj *PLAYER_ANIM;
 extern signed char D_800A7BE1;
 extern unsigned short D_800A7BE4[], D_800A7BE6[], D_800A7BE8[], D_800A7BEA[];
 extern unsigned short D_800F0294[][4];
@@ -19,7 +19,7 @@ void func_800ED8CC(void)
     TObj **list;
     TObj *o;
     unsigned char *s;
-    p = D_800F0294[*(short *)&D_800A7B9C->type];
+    p = D_800F0294[*(short *)&PLAYER_ANIM->type];
     D_800A7BE4[0] = *p++;
     D_800A7BE6[0] = *p++;
     D_800A7BE8[0] = *p;

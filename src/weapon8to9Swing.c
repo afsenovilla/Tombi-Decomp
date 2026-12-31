@@ -12,7 +12,7 @@ extern unsigned char D_800A7C15, D_800A7B7C, D_800A7C1C, D_800A7C24;
 typedef struct { short x, y; } P;
 
 extern TObj PLAYER;
-extern Fix16 *PLAYER_H, *D_800A607C;
+extern Fix16 *PLAYER_H, *PLAYER_D;
 extern short PLAYER_Y;
 extern TObj *BITTEN_OBJECT;
 typedef struct {
@@ -446,7 +446,7 @@ void func_80036544(TObj *o)
 typedef struct { short x, y; } P;
 
 extern TObj PLAYER;
-extern Fix16 *PLAYER_H, *D_800A607C;
+extern Fix16 *PLAYER_H, *PLAYER_D;
 extern short PLAYER_Y;
 extern TObj *BITTEN_OBJECT;
 typedef struct {

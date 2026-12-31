@@ -9,7 +9,7 @@ extern unsigned short *D_80133B98[], *D_80133B9C[];
 extern void ObjSetFacingToPlayer(TObj *);
 extern void applyFrameVelocityXY(TObj *);
 extern void applyAnimVelocityXY(TObj *, unsigned short);
-extern unsigned FUN_8001f9e0(void); /* Rand */
+extern unsigned Rand(void);
 extern short probeSlopeWallSideAt(TObj *, short, short);
 extern int komaPigCheckLanded(TObj *);
 extern int komaPigCheckWall(TObj *);
@@ -143,7 +143,7 @@ void komaPigWalk(TObj *o)
         o->y.p.whole += 2;
         komaPigCheckLanded(o);
         if (x->b01 != 2) {
-            if (D_80130FA4[FUN_8001f9e0() & 0xf] != 0) goto ok;
+            if (D_80130FA4[Rand() & 0xf] != 0) goto ok;
         }
         o->state = 3;
         o->substep = 0;

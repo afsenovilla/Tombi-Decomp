@@ -9,7 +9,7 @@ extern unsigned char D_8009E4E8, D_8009E4E9;
 extern unsigned short D_800A7B8A, JOYPAD_STATE, BUTTON_MASK_C;
 typedef struct { short s0, s2; } S2;
 extern S2 *D_800A7BBC;
-extern int func_8002E42C(int, int, V6 *);
+extern int showMessageBoxDirect(int, int, V6 *);
 
 /* The mechanic of the GoGo car reminds the player of the fuel bar, or takes the wine. */
 void func_801167A8_slps01144(TObj *o)
@@ -39,7 +39,7 @@ void func_801167A8_slps01144(TObj *o)
         ((unsigned char*)&PLAYER.obj.state)[0] = 0;
         o->wbc = o->animFrame;
         o->animFrame = o->b68 & 1;
-        *(int *)((char *)o + 0x90) = func_8002E42C(2, 0xa, &v);
+        *(int *)((char *)o + 0x90) = showMessageBoxDirect(2, 0xa, &v);
         o->state++;
         break;
     case 1:

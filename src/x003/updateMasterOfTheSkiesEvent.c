@@ -64,7 +64,7 @@ extern unsigned char GVARS_USE_ITEM_ID, D_8009D094;
 extern unsigned char MOVIE_SKIPPABLE, MOVIE_PLAY_STATE, MOVIE_ID;
 extern short DRAW_FROZEN;
 extern TObj *TASK_C;
-extern char D_8001D6A4[];
+extern char moviePlayerTask[];
 extern int ObjCullRegister(TObj *o);
 extern void freeObjectLayer2(TObj *o);
 extern void cdSeekStream(int);
@@ -135,7 +135,7 @@ void updateMasterOfTheSkiesEvent(TObj *o)
                     MOVIE_ID = 7;
                     DRAW_FROZEN = 2;
                     stopBgm(0);
-                    ThreadCreate(1, D_8001D6A4);
+                    ThreadCreate(1, moviePlayerTask);
                     o->step++;
                     o->state = 0;
                 }

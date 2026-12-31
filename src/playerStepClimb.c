@@ -8,14 +8,14 @@
 #include "gamestate.h"
 extern unsigned char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001e560(int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void AnimAdvance(TObj *);
+extern void SfxPlay2(int, int);
 extern short probeCollisionAtDepthA(TObj *, short, int);
-extern int FUN_80040278(TObj *, short, short);
+extern int TileCollideAt(TObj *, short, short);
 extern short probeCollisionAtDepthC(TObj *, short, int);
 extern void applyCollisionTileResponse(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void AnimJump(TObj *, int);
 extern void playerSetFallLean(TObj *);
 extern void playerCheckPerchLanding(TObj *);
 
@@ -32,7 +32,7 @@ void func_801094A8(TObj *o)
 
     switch (o->state) {
     case 0:
-        FUN_800eeb5c(o, 10);
+        PlayerSetAnimIfChanged(o, 10);
         o->b9e = 6;
         o->d8c = 0;
         o->wb6 = 0;
@@ -43,18 +43,18 @@ void func_801094A8(TObj *o)
         *(unsigned char *)&o->waa = 1;
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         k = &GV6.s70;
         if ((*k & 0x5000) == 0) {
-            FUN_800eeb5c(o, 10);
+            PlayerSetAnimIfChanged(o, 10);
         } else if (*k & 0x1000) {
-            FUN_800eeb5c(o, 0xb);
-            if ((*(unsigned short *)0x1F8001F8 & 0xf) == 0) FUN_8001e560(0x1d, 0);
+            PlayerSetAnimIfChanged(o, 0xb);
+            if ((*(unsigned short *)0x1F8001F8 & 0xf) == 0) SfxPlay2(0x1d, 0);
             o->y.raw -= 0x18000;
             probeCollisionAtDepthA(o, DIR(o, -4, 4), (short)(o->y.p.whole - 0x15));
         } else if (*k & 0x4000) {
-            FUN_800eeb5c(o, 0xc);
-            if ((*(unsigned short *)0x1F8001F8 & 0xf) == 0) FUN_8001e560(0x1d, 0);
+            PlayerSetAnimIfChanged(o, 0xc);
+            if ((*(unsigned short *)0x1F8001F8 & 0xf) == 0) SfxPlay2(0x1d, 0);
             o->y.raw += 0x28000;
             if (o->b69) {
                 *(unsigned char *)&o->waa = 0;
@@ -62,12 +62,12 @@ void func_801094A8(TObj *o)
                 if (o->bbe & 8) {
                     PLAYER_EXT[8] = o->animFrame & 1;
                     if ((o->bbe & 1) != o->animFrame) {
-                        FUN_800eeb5c(o, 8);
-                        FUN_8001fe94(o, 2);
+                        PlayerSetAnimIfChanged(o, 8);
+                        AnimJump(o, 2);
                         o->step = 0x1b;
                         o->state = 0;
                     } else {
-                        FUN_800eeb5c(o, 0x11);
+                        PlayerSetAnimIfChanged(o, 0x11);
                         o->step = 0x1b;
                         o->state = 0;
                     }
@@ -75,18 +75,18 @@ void func_801094A8(TObj *o)
                 }
                 goto reset;
             }
-            if ((short)FUN_80040278(o, DIR(o, 2, -2), (short)(o->y.p.whole + 0x10)) > 0) {
+            if ((short)TileCollideAt(o, DIR(o, 2, -2), (short)(o->y.p.whole + 0x10)) > 0) {
                 *(unsigned char *)&o->waa = 0;
                 o->b9e = 0;
                 if (o->bbe & 8) {
                     PLAYER_EXT[8] = o->animFrame & 1;
                     if ((o->bbe & 1) != o->animFrame) {
-                        FUN_800eeb5c(o, 8);
-                        FUN_8001fe94(o, 2);
+                        PlayerSetAnimIfChanged(o, 8);
+                        AnimJump(o, 2);
                         o->step = 0x1b;
                         o->state = 0;
                     } else {
-                        FUN_800eeb5c(o, 0x11);
+                        PlayerSetAnimIfChanged(o, 0x11);
                         o->step = 0x1b;
                         o->state = 0;
                     }
@@ -153,14 +153,14 @@ void func_801094A8(TObj *o)
 #include "gamestate.h"
 extern unsigned char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_8001e560(int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void AnimAdvance(TObj *);
+extern void SfxPlay2(int, int);
 extern short probeCollisionAtDepthA(TObj *, short, int);
-extern int FUN_80040278(TObj *, short, short);
+extern int TileCollideAt(TObj *, short, short);
 extern short probeCollisionAtDepthC(TObj *, short, int);
 extern void applyCollisionTileResponse(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern void AnimJump(TObj *, int);
 extern void playerSetFallLean(TObj *);
 extern void playerCheckPerchLanding(TObj *);
 
@@ -176,7 +176,7 @@ void playerStepClimb(TObj *o)
 
     switch (o->state) {
     case 0:
-        FUN_800eeb5c(o, 10);
+        PlayerSetAnimIfChanged(o, 10);
         *(unsigned char *)&o->da0 = 0;
         o->bbe = 0;
         o->b9e = 6;
@@ -189,18 +189,18 @@ void playerStepClimb(TObj *o)
         *(unsigned char *)&o->waa = 1;
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         k = &GV6.s70;
         if ((*k & 0x50) == 0) {
-            FUN_800eeb5c(o, 10);
+            PlayerSetAnimIfChanged(o, 10);
         } else if (*k & 0x10) {
-            FUN_800eeb5c(o, 0xb);
-            if ((*(unsigned short *)0x1F8001F8 & 0xf) == 0) FUN_8001e560(0x1d, 0);
+            PlayerSetAnimIfChanged(o, 0xb);
+            if ((*(unsigned short *)0x1F8001F8 & 0xf) == 0) SfxPlay2(0x1d, 0);
             o->y.raw -= 0x18000;
             probeCollisionAtDepthA(o, DIR(o, -4, 4), (short)(o->y.p.whole - 0x15));
         } else if (*k & 0x40) {
-            FUN_800eeb5c(o, 0xc);
-            if ((*(unsigned short *)0x1F8001F8 & 0xf) == 0) FUN_8001e560(0x1d, 0);
+            PlayerSetAnimIfChanged(o, 0xc);
+            if ((*(unsigned short *)0x1F8001F8 & 0xf) == 0) SfxPlay2(0x1d, 0);
             o->y.raw += 0x28000;
             if (o->b69) {
                 *(unsigned char *)&o->waa = 0;
@@ -208,12 +208,12 @@ void playerStepClimb(TObj *o)
                 if (o->bbe & 8) {
                     PLAYER_EXT[8] = o->animFrame & 1;
                     if ((o->bbe & 1) != o->animFrame) {
-                        FUN_800eeb5c(o, 8);
-                        FUN_8001fe94(o, 2);
+                        PlayerSetAnimIfChanged(o, 8);
+                        AnimJump(o, 2);
                         o->step = 0x1b;
                         o->state = 0;
                     } else {
-                        FUN_800eeb5c(o, 0x11);
+                        PlayerSetAnimIfChanged(o, 0x11);
                         o->step = 0x1b;
                         o->state = 0;
                     }
@@ -221,19 +221,19 @@ void playerStepClimb(TObj *o)
                 }
                 goto reset;
             }
-            if ((short)FUN_80040278(o, DIR(o, 2, -2), (short)(o->y.p.whole + 0x10)) > 0) {
+            if ((short)TileCollideAt(o, DIR(o, 2, -2), (short)(o->y.p.whole + 0x10)) > 0) {
                 applyCollisionTileResponse(o);
                 *(unsigned char *)&o->waa = 0;
                 o->b9e = 0;
                 if (o->bbe & 8) {
                     PLAYER_EXT[8] = o->animFrame & 1;
                     if ((o->bbe & 1) != o->animFrame) {
-                        FUN_800eeb5c(o, 8);
-                        FUN_8001fe94(o, 2);
+                        PlayerSetAnimIfChanged(o, 8);
+                        AnimJump(o, 2);
                         o->step = 0x1b;
                         o->state = 0;
                     } else {
-                        FUN_800eeb5c(o, 0x11);
+                        PlayerSetAnimIfChanged(o, 0x11);
                         o->step = 0x1b;
                         o->state = 0;
                     }

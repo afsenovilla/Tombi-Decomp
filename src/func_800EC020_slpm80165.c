@@ -6,7 +6,7 @@
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
 extern void func_800EDA04(TObj *);
-extern void func_80020554(TObj *);
+extern void AnimLoadDuration(TObj *);
 
 /* Changes the player's animation only if it is not the one already playing. */
 void func_800EC020(TObj *o, unsigned short anim)
@@ -15,7 +15,7 @@ void func_800EC020(TObj *o, unsigned short anim)
     p->animTimer = anim;
     if (p->animFrame != anim) {
         func_800EDA04(o);
-        func_80020554(o);
+        AnimLoadDuration(o);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
 }

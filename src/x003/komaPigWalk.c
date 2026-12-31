@@ -9,7 +9,7 @@ extern char MOVE_TABLE_1[];
 extern B KOMA_PIG_ANIM_BOXES[];
 extern unsigned char D_80135B00[];
 extern A *KOMA_PIG_ANIMS[];
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void ObjSetFacingToPlayer(TObj *);
 extern void applyFrameVelocityXY(TObj *);
 extern void applyAnimVelocityXY(TObj *, unsigned short);
 extern int Rand(void);
@@ -56,7 +56,7 @@ void komaPigWalk(TObj *o)
         x->b1 = 0;
         o->timer = 0x3c;
         o->substep++;
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->movetab = MOVE_TABLE_1;
         o->wac = 10;
         SETANIM(10);
@@ -126,7 +126,7 @@ void komaPigWalk(TObj *o)
         if (probeWallAt(o, o->h->p.whole + x->w04, o->y.p.whole, (1 - o->animFrame) & 1)) o->timer = 0;
         if (--o->timer == -1) {
             o->substep++;
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             o->timer = 0x3c;
             o->wac = 10;
             SETANIM(10);

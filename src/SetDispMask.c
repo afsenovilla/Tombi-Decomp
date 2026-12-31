@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -192,7 +192,7 @@ void SetDispMask(int mask) {
     if (mask == 0) {
         GPU_memset(&GPU_INFO.disp, -1, sizeof(DISPENV));
     }
-    D_80091930->ctl(mask ? 0x03000000 : 0x03000001);
+    gpu->ctl(mask ? 0x03000000 : 0x03000001);
 }
 
 /**

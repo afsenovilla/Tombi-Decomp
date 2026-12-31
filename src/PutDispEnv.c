@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -345,7 +345,7 @@ DISPENV* PutDispEnv(DISPENV* env)
     if (GPU_INFO.level >= 2) {
         GPU_printf("PutDispEnv(%08x)...\n", env);
     }
-    D_80091930->ctl(
+    gpu->ctl(
         (
             GPU_INFO.version == 1 || GPU_INFO.version == 2 ? (
             (
@@ -368,8 +368,8 @@ DISPENV* PutDispEnv(DISPENV* env)
         h_end = CLAMP(h_end, h_start + 0x50, 0xCDA);
         v_start = CLAMP(v_start, 0x10, (env->pad0 ? 0x136 : 0x100));
         v_end = CLAMP(v_end, v_start + 2, (env->pad0 ? 0x138 : 0x102));
-        D_80091930->ctl((0x06000000 | (h_end & 0xFFF) << 0xC) | ((h_start & 0xFFF)));
-        D_80091930->ctl((0x07000000 | (v_end & 0x3FF) << 0xA) | ((v_start & 0x3FF)));
+        gpu->ctl((0x06000000 | (h_end & 0xFFF) << 0xC) | ((h_start & 0xFFF)));
+        gpu->ctl((0x07000000 | (v_end & 0x3FF) << 0xA) | ((v_start & 0x3FF)));
     }
     if ((LOWU(GPU_INFO.disp.isinter) != LOWU(env->isinter)) || !CMPRECT(&GPU_INFO.disp, env->disp)) {
         env->pad0 = GetVideoMode();
@@ -400,7 +400,7 @@ DISPENV* PutDispEnv(DISPENV* env)
         } else {        
             mode |= 0x24;
         }
-        D_80091930->ctl(mode);
+        gpu->ctl(mode);
     }
     memcpy((u8*)&GPU_INFO.disp, (u8*)env, sizeof(DISPENV));
     return env;

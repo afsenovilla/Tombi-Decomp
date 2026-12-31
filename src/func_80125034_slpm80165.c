@@ -9,7 +9,7 @@ typedef struct { short x, y, z, pad; } V8012F3F4;
 
 extern void *D_8013B230[];
 extern void *BITING_PLANT_ANIMS[];
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 
 /* Checks if the object is near the player or the camera. */
 static __inline__ int nearCam(TObj *o)
@@ -54,7 +54,7 @@ void func_80125034(TObj *o)
         if (o->b69 == 1) {
             o->step = 3;
             o->state = 0;
-            FUN_8001e4f0(0x2c);
+            playSFX(0x2c);
         } else {
             o->y.raw += o->velV << 8;
             o->velV += o->velY;
@@ -86,11 +86,11 @@ void func_80125034(TObj *o)
         if (o->b69 == 1) {
             o->step = 3;
             o->state = 0;
-            FUN_8001e4f0(0x2c);
+            playSFX(0x2c);
         } else if (o->b69 == 2) {
             o->step = 4;
             o->state = 0;
-            FUN_8001e4f0(0x2c);
+            playSFX(0x2c);
         } else {
             o->y.raw += o->velV << 8;
             o->velV += o->velY;

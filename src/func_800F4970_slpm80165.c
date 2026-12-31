@@ -18,17 +18,17 @@ typedef struct O {
     char baa;
 } O;
 extern char DAT_80010c50[];
-extern void FUN_8001e5f4();
-extern void FUN_8001fe94();
+extern void SfxPlay3();
+extern void AnimJump();
 
 /* Start of a player step with a landing in the hurt animation, stopped. No caller found. */
 void playerStepEntrySfxAnim4State5(O *o)
 {
-    FUN_8001e5f4(0x1c, 0x7f);
+    SfxPlay3(0x1c, 0x7f);
     o->b9c = 0;
     o->baa = 0;
     o->anim = DAT_80010c50;
-    FUN_8001fe94(o, 1);
+    AnimJump(o, 1);
     o->d88 = 0;
     o->d8c = 0;
     o->state = 5;

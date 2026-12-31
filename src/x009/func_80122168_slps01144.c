@@ -8,29 +8,29 @@
 #define PTR(p, o) (*(unsigned char **)((p) + (o)))
 #include "spad.h"
 extern unsigned char D_800A7B78[];
-extern unsigned char D_8009EE59;
-extern char D_8007170C[], D_80071718[];
+extern unsigned char GAME_BITTEN_JUMP_KIND;
+extern char MOVE_TABLE_3[], D_80071718[];
 extern int D_8012B780;
-extern void func_8002085C(unsigned char *);
-extern void func_80020DE4(unsigned char *);
-extern void func_80020E38(unsigned char *);
-extern void func_80020A2C(unsigned char *);
-extern void func_80020A98(unsigned char *);
-extern int func_80020958(void);
-extern void func_8001E2D4(int);
+extern void ObjSetFacingToPlayer(unsigned char *);
+extern void AnimLoadDuration(unsigned char *);
+extern void AnimAdvance(unsigned char *);
+extern void applyFrameVelocityXY(unsigned char *);
+extern void applyFrameVelocityY(unsigned char *);
+extern int Rand(void);
+extern void playSFX(int);
 extern void func_80120BD0_slps01144(unsigned char *);
 extern void func_8012170C_slps01144(unsigned char *);
 extern short func_80041224(unsigned char *, short, short, short);
-extern short func_80040E40(unsigned char *, short, short);
+extern short TileCollideAt(unsigned char *, short, short);
 
 #define GROUND(a) \
-    if (a[0x69] == 1 || func_80040E40(a, S16(PTR(a, 0x40), 2), U16(a, 0x16) + 16)) \
+    if (a[0x69] == 1 || TileCollideAt(a, S16(PTR(a, 0x40), 2), U16(a, 0x16) + 16)) \
         a[0x69] = 0;
 
 /* Checks if the direction has changed. */
 static __inline__ int chk(unsigned char *a)
 {
-    if (S16(a, 0xb4) == 3) return 0; return S16(a, 0xb4) != D_8009EE59;
+    if (S16(a, 0xb4) == 3) return 0; return S16(a, 0xb4) != GAME_BITTEN_JUMP_KIND;
 }
 #define CHK(a) \
     if (chk(a)) { \
@@ -45,21 +45,21 @@ void func_80122168_slps01144(unsigned char *a)
     int t, r, d, c;
     switch (a[6]) {
     case 0:
-        func_8002085C(a);
+        ObjSetFacingToPlayer(a);
         S16(a, 0x22) = 200;
-        S32(a, 0x28) = (int)D_8007170C;
+        S32(a, 0x28) = (int)MOVE_TABLE_3;
         S16(a, 0xac) = 3;
         a[6]++;
         S32(a, 0x24) = D_8012B780;
-        func_80020DE4(a);
+        AnimLoadDuration(a);
         break;
     case 1:
-        func_80020E38(a);
+        AnimAdvance(a);
         if ((D_800A7B78[0] & 2) == 0)
-            func_80020A2C(a);
+            applyFrameVelocityXY(a);
         func_80120BD0_slps01144(a);
         old = U16(a, 0x2e);
-        func_8002085C(a);
+        ObjSetFacingToPlayer(a);
         if (old != U16(a, 0x2e)) {
             S16(a, 0x80) = 30;
             a[6] = 2;
@@ -84,8 +84,8 @@ void func_80122168_slps01144(unsigned char *a)
     case 2:
         if ((short)--U16(a, 0x80) == -1)
             a[6] = 1;
-        func_80020E38(a);
-        func_80020A98(a);
+        AnimAdvance(a);
+        applyFrameVelocityY(a);
         GROUND(a)
         CHK(a)
         break;
@@ -94,23 +94,23 @@ void func_80122168_slps01144(unsigned char *a)
         func_8012170C_slps01144(a);
         break;
     case 4:
-        func_8002085C(a);
+        ObjSetFacingToPlayer(a);
         a[6] = 1;
         S32(a, 0x28) = (int)D_80071718;
         S16(a, 0xac) = 3;
         S32(a, 0x24) = D_8012B780;
-        func_80020DE4(a);
+        AnimLoadDuration(a);
         if (a[1])
-            func_8001E2D4(150);
+            playSFX(150);
         break;
     }
     if (a[1]) {
         t = SPAD.s1f8 + SPAD.i198;
         if ((t & 0x7f) == 0) {
-            if (func_80020958() & 1)
-                func_8001E2D4(150);
+            if (Rand() & 1)
+                playSFX(150);
         } else if ((t & 0x3f) == 0) {
-            func_8001E2D4(150);
+            playSFX(150);
         }
     }
     if (S16(a, 0x20))

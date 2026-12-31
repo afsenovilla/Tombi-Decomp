@@ -3,33 +3,33 @@
 // VERSION SLPM_80165 x00 800F9010 912
 // VERSION SLPS_01144 x00 80109948 788
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80109E50 (FUN_80109e50.c): the player animation change is inline (PAL calls
+// Demo version of PAL x000 80109E50 (playerStepRiseToCeiling.c): the player animation change is inline (PAL calls
 // PlayerSetAnimIfChanged); +0xa0 is not cleared.
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
 #define S16(o, k) (*(short *)((char *)(o) + (k)))
 extern void func_800EDA04(TObj *);
-extern void func_80020554(TObj *);
-#define FUN_800eeb5c(o, n) {                                          \
+extern void AnimLoadDuration(TObj *);
+#define PlayerSetAnimIfChanged(o, n) {                                          \
     TObj *p_ = PLAYER_EXT;                                          \
     p_->animTimer = (n);                                              \
     if (p_->animFrame != (n)) {                                       \
         func_800EDA04(o);                                             \
-        func_80020554(o);                                             \
+        AnimLoadDuration(o);                                             \
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;            \
     }                                                                 \
 }
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern void FUN_8001e560(int, int);
+extern void SfxPlay3(int, int);
+extern void AnimAdvance(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
+extern void SfxPlay2(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern unsigned short TICK_COUNT;
 
 /* Step 0x15 of the player: rises until it finds a ceiling that can be crossed. When it is used is not
  * certain. */
-void FUN_80109e50(TObj *o)
+void playerStepRiseToCeiling(TObj *o)
 {
     short v;
     short a;
@@ -38,7 +38,7 @@ void FUN_80109e50(TObj *o)
     switch (o->state) {
     case 0:
 
-        FUN_800eeb5c(o, 0x1b);
+        PlayerSetAnimIfChanged(o, 0x1b);
         o->wb6 = 0;
         S16(PLAYER_EXT, 2) = 0;
         B(o, 0xa2) = 3;
@@ -49,20 +49,20 @@ void FUN_80109e50(TObj *o)
         o->velV = 0;
         o->d8c = 0;
         o->timer = 0xf;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == 0) {
             o->timer = 8;
-            FUN_800eeb5c(o, 0x17);
+            PlayerSetAnimIfChanged(o, 0x17);
             o->state++;
         }
         break;
     case 2:
-        if (FUN_8003facc(o) == 0) o->y.raw -= 0x18000;
-        FUN_8001fec0(o);
-        if ((TICK_COUNT & 0xf) == 0) FUN_8001e560(0x1d, 0);
+        if (ObjCheckHeadCollision(o) == 0) o->y.raw -= 0x18000;
+        AnimAdvance(o);
+        if ((TICK_COUNT & 0xf) == 0) SfxPlay2(0x1d, 0);
         v = o->y.p.whole - 8;
         hx = o->h->p.whole + 8;
         a = (short)(o->d->p.whole / 90) * 90;
@@ -74,7 +74,7 @@ void FUN_80109e50(TObj *o)
         }
         break;
     case 3:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY += 0x10;
         v = o->y.p.whole - 8;
@@ -93,11 +93,11 @@ void FUN_80109e50(TObj *o)
 #include "TOBJ.H"
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
 #define S16(o, k) (*(short *)((char *)(o) + (k)))
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern void FUN_8001e560(int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void SfxPlay3(int, int);
+extern void AnimAdvance(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
+extern void SfxPlay2(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
@@ -112,7 +112,7 @@ void func_80109948(TObj *o)
 
     switch (o->state) {
     case 0:
-        FUN_800eeb5c(o, 0x1b);
+        PlayerSetAnimIfChanged(o, 0x1b);
         o->wb6 = 0;
         S16(PLAYER_EXT, 2) = 0;
         B(o, 0xa2) = 3;
@@ -123,20 +123,20 @@ void func_80109948(TObj *o)
         o->velV = 0;
         o->d8c = 0;
         o->timer = 0xf;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == 0) {
             o->timer = 8;
-            FUN_800eeb5c(o, 0x17);
+            PlayerSetAnimIfChanged(o, 0x17);
             o->state++;
         }
         break;
     case 2:
-        if (FUN_8003facc(o) == 0) o->y.raw -= 0x18000;
-        FUN_8001fec0(o);
-        if ((TICK_COUNT & 0xf) == 0) FUN_8001e560(0x1d, 0);
+        if (ObjCheckHeadCollision(o) == 0) o->y.raw -= 0x18000;
+        AnimAdvance(o);
+        if ((TICK_COUNT & 0xf) == 0) SfxPlay2(0x1d, 0);
         v = o->y.p.whole - 8;
         hx = o->h->p.whole + 8;
         a = (short)(o->d->p.whole / 90) * 90;
@@ -148,7 +148,7 @@ void func_80109948(TObj *o)
         }
         break;
     case 3:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY += 0x10;
         v = o->y.p.whole - 8;
@@ -167,11 +167,11 @@ void func_80109948(TObj *o)
 #include "TOBJ.H"
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
 #define S16(o, k) (*(short *)((char *)(o) + (k)))
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern void FUN_8001e560(int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void SfxPlay3(int, int);
+extern void AnimAdvance(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
+extern void SfxPlay2(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
@@ -187,7 +187,7 @@ void playerStepRiseToCeiling(TObj *o)
     switch (o->state) {
     case 0:
         B(o, 0xa0) = 0;
-        FUN_800eeb5c(o, 0x1b);
+        PlayerSetAnimIfChanged(o, 0x1b);
         o->wb6 = 0;
         S16(PLAYER_EXT, 2) = 0;
         B(o, 0xa2) = 3;
@@ -198,20 +198,20 @@ void playerStepRiseToCeiling(TObj *o)
         o->velV = 0;
         o->d8c = 0;
         o->timer = 0xf;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == 0) {
             o->timer = 8;
-            FUN_800eeb5c(o, 0x17);
+            PlayerSetAnimIfChanged(o, 0x17);
             o->state++;
         }
         break;
     case 2:
-        if (FUN_8003facc(o) == 0) o->y.raw -= 0x18000;
-        FUN_8001fec0(o);
-        if ((TICK_COUNT & 0xf) == 0) FUN_8001e560(0x1d, 0);
+        if (ObjCheckHeadCollision(o) == 0) o->y.raw -= 0x18000;
+        AnimAdvance(o);
+        if ((TICK_COUNT & 0xf) == 0) SfxPlay2(0x1d, 0);
         v = o->y.p.whole - 8;
         hx = o->h->p.whole + 8;
         a = (short)(o->d->p.whole / 90) * 90;
@@ -223,7 +223,7 @@ void playerStepRiseToCeiling(TObj *o)
         }
         break;
     case 3:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY += 0x10;
         v = o->y.p.whole - 8;

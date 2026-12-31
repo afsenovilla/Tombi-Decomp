@@ -5,7 +5,7 @@
 /* Not a csv start: the csv piece func_8011CA00 is the tail of this function (0x8011C99C..0x8011CA5C). */
 #include "TOBJ.H"
 
-extern short func_80042FBC(TObj *, TObj *); /* boxesOverlap */
+extern short boxesOverlap(TObj *, TObj *);
 extern void decreaseObjectTimer(void *, int);
 
 /* Catches the player and hurts them. */
@@ -25,7 +25,7 @@ void rotatedChildPartBPlayerCollision(TObj *o, TObj *p)
     if (GVARS.b3f) return;
     if (*(unsigned char *)&o->wac == 2) return;
     if (o->active & 2) return;
-    if (func_80042FBC(o, p) == 0) return;
+    if (boxesOverlap(o, p) == 0) return;
     if (SPAD.b1a4) return;
     grab(o, p);
     SPAD.s19e = 0;

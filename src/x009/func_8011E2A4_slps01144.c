@@ -6,9 +6,9 @@ extern unsigned char D_8009ECC1;
 extern unsigned char D_80077350[];
 extern void (*D_800773F0[])(O *);
 extern void func_8003D740(O *);
-extern int func_8002122C(O *);
-extern void func_80020E38(O *);
-extern void func_80017EB4(O *);
+extern int ObjCullRegister(O *);
+extern void AnimAdvance(O *);
+extern void freeObjectLayer5(O *);
 
 /* Handler of an item that the player can pick up. */
 void func_8011E2A4_slps01144(O *o)
@@ -24,15 +24,15 @@ void func_8011E2A4_slps01144(O *o)
         }
         break;
     case 1:
-        if (func_8002122C(o) != 0) {
-            func_80020E38(o);
+        if (ObjCullRegister(o) != 0) {
+            AnimAdvance(o);
         }
         break;
     case 2:
         D_800773F0[D_80077350[o->b3]](o);
         break;
     case 3:
-        func_80017EB4(o);
+        freeObjectLayer5(o);
         break;
     }
 }

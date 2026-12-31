@@ -6,8 +6,8 @@ typedef struct { short x, y, z, pad; } P4;
 
 extern void *DRIFTING_CLOUD_ANIMS[];
 extern short DRIFTING_CLOUD_QUAD[];
-extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjListPush_1F800220(TObj *);
+extern void ObjFree(TObj *);
 
 #define PT(o) ((P4 *)((char *)(o) + 0xb4))
 
@@ -29,7 +29,7 @@ void updateDriftingCloud(TObj *o)
         break;
     case 1:
         o->visible = 1;
-        FUN_80018ca4(o);
+        ObjListPush_1F800220(o);
         u = o->step;
         switch (u) {
         case 0:
@@ -58,7 +58,7 @@ void updateDriftingCloud(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

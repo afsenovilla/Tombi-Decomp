@@ -6,9 +6,9 @@ extern unsigned short PAD_PRESSED;
 extern unsigned char GAME_PLAYER_MODE;
 extern unsigned short JOYPAD_STATE;
 extern unsigned short BUTTON_MASK_B;
-extern void FUN_800ee680(TObj *); /* ObjMotionStep */
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
-extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern void ObjMotionStep(TObj *);
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern void playerSetSlopeTilt(TObj *, int);
 
 /* The player holds a bitten object of kinds 3, 0x12 or 0x2B. */
@@ -24,7 +24,7 @@ void playerBiteHoldType03(TObj *o)
             BITTEN_OBJECT->d8c = 0;
         else if (BITTEN_OBJECT->type == 0x1f)
             BITTEN_OBJECT->d8c = 0;
-        FUN_800ee680(o);
+        ObjMotionStep(o);
         flag = 0;
         if (o->y.p.whole + BITTEN_OBJECT->box2 >= BITTEN_OBJECT->y.p.whole) {
             flag = 1;
@@ -38,20 +38,20 @@ void playerBiteHoldType03(TObj *o)
             } else {
                 o->h->p.whole = BITTEN_OBJECT->h->p.whole;
                 if (flag)
-                    FUN_800eeb5c(o, 0x23);
+                    PlayerSetAnimIfChanged(o, 0x23);
             }
         } else {
             if (o->h->p.whole >= BITTEN_OBJECT->h->p.whole) {
                 o->h->p.whole = BITTEN_OBJECT->h->p.whole;
                 if (flag)
-                    FUN_800eeb5c(o, 0x23);
+                    PlayerSetAnimIfChanged(o, 0x23);
             } else {
                 o->h->p.whole += 8;
             }
         }
-        if (BITTEN_OBJECT->b69 || o->b69 || FUN_8003fd78(o, 0, 1) || o->timer > 0x14) {
+        if (BITTEN_OBJECT->b69 || o->b69 || probeSidesAndApplyTileResponse(o, 0, 1) || o->timer > 0x14) {
             o->timer = 0;
-            FUN_800eeb5c(o, 0x23);
+            PlayerSetAnimIfChanged(o, 0x23);
             *(unsigned char *)&o->wac = 3;
             o->b9c = 0;
             o->velX = 0;

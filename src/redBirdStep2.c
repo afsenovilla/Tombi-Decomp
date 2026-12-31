@@ -4,10 +4,10 @@ extern int DAT_8013ad4c;
 extern unsigned short RED_BIRD_RAND_STATE_TABLE[];
 typedef struct G { char p0[0x16]; unsigned short y; char p2[0x40 - 0x18]; char *h; char *d; } G;
 extern G PLAYER;
-extern void FUN_8001fe6c(void *); /* AnimLoadDuration */
-extern void FUN_8001e4f0(int); /* playSFX */
-extern unsigned FUN_8001f9e0(void); /* Rand */
-extern void FUN_8001fec0(void *); /* AnimAdvance */
+extern void AnimLoadDuration(void *);
+extern void playSFX(int);
+extern unsigned Rand(void);
+extern void AnimAdvance(void *);
 
 /* Red bird: flaps in place with its cry. */
 void redBirdStep2(unsigned char *o)
@@ -24,14 +24,14 @@ void redBirdStep2(unsigned char *o)
         if (*(short *)(o + 0x22) == 0) {
             *(short *)(o + 0xac) = 7;
             *(int *)(o + 0x24) = DAT_8013ad4c;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             if (*(unsigned short *)(o + 0xca) != 0)
-                FUN_8001e4f0(0x13);
+                playSFX(0x13);
             *(short *)(o + 0x22) = 0x2e;
         }
         *(short *)(o + 0x20) = *(short *)(o + 0x20) - 1;
         if (*(short *)(o + 0x20) == 0) {
-            o[6] = RED_BIRD_RAND_STATE_TABLE[FUN_8001f9e0() & 0xf];
+            o[6] = RED_BIRD_RAND_STATE_TABLE[Rand() & 0xf];
             o[7] = 0;
             if (*(short *)(*(char **)(o + 0x44) + 2) == *(short *)(PLAYER.d + 2)) {
                 a = PLAYER.y - *(unsigned short *)(o + 0x16) + 0x30;
@@ -43,5 +43,5 @@ void redBirdStep2(unsigned char *o)
         }
         break;
     }
-    FUN_8001fec0(o);
+    AnimAdvance(o);
 }

@@ -32,13 +32,13 @@ static void *D_8011C420[19] = {
 };
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 
 /* Sets an animation of the object. */
 static inline void SetAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* The flying octopus moves forward going up and down, stops in the air and turns. */

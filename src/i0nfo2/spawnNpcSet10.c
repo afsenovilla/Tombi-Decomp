@@ -5,7 +5,7 @@
 typedef struct {
     short type, w2, frame, w6, w8, wA, wC, wE, w10, w12, x, y, sub, bc;
 } SpawnA;
-extern TObj *func_800183B8(); /* allocObjectLayer2 */
+extern TObj *allocObjectLayer2();
 extern TObj *SCRIPT_OBJECTS[];
 extern SpawnA *NPC_SET_10_RECORDS;
 #define PI_PARENT 
@@ -32,7 +32,7 @@ void spawnNpcSet10(TObj *parent0)
     if (p->type != 0xFF) {
     ff = 0xFF; ty = 0x30; lp = SCRIPT_OBJECTS;
     for (; p->type != ff; p = &tbl[++i]) {
-        n = func_800183B8();
+        n = allocObjectLayer2();
         if (n != 0) {
             n->active = 1;
             n->type = ty;

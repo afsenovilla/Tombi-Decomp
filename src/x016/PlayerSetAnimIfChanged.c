@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
 extern void ObjSetAnimFromTable(TObj *);
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void AnimJump(TObj *, int);
 
 /* Changes the player's animation only if it is not the one already playing. */
 void PlayerSetAnimIfChanged(TObj *o, unsigned short anim)
@@ -13,7 +13,7 @@ void PlayerSetAnimIfChanged(TObj *o, unsigned short anim)
     if (p->animFrame != anim) {
         p->animTimer = anim;
         ObjSetAnimFromTable(o);
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
 }

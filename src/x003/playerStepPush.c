@@ -5,9 +5,9 @@
 extern unsigned short TICK_COUNT;
 extern volatile unsigned short PAD_PRESSED[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void SfxPlay2(int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void AnimAdvance(TObj *);
 extern void playerSetAngleFromSlope(TObj *);
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
@@ -19,7 +19,7 @@ void playerStepPush(TObj *o)
     short s;
     if (PAD_PRESSED[0] & 0xa0) {
         if ((TICK_COUNT & 0xf) == 0)
-            FUN_8001e560(0x24, 0x24);
+            SfxPlay2(0x24, 0x24);
         switch (o->state) {
         case 0:
             s = 0x200;
@@ -30,11 +30,11 @@ void playerStepPush(TObj *o)
             o->velV = 0;
             o->velX = 0;
             o->velY = 0;
-            FUN_800eeb5c(o, 0x20);
+            PlayerSetAnimIfChanged(o, 0x20);
             ((unsigned char *)o)[0xc3] = 1;
             o->state++;
         case 1:
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             playerSetAngleFromSlope(o);
             playerUpdateSpeedFromPad(o);
             playerMoveByAngleSpeed(o);

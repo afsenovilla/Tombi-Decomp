@@ -7,7 +7,7 @@ extern char DAT_1f800000[]; /* same scratchpad matrix, second name: the game rel
 extern void getBaseMatrix(void *);
 extern void *MulMatrix0(void *, void *, void *);
 extern void ApplyRotMatrix(SVEC *, void *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
 #define V5C (*(int *)((char *)o + 0x5c))
@@ -47,7 +47,7 @@ void updateRotatedChildPart(TObj *o)
         o->a.p.whole = V5C;
         o->y.p.whole = V60;
         o->b.p.whole = V64;
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         break;

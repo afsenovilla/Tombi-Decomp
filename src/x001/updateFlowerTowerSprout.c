@@ -9,7 +9,7 @@ extern void *D_8013E548;
 extern char LAB_8001d6a4[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern int spawnFlowerTowerSproutSparkle(TObj *);
 extern void MusicStopOrFadeIn(int);
 extern void ThreadCreate(int, void *);
@@ -47,17 +47,17 @@ void updateFlowerTowerSprout(TObj *o)
                 o->timer = 0;
                 o->step++;
             }
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         case 2:
             if (spawnFlowerTowerSproutSparkle(o)) {
                 GCD.bd081 = 3;
                 o->step++;
             }
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         case 3:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             o->step++;
             GVARS.b3f = 1;
             GAME.fadeScreenControl = 3;

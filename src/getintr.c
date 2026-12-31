@@ -186,9 +186,9 @@ extern s32* D_800962EC;
 extern s32* D_800962F0;
 extern volatile s32* D_800962F4;
 extern char D_8009BF40[]; /* cd_result_sync */
-extern char D_8009BF48[]; /* cd_result_ready */
+extern char cd_result_ready[];
 extern volatile u_char* D_80096F58; /* cd_reg3 */
-extern char D_8009BF50[]; /* cd_result_end */
+extern char cd_result_end[];
 extern int D_8009B2C0;
 extern int D_8009B2C4; // timeout
 extern char* D_8009B2C8[];
@@ -297,19 +297,19 @@ int getintr(void) {
             bHasError = 0;
         }
         D_80096F64.ready = bHasError ? CdlDiskError : CdlDataReady;
-        rescpy(&D_8009BF48, &buf);
+        rescpy(&cd_result_ready, &buf);
         *D_80096F4C = 0;
         *D_80096F58 = 0;
         return 4;
     case 4:
         D_80096F64.ready = D_80096F64.c = CdlDataEnd;
-        rescpy(&D_8009BF50, &buf);
-        rescpy(&D_8009BF48, &buf);
+        rescpy(&cd_result_end, &buf);
+        rescpy(&cd_result_ready, &buf);
         return 4;
     case 5:
         D_80096F64.sync = D_80096F64.ready = CdlDiskError;
         rescpy(&D_8009BF40, &buf);
-        rescpy(&D_8009BF48, &buf);
+        rescpy(&cd_result_ready, &buf);
         return 6;
     default:
         puts("CDROM: unknown intr");

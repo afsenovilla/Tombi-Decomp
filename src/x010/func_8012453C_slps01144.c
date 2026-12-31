@@ -11,7 +11,7 @@ extern unsigned char D_8009EC8F[];
 extern AT D_8012D968[];
 extern struct { unsigned char v; } D_800A7B7C;
 extern struct { unsigned char v; } D_800A7B7D;
-extern struct { unsigned char v; } D_800A7B7E;
+extern struct { unsigned char v; } PLAYER_STEP;
 extern struct { short v; } D_800A7C2A;
 extern struct { unsigned char v; } D_8009E4E6;
 extern struct { unsigned char v; } D_8009E4E7;
@@ -46,7 +46,7 @@ void func_8012453C_slps01144(TObj *o)
     case 0:
         D_800A7B7C.v = 5;
         D_800A7B7D.v = 0;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         D_8009E4E7.v = 1;
         D_8009E4EA.v = 1;
         o->state++;
@@ -105,7 +105,7 @@ void func_8012453C_slps01144(TObj *o)
     case 8:
         D_800A7B7C.v = 5;
         D_800A7B7D.v = 0;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         D_8009E4E7.v = 1;
         D_8009E4EA.v = 1;
         SPAWN(9);
@@ -123,7 +123,7 @@ void func_8012453C_slps01144(TObj *o)
         D_8009E4E6.v = 0;
         D_800A7C2A.v = 0;
         D_800A7B7D.v = 0;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         o->animFrame = 1;
         o->b68 = 0;
         o->step = 0;

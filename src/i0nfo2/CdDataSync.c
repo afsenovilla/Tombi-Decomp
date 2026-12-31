@@ -80,7 +80,7 @@ void(*CdDataCallback(void (*func)()));
 /* Advances an object's animation; the name comes from another version of the game's library and does not
  * describe it. */
 int CdDataSync(int mode) {
-    func_8001FEC0(mode);
+    AnimAdvance(mode);
 }
 
 CdlLOC* CdIntToPos(int i, CdlLOC* p);

@@ -2,7 +2,7 @@
 // MATCHING 8012aa10 2048
 // VERSION SLPS_01144 x04 801292BC 2048
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x004 8012AA10 (x004/func_8012AA10.c): 10 -> 9.
+// Japanese version of PAL x004 8012AA10 (x004/carriedGuideFollowPlayer.c): 10 -> 9.
 #include "gvars.h"
 /* Debt: empty do {} while (0) in cases 1 and 2 ends the sched block so `la D_80011DD8` lands before the lb. */
 #include "TOBJ.H"
@@ -13,9 +13,9 @@ extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern E4 D_80011DD8[];
 extern signed char D_80011EB4[];
 extern void *D_80134CE0;
-extern short FUN_8001fddc(int, int);
-extern short FUN_8001fdac(int, int);
-extern int FUN_8001f9e0(void);
+extern short MulCos(int, int);
+extern short MulNegSinScaled(int, int);
+extern int Rand(void);
 extern int showMessageBox(int, int, int, int);
 
 #define ANG(e) \
@@ -25,7 +25,7 @@ extern int showMessageBox(int, int, int, int);
     { GVARS.b42 = 1; PLAYER_STATE = 5; PLAYER_SUBSTATE = 0; PLAYER_STEP = 0; o->state = 1; }
 
 /* The character carried by the player follows them and gives hints when they go the wrong way. */
-void func_8012AA10(TObj *o)
+void carriedGuideFollowPlayer(TObj *o)
 {
     E4 *e;
     short ang;
@@ -44,8 +44,8 @@ void func_8012AA10(TObj *o)
         e = &D_80011DD8[D_80011EB4[*(unsigned short *)PLAYER.anim]];
         o->anim = D_80134CE0;
         ANG(e)
-        dx = FUN_8001fddc(ang, e->d);
-        dy = FUN_8001fdac(ang, e->d);
+        dx = MulCos(ang, e->d);
+        dy = MulNegSinScaled(ang, e->d);
         PLAYER.w7a = dy;
         o->h->p.whole = PLAYER.h->p.whole + dx;
         o->y.p.whole = PLAYER.y.p.whole + dy;
@@ -105,11 +105,11 @@ void func_8012AA10(TObj *o)
             i <<= 2;
             e = (E4 *)(t + i);
         }
-        if (e->a < 2 && !(FUN_8001f9e0() & 3)) e->a = FUN_8001f9e0() & 1;
+        if (e->a < 2 && !(Rand() & 3)) e->a = Rand() & 1;
         o->anim = D_80134CE0;
         ANG(e)
-        dx = FUN_8001fddc(ang, e->d);
-        dy = FUN_8001fdac(ang, e->d);
+        dx = MulCos(ang, e->d);
+        dy = MulNegSinScaled(ang, e->d);
         o->h->p.whole = PLAYER.h->p.whole + dx;
         o->y.p.whole = PLAYER.y.p.whole + dy;
         o->d->p.whole = PLAYER.d->p.whole;
@@ -130,11 +130,11 @@ void func_8012AA10(TObj *o)
             i <<= 2;
             e = (E4 *)(t + i);
         }
-        if (e->a < 2 && !(FUN_8001f9e0() & 3)) e->a = FUN_8001f9e0() & 1;
+        if (e->a < 2 && !(Rand() & 3)) e->a = Rand() & 1;
         o->anim = D_80134CE0;
         ANG(e)
-        dx = FUN_8001fddc(ang, e->d);
-        dy = FUN_8001fdac(ang, e->d);
+        dx = MulCos(ang, e->d);
+        dy = MulNegSinScaled(ang, e->d);
         o->h->p.whole = PLAYER.h->p.whole + dx;
         o->y.p.whole = PLAYER.y.p.whole + dy;
         o->d->p.whole = PLAYER.d->p.whole;
@@ -169,9 +169,9 @@ extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP;
 extern E4 D_80011DD8[];
 extern signed char D_80011EB4[];
 extern void *D_80134CE0;
-extern short FUN_8001fddc(int, int);
-extern short FUN_8001fdac(int, int);
-extern int FUN_8001f9e0(void);
+extern short MulCos(int, int);
+extern short MulNegSinScaled(int, int);
+extern int Rand(void);
 extern int showMessageBox(int, int, int, int);
 
 #define ANG(e) \
@@ -200,8 +200,8 @@ void carriedGuideFollowPlayer(TObj *o)
         e = &D_80011DD8[D_80011EB4[*(unsigned short *)PLAYER.anim]];
         o->anim = D_80134CE0;
         ANG(e)
-        dx = FUN_8001fddc(ang, e->d);
-        dy = FUN_8001fdac(ang, e->d);
+        dx = MulCos(ang, e->d);
+        dy = MulNegSinScaled(ang, e->d);
         PLAYER.w7a = dy;
         o->h->p.whole = PLAYER.h->p.whole + dx;
         o->y.p.whole = PLAYER.y.p.whole + dy;
@@ -261,11 +261,11 @@ void carriedGuideFollowPlayer(TObj *o)
             i <<= 2;
             e = (E4 *)(t + i);
         }
-        if (e->a < 2 && !(FUN_8001f9e0() & 3)) e->a = FUN_8001f9e0() & 1;
+        if (e->a < 2 && !(Rand() & 3)) e->a = Rand() & 1;
         o->anim = D_80134CE0;
         ANG(e)
-        dx = FUN_8001fddc(ang, e->d);
-        dy = FUN_8001fdac(ang, e->d);
+        dx = MulCos(ang, e->d);
+        dy = MulNegSinScaled(ang, e->d);
         o->h->p.whole = PLAYER.h->p.whole + dx;
         o->y.p.whole = PLAYER.y.p.whole + dy;
         o->d->p.whole = PLAYER.d->p.whole;
@@ -286,11 +286,11 @@ void carriedGuideFollowPlayer(TObj *o)
             i <<= 2;
             e = (E4 *)(t + i);
         }
-        if (e->a < 2 && !(FUN_8001f9e0() & 3)) e->a = FUN_8001f9e0() & 1;
+        if (e->a < 2 && !(Rand() & 3)) e->a = Rand() & 1;
         o->anim = D_80134CE0;
         ANG(e)
-        dx = FUN_8001fddc(ang, e->d);
-        dy = FUN_8001fdac(ang, e->d);
+        dx = MulCos(ang, e->d);
+        dy = MulNegSinScaled(ang, e->d);
         o->h->p.whole = PLAYER.h->p.whole + dx;
         o->y.p.whole = PLAYER.y.p.whole + dy;
         o->d->p.whole = PLAYER.d->p.whole;

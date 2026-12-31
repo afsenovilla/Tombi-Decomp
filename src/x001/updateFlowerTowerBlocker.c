@@ -2,7 +2,7 @@
 // MATCHING 8011c158 284
 // VERSION SLPS_01144 x01 8011B0E4 284
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x001 8011C158 (x001/func_8011C158.c): 146 -> 92.
+// Japanese version of PAL x001 8011C158 (x001/updateFlowerTowerBlocker.c): 146 -> 92.
 #include "gcd.h"
 #include "TOBJ.H"
 
@@ -11,7 +11,7 @@ extern void cullObjectToDrawList(TObj *, int);
 extern void ObjFreeDup(TObj *);
 
 /* Handler of the object that blocks the flower tower until the tower grows. */
-void func_8011C158(TObj *o)
+void updateFlowerTowerBlocker(TObj *o)
 {
 
     switch (o->b04) {

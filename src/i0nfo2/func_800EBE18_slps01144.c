@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 extern void overheadPlayerSetMoveAnim(TObj *o);
-extern void func_80027C18(int item, int n);
+extern void removeItemFromInventory(int item, int n);
 extern TObj *D_8009DEE0;
 extern unsigned char D_8009E4E7[];
 extern unsigned char D_8009E4E8, D_8009E4E9;
@@ -13,12 +13,12 @@ extern unsigned char D_8009E9FD;
 extern unsigned char D_8009E9FF;
 extern unsigned char D_8009EABB;
 extern unsigned char D_8009EE58[];
-extern unsigned char D_8009EE59;
+extern unsigned char GAME_BITTEN_JUMP_KIND;
 extern unsigned char D_8009E977, D_8009E9F3, D_8009EB6E, D_8009EB6F, D_8009EB7F;
-extern struct { unsigned short selectedArea; } D_8009E508;
+extern struct { unsigned short selectedArea; } GAME;
 
 #define CHK9(o) ({ short r = 0; \
-    if (D_8009E977 != 0xFF && D_8009E508.selectedArea == 5 \
+    if (D_8009E977 != 0xFF && GAME.selectedArea == 5 \
         && o->h->p.whole >= 0x90 && o->h->p.whole < 0xC0 && o->y.p.whole >= 0xB6 && o->y.p.whole < 0xCA) { \
         r = 1; \
         D_8009EB6E = 1; \
@@ -53,7 +53,7 @@ void func_800EBE18(TObj *o)
         switch (D_8009E4E9) {
         case 0xF:
             D_8009E9FD = 5;
-            func_80027C18(D_8009E4E9, 1);
+            removeItemFromInventory(D_8009E4E9, 1);
             D_8009E4E8 = 0;
             break;
         case 0x9A:
@@ -62,28 +62,28 @@ void func_800EBE18(TObj *o)
             break;
         case 0x11:
             D_8009E9FF = 4;
-            func_80027C18(D_8009E4E9, 1);
+            removeItemFromInventory(D_8009E4E9, 1);
             D_8009E4E8 = 0;
             break;
         case 9:
-            if (!CHK9(o)) D_8009EE59 = 0;
-            func_80027C18(D_8009E4E9, 1);
+            if (!CHK9(o)) GAME_BITTEN_JUMP_KIND = 0;
+            removeItemFromInventory(D_8009E4E9, 1);
             D_8009E4E8 = 0;
             break;
         case 0x1E:
         case 0x1F:
-            if (*(int *)&D_8009E508.selectedArea == 0x20013 && o->h->p.whole >= 6 && o->h->p.whole < 0x36
+            if (*(int *)&GAME.selectedArea == 0x20013 && o->h->p.whole >= 6 && o->h->p.whole < 0x36
                 && o->y.p.whole >= 0xE9 && o->y.p.whole < 0x149) {
                 D_8009EB7F = 1;
                 D_8009E4E8 = 0;
             }
             break;
         case 0x23:
-            if (D_8009E9F3 != 0xFF && D_8009E508.selectedArea == 5
+            if (D_8009E9F3 != 0xFF && GAME.selectedArea == 5
                 && o->h->p.whole >= 0x90 && o->h->p.whole < 0xC0 && o->y.p.whole >= 0xB6 && o->y.p.whole < 0xCA) {
                 D_8009EB6F = 1;
             }
-            func_80027C18(D_8009E4E9, 1);
+            removeItemFromInventory(D_8009E4E9, 1);
             D_8009E4E8 = 0;
             break;
         case 5:
@@ -108,7 +108,7 @@ void func_800EBE18(TObj *o)
             D_8009E4E7[0] = 1;
             D_8009E4EA[0] = 1;
             D_8009EE58[0] = 3;
-            func_80027C18(D_8009E4E9, 1);
+            removeItemFromInventory(D_8009E4E9, 1);
             break;
         case 0xE:
             o->active = 4;

@@ -8,7 +8,7 @@
 typedef struct { TObj o; char pad[0x14]; TObj *d4; } TObjX;
 extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void awardAPByArea(int, int, int, int);
 
 /* Contact of the player with a Koma pig in area 0: the player jumps on it and bites it, or is hurt. */
@@ -59,7 +59,7 @@ void func_80122C30(TObj *o, TObj *e)
         decreaseObjectTimer(o, 1);
         break;
     case 2:
-        FUN_8001e4f0(7);
+        playSFX(7);
         awardAPByArea(0x1f4, e->a.p.whole, e->y.p.whole, e->b.p.whole);
         r = o->h->p.whole > e->h->p.whole;
         e->active = 2;

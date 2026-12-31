@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -202,7 +202,7 @@ int DrawSync(int mode)
     if (GPU_INFO.level >= 2) {
         GPU_printf("DrawSync(%d)...\n", mode);
     }
-    D_80091930->sync(mode);
+    gpu->sync(mode);
 }
 
 void checkRECT(const char* log, RECT* r);

@@ -16,11 +16,11 @@ extern unsigned char GAME_PLAYER_HEALTH[];
 extern void playerUpdateWaterLevel(TObj *);
 extern short getHazardDamage();
 extern void decreaseObjectTimer(TObj *, unsigned char);
-extern void func_800200EC(int, int);
+extern void SfxPlay3(int, int);
 extern void startPadVibration(int, int, int, int);
-extern void func_80020C00(int);
+extern void stopBgm(int);
 extern int playJingle(int);
-extern void func_80022A24(TObj *, int);
+extern void AnimJump(TObj *, int);
 
 /* Works out how bad the effect of the hazard is, by the state of the events and the area. */
 static __inline__ short calc(void)
@@ -198,7 +198,7 @@ void playerHandleHazardContact(TObj *o, int arg)
         GVARS.driftH = 0;
         GVARS.driftY = -0x40;
         (*(unsigned char*)((char*)&o->da0 + 1)) = 0;
-        func_800200EC(0xe, 0x7f);
+        SfxPlay3(0xe, 0x7f);
         return;
     }
     if (o->active == 1 && arg != 0) {
@@ -210,7 +210,7 @@ void playerHandleHazardContact(TObj *o, int arg)
             if (o->w98 <= 0) {
                 GVARS.b42 = 1;
                 GVARS.hurtState = 1;
-                func_80020C00(0);
+                stopBgm(0);
                 playJingle(3);
             }
         }
@@ -230,7 +230,7 @@ void playerHandleHazardContact(TObj *o, int arg)
         PLAYER_EXT->w2c = 0x2f;
         t = PLAYER_ANIM_TABLE;
         o->anim = t.p[PLAYER_EXT->w2c];
-        func_80022A24(o, 1);
+        AnimJump(o, 1);
         o->state = 2;
     }
 }

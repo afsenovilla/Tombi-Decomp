@@ -4,11 +4,11 @@
 #if defined(VERSION_SLPS_01144)
 extern unsigned char D_8009E95A, D_800A7BE1, D_8009E4EA, D_800A7C38;
 extern unsigned int D_8009E52C;
-extern unsigned short D_800A7B8E;
+extern unsigned short PLAYER_Y;
 extern unsigned short *PLAYER_H;
-extern unsigned char *func_8001798C(void);
+extern unsigned char *allocObjectLayer2(void);
 extern void func_8013822C(void *);
-extern void func_80017F54(void *);
+extern void PoolFree_1F800210(void *);
 
 /* Checks if the player stands in front of the character and presses the talk button. */
 static inline short talkCheck(unsigned char *o)
@@ -19,7 +19,7 @@ static inline short talkCheck(unsigned char *o)
             return 0;
         {
             if ((D_8009E52C & 0x100) == 0 && D_800A7BE1 != 0 &&
-                (unsigned short)(D_800A7B8E + 1290) < 16 &&
+                (unsigned short)(PLAYER_Y + 1290) < 16 &&
                 (unsigned short)(PLAYER_H[1] - ((unsigned short *)*(unsigned char **)(p + 0x40))[1] + 48) < 96) {
                 if (*(unsigned short *)(o + 0x24) != 0)
                     n = 1;
@@ -41,7 +41,7 @@ void func_80139E94(unsigned char *o)
     switch (o[4]) {
     case 0:
         if (D_8009E95A < 2 && (D_8009E52C & 0x100) == 0) {
-            q = func_8001798C();
+            q = allocObjectLayer2();
             if (q != 0) {
                 q[0] = 1;
                 q[2] = 22;
@@ -66,7 +66,7 @@ void func_80139E94(unsigned char *o)
         o[4] = 3;
         break;
     case 3:
-        func_80017F54(o);
+        PoolFree_1F800210(o);
         break;
     }
 }
@@ -75,7 +75,7 @@ extern unsigned char DAT_a, DAT_b, DAT_c;
 extern unsigned char *allocObjectLayer2(void);
 extern short charlesTalkCheck(void *);
 extern void updateCharlesTalkScene(void *);
-extern void FUN_80018980(void *);
+extern void PoolFree_1F800210(void *);
 
 /* Controller of Charles's event: creates Charles and runs the conversation. */
 void updateCharlesEventObj(unsigned char *o)
@@ -119,7 +119,7 @@ void updateCharlesEventObj(unsigned char *o)
         o[4] = 3;
         break;
     case 3:
-        FUN_80018980(o);
+        PoolFree_1F800210(o);
         break;
     }
 }

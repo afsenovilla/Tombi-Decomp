@@ -2,14 +2,14 @@
 // MATCHING 80110fdc 400
 // VERSION SLPM_80165 x00 8010C0C4 328
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80110FDC (func_80110FDC.c): 3 speed sets per level (PAL 4), no special cases.
+// Demo version of PAL x000 80110FDC (playerAttackDecelerate.c): 3 speed sets per level (PAL 4), no special cases.
 extern unsigned char GAME_EQUIPPED_PANTS, DAT_8009cf06, DAT_8009d006;
 extern unsigned char DAT_8009c990;
 extern unsigned char PLAYER_DECEL_PARAMS[];
 #define TS(i, o) (*(short *)(PLAYER_DECEL_PARAMS + (i) + (o)))
 
 /* Slows the player down while they attack, by outfit and floor. */
-void func_80110FDC(unsigned char *p)
+void playerAttackDecelerate(unsigned char *p)
 {
     unsigned u;
     unsigned short s;

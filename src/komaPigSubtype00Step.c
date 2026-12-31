@@ -2,7 +2,7 @@
 // MATCHING 8012b5d0 1220
 // VERSION SLPM_80165 x00 801214B4 1116
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 8012B5D0 (komaPigSubtype00Step.c): State 6 asks FUN_80127720 instead of the inline range test.
+// Demo version of PAL x000 8012B5D0 (komaPigSubtype00Step.c): State 6 asks enemyPickActionByPlayerDistance instead of the inline range test.
 #include "spad.h"
 #include "TOBJ.H"
 extern char MOVE_TABLE_1[], MOVE_TABLE_0[];
@@ -13,9 +13,9 @@ extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern int AnimAdvanceWithBox(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern void applyFrameVelocityXY(TObj *);
-extern int FUN_801274cc(TObj *);
-extern int FUN_801275e4(TObj *);
-extern int FUN_80127720(TObj *);
+extern int enemyProbeGround(TObj *);
+extern int enemyCheckWallAhead(TObj *);
+extern int enemyPickActionByPlayerDistance(TObj *);
 extern void ObjSetFacingToPlayer(TObj *);
 
 /* Sets the collision box of the object for its animation. */
@@ -57,7 +57,7 @@ void komaPigSubtype00Step(TObj *o)
     case 1:
         AnimAdvanceWithBox(o);
         applyFrameVelocityY(o);
-        if (FUN_801274cc(o)) {
+        if (enemyProbeGround(o)) {
             int t = (unsigned short)q[1];
             o->timer = 0;
             o->d8c = t;
@@ -88,7 +88,7 @@ void komaPigSubtype00Step(TObj *o)
         AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             if (o->subtype) {
-                r = FUN_80127720(o);
+                r = enemyPickActionByPlayerDistance(o);
                 if ((unsigned char)r == 0xff) {
                     o->state = 2;
                     o->wac = KOMA_PIG_IDLE_ANIM_BY_SUBTYPE[o->subtype];
@@ -113,9 +113,9 @@ void komaPigSubtype00Step(TObj *o)
     case 5:
         AnimAdvanceWithBox(o);
         applyFrameVelocityXY(o);
-        if (FUN_801275e4(o))
+        if (enemyCheckWallAhead(o))
             o->timer = 0;
-        FUN_801274cc(o);
+        enemyProbeGround(o);
         if (--o->timer == -1) {
             *(short *)((char *)o + 0x20) = 0x3c;
             *(short *)((char *)o + 0xac) = 0x30;
@@ -127,7 +127,7 @@ void komaPigSubtype00Step(TObj *o)
     case 6:
         AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
-            if ((unsigned char)FUN_80127720(o) == 0xff) {
+            if ((unsigned char)enemyPickActionByPlayerDistance(o) == 0xff) {
                 o->state = 2;
                 o->wac = KOMA_PIG_IDLE_ANIM_BY_SUBTYPE[o->subtype];
                 o->anim = KOMA_PIG_ANIMS[o->wac];
@@ -146,7 +146,7 @@ void komaPigSubtype00Step(TObj *o)
             ObjSetFacingToPlayer(o);
             o->state = 0;
             o->substep = 0;
-            r = FUN_80127720(o);
+            r = enemyPickActionByPlayerDistance(o);
             if ((unsigned char)r != 0xff)
                 o->state = r;
         }

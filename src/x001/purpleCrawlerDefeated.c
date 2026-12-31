@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 extern char MOVE_TABLE_2[];
 extern void *D_8013FC94[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void applyFrameVelocityX(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 
@@ -21,7 +21,7 @@ void purpleCrawlerDefeated(TObj *o)
         o->animFrame &= 1;
         o->state++;
         o->anim = D_8013FC94[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         if (o->w98 == 0) applyFrameVelocityX(o);

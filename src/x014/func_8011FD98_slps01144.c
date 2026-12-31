@@ -4,7 +4,7 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern unsigned char D_8009E4EA;
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern TObj *ObjAlloc(void);
 extern int ObjCullRegister(TObj *);
 extern void playSFX(int);
@@ -42,7 +42,7 @@ void func_8011FD98_slps01144(TObj *o)
             o->y.raw += o->velV << 8;
             if (--o->timer == 0) {
                 o->state++;
-                if (D_8009E50A == 7)
+                if (GAME_SELECTED_SECTION == 7)
                     o->timer = 60;
                 else
                     o->timer = 30;
@@ -57,7 +57,7 @@ void func_8011FD98_slps01144(TObj *o)
                         n->b.raw = o->b.raw;
                     }
                 }
-                if (D_8009E50A == 7)
+                if (GAME_SELECTED_SECTION == 7)
                     playSFX(246);
                 else
                     playSFX(234);
@@ -72,7 +72,7 @@ void func_8011FD98_slps01144(TObj *o)
             else
                 o->visible = 0;
             if (--o->timer == 0) {
-                if (D_8009E50A == 7) {
+                if (GAME_SELECTED_SECTION == 7) {
                     o->state = 5;
                 } else {
                     o->timer = 60;
@@ -94,7 +94,7 @@ void func_8011FD98_slps01144(TObj *o)
             break;
         case 5:
             o->visible = 0;
-            if (D_8009E50A != 7)
+            if (GAME_SELECTED_SECTION != 7)
                 func_80115B08_slps01144(o->wac, 0);
             o->active = 2;
             o->step = 0;

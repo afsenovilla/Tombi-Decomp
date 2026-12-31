@@ -8,7 +8,7 @@ extern short FRAME_BUFFER_INDEX, D45ea;
 extern unsigned int NEXT_PRIM;
 extern O *TASK_C;
 extern int FUN_800efaa4(void), FUN_800e9888(void), FUN_800edd28(void);
-extern void FUN_800efd6c(void), FUN_800ea37c(void), FUN_800edf08(void), FUN_8005f060(int), FUN_8001dbdc(void);
+extern void FUN_800efd6c(void), FUN_800ea37c(void), FUN_800edf08(void), SetDispMask(int), updateSound(void);
 
 /* One frame of the inventory, memory card or map screen. Closes it when the screen says so. */
 void inventoryScreenTick(void)
@@ -36,13 +36,13 @@ void inventoryScreenTick(void)
             goto end;
         }
     } else if (r == 2) {
-        FUN_8005f060(0);
+        SetDispMask(0);
         TASK_C->w = 1;
         goto end;
     }
     if (r != 0)
         TASK_C->w = TASK_C->w + 1;
 end:
-    FUN_8001dbdc();
+    updateSound();
 }
 #endif

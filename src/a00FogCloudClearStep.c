@@ -4,7 +4,7 @@
 extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern unsigned char DAT_8009cda6;
 extern void a00FogCloudWobble(TObj *);
-extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
+extern void ObjListPush_1F800220(TObj *);
 
 /* Step of the big fog cloud of area 0: drifts, and clears away as the introduction of the area advances. */
 void a00FogCloudClearStep(TObj *o)
@@ -41,7 +41,7 @@ void a00FogCloudClearStep(TObj *o)
             o->h->raw -= 0x18000;
         a00FogCloudWobble(o);
         o->visible = 1;
-        FUN_80018ca4(o);
+        ObjListPush_1F800220(o);
         switch (GAME_AREA00_INTRO_PHASE) {
         case 0:
             break;
@@ -73,7 +73,7 @@ void a00FogCloudClearStep(TObj *o)
         o->h->raw += 0x18000;
         a00FogCloudWobble(o);
         o->visible = 1;
-        FUN_80018ca4(o);
+        ObjListPush_1F800220(o);
         break;
     }
 }

@@ -26,11 +26,11 @@ extern unsigned char GAME_PLAYER_MODE;
 extern unsigned short JOYPAD_STATE;
 extern unsigned short BUTTON_MASK_B;
 extern char PLAYER_CLIMB_OBJECT_ANIM[];
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void AnimJump(TObj *, int);
 extern void playerClimbFollowObject(TObj *);
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern int AnimAdvance(TObj *);
+extern void SfxPlay2(int, int);
 extern void playerClimbJumpOff(TObj *);
 
 /* Player step: climbs an object up and down, changes side or jumps off. */
@@ -65,7 +65,7 @@ void playerStepClimbObject(TObj *o)
         o->h->p.whole = GRABBED_OBJECT->h->p.whole + o->wb8;
         o->y.p.whole = GRABBED_OBJECT->y.p.whole + o->wba + 8;
         o->anim = PLAYER_CLIMB_OBJECT_ANIM;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->timer = 10;
         o->state++;
     case 1:
@@ -78,14 +78,14 @@ void playerStepClimbObject(TObj *o)
             goto up;
         pad = &PAD_PRESSED;
         if (*pad & 0x10) {
-            FUN_800eeb5c(o, 0x26);
-            FUN_8001fec0(o);
+            PlayerSetAnimIfChanged(o, 0x26);
+            AnimAdvance(o);
             if (o->b9e != 0xc)
                 o->y.raw -= 0x18000;
         } else if (*pad & 0x40) {
         up:
-            FUN_800eeb5c(o, 0x27);
-            FUN_8001fec0(o);
+            PlayerSetAnimIfChanged(o, 0x27);
+            AnimAdvance(o);
             o->y.raw += 0x28000;
         }
         if (*(unsigned short *)o->anim == 0xda)
@@ -100,14 +100,14 @@ void playerStepClimbObject(TObj *o)
         else
             t = JOYPAD_STATE & 0x20;
         if (t) {
-            FUN_8001e560(0x1e, 8);
+            SfxPlay2(0x1e, 8);
             PLAYER_EXT->w2e = 0xff;
-            FUN_800eeb5c(o, 0x38);
+            PlayerSetAnimIfChanged(o, 0x38);
             o->state = 3;
         }
         break;
     case 3:
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             h = o->h;
             v = h->p.whole;
             if (o->animFrame & 1)
@@ -117,7 +117,7 @@ void playerStepClimbObject(TObj *o)
             h->p.whole = t;
             o->anim = PLAYER_CLIMB_OBJECT_ANIM;
             o->animFrame ^= 1;
-            FUN_8001fe94(o, 0);
+            AnimJump(o, 0);
             o->timer = 10;
             o->state = 1;
         }

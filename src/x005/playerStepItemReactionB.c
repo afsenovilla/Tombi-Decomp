@@ -4,7 +4,7 @@
 extern void playerSetAngleFromSlope(TObj *);
 extern void playerStickToGround(TObj *);
 extern void playerMoveByAngleSpeed(TObj *);
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimAdvance(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void SfxPlay2(int, int);
 extern unsigned char SLOPE_TILT_TABLE[];
@@ -34,7 +34,7 @@ void playerStepItemReactionB(TObj *o)
         playerSetAngleFromSlope(o);
         playerStickToGround(o);
         playerMoveByAngleSpeed(o);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         t = o->timer - 1;
         o->timer = t;
         if ((short)t <= 0) {
@@ -64,7 +64,7 @@ void playerStepItemReactionB(TObj *o)
         playerSetAngleFromSlope(o);
         playerStickToGround(o);
         playerMoveByAngleSpeed(o);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         t = o->timer - 1;
         o->timer = t;
         if ((short)t <= 0) {

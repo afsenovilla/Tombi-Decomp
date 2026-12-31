@@ -22,7 +22,7 @@ typedef struct {
     char pad[0x44];
     s16 *p44;
 } O8004065C_43AB0;
-extern s32 func_80043740(GameObject *, s32, s32, s32);
+extern s32 pushOutOfWallSegments(GameObject *, s32, s32, s32);
 // INCLUDE_ASM("nonmatchings/main/game/collision", func_80044694);
 
 typedef struct O_44694 { char pad[0x44]; s16 *h; } O_44694;

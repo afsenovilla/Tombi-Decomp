@@ -5,9 +5,9 @@
 #include "player.h"
 #include "TOBJ.H"
 
-extern unsigned int FUN_8001f9e0(void); /* Rand */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern unsigned int Rand(void);
+extern int AnimAdvance(TObj *);
+extern void removeItemFromInventory(int, int);
 
 /* The leaf butterfly is let go by using its item, and flies inside its area. */
 void leafButterflyReleased(TObj *o)
@@ -30,16 +30,16 @@ void leafButterflyReleased(TObj *o)
             o->h->p.whole = t;
             o->animFrame = 1;
         }
-        r = FUN_8001f9e0() & 0xf;
+        r = Rand() & 0xf;
         o->velH = r;
         if (o->animFrame & 1)
             o->velH = -r;
         o->velX = 0;
         o->velY = 0;
-        FUN_80026e0c(0x10, 1);
+        removeItemFromInventory(0x10, 1);
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         t = o->h->p.whole - (p->h->p.whole - p->box0);
         if (p->box1 < (unsigned short)t)
             o->velH = -o->velH;

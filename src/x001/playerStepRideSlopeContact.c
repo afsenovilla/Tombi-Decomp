@@ -8,7 +8,7 @@ typedef struct { TObj o; unsigned char pc0[6]; unsigned char c6, c7; unsigned ch
 #define X(o) ((TX *)(o))
 extern TObj *PLAYER_EXT;
 extern void AnimAdvance(TObj *);
-extern void FUN_800eeb5c(TObj *, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerSetAngleFromSlope(TObj *);
 extern void playerSetFallLean(TObj *);
 extern void playerCheckGroundAndFall(TObj *);
@@ -50,9 +50,9 @@ void func_80120698(TObj *o)
         PLAYER_EXT->active = 0;
         o->ba4 = 1;
         if ((o->bbe & 1) != o->animFrame) {
-            FUN_800eeb5c(o, 8);
+            PlayerSetAnimIfChanged(o, 8);
         } else {
-            FUN_800eeb5c(o, 0x11);
+            PlayerSetAnimIfChanged(o, 0x11);
         }
         o->state++;
     case 1:
@@ -104,7 +104,7 @@ typedef struct { TObj o; unsigned char pc0[6]; unsigned char c6, c7; unsigned ch
 #define X(o) ((TX *)(o))
 extern TObj *PLAYER_EXT;
 extern void AnimAdvance(TObj *);
-extern void FUN_800eeb5c(TObj *, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerSetAngleFromSlope(TObj *);
 extern void playerSetFallLean(TObj *);
 extern void playerCheckGroundAndFall(TObj *);
@@ -144,9 +144,9 @@ void playerStepRideSlopeContact(TObj *o)
         PLAYER_EXT->active = 0;
         o->ba4 = 1;
         if ((o->bbe & 1) != o->animFrame) {
-            FUN_800eeb5c(o, 8);
+            PlayerSetAnimIfChanged(o, 8);
         } else {
-            FUN_800eeb5c(o, 0x11);
+            PlayerSetAnimIfChanged(o, 0x11);
         }
         o->state++;
     case 1:

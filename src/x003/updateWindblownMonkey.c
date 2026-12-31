@@ -12,13 +12,13 @@ extern unsigned char D_8009E4E7_[], D_8009E4EA_[], D_800A7B7C_[], D_800A7B7D_[],
 #define D_8009E4EA D_8009E4EA_[0]
 #define D_800A7B7C D_800A7B7C_[0]
 #define D_800A7B7D D_800A7B7D_[0]
-#define D_800A7B7E D_800A7B7E_[0]
+#define PLAYER_STEP D_800A7B7E_[0]
 extern void *D_801399C8;
 extern void *D_801399BC;
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjSetFacingToPlayer(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int ObjCullRegister(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void freeObjectLayer2(TObj *);
 extern void windblownMonkeyIdle(TObj *);
@@ -63,7 +63,7 @@ void func_8012C438(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             windblownMonkeyIdle(o);
@@ -90,7 +90,7 @@ void func_8012C438(TObj *o)
                     D_8009E4EA = 0;
                     D_800A7B7C = 1;
                     D_800A7B7D = 0;
-                    D_800A7B7E = 0;
+                    PLAYER_STEP = 0;
                     o->state = 0;
                     o->step++;
                 }
@@ -126,7 +126,7 @@ extern void *D_801399BC;
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjSetFacingToPlayer(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int ObjCullRegister(TObj *);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void freeObjectLayer2(TObj *);
 extern void windblownMonkeyIdle(TObj *);
@@ -172,7 +172,7 @@ void updateWindblownMonkey(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             windblownMonkeyIdle(o);

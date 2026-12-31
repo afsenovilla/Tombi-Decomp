@@ -2,10 +2,10 @@
 // MATCHING 800fe410 1080
 #include "TOBJ.H"
 typedef struct { short s[6]; } Pos6;
-extern void func_80026C50(int a, int b, int c); /* addItemToInventory */
-extern TObj *func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
-extern void func_80059D44(int a); /* drawScreenFade */
-extern void func_8005A9A4(int a, int b); /* setEventComplete */
+extern void addItemToInventory(int a, int b, int c);
+extern TObj *showMessageBoxDirect(int a, int b, Pos6 *p);
+extern void drawScreenFade(int a);
+extern void setEventComplete(int a, int b);
 extern void topdownA19ActorSetDirAnim();
 extern unsigned char GVARS_PLAYER_LANDED;
 extern unsigned char GVARS_FADE_EFFECT;
@@ -51,7 +51,7 @@ void npcSet11SceneStep4(TObj *o)
             a->animFrame = 2;
             p = *(Pos6 *)&a->a;
             topdownA19ActorSetDirAnim(a, 8, 0);
-            a->d90 = (int)func_8002DCC8(3, 0xE, &p);
+            a->d90 = (int)showMessageBoxDirect(3, 0xE, &p);
             o->state++;
         }
         break;
@@ -59,7 +59,7 @@ void npcSet11SceneStep4(TObj *o)
         if (((TObj *)a->d90)->b04 == 2) {
             ((TObj *)a->d90)->b04 = 3;
             p = *(Pos6 *)&a->a;
-            a->d90 = (int)func_8002DCC8(3, 0xF, &p);
+            a->d90 = (int)showMessageBoxDirect(3, 0xF, &p);
             o->state++;
         }
         break;
@@ -92,7 +92,7 @@ void npcSet11SceneStep4(TObj *o)
         }
         break;
     case 6:
-        func_80059D44(o->w08);
+        drawScreenFade(o->w08);
         topdownA19ActorSetDirAnim(b, 0xF, 0);
         b->step = 2;
         b->state = 0;
@@ -102,7 +102,7 @@ void npcSet11SceneStep4(TObj *o)
         break;
     case 7:
         o->w08 -= 0x10;
-        func_80059D44(o->w08);
+        drawScreenFade(o->w08);
         if (o->w08 <= 0) {
             o->w08 = 0x78;
             o->state = 8;
@@ -122,14 +122,14 @@ void npcSet11SceneStep4(TObj *o)
             o->w08 = 0x3C;
             c->animFrame = 0;
             c->b04 = 3;
-            func_80026C50(0x5D, 1, 1);
+            addItemToInventory(0x5D, 1, 1);
             o->state++;
         }
         break;
     case 10:
         if (--o->w08 <= 0) {
             o->w08 = 0xC8;
-            func_8005A9A4(0xB2, 0);
+            setEventComplete(0xB2, 0);
             o->state++;
         }
         break;

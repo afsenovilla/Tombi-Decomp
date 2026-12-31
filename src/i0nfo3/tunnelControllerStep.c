@@ -4,7 +4,7 @@
 extern short tunnelCheckSlideZone(void);
 extern void tunnelUseItem95Step(TObj *o);
 extern void tunnelSlidePlayerStep(TObj *o);
-extern void func_8005A9A4(int e, int a); /* setEventComplete */
+extern void setEventComplete(int e, int a);
 extern unsigned char GVARS_PLAYER_LANDED;
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
@@ -43,7 +43,7 @@ void tunnelControllerStep(TObj *o)
                 D_8009C942 = 1;
                 PLAYER_STEP = 0;
                 o->w08 = 0xC8;
-                func_8005A9A4(0x4F, 0);
+                setEventComplete(0x4F, 0);
                 o->state++;
             }
             break;

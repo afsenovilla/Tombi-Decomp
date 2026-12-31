@@ -8,14 +8,14 @@
 extern void *D_80135748[];
 extern void *D_80135750[];
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Conversation with the character who used to have a cable and thanks the player for breaking the Evil

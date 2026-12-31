@@ -3,7 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #define objectBoxOverlapSideFacing func_8004E9D4
 #define spawnImpactEffect func_800208E4
-#define decreaseObjectTimer func_8004D980
+#define decreaseObjectTimer decreaseObjectTimer
 #include "spad.h"
 #define U8(p, o) (*(unsigned char *)((p) + (o)))
 #define U16(p, o) (*(unsigned short *)((p) + (o)))

@@ -20,7 +20,7 @@ static void *D_80131C64[9] = {
     D_80131F7C, D_80131F84, D_80131F8C, D_80131F94,
     D_80131F6C,
 };
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
@@ -45,7 +45,7 @@ void updateParallaxBackdropSprite(TObj *o)
             o->b0f = 0;
             o->anim = D_80131CAC;
             o->w1e = 12;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         } else {
             o->w1e = 13;
             o->anim = D_80131C64[o->subtype];

@@ -2,9 +2,9 @@
 // JP version of PAL i0nfo2 800ea538 (topdownPlayerWalkStep.c)
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
-extern void func_80020B24(TObj *o, int a, int b);
-extern void func_80020C5C(TObj *o);
-extern void func_80020E38(TObj *o);
+extern void setObjectSpeedPolar(TObj *o, int a, int b);
+extern void ObjApplyVelocity(TObj *o);
+extern void AnimAdvance(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern void overheadCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char D_8009E4E2;
@@ -20,7 +20,7 @@ void func_800EBCAC(TObj *o)
             o->state++;
         case 1:
             overheadPlayerSetMoveAnim(o);
-            func_80020E38(o);
+            AnimAdvance(o);
             if (o->animFrame & 8) {
                 o->wb2 = 0;
                 o->wb6 = 0;
@@ -29,8 +29,8 @@ void func_800EBCAC(TObj *o)
                 if (D_8009F200[0] & *(unsigned short *)0x1F8003C4) o->wb2 = 0x280;
                 else o->wb2 = 0x180;
             }
-            func_80020B24(o, o->wb6, o->wb2);
-            func_80020C5C(o);
+            setObjectSpeedPolar(o, o->wb6, o->wb2);
+            ObjApplyVelocity(o);
             overheadCollideMapTile(o, o->h->p.whole, o->y.p.whole, (short)o->animFrame);
             if (o->animFrame & 8) {
                 o->step = 0;

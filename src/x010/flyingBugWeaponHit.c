@@ -3,14 +3,14 @@
 #include "spad.h"
 #include "TOBJ.H"
 
-extern short FUN_8004461c(TObj *a, TObj *b); /* boxesOverlapSigned */
+extern short boxesOverlapSigned(TObj *a, TObj *b);
 extern int resolveHitResultD(TObj *, TObj *);
 extern void awardAPByArea(int, int, int, int);
 
 /* Handles a weapon hitting the flying bug: points and defeat. */
 void flyingBugWeaponHit(TObj *o, TObj *p)
 {
-    if (FUN_8004461c(o, p) == -1) return;
+    if (boxesOverlapSigned(o, p) == -1) return;
     if (resolveHitResultD(o, p)) {
         awardAPByArea(0x1f4, p->a.p.whole, p->y.p.whole, p->b.p.whole);
         p->active = 2;

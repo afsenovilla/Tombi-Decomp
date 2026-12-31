@@ -15,13 +15,13 @@ extern TObj *GRABBED_OBJECT;
 extern char MOVE_TABLE_3[];
 extern void playerReleaseBittenAndClearFlags(TObj *);
 extern void updatePlayerHealth(TObj *);
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void SfxPlay2(int, int);
+extern void playSFX(int);
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
-extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 
 /* Player step: is thrown up by a whirlwind and pushed until they land. */
 void playerStepVortexLaunch(TObj *o)
@@ -43,15 +43,15 @@ void playerStepVortexLaunch(TObj *o)
         PLAYER_EXT->b8 = 0;
         playerReleaseBittenAndClearFlags(o);
         *(signed char *)&o->b0f = -8;
-        FUN_800fc104(o);
+        updatePlayerHealth(o);
         o->ba4 = 0;
         o->b69 = 0;
         o->velV = 0;
         o->movetab = MOVE_TABLE_3;
-        FUN_800eeb5c(o, 0x39);
+        PlayerSetAnimIfChanged(o, 0x39);
         o->y.raw += o->velY << 8;
-        FUN_8001e560(0x23, 0x24);
-        FUN_8001e4f0(0x1f);
+        SfxPlay2(0x23, 0x24);
+        playSFX(0x1f);
         o->state++;
         break;
     case 2:
@@ -63,12 +63,12 @@ void playerStepVortexLaunch(TObj *o)
         o->velY += 0x40;
         o->y.raw += o->velY << 8;
         if (o->velY > 0) {
-            FUN_800eeb5c(o, 0x3a);
+            PlayerSetAnimIfChanged(o, 0x3a);
             o->b9c = 2;
             o->state++;
         }
-        if (FUN_8003facc(o)) {
-            FUN_800eeb5c(o, 0x3a);
+        if (ObjCheckHeadCollision(o)) {
+            PlayerSetAnimIfChanged(o, 0x3a);
             o->b9c = 2;
             o->velY = 0;
             o->state = 3;
@@ -84,9 +84,9 @@ void playerStepVortexLaunch(TObj *o)
         o->velY += 0x40;
         if (o->velY > 0x680)
             o->velY = 0x680;
-        if (o->b69 || FUN_8003fd78(o, 0, 0)) {
+        if (o->b69 || probeSidesAndApplyTileResponse(o, 0, 0)) {
             playerReleaseBittenAndClearFlags(o);
-            FUN_800eeb5c(o, 0);
+            PlayerSetAnimIfChanged(o, 0);
             o->b04 = 1;
             o->step = 0;
             o->state = 0;

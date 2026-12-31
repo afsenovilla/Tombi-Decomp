@@ -1,7 +1,7 @@
 // FUNC 801178cc 476 X014
 // MATCHING 801178cc 476
 #include "TOBJ.H"
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern int Rand(void);
 
 #define S16(o, off) (*(short *)((char *)(o) + (off)))
@@ -14,7 +14,7 @@ void spawnBossCaptureEffectRing(TObj *o, short dx, short dy, short dz)
     int i;
 
     for (i = 0; i < 12; i++) {
-        n = FUN_80018448();
+        n = ObjAlloc();
         if (n == 0) continue;
         n->type = 0x61;
         n->b0c = i >> 1;

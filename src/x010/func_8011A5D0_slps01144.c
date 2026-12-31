@@ -14,9 +14,9 @@ typedef struct {
 } G330;
 #define OB(o, n) (((unsigned char *)(o))[n])
 extern G330 *D_8009DEE0;
-extern short D_8009E4EC;
+extern short GVARS_PLAYER_DRIFT_H;
 extern struct { short s; } GVARS_PLAYER_DRIFT_Y;
-extern int D_8009EE90;
+extern int BITTEN_OBJECT;
 extern void func_80110398(TObj *);
 extern void func_800EED18(TObj *, int);
 
@@ -42,14 +42,14 @@ void func_8011A5D0_slps01144(TObj *o)
         o->state = 2;
         break;
     case 2:
-        o->h->raw += D_8009E4EC << 8;
+        o->h->raw += GVARS_PLAYER_DRIFT_H << 8;
         o->y.raw += GVARS_PLAYER_DRIFT_Y.s << 8;
         func_80110398(o);
         o->h->raw += o->velX << 8;
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
         if (OB(o, 0xac) == 2) {
-            D_8009EE90 = *(int *)&OB(o, 0xd4);
+            BITTEN_OBJECT = *(int *)&OB(o, 0xd4);
             D_8009DEE0->b8 = 0;
             OB(o, 0xa5) = 0;
             o->step = 14;

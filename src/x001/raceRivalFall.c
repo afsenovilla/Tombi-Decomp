@@ -3,13 +3,13 @@
 #include "spad.h"
 #include "TOBJ.H"
 
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 extern int AnimAdvance(TObj *);
 
 /* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
 {
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->d84 = (-SPAD.s27e << 2) & 0xff;
         return 1;
     }

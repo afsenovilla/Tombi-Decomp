@@ -20,8 +20,8 @@ extern PTAG *CURRENT_OT;
 extern short FRAME_BUFFER_INDEX;
 extern char DAT_800a2c90[];
 extern char DAT_800a2ca0[];
-extern unsigned short FUN_8005e420(int, int); /* GetClut */
-extern void FUN_80060008(DRM *p, int dfe, int dtd, int tpage, void *tw); /* SetDrawMode */
+extern unsigned short GetClut(int, int);
+extern void SetDrawMode(DRM *p, int dfe, int dtd, int tpage, void *tw);
 
 /* Draws a text with the 8x8 debug font. */
 void drawDebugText(short x, short y, int c, unsigned char *s)
@@ -44,7 +44,7 @@ void drawDebugText(short x, short y, int c, unsigned char *s)
         q->code &= ~2;
         q->u0 = (*s & 0xf) << 3;
         q->v0 = (*s >> 4) << 3;
-        q->clut = FUN_8005e420(0x170, (short)c + 0x1f0);
+        q->clut = GetClut(0x170, (short)c + 0x1f0);
         p = (SPRT8 *)DEBUG_NEXT_PRIM;
         *p = *q;
         p->tag.addr = CURRENT_OT->addr;
@@ -55,7 +55,7 @@ void drawDebugText(short x, short y, int c, unsigned char *s)
     }
     d = (DRM *)DEBUG_NEXT_PRIM;
     if ((char *)d < DAT_800a2ca0 + FRAME_BUFFER_INDEX * 0x780) {
-        FUN_80060008(d, 0, 0, 0x15, 0);
+        SetDrawMode(d, 0, 0, 0x15, 0);
         d->tag.addr = CURRENT_OT->addr;
         CURRENT_OT->addr = (unsigned)d;
         DEBUG_NEXT_PRIM += 0xc;

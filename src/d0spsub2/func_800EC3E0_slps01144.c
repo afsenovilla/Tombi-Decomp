@@ -21,9 +21,9 @@ asm(".set OT_,0x1f8001e0");
 extern char *NP_;
 extern unsigned long *OT_;
 extern Part D_800F2B04[];
-extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
-extern unsigned short func_8005AC9C(int tp, int abr, int x, int y); /* GetTPage */
-extern void func_8005C954(DR_MODE *p, int dfe, int dtd, int tpage, void *tw); /* SetDrawMode */
+extern unsigned short GetClut(int x, int y);
+extern unsigned short GetTPage(int tp, int abr, int x, int y);
+extern void SetDrawMode(DR_MODE *p, int dfe, int dtd, int tpage, void *tw);
 
 /* Draws the background of the save and load screens. */
 void func_800EC3E0(void)
@@ -46,12 +46,12 @@ void func_800EC3E0(void)
         S->v0 = s->v;
         S->w = s->w;
         S->h = s->h;
-        S->clut = func_8005AD6C(0x80, 0x1FF);
+        S->clut = GetClut(0x80, 0x1FF);
         p = (SPRT *)NP_;
         *p = *S;
         addPrim(OT_ + 4 + s->pri, p);
         m = (DR_MODE *)(NP_ += sizeof(SPRT));
-        func_8005C954(m, 0, 0, func_8005AC9C(1, 0, 0x80, 0), 0);
+        SetDrawMode(m, 0, 0, GetTPage(1, 0, 0x80, 0), 0);
         addPrim(OT_ + 4 + s->pri, m);
         NP_ += sizeof(DR_MODE);
         s++;

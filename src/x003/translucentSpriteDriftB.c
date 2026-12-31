@@ -9,7 +9,7 @@ typedef struct { char p[0xb4]; SV v[4]; } OX;
 
 extern short TRANSLUCENT_SPRITE_DRIFT_QUAD[];
 extern short SCREEN_ORIGIN_X[];
-extern unsigned int FUN_8001f9e0(void); /* Rand */
+extern unsigned int Rand(void);
 
 #define V(o) (((OX *)(o))->v)
 
@@ -29,9 +29,9 @@ void translucentSpriteDriftB(TObj *o)
         o->a.raw = (SCREEN_ORIGIN_X[0] + o->subtype * 52) << 16;
         k = 0x60;
         if (((unsigned short*)&GAME.selectedSection)[0] == 3)
-            o->y.raw = (-0x272 - (FUN_8001f9e0() & 0xf) * 42) << 16;
+            o->y.raw = (-0x272 - (Rand() & 0xf) * 42) << 16;
         else
-            o->y.raw = ((*(short*)&SPAD.s186) - ((FUN_8001f9e0() & 7) * 32 + k)) << 16;
+            o->y.raw = ((*(short*)&SPAD.s186) - ((Rand() & 7) * 32 + k)) << 16;
         o->velH = o->subtype * 24;
         break;
     case 1:
@@ -42,9 +42,9 @@ void translucentSpriteDriftB(TObj *o)
         o->a.raw = (SCREEN_ORIGIN_X[0] - 0xa0) << 16;
         k = 0x18;
         if (((unsigned short*)&GAME.selectedSection)[0] == 3)
-            o->y.raw = (-0x272 - (FUN_8001f9e0() & 0xf) * 42) << 16;
+            o->y.raw = (-0x272 - (Rand() & 0xf) * 42) << 16;
         else
-            o->y.raw = ((*(short*)&SPAD.s186) - ((FUN_8001f9e0() & 7) * 32 + k)) << 16;
+            o->y.raw = ((*(short*)&SPAD.s186) - ((Rand() & 7) * 32 + k)) << 16;
         o->velH = o->subtype * 24;
         break;
     case 2:

@@ -8,7 +8,7 @@ extern char D_8012E084[];
 extern char D_8012E0BC[];
 extern char D_8012E0A0[];
 extern char D_8012E0D8[];
-static void **D_80115A08[4] = {
+static void **D_80115A08[4] = {   /* TREASURE_CHEST_A3S9_ANIM_SETS */
     (void **)D_8012E084, (void **)D_8012E0BC, (void **)D_8012E0A0, (void **)D_8012E0D8,
 };
 extern void **TREASURE_CHEST_ANIM_SETS[];

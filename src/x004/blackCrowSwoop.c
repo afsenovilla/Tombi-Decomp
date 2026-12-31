@@ -15,18 +15,18 @@ typedef struct { short x, y; } P2;
 extern short *PLAYER_H;
 extern short PLAYER_Y;
 extern void *D_801305D4[], *D_80130604[], *D_80130608[], *D_80130620[];
-extern void func_80020DE4(TObj *);
-extern void func_8001E2D4(int);
-extern short func_80021704(P2, P2);
-extern short func_80020D54(int, short);
-extern short func_80020D24(int, short);
-extern short func_80041D94(TObj *, short, short);
+extern void AnimLoadDuration(TObj *);
+extern void playSFX(int);
+extern short angleBetweenPoints(P2, P2);
+extern short MulCos(int, short);
+extern short MulNegSinScaled(int, short);
+extern short probeCollisionAtDepthB(TObj *, short, short);
 
 /* Handles the walls in front of the object that moves. */
 static __inline__ short wall(TObj *o)
 {
-    if (func_80041D94(o, o->h->p.whole + 0x20, o->y.p.whole + 0x18)) return 1;
-    if (func_80041D94(o, o->h->p.whole - 0x20, o->y.p.whole + 0x18)) return 1;
+    if (probeCollisionAtDepthB(o, o->h->p.whole + 0x20, o->y.p.whole + 0x18)) return 1;
+    if (probeCollisionAtDepthB(o, o->h->p.whole - 0x20, o->y.p.whole + 0x18)) return 1;
     return 0;
 }
 
@@ -44,8 +44,8 @@ void func_80124FEC(BX *b)
         o->wac = 0x14;
         b->wcc = o->animFrame;
         o->anim = D_80130620[0];
-        func_80020DE4(o);
-        if (b->wca) func_8001E2D4(0x13);
+        AnimLoadDuration(o);
+        if (b->wca) playSFX(0x13);
         o->substep++;
         break;
     case 1:
@@ -55,7 +55,7 @@ void func_80124FEC(BX *b)
         o->velH = 0;
         o->wac = 1;
         o->anim = D_801305D4[0];
-        func_80020DE4(o);
+        AnimLoadDuration(o);
         o->substep++;
         break;
     case 2:
@@ -72,19 +72,19 @@ void func_80124FEC(BX *b)
         o->wb6 = 0;
         o->wac = 0xd;
         o->anim = D_80130604[0];
-        func_80020DE4(o);
+        AnimLoadDuration(o);
         p.x = o->h->p.whole;
         p.y = o->y.p.whole;
         q.x = PLAYER_H[1];
         q.y = PLAYER_Y;
-        *(short *)&o->bbe = func_80021704(p, q) + 0x100;
+        *(short *)&o->bbe = angleBetweenPoints(p, q) + 0x100;
         if (o->h->p.whole >= PLAYER_H[1]) o->animFrame = 1;
         else o->animFrame = 0;
         o->substep++;
         break;
     case 4:
-        o->h->raw += func_80020D54(*(unsigned short *)&o->bbe & 0xf8, o->wb6) << 8;
-        o->y.raw += func_80020D24(*(unsigned short *)&o->bbe & 0xf8, o->wb6) << 8;
+        o->h->raw += MulCos(*(unsigned short *)&o->bbe & 0xf8, o->wb6) << 8;
+        o->y.raw += MulNegSinScaled(*(unsigned short *)&o->bbe & 0xf8, o->wb6) << 8;
         if ((unsigned short)o->wb6 < 0x400) o->wb6 += 0x20;
         if (--o->w22 != 0 && !wall(o)) break;
         if (o->animFrame) {
@@ -96,7 +96,7 @@ void func_80124FEC(BX *b)
         o->timer = 0x1e;
         o->wac = 0xe;
         o->anim = D_80130608[0];
-        func_80020DE4(o);
+        AnimLoadDuration(o);
         o->substep++;
         break;
     case 5:

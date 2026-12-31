@@ -3,10 +3,10 @@
 #include "TOBJ.H"
 #include "gametask.h"
 extern void playerReleaseBittenAndClearFlags(TObj *);
-extern void FUN_8001e4f0(int); /* playSFX */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void playSFX(int);
+extern void AnimAdvance(TObj *);
 extern void playerAirSpinToFall(TObj *);
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void PlayerSetAnimIfChanged(TObj *, int);
 extern TObj *PLAYER_EXT;
 extern unsigned char DAT_8009c93f;
 extern unsigned char DAT_8009c942;
@@ -43,12 +43,12 @@ void playerEventStepRiseFadeOut(TObj *o)
         o->state++;
         break;
     case 1:
-        if (o->substep != 0 && (TICK_COUNT & 3) == 0) FUN_8001e4f0(0x16);
-        FUN_8001fec0(o);
+        if (o->substep != 0 && (TICK_COUNT & 3) == 0) playSFX(0x16);
+        AnimAdvance(o);
         playerAirSpinToFall(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
-        FUN_800eeb5c(o, 4);
+        PlayerSetAnimIfChanged(o, 4);
         if (--o->timer <= 0) {
             o->timer = 0x3c;
             GAME_FADE_SCREEN_CONTROL[0] = 3;
@@ -57,11 +57,11 @@ void playerEventStepRiseFadeOut(TObj *o)
         }
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         playerAirSpinToFall(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
-        FUN_800eeb5c(o, 4);
+        PlayerSetAnimIfChanged(o, 4);
         if (o->timer != 0) {
             if (--o->timer <= 0) {
                 TASK_C->mode = 7;

@@ -3,7 +3,7 @@
 // JP version of PAL d0spsub 800efaa4 (subScreenUpdate.c): extra p20 frame table, held pad 0xF000, mode 6
 typedef struct { short x, y, w, h; } RECT;
 typedef struct { unsigned char state; char p1[0x11]; short mode; } Menu;
-extern Menu D_800A6120;
+extern Menu MENU_STATE;
 extern unsigned char D_800A6121, D_800A6122, D_800A6123;
 extern short D_800A6130, D_800A613E;
 extern void *D_800A6140, *D_800A6168, *D_800A616C, *D_800A6170, *D_800A6174, *D_800A6178, *D_800A617C, *D_800A6180, *D_800A6184;
@@ -23,7 +23,7 @@ extern int func_800F0324(Menu *m);
 /* Runs the inventory menu each frame: start, pad repeat and current page (main, items, events or map). */
 int func_800F0AC0(void)
 {
-    Menu *m = &D_800A6120;
+    Menu *m = &MENU_STATE;
     RECT r;
     int ret;
     int pad;

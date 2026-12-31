@@ -2,7 +2,7 @@
 // MATCHING 800ee8b0 536
 #include "TOBJ.H"
 #include "raw7.h"
-extern int func_8002DC50(int a, int b, int x, int y); /* showMessageBox */
+extern int showMessageBox(int a, int b, int x, int y);
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
 extern unsigned char GAME_PLAYER_MODE;
@@ -28,7 +28,7 @@ void topdownTalkSpotStep(TObj *o)
         if (o->b68 != 0) {
             int a = D_800A60A1;
             if (a == 2 && (PLAYER_ANIM_FRAME & 7) == a) {
-                S32(o, 0x90) = func_8002DC50(TOPDOWN_TALK_SPOT_DEFS[o->subtype][0], TOPDOWN_TALK_SPOT_DEFS[o->subtype][1], 0xA0, 0x8C);
+                S32(o, 0x90) = showMessageBox(TOPDOWN_TALK_SPOT_DEFS[o->subtype][0], TOPDOWN_TALK_SPOT_DEFS[o->subtype][1], 0xA0, 0x8C);
                 GAME_PLAYER_MODE = 2;
                 D_8009C942 = 1;
                 D_8009C93F = 1;

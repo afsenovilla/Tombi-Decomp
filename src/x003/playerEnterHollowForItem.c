@@ -98,11 +98,11 @@ typedef struct {
 
 extern PL *PLAYER_EXT;
 extern void PlayerSetAnimIfChanged(TObj *, int);
-extern int FUN_8001fec0(TObj *);
+extern int AnimAdvance(TObj *);
 extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 
 /* Event step: the player walks into a hollow and comes out with an item. */
 void playerEnterHollowForItem(TP *o)
@@ -130,7 +130,7 @@ void playerEnterHollowForItem(TP *o)
         ((unsigned char*)&GVARS.b42)[0] = 1;
         o->state++;
     case 1:
-        FUN_8001fec0((TObj *)o);
+        AnimAdvance((TObj *)o);
         o->d->p.whole++;
         o->velX -= 2;
         if (o->velX != 0) break;
@@ -192,7 +192,7 @@ void playerEnterHollowForItem(TP *o)
         o->state++;
         break;
     case 3:
-        FUN_8001fec0((TObj *)o);
+        AnimAdvance((TObj *)o);
         o->d->p.whole--;
         o->velX -= 2;
         if (o->velX > 0) break;
@@ -214,13 +214,13 @@ void playerEnterHollowForItem(TP *o)
         o->wb2 = 0;
         o->ba2 = 1;
         PlayerSetAnimIfChanged((TObj *)o, 0x42);
-        FUN_8001e4f0(0x20);
+        playSFX(0x20);
         o->bab = 1;
         o->timer = 0x78;
         o->state++;
         break;
     case 7:
-        FUN_8001fec0((TObj *)o);
+        AnimAdvance((TObj *)o);
         if (--o->timer > 0) break;
         o->timer = 0x3c;
         o->state = 0;
@@ -228,7 +228,7 @@ void playerEnterHollowForItem(TP *o)
     case 8:
         break;
     case 9:
-        FUN_8001fec0((TObj *)o);
+        AnimAdvance((TObj *)o);
         o->d->p.whole = o->wf6;
         *(signed char *)&o->b0f = -8;
         o->active = PLAYER_EXT->b8;
@@ -345,11 +345,11 @@ typedef struct {
 
 extern PL *PLAYER_EXT;
 extern void PlayerSetAnimIfChanged(TObj *, int);
-extern int FUN_8001fec0(TObj *);
+extern int AnimAdvance(TObj *);
 extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 
 /* Event step: the player walks into a hollow and comes out with an item. */
 void playerEnterHollowForItem(TP *o)
@@ -377,7 +377,7 @@ void playerEnterHollowForItem(TP *o)
         ((unsigned char*)&GVARS.b42)[0] = 1;
         o->state++;
     case 1:
-        FUN_8001fec0((TObj *)o);
+        AnimAdvance((TObj *)o);
         o->d->p.whole++;
         o->velX -= 2;
         if (o->velX != 0) break;
@@ -439,7 +439,7 @@ void playerEnterHollowForItem(TP *o)
         o->state++;
         break;
     case 3:
-        FUN_8001fec0((TObj *)o);
+        AnimAdvance((TObj *)o);
         o->d->p.whole--;
         o->velX -= 2;
         if (o->velX > 0) break;
@@ -461,13 +461,13 @@ void playerEnterHollowForItem(TP *o)
         o->wb2 = 0;
         o->ba2 = 1;
         PlayerSetAnimIfChanged((TObj *)o, 0x42);
-        FUN_8001e4f0(0x20);
+        playSFX(0x20);
         o->bab = 1;
         o->timer = 0x78;
         o->state++;
         break;
     case 7:
-        FUN_8001fec0((TObj *)o);
+        AnimAdvance((TObj *)o);
         if (--o->timer > 0) break;
         o->timer = 0x3c;
         o->state = 0;
@@ -475,7 +475,7 @@ void playerEnterHollowForItem(TP *o)
     case 8:
         break;
     case 9:
-        FUN_8001fec0((TObj *)o);
+        AnimAdvance((TObj *)o);
         o->d->p.whole = o->wf6;
         *(signed char *)&o->b0f = -8;
         o->active = PLAYER_EXT->b8;

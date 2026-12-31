@@ -14,7 +14,7 @@ extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern TObj *allocObjectLayer1(void);
 extern void SfxPlay2(int, int);
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
+extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playerPlaceBittenObject(TObj *);
 extern void playerBiteHoldAttach(TObj *);
 extern void playerResetSlopeState(TObj *);
@@ -114,7 +114,7 @@ void playerStep48Area10B(TObj *o)
             o->velY = 0;
             SfxPlay2(0x22, 0x23);
             o->velY = 0;
-            FUN_800eeb5c(o, 0x1d);
+            PlayerSetAnimIfChanged(o, 0x1d);
             o->d8c = 0x200;
             o->state = 4;
         } else {

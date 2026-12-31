@@ -1,7 +1,7 @@
 // FUNC 800e8a98 712 I0NFO
 // MATCHING 800e8a98 712
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 extern void *MAP_PLAYER_IDLE_ANIM_D2, *MAP_PLAYER_IDLE_ANIM_D13, *MAP_PLAYER_IDLE_ANIM_D04, *MAP_PLAYER_IDLE_ANIM_D57, *MAP_PLAYER_IDLE_ANIM_D6, *MAP_PLAYER_WALK_ANIM_D2, *MAP_PLAYER_WALK_ANIM_D13, *MAP_PLAYER_WALK_ANIM_D04;
 extern void *MAP_PLAYER_WALK_ANIM_D57, *MAP_PLAYER_WALK_ANIM_D6, *MAP_PLAYER_WALK_BTN_A_ANIM_D2, *MAP_PLAYER_WALK_BTN_A_ANIM_D13, *MAP_PLAYER_WALK_BTN_A_ANIM_D04, *MAP_PLAYER_WALK_BTN_A_ANIM_D57, *MAP_PLAYER_WALK_BTN_A_ANIM_D6;
 
@@ -57,5 +57,5 @@ void overheadPlayerSetDirAnim(TObj *o, short mode, int dir)
         }
         break;
     }
-    func_8001FE6C(o);
+    AnimLoadDuration(o);
 }

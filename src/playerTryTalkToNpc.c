@@ -3,7 +3,7 @@
 // VERSION SLPM_80165 x00 800EC354 472
 // VERSION SLPS_01144 x00 8010DBF0 532
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 8010E114 (func_8010E114.c): fixed pad bit 0x20, only object type 0x18, no PLAYER +0x5c flag.
+// Demo version of PAL x000 8010E114 (playerTryTalkToNpc.c): fixed pad bit 0x20, only object type 0x18, no PLAYER +0x5c flag.
 #include "spad.h"
 #include "gvars.h"
 #include "player.h"
@@ -19,7 +19,7 @@ extern P *PLAYER_D;
 extern P *PLAYER_H;
 
 /* Looks for a character in front of the player to talk to. Returns 1 if there is one. */
-int func_8010E114(void)
+int playerTryTalkToNpc(void)
 {
     S **list = (*(S ***)&SPAD.p260);
     S *p;

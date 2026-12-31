@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002E42C(int a, int b, Pos6 *p);
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern void topdownActorSetAnim(TObj *o, unsigned short i, short n);
 extern void topdownActorSetDirAnim(TObj *o, int i, short n);
 extern struct { unsigned char v; } D_8009E4E6;
@@ -15,7 +15,7 @@ extern unsigned char D_8009EA98[];
 extern TObj *D_800A0E74;
 extern struct { unsigned char v; } D_800A7B7C;
 extern struct { unsigned char v; } D_800A7B7D;
-extern struct { unsigned char v; } D_800A7B7E;
+extern struct { unsigned char v; } PLAYER_STEP;
 extern short PLAYER_Y;
 
 /* The character starts to walk to the side they were called from. */
@@ -46,7 +46,7 @@ void func_800FA198(TObj *o)
     case 0:
         startWalk(n);
         D_800A7B7D.v = 4;
-        D_800A7B7E.v = 0;
+        PLAYER_STEP.v = 0;
         D_8009E4E7.v = 1;
         D_8009E4EA.v = 1;
         o->state++;
@@ -54,9 +54,9 @@ void func_800FA198(TObj *o)
     case 1:
         p = *(Pos6 *)&n->a;
         if (D_8009E97D == 0xFF) {
-            S32(n, 0x90) = func_8002E42C(2, 0x48, &p);
+            S32(n, 0x90) = showMessageBoxDirect(2, 0x48, &p);
         } else {
-            S32(n, 0x90) = func_8002E42C(2, 0x36, &p);
+            S32(n, 0x90) = showMessageBoxDirect(2, 0x36, &p);
         }
         o->state++;
         break;

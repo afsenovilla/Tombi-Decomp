@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 
 void startPadVibration(int a, int b, int c, int d);
-void FUN_8001e4f0(int a);
+void playSFX(int a);
 
 /* Makes the object wobble when touched and fall with vibration. */
 void knockDownObjectStep(TObj *o)
@@ -40,7 +40,7 @@ void knockDownObjectStep(TObj *o)
             if (--o->timer == 0) {
                 o->step++;
                 o->b0f -= 10;
-                FUN_8001e4f0(0x7c);
+                playSFX(0x7c);
                 break;
             }
             { int t = o->velX; o->velX = -t; }

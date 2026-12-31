@@ -13,7 +13,7 @@ extern unsigned char GVARS_USE_ITEM_PENDING;
 extern unsigned char D_8009CDF2a[];
 extern unsigned char D_8009D143;
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void removeItemFromInventory(int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern void AnimJump(TObj *, int);
@@ -60,7 +60,7 @@ void lostHatManTalk(TObj *o)
         if (t) {
             v = *(V6 *)&o->a;
             o->d90 = showMessageBoxDirect(4, 3, &v);
-            FUN_80026e0c(0x9f, 1);
+            removeItemFromInventory(0x9f, 1);
             GVARS_USE_ITEM_PENDING = 0;
             o->state = 0x5a;
             NEXT(o) = 0x46;

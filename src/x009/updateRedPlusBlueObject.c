@@ -18,10 +18,10 @@ static void *D_8012E004[7] = {
     D_8012E6E0, D_8012E6E8, D_8012E6F0, D_8012E6F8,
     D_8012E740, D_8012E834, D_8012E83C,
 };
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void followParentRotation(TObj *);
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void addItemToInventory(int, int, int);
 extern void redPlusBlueObjectRespawn(TObj *);
 extern void freeObjectLayer2(TObj *);
 
@@ -71,17 +71,17 @@ void updateRedPlusBlueObject(TObj *o)
             break;
         if (o->ba7 == 1)
             followParentRotation(o);
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         if (o->subtype == 4) {
             switch (o->step) {
             case 0:
             case 1:
-                FUN_800202b4(o);
+                ObjCullRegister(o);
                 break;
             case 2:
-                FUN_800202b4(o);
+                ObjCullRegister(o);
                 PLAYER.obj.subtype = 1;
                 setEventComplete(0xbd, 0);
                 o->b04 = 3;
@@ -91,12 +91,12 @@ void updateRedPlusBlueObject(TObj *o)
         }
         switch (s = o->step) {
         case 0:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->ba7 == 1)
                 followParentRotation(o);
             break;
         case 1:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->subtype == 3)
                 break;
             if (o->ba7 == s) {
@@ -108,7 +108,7 @@ void updateRedPlusBlueObject(TObj *o)
                 ((TObj *)o->d94)->b6a = o->subtype;
             break;
         case 2:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->subtype != 3) {
                 GV2.bb1 = o->subtype;
                 if (o->ba7 == 1)
@@ -119,7 +119,7 @@ void updateRedPlusBlueObject(TObj *o)
             break;
         case 3:
             if (o->subtype == 3) {
-                FUN_80026c50(9, 1, 1);
+                addItemToInventory(9, 1, 1);
                 o->b04 = 3;
                 break;
             }

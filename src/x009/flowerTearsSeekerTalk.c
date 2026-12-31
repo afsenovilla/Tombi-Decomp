@@ -11,9 +11,9 @@ typedef struct { void **p; int x, y; } AT3;
 extern short DRAW_FROZEN;
 extern AT3 FLOWER_TEARS_SEEKER_DEFS_ANIMS[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimJump(TObj *, int);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void setEventStarted(int, int, int);
 
 /* Conversation with the character who looks for flower tears to bring the Charity fountain back. */
@@ -33,7 +33,7 @@ void flowerTearsSeekerTalk(TObj *o)
         ((unsigned char*)&PLAYER.obj.step)[0] = 0;
         ((unsigned char*)&PLAYER.obj.state)[0] = 0;
         o->anim = FLOWER_TEARS_SEEKER_DEFS_ANIMS[o->subtype].p[32];
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->wbc = o->animFrame;
         o->animFrame = o->b68 & 1;
         if (((unsigned char*)&GCD.bcdcc)[0] == 0)
@@ -43,13 +43,13 @@ void flowerTearsSeekerTalk(TObj *o)
         o->state++;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 != 2)
             break;
         p->b04 = 3;
         o->anim = FLOWER_TEARS_SEEKER_DEFS_ANIMS[o->subtype].p[24];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 4;
         if (((unsigned char*)&GCD.bcdcc)[0] == 0) {
             setEventStarted(0x28, 0, 0);
@@ -59,7 +59,7 @@ void flowerTearsSeekerTalk(TObj *o)
         o->state = 2;
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer != 0)
             o->state = 9;
         break;

@@ -4,9 +4,9 @@
 #include "TOBJ.H"
 extern short DAT_8007a1f0[];
 extern short COS_TABLE[];
-extern void FUN_8011d9d8(TObj *);
-extern void FUN_8011d670(TObj *);
-extern void FUN_8011d300(TObj *);
+extern void chainedPartsBendSub0(TObj *);
+extern void chainedPartsBendSub1(TObj *);
+extern void chainedPartsBendSub2(TObj *);
 
 /* Handler of an object made of three linked parts that bends under the player. */
 void updateChainedPartsObj(TObj *o)
@@ -26,13 +26,13 @@ void updateChainedPartsObj(TObj *o)
     o->box3 = o->velX + ((dy < 0 ? -dy >> 16 : dy >> 16));
     switch (o->subtype) {
     case 0:
-        FUN_8011d9d8(o);
+        chainedPartsBendSub0(o);
         break;
     case 1:
-        FUN_8011d670(o);
+        chainedPartsBendSub1(o);
         break;
     case 2:
-        FUN_8011d300(o);
+        chainedPartsBendSub2(o);
         break;
     }
 }

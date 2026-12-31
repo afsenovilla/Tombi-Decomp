@@ -1,7 +1,7 @@
 // FUNC 800ea148 772 I0NFO2
 // MATCHING 800ea148 772
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 typedef struct { char p[0x2C]; unsigned short w2c, w2e; } P330;
 extern P330 *PLAYER_EXT;
 extern void *MAP_PLAYER_IDLE_ANIM_D2, *MAP_PLAYER_IDLE_ANIM_D13, *MAP_PLAYER_IDLE_ANIM_D04, *MAP_PLAYER_IDLE_ANIM_D57, *MAP_PLAYER_IDLE_ANIM_D6, *MAP_PLAYER_WALK_ANIM_D2, *MAP_PLAYER_WALK_ANIM_D13, *MAP_PLAYER_WALK_ANIM_D04;
@@ -61,6 +61,6 @@ void topdownPlayerSetDirAnimCached(TObj *o, int mode, int dir)
         }
         break;
     }
-    func_8001FE6C(o);
+    AnimLoadDuration(o);
     PLAYER_EXT->w2e = PLAYER_EXT->w2c;
 }

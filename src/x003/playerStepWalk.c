@@ -26,17 +26,17 @@ extern unsigned short TICK_COUNT, BUTTON_MASK_A;
 extern short FREE_OBJECT_COUNT;
 extern XY PLAYER_FOOT_OFFSET_BY_DIR[];
 extern char D_80010DE0[], D_80010E2C[];
-extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimAdvance(TObj *);
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void playerSelectGroundAnim(TObj *);
 extern void setObjectSpeedPolar2(TObj *, int, int);
-extern void FUN_8001fce4(TObj *); /* ObjApplyVelocity */
-extern void FUN_8001e4f0(int); /* playSFX */
-extern int FUN_8005bdec(void); /* rand */
+extern void ObjApplyVelocity(TObj *);
+extern void playSFX(int);
+extern int rand(void);
 extern short spawnPlayerFootstepEffect(void);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 
 /* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, unsigned short anim)
@@ -45,8 +45,8 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     p->animTimer = anim;
     if (p->animFrame != anim) {
         p->animTimer = anim;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
 }
@@ -60,7 +60,7 @@ static __inline__ void dust(TObj *o)
     x = o->a.p.whole;
     y = o->y.p.whole;
     z = o->b.p.whole;
-    if (spawnPlayerFootstepEffect() == 0 && FREE_OBJECT_COUNT >= 6 && (q = FUN_80018448()) != 0) {
+    if (spawnPlayerFootstepEffect() == 0 && FREE_OBJECT_COUNT >= 6 && (q = ObjAlloc()) != 0) {
         q->active = 1;
         q->type = 0x31;
         q->subtype = 1;
@@ -106,7 +106,7 @@ void playerStepWalk(TObj *o)
             o->state++;
         case 1:
             if (GV2.bb3 >= 3) o->animTimer = 1;
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             w = o->wb0;
             t = w;
             if (w < 0) {
@@ -122,7 +122,7 @@ void playerStepWalk(TObj *o)
             setObjectSpeedPolar2(o, o->wb6, o->wb2);
             o->h->raw += ((short*)&GVARS.driftH)[0] << 8;
             o->y.raw += ((short*)&GVARS.driftH)[1] << 8;
-            FUN_8001fce4(o);
+            ObjApplyVelocity(o);
             if ((*(unsigned char*)((char*)&o->wac + 1)) == 0) {
                 if (o->subtype != 0) {
                     if ((unsigned short)(o->wb0 + 5) >= 11) o->y.raw += 0x50000;
@@ -162,7 +162,7 @@ void playerStepWalk(TObj *o)
                 o->wb2 = 0;
                 break;
             default:
-                if ((TICK_COUNT & 7) == 0) FUN_8001e4f0(odd());
+                if ((TICK_COUNT & 7) == 0) playSFX(odd());
                 break;
             }
             if (GV6.s10 == 7) {
@@ -206,7 +206,7 @@ void playerStepWalk(TObj *o)
                 o->wb2 = (o->wb2 < 0) ? -lim : lim;
                 if (XO(o)->cd == 0) {
                     XO(o)->cd = 1;
-                    XO(o)->ce = (FUN_8005bdec() % 2) * 45;
+                    XO(o)->ce = (rand() % 2) * 45;
                     if (XO(o)->ce == 0) XO(o)->ce = 12;
                 } else {
                     XO(o)->ce--;

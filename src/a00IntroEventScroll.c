@@ -19,12 +19,12 @@ extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern unsigned char *allocObjectUnlayered(void);
 extern void keyOffActiveSfxVoices(void);
-extern void FUN_8001f110(int);
+extern void stopBgm(int);
 extern void cdSeekStream(int);
-extern void FUN_8001f4bc(void);
+extern void SoundStopAll(void);
 extern void startAreaBgm(void);
-extern void FUN_8001d6a4();
-extern void FUN_800171b8(int, void *);
+extern void moviePlayerTask();
+extern void ThreadCreate(int, void *);
 
 /* Moves the object and advances the animation to the next step of its table. */
 static __inline__ void slide(TObj *o)
@@ -79,7 +79,7 @@ void func_80115AD0(TObj *o)
             GVARS.b3f = 1;
             GVARS.b42 = 1;
             keyOffActiveSfxVoices();
-            FUN_8001f110(1);
+            stopBgm(1);
             cdSeekStream(2);
             o->state++;
         } else if (g->w12 < 0x49e) {
@@ -125,11 +125,11 @@ void func_80115AD0(TObj *o)
             GAME_AREA00_INTRO_PHASE = 3;
             GVARS.b30 = 0;
             DRAW_FROZEN = 2;
-            FUN_8001f4bc();
+            SoundStopAll();
             o->state++;
             MOVIE_PLAY_STATE = 1;
             MOVIE_ID = 2;
-            FUN_800171b8(1, FUN_8001d6a4);
+            ThreadCreate(1, moviePlayerTask);
         }
         break;
     case 5:
@@ -168,12 +168,12 @@ extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern unsigned char *allocObjectUnlayered(void);
 extern void keyOffActiveSfxVoices(void);
-extern void FUN_8001f110(int);
+extern void stopBgm(int);
 extern void cdSeekStream(int);
-extern void FUN_8001f4bc(void);
+extern void SoundStopAll(void);
 extern void startAreaBgm(void);
-extern void FUN_8001d6a4();
-extern void FUN_800171b8(int, void *);
+extern void moviePlayerTask();
+extern void ThreadCreate(int, void *);
 
 /* Moves the object and advances the animation to the next step of its table. */
 static __inline__ void slide(TObj *o)
@@ -243,7 +243,7 @@ void a00IntroEventScroll(TObj *o)
             GVARS.b3f = 1;
             GVARS.b42 = 1;
             keyOffActiveSfxVoices();
-            FUN_8001f110(1);
+            stopBgm(1);
             cdSeekStream(2);
             o->state++;
         } else if (g->w12 < 0x49e) {
@@ -289,11 +289,11 @@ void a00IntroEventScroll(TObj *o)
             GAME_AREA00_INTRO_PHASE = 3;
             GVARS.b30 = 0;
             DRAW_FROZEN = 2;
-            FUN_8001f4bc();
+            SoundStopAll();
             o->state++;
             MOVIE_PLAY_STATE = 1;
             MOVIE_ID = 2;
-            FUN_800171b8(1, FUN_8001d6a4);
+            ThreadCreate(1, moviePlayerTask);
         }
         break;
     case 5:

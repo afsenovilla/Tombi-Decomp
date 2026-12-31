@@ -10,7 +10,7 @@ extern unsigned char D_1F8001CC, D_1F8001CD, D_1F8001D3, D_1F8001D0;
 extern unsigned short D_1F8001FC;
 extern char D_800A2A18[];
 extern void SetDispMask(int);
-extern void func_80018254(char *);
+extern void clearMenuState(char *);
 extern void ThreadCreate(int, void (*)(void));
 extern void func_8001D1D8(void);
 extern void setTask(void (*)(void));
@@ -24,7 +24,7 @@ void func_8001961C(void)
     switch (s) {
     case 0:
         SetDispMask(0);
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         D_1F8001D4->w4a++;
         break;
     case 1:

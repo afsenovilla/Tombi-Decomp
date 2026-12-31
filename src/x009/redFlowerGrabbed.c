@@ -6,13 +6,13 @@
 extern char MOVE_TABLE_3[];
 extern void *D_8012EA44[0];
 extern void *D_8012EA24[0];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
 extern void applyFrameVelocityX(TObj *);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 extern short probeWallAt(TObj *, short, short, short);
-extern int FUN_8001f9e0(void); /* Rand */
-extern void FUN_8001e4f0(int); /* playSFX */
+extern int Rand(void);
+extern void playSFX(int);
 
 /* Handles the landing on the ground. */
 static __inline__ short land(TObj *o)
@@ -21,7 +21,7 @@ static __inline__ short land(TObj *o)
         o->b69 = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         return 1;
     }
@@ -49,8 +49,8 @@ void redFlowerGrabbed(TObj *o)
             o->b69 = 0;
             o->wac = 0x13;
             o->anim = D_8012EA44[0];
-            FUN_8001fe6c(o);
-            if (o->visible != 0) FUN_8001e4f0(0x96);
+            AnimLoadDuration(o);
+            if (o->visible != 0) playSFX(0x96);
             break;
         }
         o->timer = 5;
@@ -60,7 +60,7 @@ void redFlowerGrabbed(TObj *o)
         o->state++;
         o->wac = 0xb;
         o->anim = D_8012EA24[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
     fall:
         r = land(o);
         goto test;
@@ -84,7 +84,7 @@ void redFlowerGrabbed(TObj *o)
     case 3:
         break;
     case 4:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == 0) {
             PLAYER.obj.state = 2;
             (*(unsigned char*)&PLAYER.obj.wac) = 3;
@@ -104,7 +104,7 @@ void redFlowerGrabbed(TObj *o)
         }
         break;
     case 6:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         m = o->b9d;
         if ((m & 2) && o->animFrame == (m & 1)) {
             d = 1;
@@ -128,9 +128,9 @@ void redFlowerGrabbed(TObj *o)
         if (o->visible != 0) {
             int t = SPAD.s1f8 + SPAD.i198;
             if ((t & 0x7f) == 0) {
-                if (FUN_8001f9e0() & 1) FUN_8001e4f0(0x96);
+                if (Rand() & 1) playSFX(0x96);
             } else if ((t & 0x3f) == 0) {
-                FUN_8001e4f0(0x96);
+                playSFX(0x96);
             }
         }
         break;

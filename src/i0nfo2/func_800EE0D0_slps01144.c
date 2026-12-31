@@ -3,9 +3,9 @@
 #if defined(VERSION_SLPS_01144)
 #include "spad.h"
 typedef struct { unsigned short w, h; unsigned char data[1]; } MapHdr;
-extern short func_8005E174(int addr, int a, int b);
-extern short func_8005E350(int a, int b, int c, int d);
-extern short func_8005E420(int a, int b);
+extern short LoadClut(int addr, int a, int b);
+extern short GetTPage(int a, int b, int c, int d);
+extern short GetClut(int a, int b);
 extern short D_800A4668, D_800A466A, D_800A466C, D_800A466E, D_800A4670, D_800A4672;
 extern unsigned short D_800A4674[], D_800A4676[];
 extern short D_800A4678[], D_800A467A[];
@@ -28,9 +28,9 @@ void func_800EE0D0(void)
     }
     D_800A467C[0] = *(int *)0x1F800394;
     D_800A467C[1] = D_800A467C[0] + 0x220;
-    D_800A4668 = func_8005E350(1, 0, 0x300, 0);
-    D_800A466A = func_8005E174(D_800A467C[0] + 0x14, 0x80, 0x1FE);
-    D_800A4670 = func_8005E350(1, 0, 0x380, 0);
-    D_800A4672 = func_8005E420(0x80, 0x1FE);
+    D_800A4668 = GetTPage(1, 0, 0x300, 0);
+    D_800A466A = LoadClut(D_800A467C[0] + 0x14, 0x80, 0x1FE);
+    D_800A4670 = GetTPage(1, 0, 0x380, 0);
+    D_800A4672 = GetClut(0x80, 0x1FE);
 }
 #endif

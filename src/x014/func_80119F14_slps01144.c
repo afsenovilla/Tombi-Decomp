@@ -4,7 +4,7 @@
 #define U8(p, o) (*(unsigned char *)((p) + (o)))
 #define S16(p, o) (*(short *)((p) + (o)))
 #define PTR(p, o) (*(unsigned char **)((p) + (o)))
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern unsigned char *D_8009DEE0;
 extern short boxesOverlap(unsigned char *, unsigned char *);
 extern void decreaseObjectTimer(unsigned char *, int);
@@ -16,7 +16,7 @@ void func_80119F14_slps01144(unsigned char *a, unsigned char *b)
         return;
     if (!boxesOverlap(a, b))
         return;
-    if (D_8009E50A == 7) {
+    if (GAME_SELECTED_SECTION == 7) {
         U8(a, 0) = 2;
         S16(a, 0x2e) = S16(PTR(b, 0x40), 2) > S16(PTR(a, 0x40), 2);
         U8(a, 4) = 2;

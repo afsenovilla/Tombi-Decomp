@@ -2,7 +2,7 @@
 // MATCHING 80123a1c 328
 // VERSION SLPM_80165 x00 80119FC8 344
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80123A1C (FUN_80123a1c.c):  Handler index from the 20-byte item table.
+// Demo version of PAL x000 80123A1C (updateA00L5Type0C.c):  Handler index from the 20-byte item table.
 #include "tobj.h"
 extern void f0(TObj *), f2(TObj *), f3(TObj *);
 extern int f1(TObj *);
@@ -11,7 +11,7 @@ extern unsigned char REWARD_HANDLER_BY_SUBTYPE[];
 extern void (*REWARD_HANDLERS[])(TObj *);
 
 /* Handler of an item of area 0 that only exists at certain points of the story. */
-void FUN_80123a1c(TObj *o)
+void updateA00L5Type0C(TObj *o)
 {
     int s;
     short t;

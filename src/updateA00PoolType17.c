@@ -3,8 +3,8 @@
 #include "TOBJ.H"
 extern void *A00_VARIANT0_SCENE_PART_ANIMS;
 extern int DAT_1f8002e8;
-extern void FUN_800202b4(TObj *o); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *o); /* ObjFree */
+extern void ObjCullRegister(TObj *o);
+extern void ObjFree(TObj *o);
 
 /* Handler of a sprite of area 0 that is only drawn. */
 void updateA00PoolType17(TObj *o)
@@ -36,12 +36,12 @@ void updateA00PoolType17(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
         o->b04 = 3;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
     }
 }

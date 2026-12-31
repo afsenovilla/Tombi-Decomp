@@ -14,7 +14,7 @@ typedef struct {
     char p24[0x24];
     void *p48, *p4c, *p50, *p54, *p58, *p5c, *p60, *p64;
 } Menu;
-extern Menu D_800A6120;
+extern Menu MENU_STATE;
 extern char D_800EFE28[], D_800F0A28[], D_800F8E88[], D_800F9598[], D_800F95D0[], D_800F95B8[], D_800F95C4[], D_800F95E0[], D_800F9644[], D_800F9970[], D_800F9670[];
 extern void *D_1F8003A0;
 extern unsigned short JOYPAD_STATE;
@@ -50,7 +50,7 @@ static inline void menuInit(Menu *m)
 /* Runs the inventory menu each frame: start, pad repeat and current page (main, items, events or map). */
 int func_800EEFBC(int arg)
 {
-    Menu *m = &D_800A6120;
+    Menu *m = &MENU_STATE;
     int k;
     switch (m->state) {
     case 0:

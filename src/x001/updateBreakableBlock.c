@@ -9,7 +9,7 @@ extern char D_8013EBF8[];
 extern char D_8013EC00[];
 extern char D_8013EC08[];
 extern char D_8013EC10[];
-static void *D_8013E5CC[4] = {
+static void *D_8013E5CC[4] = {   /* BLOCK_DEBRIS_ANIMS */
     D_8013EBF8, D_8013EC00, D_8013EC08, D_8013EC10,
 };
 extern char D_8013C760[];

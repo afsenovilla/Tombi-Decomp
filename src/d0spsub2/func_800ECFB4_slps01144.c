@@ -10,7 +10,7 @@ extern short D_800F3080[], D_800F3082[], D_800F3084[], D_800F3086[];
 extern int D_800F3090;            /* draw string */
 extern void *D_800F3094;          /* draw font */
 extern char D_800EEE54[];         /* font */
-extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
+extern unsigned short GetClut(int x, int y);
 extern void func_800ED0E0(int a); /* memCardDrawString */
 extern void func_800498AC(L *l, int c, int tp); /* drawBalloonFrame */
 
@@ -26,7 +26,7 @@ void func_800ECFB4(int n)
     D_800F3084[0] = 4;
     D_800F3080[0] = x + 8;
     D_800F3082[0] = y + 8;
-    D_800F3086[0] = func_8005AD6C(0x150, 0x1F0);
+    D_800F3086[0] = GetClut(0x150, 0x1F0);
     D_800F3094 = D_800EEE54;
     D_800F3090 = D_800F2AC0[n];
     func_800ED0E0(1);

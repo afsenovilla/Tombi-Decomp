@@ -21,7 +21,7 @@ void AnimLoadDuration(TObj *o);
 void AnimAdvance(TObj *o);
 int ObjCullRegister(TObj *o);
 int Rand(void);
-void FUN_8001e5f4(int a, int b);
+void SfxPlay3(int a, int b);
 void stepPuppyBaron(TObj *o);
 void addItemToInventory(int a, int b, int c);
 void freeObjectLayer2(TObj *o);
@@ -117,7 +117,7 @@ void AnimLoadDuration(TObj *o);
 void AnimAdvance(TObj *o);
 int ObjCullRegister(TObj *o);
 int Rand(void);
-void FUN_8001e5f4(int a, int b);
+void SfxPlay3(int a, int b);
 void stepPuppyBaron(TObj *o);
 void addItemToInventory(int a, int b, int c);
 void freeObjectLayer2(TObj *o);
@@ -179,7 +179,7 @@ void updatePuppyBaron(TObj *o)
             } else {
                 v = 0x60;
             }
-            FUN_8001e5f4(0x41, v);
+            SfxPlay3(0x41, v);
         }
         if (ObjCullRegister(o) && o->subtype == 0) {
             AnimAdvance(o);

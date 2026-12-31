@@ -3,9 +3,9 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
 extern void topdownActorSetDirAnim(TObj *o, int i, short n);
-extern void func_8005A9A4(int e, int a); /* setEventComplete */
+extern void setEventComplete(int e, int a);
 extern unsigned char D_8009C93E;
 extern unsigned char D_8009C93F;
 extern unsigned char D_8009C942;
@@ -44,13 +44,13 @@ void npcSet07SceneStep11(TObj *o)
         break;
     case 2:
         p = *(Pos6 *)&n->a;
-        S32(n, 0x90) = func_8002DCC8(2, 0x1F, &p);
+        S32(n, 0x90) = showMessageBoxDirect(2, 0x1F, &p);
         o->state++;
     case 3:
         b = (TObj *)S32(n, 0x90);
         if (b->b04 == 2) {
             b->b04 = 3;
-            func_8005A9A4(0x2B, 0);
+            setEventComplete(0x2B, 0);
             n->animFrame = 3;
             topdownActorSetDirAnim(n, 0, 0);
             o->w08 = 0xC8;

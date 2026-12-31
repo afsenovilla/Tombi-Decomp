@@ -17,7 +17,7 @@ extern unsigned short D_1F80017A[];
 extern int DAT_800a4570[];
 extern int DAT_1f8002d4[];
 extern void *A00_FAR_BACKDROP_WEST_ANIMS[];
-extern void FUN_80018da4(TObj *);
+extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
 
 /* Handler of the far backdrop of the west part of area 0, which scrolls slower than the camera. */
@@ -50,7 +50,7 @@ void FUN_8012236c(TObj *o)
             t = DAT_800a4570[0];
             *(unsigned char *)&o->visible = 1;
             o->y.p.whole -= (t >> 8) * 4;
-            FUN_80018da4(o);
+            ObjListPush_1F80022C(o);
         }
         break;
     case 2:
@@ -69,7 +69,7 @@ extern unsigned short SCREEN_ORIGIN_Y[];
 extern int DAT_800a4570[];
 extern int DAT_1f8002d4[];
 extern void *A00_FAR_BACKDROP_WEST_ANIMS[];
-extern void FUN_80018da4(TObj *);
+extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
 
 /* Handler of the far backdrop of the west part of area 0, which scrolls slower than the camera. */
@@ -102,7 +102,7 @@ void updateA00FarBackdropWest(TObj *o)
             t = DAT_800a4570[0];
             *(unsigned char *)&o->visible = 1;
             o->y.p.whole -= (t >> 8) * 4;
-            FUN_80018da4(o);
+            ObjListPush_1F80022C(o);
         }
         break;
     case 2:
@@ -125,7 +125,7 @@ extern unsigned short D_1F80017A[];
 extern int DAT_800a4570[];
 extern int DAT_1f8002d4[];
 extern void *A00_FAR_BACKDROP_WEST_ANIMS[];
-extern void FUN_80018da4(TObj *);
+extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
 
 /* Handler of the far backdrop of the west part of area 0, which scrolls slower than the camera. */
@@ -158,7 +158,7 @@ void FUN_8012236c(TObj *o)
             t = DAT_800a4570[0];
             *(unsigned char *)&o->visible = 1;
             o->y.p.whole -= (t >> 8) * 4;
-            FUN_80018da4(o);
+            ObjListPush_1F80022C(o);
         }
         break;
     case 2:
@@ -177,7 +177,7 @@ extern unsigned short SCREEN_ORIGIN_Y[];
 extern int DAT_800a4570[];
 extern int DAT_1f8002d4[];
 extern void *A00_FAR_BACKDROP_WEST_ANIMS[];
-extern void FUN_80018da4(TObj *);
+extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
 
 /* Handler of the far backdrop of the west part of area 0, which scrolls slower than the camera. */
@@ -210,7 +210,7 @@ void updateA00FarBackdropWest(TObj *o)
             t = DAT_800a4570[0];
             *(unsigned char *)&o->visible = 1;
             o->y.p.whole -= (t >> 8) * 4;
-            FUN_80018da4(o);
+            ObjListPush_1F80022C(o);
         }
         break;
     case 2:

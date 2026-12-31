@@ -7,7 +7,7 @@
 extern unsigned GAME_AREA00_EVENT_CONTROL;
 extern unsigned char DAT_8009cdac, DAT_8009cebf, DAT_800a60a3, DAT_800a60a2;
 extern int DAT_1f800334;
-extern unsigned char *FUN_80018448(void);
+extern unsigned char *ObjAlloc(void);
 extern unsigned char *allocObjectLayer4(void);
 
 /* Creates the three parts of the scene run by a00Variant0EventScene. */
@@ -25,7 +25,7 @@ void func_801348F0(unsigned char *o)
         return;
     DAT_800a60a3 = 0;
     DAT_800a60a2 = 0;
-    a = FUN_80018448();
+    a = ObjAlloc();
     if (a != 0) {
         a[0] = 1;
         a[2] = 0x17;
@@ -88,8 +88,8 @@ void func_801348F0(unsigned char *o)
 // the JP body. Other code jals into its tail (0x8012A618), so splat split it there until the symbol size was set.
 extern unsigned char D_8009AD6F, D_800A5823, D_800A5822;
 extern int D_1F800334;
-extern unsigned char *func_800170D0(void);
-extern unsigned char *func_80017160(void);
+extern unsigned char *ObjAlloc(void);
+extern unsigned char *allocObjectLayer4(void);
 
 /* Creates the three parts of the scene run by a00Variant0EventScene. */
 void func_8012A4A0_slpm80165(unsigned char *o)
@@ -100,7 +100,7 @@ void func_8012A4A0_slpm80165(unsigned char *o)
         return;
     D_800A5823 = 0;
     D_800A5822 = 0;
-    a = func_800170D0();
+    a = ObjAlloc();
     if (a != 0) {
         a[0] = 1;
         a[2] = 0x17;
@@ -115,7 +115,7 @@ void func_8012A4A0_slpm80165(unsigned char *o)
         a[5] = 0;
         a[6] = 0;
     }
-    b = func_80017160();
+    b = allocObjectLayer4();
     if (b != 0) {
         b[0] = 1;
         b[2] = 0x18;
@@ -130,7 +130,7 @@ void func_8012A4A0_slpm80165(unsigned char *o)
         b[5] = 0;
         b[6] = 0;
     }
-    c = func_80017160();
+    c = allocObjectLayer4();
     if (c != 0) {
         volatile int *pp = &D_1F800334;
         int base;
@@ -162,7 +162,7 @@ void func_8012A4A0_slpm80165(unsigned char *o)
 extern unsigned GAME_AREA00_EVENT_CONTROL;
 extern unsigned char DAT_8009cdac, DAT_8009cebf, DAT_800a60a3, DAT_800a60a2;
 extern int DAT_1f800334;
-extern unsigned char *FUN_80018448(void);
+extern unsigned char *ObjAlloc(void);
 extern unsigned char *allocObjectLayer4(void);
 
 /* Creates the three parts of the scene run by a00Variant0EventScene. */
@@ -180,7 +180,7 @@ void a00Variant0EventSpawn(unsigned char *o)
         return;
     DAT_800a60a3 = 0;
     DAT_800a60a2 = 0;
-    a = FUN_80018448();
+    a = ObjAlloc();
     if (a != 0) {
         a[0] = 1;
         a[2] = 0x17;

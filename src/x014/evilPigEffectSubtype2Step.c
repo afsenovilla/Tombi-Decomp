@@ -2,7 +2,7 @@
 // MATCHING 80118048 716
 #include "TOBJ.H"
 typedef struct { short x, y, z, pad; } E8;
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 
 #define E(i) (((E8 *)&o->wb4)[i])
 
@@ -88,7 +88,7 @@ void evilPigEffectSubtype2Step(TObj *o)
             o->b04 = 3;
             break;
         }
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     }
 }

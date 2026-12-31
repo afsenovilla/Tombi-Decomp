@@ -6,9 +6,9 @@ typedef struct {
     unsigned short w6c, w6e, w70, w72;
 } O;
 extern int G2d4[], CHICK_ANIM;
-extern void FUN_8001fe6c(O *), FUN_800202b4(O *), chickDropToGround(O *), chickWander(O *), FUN_8001fec0(O *), setAreaFlagBit(int), freeObjectLayer2(O *);
+extern void AnimLoadDuration(O *), ObjCullRegister(O *), chickDropToGround(O *), chickWander(O *), AnimAdvance(O *), setAreaFlagBit(int), freeObjectLayer2(O *);
 extern int isObjectInView(O *);
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void addItemToInventory(int, int, int);
 
 /* Handler of a chick, which wanders and can be caught. */
 void updateChick(O *o)
@@ -28,12 +28,12 @@ void updateChick(O *o)
         o->b68 = 0;
         o->anim = CHICK_ANIM;
         *(signed char *)&o->b0f = -9;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (isObjectInView(o))
             o->st = o->st + 1;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->vis != 0) {
             switch (o->step) {
             case 0:
@@ -46,17 +46,17 @@ void updateChick(O *o)
         }
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->vis != 0) {
             switch (o->step) {
             case 0:
                 o->step = 1;
                 break;
             case 1:
-                FUN_8001fec0(o);
+                AnimAdvance(o);
                 break;
             case 2:
-                FUN_80026c50(0, 1, 1);
+                addItemToInventory(0, 1, 1);
                 setAreaFlagBit(o->b6b);
                 o->st = 3;
                 break;

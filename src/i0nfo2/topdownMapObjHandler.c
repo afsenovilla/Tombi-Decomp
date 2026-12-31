@@ -11,8 +11,8 @@ typedef struct { char pad[0x176]; short s176; short pad178; unsigned short s17a;
 #define SPXY ((SpadXY *)0x1F800000)
 extern void DrawSync(int);
 extern int GetGraphType(void);
-extern void func_80018DA4(TObj *o);
-extern void func_80018934(TObj *o);
+extern void ObjListPush_1F80022C(TObj *o);
+extern void freeObjectLayer7(TObj *o);
 extern void topdownLoadMapTiles(void);
 extern void topdownUploadMapStrip(int, int);
 extern void topdownBuildVisibleTileList(TObj *);
@@ -56,13 +56,13 @@ void topdownMapObjHandler(TObj *o)
             o->b6b = 0;
         }
         o->visible = 1;
-        func_80018DA4(o);
+        ObjListPush_1F80022C(o);
         break;
     case 2:
         o->b04 = s + 1;
         break;
     case 3:
-        func_80018934(o);
+        freeObjectLayer7(o);
         break;
     }
 }
@@ -74,8 +74,8 @@ typedef struct { char pad[0x176]; short s176; short pad178; unsigned short s17a;
 #define SPXY ((SpadXY *)0x1F800000)
 extern void DrawSync(int);
 extern int GetGraphType(void);
-extern void func_80018DA4(TObj *o);
-extern void func_80018934(TObj *o);
+extern void ObjListPush_1F80022C(TObj *o);
+extern void freeObjectLayer7(TObj *o);
 extern void topdownLoadMapTiles(void);
 extern void topdownUploadMapStrip(int, int);
 extern void topdownBuildVisibleTileList(TObj *);
@@ -119,13 +119,13 @@ void topdownMapObjHandler(TObj *o)
             o->b6b = 0;
         }
         o->visible = 1;
-        func_80018DA4(o);
+        ObjListPush_1F80022C(o);
         break;
     case 2:
         o->b04 = s + 1;
         break;
     case 3:
-        func_80018934(o);
+        freeObjectLayer7(o);
         break;
     }
 }

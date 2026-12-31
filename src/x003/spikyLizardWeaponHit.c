@@ -5,7 +5,7 @@
 
 extern short boxesOverlapSigned(TObj *a, TObj *b);
 extern int resolveHitResultD(TObj *, TObj *);
-extern int FUN_80042d5c(TObj *, TObj *); /* resolveHitResultF */
+extern int resolveHitResultF(TObj *, TObj *);
 extern void awardAPByArea(int, int, int, int);
 
 /* Handles a weapon hitting the spiky lizard, by its state. */
@@ -46,7 +46,7 @@ void spikyLizardWeaponHit(TObj *o, TObj *p)
                 }
             }
         }
-    } else if (FUN_80042d5c(o, p) && p->w98 == 0 && p->active != 5) {
+    } else if (resolveHitResultF(o, p) && p->w98 == 0 && p->active != 5) {
         if (p->subtype == 3) {
             awardAPByArea(0x1f4, p->a.p.whole, p->y.p.whole, p->b.p.whole);
             p->active = 2;

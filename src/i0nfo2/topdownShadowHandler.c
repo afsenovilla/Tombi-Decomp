@@ -1,9 +1,9 @@
 // FUNC 800e94ac 416 I0NFO2
 // MATCHING 800e94ac 416
 #include "TOBJ.H"
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
-extern void func_800202B4(TObj *o); /* ObjCullRegister */
-extern void func_800187E4(TObj *o); /* ObjFree */
+extern void AnimLoadDuration(TObj *o);
+extern void ObjCullRegister(TObj *o);
+extern void ObjFree(TObj *o);
 extern signed char GAME_PLAYER_MODE[];
 extern int SPR_DATA[];
 extern unsigned char PLAYER_VISIBLE;
@@ -21,13 +21,13 @@ void topdownShadowHandler(TObj *o)
             o->w1e = TOPDOWN_SHADOW_DEFS[0].w;
             o->d3c = SPR_DATA[TOPDOWN_SHADOW_DEFS[o->subtype].idx];
             o->anim = *(void **)(TOPDOWN_SHADOW_DEFS[o->subtype].p + 0x80);
-            func_8001FE6C(o);
+            AnimLoadDuration(o);
             o->b04++;
         }
         break;
     case 1:
         if (o->subtype == 0) {
-            func_800202B4(o);
+            ObjCullRegister(o);
             p = (TObj *)o->d90;
             o->a.raw = p->a.raw;
             if (GAME_PLAYER_MODE[0] != 3) {
@@ -46,7 +46,7 @@ void topdownShadowHandler(TObj *o)
         o->b04 = s + 1;
         break;
     case 3:
-        func_800187E4(o);
+        ObjFree(o);
         break;
     }
 }

@@ -8,7 +8,7 @@ typedef struct { short x; char r[0x12]; } Info;
 typedef struct { char d[0x988]; } GS;
 asm(".set JS_,0x1f8001fc");
 extern unsigned short JS_;
-extern GS D_8009E508;
+extern GS GAME;
 extern unsigned char D_8009E51F[];
 extern char D_800E38F8[];        /* save data buffer */
 extern char D_800EA218[];        /* file name base */
@@ -20,19 +20,19 @@ extern short D_800F3098, D_800F309C, D_800F30A0; /* cursor y target, cursor y, l
 extern short D_800F30A4[16];     /* file order */
 extern short D_800F30C4;         /* file count */
 extern Info D_800F338A[15];
-extern void func_8001E388(int a, int b); /* SfxPlay2 */
-extern void func_8001E2D4(int id); /* playSFX */
-extern int func_8005856C(char *name); /* erase */
+extern void playSFXWithNote(int a, int b); /* SfxPlay2 */
+extern void playSFX(int id);
+extern int erase(char *name);
 extern void func_800EBD14(int slot);
 extern int memCardVerifyChecksum(void *p, int n);
 extern int func_800EA334(Card *c, int n); /* memCardProbe */
 extern short func_800EA490(Card *c, int n); /* memCardReadDirectory */
 extern int memCardReadFile(char *name, void *buf, int ofs, int n);
 extern int memCardWriteFile(char *name, void *buf, int n, int mode);
-extern int func_80059270(char *s, const char *fmt, ...); /* sprintf */
-extern char *func_80058874(char *d, const char *s); /* strcpy */
-extern char *func_800588E8(char *d, const char *s, int n); /* strncat */
-extern char *func_8005895C(char *d, const char *s, int n); /* strncpy */
+extern int sprintf(char *s, const char *fmt, ...);
+extern char *strcpy(char *d, const char *s);
+extern char *strncat(char *d, const char *s, int n);
+extern char *strncpy(char *d, const char *s, int n);
 
 /* Step of the list of saves: reads the card, moves the cursor, asks before replacing, and saves or loads. */
 int func_800EAC14(Menu *m, Card *c)
@@ -112,7 +112,7 @@ int func_800EAC14(Menu *m, Card *c)
             if (c->w158 == 0) {
                 m->msg = 5;
                 if (JS_ & 0x40) {
-                    func_8001E388(0x1B, 0x1C);
+                    playSFXWithNote(0x1B, 0x1C);
                     return -1;
                 }
                 break;
@@ -123,7 +123,7 @@ int func_800EAC14(Menu *m, Card *c)
             m->msg = 3;
             if (m->x1C == 0 && c->w158 == 0) {
                 if (!(JS_ & 0x40)) return 0;
-                func_8001E388(0x1B, 0x1C);
+                playSFXWithNote(0x1B, 0x1C);
                 return -1;
             }
         }
@@ -132,7 +132,7 @@ int func_800EAC14(Menu *m, Card *c)
             if (m->cursor >= 2) {
                 m->cursor -= 2;
                 D_800F3098 -= 56;
-                func_8001E2D4(8);
+                playSFX(8);
                 m->b1++;
             }
             break;
@@ -142,7 +142,7 @@ int func_800EAC14(Menu *m, Card *c)
             if (m->cursor < t) {
                 m->cursor += 2;
                 D_800F3098 += 56;
-                func_8001E2D4(8);
+                playSFX(8);
                 m->b1++;
             }
             break;
@@ -158,18 +158,18 @@ int func_800EAC14(Menu *m, Card *c)
             if (m->cursor < t) {
                 m->cursor++;
             sfx:
-                func_8001E2D4(8);
+                playSFX(8);
                 return 0;
             }
             break;
         }
         D_8009E51F[0] = c->slot[D_800F30A4[m->cursor]];
         if (btn & 0x40) {
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             return -1;
         }
         if (btn & 0x30) {
-            func_8001E388(0xA, 0xA);
+            playSFXWithNote(0xA, 0xA);
             if (m->x1C) {
                 if (D_800F338A[D_800F30A4[m->cursor]].x >= 0) m->sub = 4;
                 else m->sub = 14;
@@ -185,19 +185,19 @@ int func_800EAC14(Menu *m, Card *c)
     case 5:
         btn = JS_;
         if (btn & 0x40) {
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             m->sub = 2;
         } else if (btn & 0x10) {
-            func_8001E388(0xA, 0xA);
+            playSFXWithNote(0xA, 0xA);
             m->msg = 6;
             m->sub++;
         }
         break;
     case 6:
-        func_80058874(D_800F3040, D_800F2A78[m->card]);
-        func_800588E8(D_800F3040, c->e[D_800F30A4[m->cursor]].name, 0x14);
-        func_8005895C(D_800F3060, c->e[D_800F30A4[m->cursor]].name + 0xC, 8);
-        if (func_8005856C(D_800F3040)) {
+        strcpy(D_800F3040, D_800F2A78[m->card]);
+        strncat(D_800F3040, c->e[D_800F30A4[m->cursor]].name, 0x14);
+        strncpy(D_800F3060, c->e[D_800F30A4[m->cursor]].name + 0xC, 8);
+        if (erase(D_800F3040)) {
             m->timer = 1;
             m->sub++;
             break;
@@ -212,9 +212,9 @@ int func_800EAC14(Menu *m, Card *c)
         break;
     case 8:
         func_800EBD14((unsigned char)c->slot[D_800F30A4[m->cursor]]);
-        func_80058874(D_800F3040, D_800F2A78[m->card]);
-        func_800588E8(D_800F3040, D_800EA218, 0xC);
-        func_800588E8(D_800F3040, D_800F3060, 8);
+        strcpy(D_800F3040, D_800F2A78[m->card]);
+        strncat(D_800F3040, D_800EA218, 0xC);
+        strncat(D_800F3040, D_800F3060, 8);
         if (func_800EA334(c, m->card) == 0) {
             if (memCardWriteFile(D_800F3040, D_800E38F8, 0xC00, 1)) {
                 m->msg = 0;
@@ -232,12 +232,12 @@ int func_800EAC14(Menu *m, Card *c)
         m->sub++;
         break;
     case 10:
-        func_80058874(D_800F3040, D_800F2A78[m->card]);
+        strcpy(D_800F3040, D_800F2A78[m->card]);
         tries = 3;
-        func_800588E8(D_800F3040, c->e[D_800F30A4[m->cursor]].name, 0x14);
+        strncat(D_800F3040, c->e[D_800F30A4[m->cursor]].name, 0x14);
         do {
             if (memCardReadFile(D_800F3040, D_800E38F8, 0, 0xC00) == 0 && (memCardVerifyChecksum(D_800E38F8 + 0x200, 0xA00) & 0xFF)) {
-                D_8009E508 = *(GS *)(D_800E38F8 + 0x200);
+                GAME = *(GS *)(D_800E38F8 + 0x200);
                 c->w146 = 0;
                 m->sub = 0;
                 m->timer = 1;
@@ -249,7 +249,7 @@ int func_800EAC14(Menu *m, Card *c)
         break;
     case 11:
         if (JS_ & 0x50) {
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             c->w146 = 0;
             m->sub = 1;
             m->timer = 1;
@@ -262,12 +262,12 @@ int func_800EAC14(Menu *m, Card *c)
     case 13:
         btn = JS_;
         if (btn & 0x40) {
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             m->sub = 2;
         } else if (btn & 0x10) {
             m->msg = 10;
             m->timer = 4;
-            func_8001E388(0xA, 0xA);
+            playSFXWithNote(0xA, 0xA);
             m->sub = 9;
         }
         break;
@@ -278,15 +278,15 @@ int func_800EAC14(Menu *m, Card *c)
     case 15:
         btn = JS_;
         if (btn & 0x40) {
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             m->sub = 2;
             break;
         }
         if (btn & 0x10) {
-            func_80059270(D_800F3060, D_800EA228, (unsigned char)c->slot[D_800F30A4[m->cursor]]);
+            sprintf(D_800F3060, D_800EA228, (unsigned char)c->slot[D_800F30A4[m->cursor]]);
             m->msg = 6;
             m->timer = 4;
-            func_8001E388(0xA, 0xA);
+            playSFXWithNote(0xA, 0xA);
             m->sub = 7;
             break;
         }

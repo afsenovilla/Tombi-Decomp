@@ -11,8 +11,8 @@ typedef struct O {
 } O;
 extern G *PLAYER_EXT;
 extern G *DAT_8009c330b[];
-extern int FUN_8001fddc(int, int); /* MulCos */
-extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
+extern int MulCos(int, int);
+extern int MulNegSinScaled(int, int);
 
 /* Places the player on the circle around the grabbed object and speeds up or slows down the spin. */
 void playerSpinPlaceAndAccelerate(O *o, short a, int b)
@@ -26,16 +26,16 @@ void playerSpinPlaceAndAccelerate(O *o, short a, int b)
         s = 0x1bf;
         s -= b;
         s &= 0xff;
-        o->h->w2 = FUN_8001fddc(s, PLAYER_EXT->b1) + o->d30;
-        v = FUN_8001fdac(s, PLAYER_EXT->b1);
+        o->h->w2 = MulCos(s, PLAYER_EXT->b1) + o->d30;
+        v = MulNegSinScaled(s, PLAYER_EXT->b1);
         o->d84 = 0;
         o->d8c = 0x100 - (a << 2);
         v += o->d34;
     } else {
         s = b + 0xc0;
         s &= 0xff;
-        o->h->w2 = FUN_8001fddc(s, PLAYER_EXT->b1) + o->d30;
-        v = FUN_8001fdac(s, PLAYER_EXT->b1);
+        o->h->w2 = MulCos(s, PLAYER_EXT->b1) + o->d30;
+        v = MulNegSinScaled(s, PLAYER_EXT->b1);
         o->d84 = 0;
         o->d8c = a << 2;
         v += o->d34;

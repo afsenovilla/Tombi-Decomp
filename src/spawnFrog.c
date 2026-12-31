@@ -2,7 +2,7 @@
 // MATCHING 801340c4 204
 #include "TOBJ.H"
 extern TObj *allocObjectLayer2(void);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern unsigned short PLAYER_ANIM_FRAME;
 extern int DAT_1f8002d4[];
 extern void *PTR_DAT_8013b184[];
@@ -25,7 +25,7 @@ void spawnFrog(int x, int y, int z)
         o->d3c = DAT_1f8002d4[0];
         o->anim = PTR_DAT_8013b184[0];
         o->b0a = 2;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b04 = 2;
         o->step = 3;
         o->state = 0;

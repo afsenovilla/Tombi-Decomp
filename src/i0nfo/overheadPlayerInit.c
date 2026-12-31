@@ -6,7 +6,7 @@
 // 24-bit display modes; GetGraphType() is 0 here)
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o);
+extern void AnimLoadDuration(TObj *o);
 extern int GetGraphType(void);
 extern void overheadSpawnPlayerShadow(TObj *o, int a);
 extern void overheadSpawnFollower(TObj *o);
@@ -38,7 +38,7 @@ void overheadPlayerInit(TObj *o)
     PLAYER_EXT = (TObj *)((char *)o + 0xF8);
     if (o->step == 0) {
         o->anim = D_80011790;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         p = PLAYER_EXT;
         if (0 != 1) {
             0;
@@ -76,7 +76,7 @@ void overheadPlayerInit(TObj *o)
         an = MAP_PLAYER_IDLE_ANIM_D2;
         o->d3c = ((SPV *)0x1F8002F0)->v;
         o->anim = an;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         overheadSpawnPlayerShadow(o, 1);
         if (D_8009CEAB == 3) {
             overheadSpawnFollower(o);
@@ -104,7 +104,7 @@ void overheadPlayerInit(TObj *o)
 #else
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o);
+extern void AnimLoadDuration(TObj *o);
 extern int GetGraphType(void);
 extern void overheadSpawnPlayerShadow(TObj *o, int a);
 extern void overheadSpawnFollower(TObj *o);
@@ -136,7 +136,7 @@ void overheadPlayerInit(TObj *o)
     PLAYER_EXT = (TObj *)((char *)o + 0xF8);
     if (o->step == 0) {
         o->anim = D_80011790;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         p = PLAYER_EXT;
         if (GetGraphType() != 1) {
             GetGraphType();
@@ -174,7 +174,7 @@ void overheadPlayerInit(TObj *o)
         an = MAP_PLAYER_IDLE_ANIM_D2;
         o->d3c = ((SPV *)0x1F8002F0)->v;
         o->anim = an;
-        func_8001FE6C(o);
+        AnimLoadDuration(o);
         overheadSpawnPlayerShadow(o, 1);
         if (D_8009CEAB == 3) {
             overheadSpawnFollower(o);

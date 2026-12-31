@@ -2,7 +2,7 @@
 // MATCHING 8004c418 344
 // VERSION SLPM_80165 slpm80165 8004ED00 320
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8004C418 (FUN_8004c418.c): only sets the step, not the active byte.
+// Demo version of PAL main0 8004C418 (despawnOtherSectionObjects.c): only sets the step, not the active byte.
 typedef struct E { char a; char pad[3]; char b; char pad2[0x1c-5]; char f; signed char g; char pad3[0xd4-0x1e]; } E;
 typedef struct E3 { char a; char pad[3]; char b; char pad2[0x1c-5]; char f; signed char g; char pad3[0x6c-0x1e]; } E3;
 extern E OBJECT_POOL[];
@@ -10,7 +10,7 @@ extern E OBJECT_POOL_LAYER8[];
 extern E3 OBJECT_POOL_LAYER7[];
 
 /* Marks for removal every object that does not belong to the current section, except the persistent ones. */
-void FUN_8004c418(signed char *o)
+void despawnOtherSectionObjects(signed char *o)
 {
     E *e;
     E3 *e3;

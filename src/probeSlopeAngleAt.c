@@ -2,7 +2,7 @@
 // MATCHING 80041d20 412
 // VERSION SLPM_80165 slpm80165 8003E8B4 432
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80041D20 (func_80041D20.c): returns 0 for a negative column first.
+// Demo version of PAL main0 80041D20 (probeSlopeAngleAt.c): returns 0 for a negative column first.
 #include "TOBJ.H"
 extern short *getCollisionPlaneAt(int, int);
 extern int angleFromDelta(int, int);
@@ -10,7 +10,7 @@ extern unsigned short *COLLISION_SEG_PTR;
 extern short SLOPE_PROBE_ANGLE;
 
 /* Returns the angle of the slope at a point. No caller found. */
-int func_80041D20(TObj *o, short a, int b)
+int probeSlopeAngleAt(TObj *o, short a, int b)
 {
     char pad[8];
     short *p;

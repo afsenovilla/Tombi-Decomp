@@ -6,7 +6,7 @@
 #define PTR(o, k) (*(char **)((char *)(o) + (k)))
 extern unsigned short LIST_COUNTER;
 extern void resolveHitResultD(TObj *, TObj *);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 
 /* Checks if the two collision boxes overlap. */
 static __inline__ short hit(TObj *a, TObj *b)
@@ -23,7 +23,7 @@ static __inline__ short hit(TObj *a, TObj *b)
 /* Creates the object of the hit. */
 static __inline__ int spawn(TObj *a, TObj *b)
 {
-    TObj *o = FUN_80018448();
+    TObj *o = ObjAlloc();
 
     if (o) {
         o->active = 2;

@@ -7,7 +7,7 @@ typedef struct {
     unsigned char _p1f[0xf];
     unsigned short w2e;
 } PL;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern char DAT_80010de0[];
 extern PL *PLAYER_EXT;
 extern unsigned char GAME_BITTEN_JUMP_KIND;
@@ -46,7 +46,7 @@ int playerIdlePickFidgetAnim(TObj *o)
         if (DAT_8009ce0b == 0) {
             PLAYER_EXT->w2e = 0xffff;
             o->anim = DAT_80010de0;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             r = 1;
         } else {
             PLAYER_EXT->b1e++;
@@ -79,7 +79,7 @@ int playerIdlePickFidgetAnim(TObj *o)
     case 9:
         PLAYER_EXT->w2e = 0xffff;
         o->anim = DAT_80010de0;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         r = 0xd;
         break;
     case 10:

@@ -1,7 +1,7 @@
 // FUNC 800ec710 316 X003
 // MATCHING 800ec710 316
 typedef struct { unsigned char a; char p1; unsigned char c2, c3; char p4[8]; unsigned char cc; char pd[3]; int d10, d14, d18; char p1c[0x90 - 0x1c]; void *d90; } O;
-extern O *func_80018448(void); /* ObjAlloc */
+extern O *ObjAlloc(void);
 
 /* Creates the trail objects of the current weapon. */
 void spawnWeaponTrailObjects(short k, O *src)
@@ -19,7 +19,7 @@ void spawnWeaponTrailObjects(short k, O *src)
     case 7: s2 = 4; n = 4; break;
     }
     for (i = 0; i < n; i++) {
-        o = func_80018448();
+        o = ObjAlloc();
         if (o != 0) {
             o->a = 1;
             o->c2 = 0x5c;

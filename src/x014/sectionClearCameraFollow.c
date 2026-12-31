@@ -15,7 +15,7 @@ extern void syncObjectTargetY(TObj *);
 extern void cameraFollowRampStep(TObj *);
 extern void stepScrollApproachX(TObj *);
 extern void cameraScrollInputStep(TObj *, int);
-extern void FUN_800274e4(TObj *); /* dispatchAreaItemHandler */
+extern void dispatchAreaItemHandler(TObj *);
 extern void cameraClampAroundTarget(TObj *);
 
 /* Camera of the Evil Pigs' rooms that follows the player. */
@@ -80,7 +80,7 @@ void sectionClearCameraFollow(TObj *o)
     stepScrollApproachX(o);
     if (GVARS.b3f == 0 && p->b9e == 0 && (*(volatile unsigned short *)&GV6.s70 & 0xc00))
         cameraScrollInputStep(o, 1);
-    FUN_800274e4(o);
+    dispatchAreaItemHandler(o);
     if ((*(short*)((char*)&SPAD.if0 + 2)) > (*(short*)((char*)&o->d30 + 2))) SPAD.if0 = (*(short*)((char*)&o->d30 + 2)) << 16;
     cameraClampAroundTarget(o);
 }

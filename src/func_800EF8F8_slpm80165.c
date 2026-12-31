@@ -15,7 +15,7 @@ extern P *PLAYER_EXT;
 extern Q *DAT_8009c330q;
 extern unsigned short TICK_COUNT;
 extern char A0de0[], A0e2c[];
-extern void FUN_8001fec0(O *), playerSelectGroundAnim(O *), playerStickToGround(O *), FUN_8001e4f0(int);
+extern void AnimAdvance(O *), playerSelectGroundAnim(O *), playerStickToGround(O *), playSFX(int);
 extern void playerMoveAt(O *, int, int) asm("func_800202FC");
 extern short D_8009A7F4, D_8009A7F6;
 #define S16(o, k) (*(short *)((char *)(o) + (k)))
@@ -45,7 +45,7 @@ void func_800EF8F8(O *o)
         default:
             return;
         }
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         demoSetAngleFromSlope(o);
         playerSelectGroundAnim(o);
         playerMoveAt(o, S16(o, 0xb6), S16(o, 0xb2));
@@ -60,9 +60,9 @@ void func_800EF8F8(O *o)
         }
         if ((TICK_COUNT & 7) == 0) {
             if ((TICK_COUNT & 0xf) == 0)
-                FUN_8001e4f0(0);
+                playSFX(0);
             else
-                FUN_8001e4f0(1);
+                playSFX(1);
         }
     } else {
         if ((o->u.fl & 0xa0000) == 0xa0000 && (o->da0 & 2)) {

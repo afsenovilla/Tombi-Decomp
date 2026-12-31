@@ -12,7 +12,7 @@ extern unsigned char D_8009E4E7_[];
 extern unsigned char D_8009E51D_[];
 #define D_8009E51D D_8009E51D_[0]
 extern unsigned char D_800A7B7E_[];
-#define D_800A7B7E D_800A7B7E_[0]
+#define PLAYER_STEP D_800A7B7E_[0]
 extern unsigned char D_800A7B7D_[];
 #define D_800A7B7D D_800A7B7D_[0]
 extern unsigned char D_800A7B7C_[];
@@ -27,9 +27,9 @@ extern short D_800A7C2A_[];
 #define D_800A7C2A D_800A7C2A_[0]
 extern G *TASK_C;
 extern void func_8001D584(int);
-extern void func_8001F050(int);
-extern void func_80016740(int, void *);
-extern void func_8001EAD0(void);
+extern void stopBgm(int);
+extern void ThreadCreate(int, void *);
+extern void startAreaBgm(void);
 extern char D_8001D5E0[];
 extern void func_8001C988(int, int);
 
@@ -59,8 +59,8 @@ void func_80123744_slps01144(TObj *o, int id)
                 D_1F8001CC = 1;
                 D_1F8001CD = id;
                 D_1F8001C6 = 2;
-                func_8001F050(0);
-                func_80016740(1, D_8001D5E0);
+                stopBgm(0);
+                ThreadCreate(1, D_8001D5E0);
                 o->step = 10;
                 o->state = 0;
             }
@@ -71,14 +71,14 @@ void func_80123744_slps01144(TObj *o, int id)
         switch (o->state) {
         case 0:
             D_8009E51D = 4;
-            func_8001EAD0();
+            startAreaBgm();
             o->state++;
         case 1:
             if (D_8009E51D == 0) {
                 D_800A7C2A = 0;
                 D_800A7B7C = 1;
                 D_800A7B7D = 0;
-                D_800A7B7E = 0;
+                PLAYER_STEP = 0;
                 D_8009E4E7 = 0;
                 func_8001C988(22, 0);
                 o->step = 0;

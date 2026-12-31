@@ -14,10 +14,10 @@ typedef struct {
 extern AH *D_8013B344[], *D_8013B32C[], *D_8013B330[], *D_8013B348[], *D_8013B34C[], *D_8013B350[];
 extern unsigned char D_8013ADE8[];
 extern char D_800716F4[], D_800716DC[], MOVE_TABLE_0[];
-extern void func_8001E2D4(int);
+extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short func_80041224(TObj *, short, short, short);
-extern short func_80040E40(TObj *o, short x, short y);
+extern short TileCollideAt(TObj *o, short x, short y);
 extern int AnimAdvanceWithBox(TObj *);
 
 #define SETANIM(A) { unsigned char *pv; \
@@ -43,7 +43,7 @@ static __inline__ int land2(TObj *o)
         o->b9c = 0;
         return 1;
     }
-    if (func_80040E40(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         t = SPAD.s27e;
         if (t < 0) t = -t;
         if (t >= 9) t = 8;
@@ -79,7 +79,7 @@ void komaPigHit(TObj *o)
     switch (o->state) {
     case 0:
         o->b9d = 0;
-        func_8001E2D4(0xf);
+        playSFX(0xf);
         o->velV = -0x400;
         o->b69 = 0;
         o->d8c = 0;

@@ -4,8 +4,8 @@
 #include "gcd.h"
 #include "TOBJ.H"
 
-extern TObj *FUN_80018448(void); /* ObjAlloc */
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern TObj *ObjAlloc(void);
+extern void ObjFreeDup(TObj *);
 extern int ObjCullRegister(TObj *);
 
 /* Handler of a wall that blocks the way until it is broken. */
@@ -66,7 +66,7 @@ void updateBlockingWall(TObj *o)
         break;
     case 2:
         if (o->subtype == 0) {
-            e = FUN_80018448();
+            e = ObjAlloc();
             if (e) {
                 e->active = 1;
                 e->type = 0x3c;
@@ -85,7 +85,7 @@ void updateBlockingWall(TObj *o)
         }
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

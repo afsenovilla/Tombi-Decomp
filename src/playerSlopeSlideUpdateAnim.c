@@ -6,13 +6,13 @@ extern P *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
 extern unsigned short GAME;
 extern unsigned short GAME_SELECTED_SECTION;
-extern void FUN_800efc04();
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void ObjSetAnimFromTable();
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
 extern void playerSelectGroundAnim(TObj *);
 extern void setFacingAndUpDownFromPad(TObj *);
 extern void playerSetAngleFromSlope(TObj *);
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void SfxPlay2(int, int);
 
 /* Animates the player tumbling down a slope, with sounds, and goes back to walking when they slow down. */
 void playerSlopeSlideUpdateAnim(TObj *o)
@@ -26,8 +26,8 @@ void playerSlopeSlideUpdateAnim(TObj *o)
         p->w2c = 0x11;
         if (p->w2e != 0x11) {
             o->d84 = 0;
-            FUN_800efc04();
-            FUN_8001fe6c(o);
+            ObjSetAnimFromTable();
+            AnimLoadDuration(o);
             PLAYER_EXT->w2e = PLAYER_EXT->w2c;
         }
         b = o->b6b;
@@ -64,7 +64,7 @@ void playerSlopeSlideUpdateAnim(TObj *o)
             default:
                 goto end;
             }
-            FUN_8001e560(a, 2);
+            SfxPlay2(a, 2);
         }
     } else {
         playerSelectGroundAnim(o);
@@ -77,7 +77,7 @@ void playerSlopeSlideUpdateAnim(TObj *o)
         o->state = 0;
     }
 end:
-    FUN_8001fec0(o);
+    AnimAdvance(o);
     playerSetAngleFromSlope(o);
     o->y.raw += 0x120000;
 }

@@ -5,7 +5,7 @@
 
 extern unsigned char D_801265BC[];
 extern int Rand(void);
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void ObjCullRegister(TObj *);
 
 /* A piece of the broken shot flies off and falls. */
 void baccusVillagePigShotPieceStep(TObj *o)
@@ -38,5 +38,5 @@ void baccusVillagePigShotPieceStep(TObj *o)
         if (--o->timer == -1) o->b04++;
         break;
     }
-    if (o->visible) FUN_800202b4(o);
+    if (o->visible) ObjCullRegister(o);
 }

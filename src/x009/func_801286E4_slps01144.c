@@ -13,11 +13,11 @@ extern short D_800A7B8A;
 extern int D_8012ADF4, D_8012ADF8;
 extern unsigned char *D_8009DEE0;
 extern unsigned char D_8009E4E7;
-extern void func_80020DE4();
-extern void func_8002122C(unsigned char *);
-extern void func_80020E38(unsigned char *);
-extern void func_80017D64(unsigned char *);
-extern unsigned char *func_8002E3B4(int, int, int, int);
+extern void AnimLoadDuration();
+extern void ObjCullRegister(unsigned char *);
+extern void AnimAdvance(unsigned char *);
+extern void freeObjectLayer2(unsigned char *);
+extern unsigned char *showMessageBox(int, int, int, int);
 
 /* Handler of the boatman, who offers a ride. */
 void func_801286E4_slps01144(unsigned char *a)
@@ -48,13 +48,13 @@ void func_801286E4_slps01144(unsigned char *a)
         a[0] = 3;
         S32(a, 0x3c) = s_;
         S32(a, 0x24) = t_;
-        func_80020DE4(a, s_);
+        AnimLoadDuration(a, s_);
         a[5] = 0;
         a[4]++;
         break;
     case 1:
         a[1] = 1;
-        func_8002122C(a);
+        ObjCullRegister(a);
         switch (a[5]) {
         case 0:
             if (S16(P, 0x12) < S16(a, 0x12) + 16)
@@ -66,8 +66,8 @@ void func_801286E4_slps01144(unsigned char *a)
                 P[6] = 0;
                 D_8009E4E7 = 1;
                 S32(a, 0x24) = D_8012ADF8;
-                func_80020DE4(a);
-                PTR(a, 0x90) = func_8002E3B4(3, 1, 100, 156);
+                AnimLoadDuration(a);
+                PTR(a, 0x90) = showMessageBox(3, 1, 100, 156);
                 a[5]++;
             }
             break;
@@ -121,13 +121,13 @@ void func_801286E4_slps01144(unsigned char *a)
                 a[4]++;
             break;
         }
-        func_80020E38(a);
+        AnimAdvance(a);
         break;
     case 2:
         a[4]++;
         break;
     case 3:
-        func_80017D64(a);
+        freeObjectLayer2(a);
         break;
     }
 }

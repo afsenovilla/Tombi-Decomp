@@ -3,7 +3,7 @@
 typedef struct T { unsigned short w; short p0; short i; short p1; int *a; } T;
 extern T DAT_80079d50[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(void *); /* AnimLoadDuration */
+extern void AnimLoadDuration(void *);
 
 /* Sets up the type 0x4E effect: sprite and animation by subtype and slot. */
 void playerEffect4EInit(unsigned char *o)
@@ -17,7 +17,7 @@ void playerEffect4EInit(unsigned char *o)
         *(int *)(o + 0x3c) = SPR_DATA[DAT_80079d50[0].i];
         *(int *)(o + 0x24) = *DAT_80079d50[0].a;
     }
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
     o[0xa] = 0xd;
     o[0xd] = 0x80;
     *(signed char *)(o + 0xf) = -7;

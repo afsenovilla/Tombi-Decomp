@@ -12,10 +12,10 @@ extern unsigned short PLAYER_H_WHOLE;
 extern short PLAYER_Y_WHOLE;
 extern unsigned short PLAYER_D_WHOLE;
 extern unsigned short D_1F800172[]; /* PLAYER_D_WHOLE */
-extern int FUN_8001f9e0(void); /* Rand */
+extern int Rand(void);
 extern void applyFrameVelocityY(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void ObjSetFacingToPlayer(TObj *);
+extern void SfxPlay2(int, int);
 extern void komaPigAnimAdvance(TObj *);
 extern int enemyProbeGround(TObj *);
 extern int enemyCheckWallAhead(TObj *);
@@ -49,7 +49,7 @@ void komaPigState0(TObj *o)
         o->b9d = 0;
         o->timer = 0x38;
         o->substep++;
-        if (KOMA_PIG_RAND_TABLE[FUN_8001f9e0() & 0xf] != 0) o->timer = 0x60;
+        if (KOMA_PIG_RAND_TABLE[Rand() & 0xf] != 0) o->timer = 0x60;
         o->wac = 7;
         a = D_8013A17C[0];
         goto common;
@@ -95,7 +95,7 @@ void komaPigState0(TObj *o)
         x->b1 = c + 1;
         o->substep++;
         x->b0 = 0;
-        m = KOMA_PIG_RAND_ANIM_TABLE[FUN_8001f9e0() & 0xf];
+        m = KOMA_PIG_RAND_ANIM_TABLE[Rand() & 0xf];
         o->wac = m;
         a = KOMA_PIG_ANIMS_B[m];
         goto common;
@@ -105,7 +105,7 @@ void komaPigState0(TObj *o)
         if (o->animTimer == 1) {
             k = AnimAdvanceWithBox(o);
             s = ((unsigned short *)o->anim)[2];
-            if (s != 0) FUN_8001e560(s >> 8, s & 0xff);
+            if (s != 0) SfxPlay2(s >> 8, s & 0xff);
         } else {
             k = AnimAdvanceWithBox(o);
         }
@@ -131,7 +131,7 @@ void komaPigState0(TObj *o)
         if (o->animTimer == 1) {
             k = AnimAdvanceWithBox(o);
             s = ((unsigned short *)o->anim)[2];
-            if (s != 0) FUN_8001e560(s >> 8, s & 0xff);
+            if (s != 0) SfxPlay2(s >> 8, s & 0xff);
         } else {
             k = AnimAdvanceWithBox(o);
         }
@@ -149,7 +149,7 @@ void komaPigState0(TObj *o)
         goto c10;
     case 7:
         if (--o->timer == -1) {
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             o->state = 0;
             o->substep = 0;
             r = enemyPickActionByPlayerDistance(o);
@@ -169,7 +169,7 @@ void komaPigState0(TObj *o)
         if (o->animTimer == 1) {
             k = AnimAdvanceWithBox(o);
             s = ((unsigned short *)o->anim)[2];
-            if (s != 0) FUN_8001e560(s >> 8, s & 0xff);
+            if (s != 0) SfxPlay2(s >> 8, s & 0xff);
         } else {
             k = AnimAdvanceWithBox(o);
         }

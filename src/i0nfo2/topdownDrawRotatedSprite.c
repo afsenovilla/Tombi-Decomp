@@ -22,8 +22,8 @@ extern int CURRENT_OT;
 extern P9C330 *PLAYER_EXT;
 extern short COS_TABLE[];
 extern short NEG_SIN_TABLE[];
-extern void func_80037C80(TObj *, unsigned char *, int); /* uploadSpriteFrameToVram */
-extern void func_8004FD6C(void *, int, long, int, unsigned long); /* insertPrimWithBias */
+extern void uploadSpriteFrameToVram(TObj *, unsigned char *, int);
+extern void insertPrimWithBias(void *, int, long, int, unsigned long);
 
 #define gte_SetRotMatrix(r0) __asm__ volatile ("lw $12, 0( %0 );lw $13, 4( %0 );ctc2 $12, $0;ctc2 $13, $1;lw $12, 8( %0 );lw $13, 12( %0 );lw $14, 16( %0 );ctc2 $12, $2;ctc2 $13, $3;ctc2 $14, $4" : : "r"(r0) : "$12", "$13", "$14")
 #define gte_SetTransMatrix(r0) __asm__ volatile ("lw $12, 20( %0 );lw $13, 24( %0 );ctc2 $12, $5;lw $14, 28( %0 );ctc2 $13, $6;ctc2 $14, $7" : : "r"(r0) : "$12", "$13", "$14")
@@ -86,7 +86,7 @@ void topdownDrawRotatedSprite(TObj *o)
     pe = (unsigned char *)(d2 + ki);
     e = pe;
     if (w0 != *frm) {
-        func_80037C80(o, pe, ki);
+        uploadSpriteFrameToVram(o, pe, ki);
     }
     sn = COS_TABLE;
     cs = NEG_SIN_TABLE;
@@ -134,7 +134,7 @@ void topdownDrawRotatedSprite(TObj *o)
         }
         q = (PolyFT4 *)NEXT_PRIM;
         *q = *P;
-        func_8004FD6C(q, CURRENT_OT + 0x10, otz, (signed char)o->b0f, 0x09000000);
+        insertPrimWithBias(q, CURRENT_OT + 0x10, otz, (signed char)o->b0f, 0x09000000);
         e += 0x10;
         NEXT_PRIM += 0x28;
     } while (--*n);

@@ -2,7 +2,7 @@
 // MATCHING 80123e50 212
 // VERSION SLPM_80165 slpm80165 8003BAB8 196
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x001 80123E50 (func_80123E50.c): subtype 0x11 (PAL 0x13), animation set from the 20-byte item
+// Demo version of PAL x001 80123E50 (spawnItemEffectFlyingItem.c): subtype 0x11 (PAL 0x13), animation set from the 20-byte item
 // table.
 extern unsigned char D_8006DDEF[];
 #include "TOBJ.H"
@@ -12,7 +12,7 @@ extern unsigned char ITEM_INIT_INDEX[];
 extern unsigned char *ITEM_INIT_TABLE[];
 
 /* Creates an item that jumps out and flies. */
-void func_80123E50(Fix16 *pos, unsigned char c, short vx)
+void spawnItemEffectFlyingItem(Fix16 *pos, unsigned char c, short vx)
 {
     TObj *o = allocObjectLayer5();
 

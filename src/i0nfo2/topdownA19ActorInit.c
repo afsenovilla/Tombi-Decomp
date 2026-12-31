@@ -2,7 +2,7 @@
 // MATCHING 800f698c 448
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 extern unsigned char D_8009CE56[];
 extern int SPR_DATA[];
 typedef struct { unsigned char b0, b1, b2, b3; unsigned short w1e; short spad; void **anims; } EntFF4;
@@ -18,7 +18,7 @@ void topdownA19ActorInit(TObj *o)
     o->w1e = TOPDOWN_A19_ACTOR_DEFS[o->subtype].w1e;
     o->d3c = SPR_DATA[TOPDOWN_A19_ACTOR_DEFS[o->subtype].spad];
     o->anim = TOPDOWN_A19_ACTOR_DEFS[o->subtype].anims[U16(o, 0xB4)];
-    func_8001FE6C(o);
+    AnimLoadDuration(o);
     o->d8c = 0;
     o->b0d = 0;
     if (U16(o, 0xB6) != 0) {

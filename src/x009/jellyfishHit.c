@@ -10,11 +10,11 @@ extern char D_8012EF54[];
 static void *D_8012EE84[4] = {
     D_8012EEF0, D_8012EF10, D_8012EF30, D_8012EF54,
 };
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern void playSFX(int);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 #define WALLCHK(o, r)                                                       \
     {                                                                       \
@@ -54,14 +54,14 @@ void jellyfishHit(TObj *o)
         o->timer = 0x20;
         o->wac = 0;
         o->anim = D_8012EE84[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b0a = 0;
         o->d8c = 0;
         o->w9a = 0;
-        FUN_8001e4f0(0x9c);
+        playSFX(0x9c);
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->h->raw += o->velH << 8;
         WALLCHK(o, r);
         if (r) {
@@ -72,15 +72,15 @@ void jellyfishHit(TObj *o)
             o->wac = 4;
             o->velH += o->velX;
             o->anim = D_8012EE94[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             break;
         }
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
         if (--o->timer == -1) {
             o->wac = 4;
             o->state++;
             o->anim = D_8012EE94[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->velH += o->velX;
         }
         break;
@@ -88,15 +88,15 @@ void jellyfishHit(TObj *o)
         o->h->raw += o->velH << 8;
         WALLCHK(o, r);
         if (!r)
-            FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
-        if (FUN_8001fec0(o))
+            TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
+        if (AnimAdvance(o))
             o->state = 4;
         break;
     case 3:
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             o->wac = 0;
             o->anim = D_8012EE80[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         o->h->raw -= o->velH << 8;
         WALLCHK(o, r);
@@ -104,17 +104,17 @@ void jellyfishHit(TObj *o)
         o->velV += o->velY;
         if (o->velV < -0x1ff)
             o->state = 4;
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
         break;
     case 4:
         o->timer = 0x20;
         o->wac = 0;
         o->state++;
         o->anim = D_8012EE80[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 5:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == -1) {
             o->active = 1;
             o->b04 = 1;

@@ -2,7 +2,7 @@
 // MATCHING 80129524 168
 #include "TOBJ.H"
 extern void initMermaid(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void stepMermaidTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
 
@@ -14,7 +14,7 @@ void updateMermaid(TObj *o)
         initMermaid(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         stepMermaidTalk(o);
         break;
     case 2:

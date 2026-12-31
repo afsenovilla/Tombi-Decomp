@@ -4,13 +4,13 @@
 #include "TOBJ.H"
 extern void *D_8012DB6C[];
 extern void *D_8012DB74[];
-extern short FUN_8005e420(int, int); /* GetClut */
-extern int FUN_8001fe0c(int, int); /* MulNegSin */
-extern int FUN_8001fe3c(int, int); /* MulCosDup */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern short GetClut(int, int);
+extern int MulNegSin(int, int);
+extern int MulCosDup(int, int);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void ObjFreeDup(TObj *);
 
 /* Handler of an object that swings like a pendulum. Its exact kind is not certain. */
 void updateSwingingPendulum(TObj *o)
@@ -30,7 +30,7 @@ void updateSwingingPendulum(TObj *o)
         o->b0a = 2;
         o->b0d = 1;
         o->b69 = 0;
-        o->w08 = FUN_8005e420(0x80, 0x1ff);
+        o->w08 = GetClut(0x80, 0x1ff);
         switch (o->subtype & 1) {
         case 0:
             o->anim = D_8012DB6C[o->b0c];
@@ -46,30 +46,30 @@ void updateSwingingPendulum(TObj *o)
             break;
         }
         o->d3c = SPAD.i2d4;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         switch (o->subtype & 1) {
         case 0:
             o->velX += 2;
-            o->velH = FUN_8001fe0c(o->velX & 0xff, 0x1000);
+            o->velH = MulNegSin(o->velX & 0xff, 0x1000);
             o->d8c = (o->velH >> 8) & 0xfff;
             break;
         case 1:
             e = (TObj *)o->d90;
-            o->h->p.whole = e->h->p.whole - FUN_8001fe0c(*(unsigned char *)&e->d8c, 0x4c);
-            o->y.p.whole = e->y.p.whole + FUN_8001fe3c(*(unsigned char *)&e->d8c, 0x4c);
+            o->h->p.whole = e->h->p.whole - MulNegSin(*(unsigned char *)&e->d8c, 0x4c);
+            o->y.p.whole = e->y.p.whole + MulCosDup(*(unsigned char *)&e->d8c, 0x4c);
             o->d8c = e->d8c;
             break;
         }
-        FUN_8001fec0(o);
-        FUN_800202b4(o);
+        AnimAdvance(o);
+        ObjCullRegister(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

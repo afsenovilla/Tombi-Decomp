@@ -10,8 +10,8 @@ typedef struct { char c[12]; } B12;
 
 extern void *D_801399CC[], *D_801399BC[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 
 /* The monkey tells again about the wind and the trousers. */
 void func_8012BDF0(TObj *o)
@@ -27,10 +27,10 @@ void func_8012BDF0(TObj *o)
         o->wac = 9;
         o->state++;
         o->anim = D_801399CC[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->b68 == 0)
             break;
         ((unsigned char*)&PLAYER.obj.b04)[0] = 5;
@@ -42,12 +42,12 @@ void func_8012BDF0(TObj *o)
         o->state++;
         o->animFrame = o->b68 & 1;
         o->anim = D_801399BC[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         ((unsigned char*)&GCD.bcf03)[0] = 2;
         o->d90 = (int)showMessageBoxDirect(6, 5, &v);
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 != 2)
             break;
@@ -71,8 +71,8 @@ typedef struct { char c[12]; } B12;
 
 extern void *D_801399CC[], *D_801399BC[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 
 /* The monkey tells again about the wind and the trousers. */
 void windblownMonkeyRepeatTalk(TObj *o)
@@ -88,10 +88,10 @@ void windblownMonkeyRepeatTalk(TObj *o)
         o->wac = 9;
         o->state++;
         o->anim = D_801399CC[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->b68 == 0)
             break;
         ((unsigned char*)&PLAYER.obj.b04)[0] = 5;
@@ -103,12 +103,12 @@ void windblownMonkeyRepeatTalk(TObj *o)
         o->state++;
         o->animFrame = o->b68 & 1;
         o->anim = D_801399BC[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         ((unsigned char*)&GCD.bcf03)[0] = 2;
         o->d90 = (int)showMessageBoxDirect(6, 5, &v);
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 != 2)
             break;

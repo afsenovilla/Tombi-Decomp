@@ -41,16 +41,16 @@ void gameEndScreenState(void)
                 }
             }
             if ((s16)CURRENT_TASK->countdown == 0x3C) {
-                func_8001F110(1);
+                stopBgm(1);
             }
         }
-        func_8001DBDC();
+        updateSound();
         break;
     }
     case 3:
     {
         Task* t;
-        func_8001F4BC();
+        SoundStopAll();
         t = TASK_C;
         *(char*)0x1F8001D0 = 0;
         t->state0 = 0;

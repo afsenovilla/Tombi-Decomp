@@ -12,11 +12,11 @@ extern Fix16 *PLAYER_H, *PLAYER_D;
 extern unsigned short PLAYER_Y;
 extern unsigned char D_800A7B78;
 extern short D_800A7C48[];
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_8001fddc(int, int);
-extern int FUN_8001fdac(int, int);
+extern void AnimAdvance(TObj *);
+extern int MulCos(int, int);
+extern int MulNegSinScaled(int, int);
 
 /* Type 0x4E effect, third variant: three pieces that turn around the player. */
 void func_80030A68(TObj *o)
@@ -27,7 +27,7 @@ void func_80030A68(TObj *o)
     switch (o->state) {
     case 0:
         o->anim = *PLAYER_EFFECT_4E_ANIM_TABLE[o->subtype].p;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state++;
         switch (o->b0c) {
         case 0: o->d84 = 0; break;
@@ -38,20 +38,20 @@ void func_80030A68(TObj *o)
         o->d88 = 0;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->visible = PLAYER_VISIBLE;
-        o->h->p.whole = PLAYER_H->p.whole + FUN_8001fddc((short)o->d84, (short)o->d88);
+        o->h->p.whole = PLAYER_H->p.whole + MulCos((short)o->d84, (short)o->d88);
         if (o->b0c)
         {
-            t = FUN_8001fdac((short)o->d84, 8) + 8;
+            t = MulNegSinScaled((short)o->d84, 8) + 8;
             o->y.p.whole = PLAYER_Y + t;
         }
         else
         {
-            t = FUN_8001fdac((short)o->d84, 8) + 0x18;
+            t = MulNegSinScaled((short)o->d84, 8) + 0x18;
             o->y.p.whole = PLAYER_Y + t;
         }
-        o->d->p.whole = PLAYER_D->p.whole + FUN_8001fdac((short)o->d84, (short)o->d88);
+        o->d->p.whole = PLAYER_D->p.whole + MulNegSinScaled((short)o->d84, (short)o->d88);
         o->d84 = (o->d84 + 0x10) & 0xff;
         o->d88 += o->d88 < 0xc;
         o->b0f = PLAYER_DRAW_DEPTH[0];
@@ -88,11 +88,11 @@ extern Fix16 *PLAYER_H, *PLAYER_D;
 extern unsigned short PLAYER_Y;
 extern unsigned char D_800A7B78;
 extern short D_800A7C48[];
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_8001fddc(int, int);
-extern int FUN_8001fdac(int, int);
+extern void AnimAdvance(TObj *);
+extern int MulCos(int, int);
+extern int MulNegSinScaled(int, int);
 
 /* Type 0x4E effect, third variant: three pieces that turn around the player. */
 void func_80030A68(TObj *o)
@@ -103,7 +103,7 @@ void func_80030A68(TObj *o)
     switch (o->state) {
     case 0:
         o->anim = *PLAYER_EFFECT_4E_ANIM_TABLE[o->subtype].p;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state++;
         switch (o->b0c) {
         case 0: o->d84 = 0; break;
@@ -114,20 +114,20 @@ void func_80030A68(TObj *o)
         o->d88 = 0;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->visible = PLAYER_VISIBLE;
-        o->h->p.whole = PLAYER_H->p.whole + FUN_8001fddc((short)o->d84, (short)o->d88);
+        o->h->p.whole = PLAYER_H->p.whole + MulCos((short)o->d84, (short)o->d88);
         if (o->b0c)
         {
-            t = FUN_8001fdac((short)o->d84, 8) + 8;
+            t = MulNegSinScaled((short)o->d84, 8) + 8;
             o->y.p.whole = PLAYER_Y + t;
         }
         else
         {
-            t = FUN_8001fdac((short)o->d84, 8) + 0x18;
+            t = MulNegSinScaled((short)o->d84, 8) + 0x18;
             o->y.p.whole = PLAYER_Y + t;
         }
-        o->d->p.whole = PLAYER_D->p.whole + FUN_8001fdac((short)o->d84, (short)o->d88);
+        o->d->p.whole = PLAYER_D->p.whole + MulNegSinScaled((short)o->d84, (short)o->d88);
         o->d84 = (o->d84 + 0x10) & 0xff;
         o->d88 += o->d88 < 0xc;
         o->b0f = PLAYER_DRAW_DEPTH[0];
@@ -161,11 +161,11 @@ extern unsigned short TICK_COUNT;
 extern unsigned char PLAYER_VISIBLE, PLAYER_DRAW_DEPTH[], DAT_800a60a1[], DAT_800a6104[];
 extern Fix16 *PLAYER_H, *PLAYER_D;
 extern unsigned short PLAYER_Y;
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void startPadVibration(int, int, int, int);
-extern void FUN_8001fec0(TObj *);
-extern int FUN_8001fddc(int, int);
-extern int FUN_8001fdac(int, int);
+extern void AnimAdvance(TObj *);
+extern int MulCos(int, int);
+extern int MulNegSinScaled(int, int);
 
 /* Type 0x4E effect, third variant: three pieces that turn around the player. */
 void playerEffect4EStepD(TObj *o)
@@ -175,7 +175,7 @@ void playerEffect4EStepD(TObj *o)
     switch (o->state) {
     case 0:
         o->anim = *PLAYER_EFFECT_4E_ANIM_TABLE[o->subtype].p;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state++;
         switch (o->b0c) {
         case 0: o->d84 = 0; break;
@@ -188,20 +188,20 @@ void playerEffect4EStepD(TObj *o)
     case 1:
         if (o->b0c == 0 && !(TICK_COUNT & 3))
             startPadVibration(0, 0, 0xff, 2);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->visible = PLAYER_VISIBLE;
-        o->h->p.whole = PLAYER_H->p.whole + FUN_8001fddc((short)o->d84, (short)o->d88);
+        o->h->p.whole = PLAYER_H->p.whole + MulCos((short)o->d84, (short)o->d88);
         if (o->b0c)
         {
-            t = FUN_8001fdac((short)o->d84, 8) + 8;
+            t = MulNegSinScaled((short)o->d84, 8) + 8;
             o->y.p.whole = PLAYER_Y + t;
         }
         else
         {
-            t = FUN_8001fdac((short)o->d84, 8) + 0x18;
+            t = MulNegSinScaled((short)o->d84, 8) + 0x18;
             o->y.p.whole = PLAYER_Y + t;
         }
-        o->d->p.whole = PLAYER_D->p.whole + FUN_8001fdac((short)o->d84, (short)o->d88);
+        o->d->p.whole = PLAYER_D->p.whole + MulNegSinScaled((short)o->d84, (short)o->d88);
         o->d84 = (o->d84 + 0x10) & 0xff;
         o->d88 += o->d88 < 0xc;
         o->b0f = PLAYER_DRAW_DEPTH[0];

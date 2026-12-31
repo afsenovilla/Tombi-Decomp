@@ -10,7 +10,7 @@ extern volatile unsigned short VIEW_CAMERA_Y;
 extern int Rand(void);
 extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void ObjSetFacingToPlayer(TObj *);
 extern void spawnEvilPigEffectRing(short, short, short, short);
 
 #define DA8(o) (*(void ***)((char *)(o) + 0xa8))
@@ -136,7 +136,7 @@ void evilPigBossTeleport(TObj *o)
             AnimLoadDuration(o);
             spawnEvilPigEffectRing(1, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             o->timer = 0x3c;
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
         }
         break;
     case 5: {

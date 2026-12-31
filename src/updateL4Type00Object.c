@@ -3,16 +3,16 @@
 // VERSION SLPM_80165 x00 800EA33C 552
 // VERSION SLPS_01144 x00 800ED254 560
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 800ED024 (FUN_800ed024.c): init does not clear +0xa4, +0x68, +0x69.
+// Demo version of PAL x000 800ED024 (updateL4Type00Object.c): init does not clear +0xa4, +0x68, +0x69.
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *);
-extern void FUN_80018838(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void ObjFreeDup(TObj *);
 extern short SPAWN_AXIS_SWAP;
 extern unsigned int DAT_8009c978[];
 extern void (*VILLAGER_NPC_STEP_TABLE[])(TObj *);
 
 /* Handler of a door or wall that turns by the orientation of the room. */
-void FUN_800ed024(TObj *o)
+void updateL4Type00Object(TObj *o)
 {
     switch (o->b04) {
     case 0:
@@ -61,7 +61,7 @@ void FUN_800ed024(TObj *o)
         o->w98 = 0;
         break;
     case 1:
-        if (FUN_800202b4(o) && o->state == 0) {
+        if (ObjCullRegister(o) && o->state == 0) {
             if (o->b69 != 0) o->step = 1;
             else if (o->b68 != 0) o->step = 2;
         }
@@ -71,14 +71,14 @@ void FUN_800ed024(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
 #elif defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *);
-extern void FUN_80018838(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void ObjFreeDup(TObj *);
 extern short SPAWN_AXIS_SWAP;
 extern unsigned int DAT_8009c978[];
 extern void (*VILLAGER_NPC_STEP_TABLE[])(TObj *);
@@ -135,7 +135,7 @@ void func_800ED254(TObj *o)
         o->w98 = 0;
         break;
     case 1:
-        if (FUN_800202b4(o) && o->state == 0) {
+        if (ObjCullRegister(o) && o->state == 0) {
             if (o->b69 != 0) o->step = 1;
             else if (o->b68 != 0) o->step = 2;
         }
@@ -145,14 +145,14 @@ void func_800ED254(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
 #else
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *);
-extern void FUN_80018838(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void ObjFreeDup(TObj *);
 extern short SPAWN_AXIS_SWAP;
 extern unsigned int DAT_8009c978[];
 extern void (*VILLAGER_NPC_STEP_TABLE[])(TObj *);
@@ -210,7 +210,7 @@ void updateL4Type00Object(TObj *o)
         o->w98 = 0;
         break;
     case 1:
-        if (FUN_800202b4(o) && o->state == 0) {
+        if (ObjCullRegister(o) && o->state == 0) {
             if (o->b69 != 0) o->step = 1;
             else if (o->b68 != 0) o->step = 2;
         }
@@ -220,7 +220,7 @@ void updateL4Type00Object(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

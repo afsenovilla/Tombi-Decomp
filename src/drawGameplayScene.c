@@ -4,11 +4,11 @@
 // VERSION SLPS_01144 slps01144 80043A90 324
 #if defined(VERSION_SLPM_80165)
 // Demo version of PAL main0 8005042C (drawGameplayScene.c): extra D_8009B160 test, always the normal HUD.
-extern void FUN_80063e0c(void *);
-extern void FUN_80050544(void), FUN_80050ea4(void), FUN_80054f54(void), FUN_80055174(void);
-extern void drawCategory4Objects(void), drawCategory5Objects(void), FUN_80057d04(void), drawCategory8Objects(void);
-extern void FUN_80057edc(void), FUN_800597bc(void), FUN_8011bc34(void), drawHudIfShown(void);
-extern void FUN_80059d44(int);
+extern void SetLightMatrix(void *);
+extern void drawPlayer(void), drawCategory1Objects(void), drawCategory2Objects(void), drawCategory3Objects(void);
+extern void drawCategory4Objects(void), drawCategory5Objects(void), drawAreaModelList(void), drawCategory8Objects(void);
+extern void drawCategory7Objects(void), drawPauseMenu(void), FUN_8011bc34(void), drawHudIfShown(void);
+extern void drawScreenFade(int);
 extern char LIGHTING[];
 extern short DRAW_FROZEN;
 extern unsigned char GAME_FADE_SCREEN_CONTROL, GAME_FADE_SCREEN_AMOUNT;
@@ -21,18 +21,18 @@ extern signed char D_8009B160;
 void drawGameplayScene(void)
 {
     int u;
-    FUN_80063e0c(LIGHTING);
-    FUN_80050544();
-    FUN_80050ea4();
-    FUN_80054f54();
-    FUN_80055174();
+    SetLightMatrix(LIGHTING);
+    drawPlayer();
+    drawCategory1Objects();
+    drawCategory2Objects();
+    drawCategory3Objects();
     drawCategory4Objects();
     drawCategory5Objects();
-    FUN_80057d04();
+    drawAreaModelList();
     drawCategory8Objects();
-    FUN_80057edc();
+    drawCategory7Objects();
     if (DRAW_FROZEN == 1 && D_8009B160 == 1)
-        FUN_800597bc();
+        drawPauseMenu();
     switch (GAME_FADE_SCREEN_CONTROL) {
     case 1:
     case 4:
@@ -49,12 +49,12 @@ void drawGameplayScene(void)
     default:
         goto end;
     }
-    FUN_80059d44(u);
+    drawScreenFade(u);
 end:
     drawHudIfShown();
 }
 #elif defined(VERSION_SLPS_01144)
-extern void FUN_80063e0c(void *);
+extern void SetLightMatrix(void *);
 extern void drawPlayer(void), drawCategory1Objects(void), drawCategory2Objects(void), drawCategory3Objects(void);
 extern void drawCategory4Objects(void), drawCategory5Objects(void), drawAreaModelList(void), drawCategory8Objects(void);
 extern void drawCategory7Objects(void), drawPauseMenu(void), FUN_8011bc34(void), drawHudIfShown(void);
@@ -70,7 +70,7 @@ extern signed char D_8009EE58;
 void func_80043A90(void)
 {
     int u;
-    FUN_80063e0c(LIGHTING);
+    SetLightMatrix(LIGHTING);
     drawPlayer();
     drawCategory1Objects();
     drawCategory2Objects();
@@ -106,7 +106,7 @@ end:
         drawHudIfShown();
 }
 #else
-extern void FUN_80063e0c(void *);
+extern void SetLightMatrix(void *);
 extern void drawPlayer(void), drawCategory1Objects(void), drawCategory2Objects(void), drawCategory3Objects(void);
 extern void drawCategory4Objects(void), drawCategory5Objects(void), drawAreaModelList(void), drawCategory8Objects(void);
 extern void drawCategory7Objects(void), drawPauseMenu(void), FUN_8011bc34(void), drawHudIfShown(void);
@@ -121,7 +121,7 @@ extern int GAME;
 void drawGameplayScene(void)
 {
     int u;
-    FUN_80063e0c(LIGHTING);
+    SetLightMatrix(LIGHTING);
     drawPlayer();
     drawCategory1Objects();
     drawCategory2Objects();

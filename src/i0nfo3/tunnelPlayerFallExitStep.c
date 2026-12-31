@@ -4,7 +4,7 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FEC0(TObj *o);
+extern void AnimAdvance(TObj *o);
 extern TObj *PLAYER_EXT;
 extern signed char GAME_FADE_SCREEN_CONTROL[];
 
@@ -27,7 +27,7 @@ void tunnelPlayerFallExitStep(TObj *o)
         o->state++;
         break;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         s = --o->timer;
@@ -38,7 +38,7 @@ void tunnelPlayerFallExitStep(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         if (o->timer != 0) {
@@ -54,7 +54,7 @@ void tunnelPlayerFallExitStep(TObj *o)
 #else
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FEC0(TObj *o);
+extern void AnimAdvance(TObj *o);
 extern TObj *PLAYER_EXT;
 extern signed char GAME_FADE_SCREEN_CONTROL[];
 
@@ -77,7 +77,7 @@ void tunnelPlayerFallExitStep(TObj *o)
         o->state++;
         break;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         s = --o->timer;
@@ -88,7 +88,7 @@ void tunnelPlayerFallExitStep(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         if (o->timer != 0) {

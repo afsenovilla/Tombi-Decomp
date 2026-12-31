@@ -24,9 +24,9 @@ extern unsigned short PLAYER_D_WHOLE[], PLAYER_Y_WHOLE[];
 extern short COS_TABLE[], D_8007A1F0[];
 extern short D_800A457C, D_800A457E, D_800A4582;
 extern short D_800A4580[]; /* debt: second name for D_800A4582 keeps the game's reload */
-extern void FUN_800202b4(TObj *);
+extern void ObjCullRegister(TObj *);
 extern void AnimLoadDuration(TObj *);
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern int angleFromDelta(short, short);
 extern TObj *allocObjectLayer2(void);
 extern short probeSlopeWallSideAt(TObj *, int, int);
@@ -63,7 +63,7 @@ void lavaCavesPigShotDrop(TObj *o)
 
     switch (o->step) {
     case 0:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         o->y.p.whole -= 4;
         if (o->visible) break;
         o->timer = 0x1e;
@@ -75,7 +75,7 @@ void lavaCavesPigShotDrop(TObj *o)
         o->anim = D_80129FA8[0];
         AnimLoadDuration(o);
         o->velH = 0x480;
-        o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) + D_801266E0[FUN_8001f9e0() & 7];
+        o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) + D_801266E0[Rand() & 7];
         o->y.p.whole = ((unsigned short*)&SPAD.s17a)[0] - 0xf0;
         o->d->p.whole = PLAYER_D_WHOLE[0];
         o->d38 = angleFromDelta(((unsigned short*)((char*)&SPAD.i168 + 2))[0] - o->h->p.whole, PLAYER_Y_WHOLE[0] - o->y.p.whole);
@@ -104,7 +104,7 @@ void lavaCavesPigShotDrop(TObj *o)
         o->active = 1;
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         p = (TObj *)o->d94;
         {
             int i = o->d38;
@@ -156,9 +156,9 @@ extern unsigned short PLAYER_D_WHOLE[], PLAYER_Y_WHOLE[];
 extern short COS_TABLE[], D_8007A1F0[];
 extern short D_800A457C, D_800A457E, D_800A4582;
 extern short D_800A4580[]; /* debt: second name for D_800A4582 keeps the game's reload */
-extern void FUN_800202b4(TObj *);
+extern void ObjCullRegister(TObj *);
 extern void AnimLoadDuration(TObj *);
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern int angleFromDelta(short, short);
 extern TObj *allocObjectLayer2(void);
 extern short probeSlopeWallSideAt(TObj *, int, int);
@@ -195,7 +195,7 @@ void lavaCavesPigShotDrop(TObj *o)
 
     switch (o->step) {
     case 0:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         o->y.p.whole -= 4;
         if (o->visible) break;
         o->timer = 0x1e;
@@ -207,7 +207,7 @@ void lavaCavesPigShotDrop(TObj *o)
         o->anim = D_80129FA8[0];
         AnimLoadDuration(o);
         o->velH = 0x480;
-        o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) + D_801266E0[FUN_8001f9e0() & 7];
+        o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) + D_801266E0[Rand() & 7];
         o->y.p.whole = ((unsigned short*)&SPAD.s17a)[0] - 0xf0;
         o->d->p.whole = PLAYER_D_WHOLE[0];
         o->d38 = angleFromDelta(((unsigned short*)((char*)&SPAD.i168 + 2))[0] - o->h->p.whole, PLAYER_Y_WHOLE[0] - o->y.p.whole);
@@ -236,7 +236,7 @@ void lavaCavesPigShotDrop(TObj *o)
         o->active = 1;
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         p = (TObj *)o->d94;
         {
             int i = o->d38;
@@ -287,9 +287,9 @@ extern unsigned short PLAYER_D_WHOLE[], PLAYER_Y_WHOLE[];
 extern short COS_TABLE[], D_8007A1F0[];
 extern short D_800A457C, D_800A457E, D_800A4582;
 extern short D_800A4580[]; /* debt: second name for D_800A4582 keeps the game's reload */
-extern void FUN_800202b4(TObj *);
+extern void ObjCullRegister(TObj *);
 extern void AnimLoadDuration(TObj *);
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern int angleFromDelta(short, short);
 extern TObj *allocObjectLayer2(void);
 extern short probeSlopeWallSideAt(TObj *, int, int);
@@ -326,7 +326,7 @@ void lavaCavesPigShotDrop(TObj *o)
 
     switch (o->step) {
     case 0:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         o->y.p.whole -= 4;
         if (o->visible) break;
         o->timer = 0x1e;
@@ -338,7 +338,7 @@ void lavaCavesPigShotDrop(TObj *o)
         o->anim = D_80129FA8[0];
         AnimLoadDuration(o);
         o->velH = 0x480;
-        o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) + D_801266E0[FUN_8001f9e0() & 7];
+        o->h->p.whole = (*(unsigned short*)((char*)&SPAD.i174 + 2)) + D_801266E0[Rand() & 7];
         o->y.p.whole = ((unsigned short*)&SPAD.s17a)[0] - 0xf0;
         o->d->p.whole = PLAYER_D_WHOLE[0];
         o->d38 = angleFromDelta(((unsigned short*)((char*)&SPAD.i168 + 2))[0] - o->h->p.whole, PLAYER_Y_WHOLE[0] - o->y.p.whole);
@@ -367,7 +367,7 @@ void lavaCavesPigShotDrop(TObj *o)
         o->active = 1;
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         p = (TObj *)o->d94;
         {
             int i = o->d38;

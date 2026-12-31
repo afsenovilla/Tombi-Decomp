@@ -8,7 +8,7 @@ typedef struct { unsigned char b4, b5; unsigned short b6; short b8; } Q;
 extern char MOVE_TABLE_2[], MOVE_TABLE_1[], MOVE_TABLE_0[];
 extern unsigned short *D_8013877C[], *D_80138764[], *D_80138760[], *D_80138780[], *D_80138784[], *D_80138788[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern int komaPigCheckLanded(TObj *);
@@ -54,7 +54,7 @@ void komaPigHit(TObj *o)
 
     switch (o->state) {
     case 0:
-        FUN_8001e4f0(0xf);
+        playSFX(0xf);
         o->b69 = 0;
         o->animFrame = 1 - o->w7a;
         o->state++;

@@ -2,7 +2,7 @@
 // MATCHING 80122bb4 916
 // VERSION SLPM_80165 x00 80125AB4 860
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x010 80122BB4 (func_80122BB4.c): no zero-health branch in state 3.
+// Demo version of PAL x010 80122BB4 (area10Type07StepDPart.c): no zero-health branch in state 3.
 /* Whole function (covers csv pieces 80122C10, 80122CBC, 80122F14). Case 3 compares (unsigned char)t so CSE does
    not propagate t == 1 into the PLAYER.animFrame subtraction (game keeps subtype in a0). */#include "TOBJ.H"
 
@@ -11,7 +11,7 @@ extern TObj PLAYER;
 extern void *BITING_PLANT_ANIMS;
 
 /* Places a part of the hanging vine at the player who holds it. */
-void func_80122BB4(TObj *o)
+void area10Type07StepDPart(TObj *o)
 {
     int t;
 

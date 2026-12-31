@@ -3,7 +3,7 @@
 #include "TOBJ.H"
 #include "raw7.h"
 extern unsigned short SPAWN_AXIS_SWAP;
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 
 /* Creates a ring of eight coloured particles (red, blue or green), for the items that need it. */
 void spawnColorBurst(int type)
@@ -30,7 +30,7 @@ void spawnColorBurst(int type)
         break;
     }
     for (i = 0; i < 8; i++) {
-        o = FUN_80018448();
+        o = ObjAlloc();
         if (o) {
             o->type = 0x5f;
             o->b0a = 0x13;

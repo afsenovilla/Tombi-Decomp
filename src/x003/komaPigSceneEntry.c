@@ -7,7 +7,7 @@ extern char MOVE_TABLE_1[];
 extern B KOMA_PIG_ANIM_BOXES[];
 extern A *KOMA_PIG_ANIMS[];
 extern unsigned char D_80135C5C[];
-extern int func_80120438(TObj *); /* AnimAdvanceWithBox */
+extern int AnimAdvanceWithBox(TObj *);
 extern int komaPigCheckLanded(TObj *);
 
 #define SETANIM(k) \
@@ -40,7 +40,7 @@ void komaPigSceneEntry(TObj *o)
         SETANIM(o->wac);
         break;
     case 1:
-        if (func_80120438(o)) o->state++;
+        if (AnimAdvanceWithBox(o)) o->state++;
         break;
     case 2:
         o->b9c = 1;
@@ -54,7 +54,7 @@ void komaPigSceneEntry(TObj *o)
     case 3:
         DSINK();
     case 6:
-        func_80120438(o);
+        AnimAdvanceWithBox(o);
         o->velV += 0x20;
         o->y.raw += o->velV << 8;
         if (o->velV > 0) {
@@ -66,7 +66,7 @@ void komaPigSceneEntry(TObj *o)
     case 4:
         DSINK();
     case 7:
-        func_80120438(o);
+        AnimAdvanceWithBox(o);
         o->velV += 0x30;
         if (o->velV > 0x800) o->velV = 0x800;
         o->y.raw += o->velV << 8;
@@ -91,7 +91,7 @@ void komaPigSceneEntry(TObj *o)
         SETANIM(0x15);
         break;
     case 9:
-        func_80120438(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->step = 1;
             o->state = 0;

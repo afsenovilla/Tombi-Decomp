@@ -6,7 +6,7 @@ extern unsigned short BUTTON_MASK_A;
 extern unsigned short BUTTON_MASK_B;
 #define PLAYER_EXT D_8009DEE0
 #define playerSelectGroundAnim func_800EFBEC
-#define playSFX func_8001E2D4
+#define playSFX playSFX
 #define spawnGroundDebris func_800EC4DC
 #define GAME_AREA00_EVENT_CONTROL D_8009E52C
 #define PAD_PRESSED D_8009F200

@@ -14,8 +14,8 @@
 #include "TOBJ.H"
 
 extern unsigned char D_8009EE6B;
-extern int func_8005FE94(int);
-extern int func_8005FDC8(int);
+extern int rcos(int);
+extern int rsin(int);
 
 /* Absolute value of a number. */
 static __inline__ short sabs(short x)
@@ -56,9 +56,9 @@ int func_8011C81C(TObj *a, TObj *b, unsigned char mode, int ang0)
         asm("" ::: "$5", "$6");
         if ((unsigned)(((ang - r) & 0xfff) - 0x500) > 0x900) return 1;
     case 0:
-        do { c1 = func_8005FE94(ang); } while (0);
+        do { c1 = rcos(ang); } while (0);
         cx = (unsigned)(c1 * b->box0) >> 12;
-        cy = (unsigned)(func_8005FDC8(ang) * b->box0) >> 12;
+        cy = (unsigned)(rsin(ang) * b->box0) >> 12;
     }
     asm("" :: "r"(dx));
     asm("" :: "r"(ang));

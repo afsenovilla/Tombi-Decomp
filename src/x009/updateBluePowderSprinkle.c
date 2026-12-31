@@ -5,17 +5,17 @@
 #include "TOBJ.H"
 
 extern void *D_8012E060[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
 extern int bluePowderFindRedFlower(TObj *);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Handler of the blue powder when it is sprinkled: looks for a red flower and shines. */
@@ -73,7 +73,7 @@ void updateBluePowderSprinkle(TObj *o)
         break;
     case 2:
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

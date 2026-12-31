@@ -7,7 +7,7 @@ extern void *D_8013986C[];
 extern short D_8007A1F0[], COS_TABLE[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern void playerLauncherTurnToward(TObj *, int, int);
 extern int playerLauncherCheckReach(TObj *);
 
@@ -46,7 +46,7 @@ void playerLauncherGrab(TObj *o)
         }
         break;
     case 1:
-        FUN_8001e4f0(0x70);
+        playSFX(0x70);
         o->velV = 0x380;
         o->state++;
     case 2:

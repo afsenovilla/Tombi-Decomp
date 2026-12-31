@@ -5,7 +5,7 @@
 extern TObj PLAYER;
 extern TObj *PLAYER_EXT;
 extern void spawnNpcSet12(TObj *);
-extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
+extern void PoolFree_1F800210(TObj *);
 
 /* Controller that creates a group of characters of the area. */
 void updateNpcSet12(TObj *o)
@@ -23,7 +23,7 @@ void updateNpcSet12(TObj *o)
         o->b04 = 3;
         break;
     case 3:
-        FUN_80018980(o);
+        PoolFree_1F800210(o);
         break;
     }
 }

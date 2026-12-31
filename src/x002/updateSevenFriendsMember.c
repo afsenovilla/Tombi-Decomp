@@ -15,8 +15,8 @@ static void *D_8011FB7C[7] = {
     D_8011FC40, D_8011FC48, D_8011FC50, D_8011FC58,
     D_8011FC60, D_8011FC68, D_8011FC70,
 };
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void stepSevenFriendsMember(TObj *);
 extern void freeObjectLayer2(TObj *);
 
@@ -33,7 +33,7 @@ void updateSevenFriendsMember(TObj *o)
         o->b0d = 0;
         o->d3c = DAT_1f8002d0[0];
         o->anim = D_8011FB7C[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         if (o->subtype >= 4)
             o->animFrame = 1;
         switch (o->subtype) {
@@ -62,7 +62,7 @@ void updateSevenFriendsMember(TObj *o)
         o->b04++;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         stepSevenFriendsMember(o);
         break;
     case 2:

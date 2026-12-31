@@ -32,7 +32,7 @@ extern char D_80079414[];
 extern char D_80079430[];
 extern char D_8007945C[];
 extern char D_80079468[];
-static short **D_80079474[24] = {
+static short **D_80079474[24] = {   /* SPAWN_TABLES */
     (short **)D_800792BC, (short **)D_800792D4, (short **)D_800792E8, (short **)D_80079300,
     (short **)D_80079318, (short **)D_80079368, (short **)D_80079378, (short **)D_800792D4,
     (short **)D_80079384, (short **)D_80079394, (short **)D_800793B0, (short **)D_800793D4,

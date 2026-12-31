@@ -6,7 +6,7 @@
 #include "TOBJ.H"
 extern void (*D_8010EC44[])(TObj *);
 extern void (*D_8010EC64[])(TObj *);
-extern void func_8002099C(TObj *);
+extern void ObjCullRegister(TObj *);
 extern void func_800174B0(TObj *);
 
 void func_800EB4E0(TObj *o)
@@ -17,7 +17,7 @@ void func_800EB4E0(TObj *o)
         D_8010EC44[o->b0c](o);
         break;
     case 1:
-        func_8002099C(o);
+        ObjCullRegister(o);
         if (o->visible) D_8010EC64[o->b0c](o);
         break;
     case 2:

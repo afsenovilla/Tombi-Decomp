@@ -13,18 +13,18 @@ typedef struct {
 } PL;
 extern PL PLAYER;
 extern signed char GAME_PLAYER_MODE;
-extern int FUN_800202b4(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern int ObjCullRegister(TObj *);
+extern short TileCollideAt(TObj *, short, short);
 extern void playerSetAnim(TObj *, short, short);
-extern void FUN_80049ca4(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void setAnimation(TObj *, int);
+extern void AnimAdvance(TObj *);
 
 /* Something flies in, carries the player and leaves them on the ground. */
 void a13CarryPlayerStep(TObj *o)
 {
     PL *p;
 
-    FUN_800202b4(o);
+    ObjCullRegister(o);
     p = &PLAYER;
     switch (o->state) {
     case 0:
@@ -39,7 +39,7 @@ void a13CarryPlayerStep(TObj *o)
         p->t.step = 0x41;
         p->t.state = 0;
         playerSetAnim(&p->t, 0x2c, 0);
-        FUN_80049ca4(o, 1);
+        setAnimation(o, 1);
         o->velV = 0x500;
         o->state++;
         break;
@@ -49,10 +49,10 @@ void a13CarryPlayerStep(TObj *o)
         o->y.raw += o->velV << 8;
         p->t.y.raw += o->velV << 8;
         if (o->y.p.whole < p->wf2 - 0x1e) break;
-        if (!FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) break;
+        if (!TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) break;
         o->timer = 0x1e;
         o->state++;
-        FUN_80049ca4(o, 0);
+        setAnimation(o, 0);
         break;
     case 2:
         if (--o->timer != -1) break;
@@ -60,9 +60,9 @@ void a13CarryPlayerStep(TObj *o)
         break;
     case 3:
         p->t.y.raw += 0x8000;
-        if (!FUN_80040278(&p->t, p->t.h->p.whole, p->t.y.p.whole + 0x14)) break;
+        if (!TileCollideAt(&p->t, p->t.h->p.whole, p->t.y.p.whole + 0x14)) break;
         o->state++;
-        FUN_80049ca4(o, 0);
+        setAnimation(o, 0);
         break;
     case 4:
         o->timer = 0x1e;
@@ -73,7 +73,7 @@ void a13CarryPlayerStep(TObj *o)
         o->active = 2;
         break;
     case 5:
-        FUN_8001fec0(&p->t);
+        AnimAdvance(&p->t);
         p->t.h->p.whole--;
         if (--o->timer != -1) break;
         o->timer = 0x1e;
@@ -105,18 +105,18 @@ typedef struct {
 } PL;
 extern PL PLAYER;
 extern signed char GAME_PLAYER_MODE;
-extern int FUN_800202b4(TObj *);
-extern short FUN_80040278(TObj *, short, short);
+extern int ObjCullRegister(TObj *);
+extern short TileCollideAt(TObj *, short, short);
 extern void playerSetAnim(TObj *, short, short);
-extern void FUN_80049ca4(TObj *, int);
-extern void FUN_8001fec0(TObj *);
+extern void setAnimation(TObj *, int);
+extern void AnimAdvance(TObj *);
 
 /* Something flies in, carries the player and leaves them on the ground. */
 void a13CarryPlayerStep(TObj *o)
 {
     PL *p;
 
-    FUN_800202b4(o);
+    ObjCullRegister(o);
     p = &PLAYER;
     switch (o->state) {
     case 0:
@@ -131,7 +131,7 @@ void a13CarryPlayerStep(TObj *o)
         p->t.step = 0x41;
         p->t.state = 0;
         playerSetAnim(&p->t, 0x2c, 0);
-        FUN_80049ca4(o, 1);
+        setAnimation(o, 1);
         o->velV = 0x500;
         o->state++;
         break;
@@ -141,10 +141,10 @@ void a13CarryPlayerStep(TObj *o)
         o->y.raw += o->velV << 8;
         p->t.y.raw += o->velV << 8;
         if (o->y.p.whole < p->wf2 - 0x1e) break;
-        if (!FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) break;
+        if (!TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) break;
         o->timer = 0x1e;
         o->state++;
-        FUN_80049ca4(o, 0);
+        setAnimation(o, 0);
         break;
     case 2:
         if (--o->timer != -1) break;
@@ -152,9 +152,9 @@ void a13CarryPlayerStep(TObj *o)
         break;
     case 3:
         p->t.y.raw += 0x8000;
-        if (!FUN_80040278(&p->t, p->t.h->p.whole, p->t.y.p.whole + 0x14)) break;
+        if (!TileCollideAt(&p->t, p->t.h->p.whole, p->t.y.p.whole + 0x14)) break;
         o->state++;
-        FUN_80049ca4(o, 0);
+        setAnimation(o, 0);
         break;
     case 4:
         o->timer = 0x1e;
@@ -165,7 +165,7 @@ void a13CarryPlayerStep(TObj *o)
         o->active = 2;
         break;
     case 5:
-        FUN_8001fec0(&p->t);
+        AnimAdvance(&p->t);
         p->t.h->p.whole--;
         if (--o->timer != -1) break;
         o->timer = 0x1e;

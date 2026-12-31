@@ -20,7 +20,7 @@ typedef struct { char p[0x4c]; short w4c, w4e; } Q;
 typedef void (*Fn)(O *);
 
 extern PL D_800A7B78;
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern struct { unsigned char b0; } D_8009EBA8;
 extern unsigned char D_8009E4E4, D_8009E51D;
 extern short D_8009E93C, D_8009E93E, D_8009E948;
@@ -42,7 +42,7 @@ void func_8011525C(O *o)
         break;
     case 1:
         D_80075864[o->subtype](o);
-        switch (D_8009E50A) {
+        switch (GAME_SELECTED_SECTION) {
         case 1:
         case 4:
             if ((*(short*)((char*)&SPAD.i170 + 2)) >= 0xc9) {

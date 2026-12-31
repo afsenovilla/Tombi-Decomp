@@ -5,8 +5,8 @@
 extern void *D_8012A028[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjListPush_1F800220(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of an animated decoration sprite of the Evil Pigs' rooms. */
 void updateBossRoomDecorSpriteB(TObj *o)
@@ -34,12 +34,12 @@ void updateBossRoomDecorSpriteB(TObj *o)
     case 1:
         AnimAdvance(o);
         o->visible = 1;
-        FUN_80018ca4(o);
+        ObjListPush_1F800220(o);
         break;
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

@@ -21,10 +21,10 @@ extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern int Rand(void);
 extern TObj *ObjAlloc(void);
-extern short FUN_80040278(TObj *, int, int);
+extern short TileCollideAt(TObj *, int, int);
 extern short probeWallAt(TObj *, short, short, short);
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001e4f0(int);
+extern void ObjSetFacingToPlayer(TObj *);
+extern void playSFX(int);
 extern int isObjectInView(TObj *);
 extern void spearPigWatch(TObj *);
 extern void spearPigJumpAttack(TObj *);
@@ -162,7 +162,7 @@ void updateSpearPig(TObj *o)
                 case 0:
                     o->active = 1;
                     o->b9c = 0;
-                    FUN_8001f8e4(o);
+                    ObjSetFacingToPlayer(o);
                     o->box0 = 0xa;
                     o->box1 = 0x14;
                     o->box2 = 0xc;
@@ -175,7 +175,7 @@ void updateSpearPig(TObj *o)
                 case 1:
                     if (o->visible) {
                         AnimAdvance(o);
-                        if (((SPAD.s1f8 + SPAD.i198) & 0x1f) == 0) FUN_8001e4f0(0xad);
+                        if (((SPAD.s1f8 + SPAD.i198) & 0x1f) == 0) playSFX(0xad);
                     }
                     break;
                 }
@@ -259,7 +259,7 @@ void updateSpearPig(TObj *o)
             blocked(o, o->w7a);
             yy = o->y.p.whole;
             o->y.p.whole = yy + 2;
-            if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, (short)(yy + 0x1c))) o->b69 = 0;
+            if (o->b69 == 1 || TileCollideAt(o, o->h->p.whole, (short)(yy + 0x1c))) o->b69 = 0;
             if (--o->w9a == 0) {
                 p = (unsigned char *)SPEAR_PIG_ANIM_BOXES;
                 n = o->d34;
@@ -292,7 +292,7 @@ void updateSpearPig(TObj *o)
         case 1:
             switch (o->state) {
             case 0:
-                FUN_8001e4f0(0xa7);
+                playSFX(0xa7);
                 o->state++;
                 o->b9c = 0;
                 {
@@ -375,10 +375,10 @@ extern int AnimAdvance(TObj *);
 extern void AnimLoadDuration(TObj *);
 extern int Rand(void);
 extern TObj *ObjAlloc(void);
-extern short FUN_80040278(TObj *, int, int);
+extern short TileCollideAt(TObj *, int, int);
 extern short probeWallAt(TObj *, short, short, short);
-extern void FUN_8001f8e4(TObj *);
-extern void FUN_8001e4f0(int);
+extern void ObjSetFacingToPlayer(TObj *);
+extern void playSFX(int);
 extern int isObjectInView(TObj *);
 extern void spearPigWatch(TObj *);
 extern void spearPigJumpAttack(TObj *);
@@ -516,7 +516,7 @@ void updateSpearPig(TObj *o)
                 case 0:
                     o->active = 1;
                     o->b9c = 0;
-                    FUN_8001f8e4(o);
+                    ObjSetFacingToPlayer(o);
                     o->box0 = 0xa;
                     o->box1 = 0x14;
                     o->box2 = 0xc;
@@ -529,7 +529,7 @@ void updateSpearPig(TObj *o)
                 case 1:
                     if (o->visible) {
                         AnimAdvance(o);
-                        if (((SPAD.s1f8 + SPAD.i198) & 0x1f) == 0) FUN_8001e4f0(0xad);
+                        if (((SPAD.s1f8 + SPAD.i198) & 0x1f) == 0) playSFX(0xad);
                     }
                     break;
                 }
@@ -613,7 +613,7 @@ void updateSpearPig(TObj *o)
             blocked(o, o->w7a);
             yy = o->y.p.whole;
             o->y.p.whole = yy + 2;
-            if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, (short)(yy + 0x1c))) o->b69 = 0;
+            if (o->b69 == 1 || TileCollideAt(o, o->h->p.whole, (short)(yy + 0x1c))) o->b69 = 0;
             if (--o->w9a == 0) {
                 p = (unsigned char *)SPEAR_PIG_ANIM_BOXES;
                 n = o->d34;
@@ -646,7 +646,7 @@ void updateSpearPig(TObj *o)
         case 1:
             switch (o->state) {
             case 0:
-                FUN_8001e4f0(0xa7);
+                playSFX(0xa7);
                 o->state++;
                 o->b9c = 0;
                 {

@@ -3,14 +3,14 @@
 // VERSION SLPS_01144 x00 800FE7F8 796
 // VERSION BETA_980203 x00 801032BC 796
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x000 800FF0E8 (func_800FF0E8.c): 460 -> 454.
+// Japanese version of PAL x000 800FF0E8 (playerUpdateWaterLevel.c): 460 -> 454.
 #include "gcd.h"
 #include "gvars.h"
 #include "TOBJ.H"
 #include "gamestate.h"
 
 /* Finds the water surface of the current room and the current that pushes the player. */
-void func_800FF0E8(TObj *o)
+void playerUpdateWaterLevel(TObj *o)
 {
     unsigned char s = o->step;
     short c;
@@ -120,14 +120,14 @@ void func_800FF0E8(TObj *o)
 }
 #elif defined(VERSION_BETA_980203)
 // Beta version of PAL x000 800FF0E8 (playerUpdateWaterLevel.c): SLPS_01144 branch of src/playerUpdateWaterLevel.c (0.995 masked) [-O2 -G0] (tools/demo_sweep.py)
-// Japanese version of PAL x000 800FF0E8 (func_800FF0E8.c): 460 -> 454.
+// Japanese version of PAL x000 800FF0E8 (playerUpdateWaterLevel.c): 460 -> 454.
 #include "gcd.h"
 #include "gvars.h"
 #include "TOBJ.H"
 #include "gamestate.h"
 
 /* Finds the water surface of the current room and the current that pushes the player. */
-void func_800FF0E8(TObj *o)
+void playerUpdateWaterLevel(TObj *o)
 {
     unsigned char s = o->step;
     short c;

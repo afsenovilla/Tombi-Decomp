@@ -26,13 +26,13 @@ extern void *D_8013B140[];
 extern void *A00_VARIANT0_SCENE_PART_ANIMS, *D_8013B134, *D_8013B138, *D_8013B13C,  *D_8013B148;
 extern char A00_VARIANT0_SCENE_ITEM_ENTRY[];
 
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
 extern TObj *showMessageBox(int, int, int, int);
 extern void spawnFlashEffect(int, int, int, int);
 extern void applyItemEffect(char *, Fix16 *, int, int, int);
-extern void FUN_8001e4f0(int);
-extern void FUN_80026c50(int, int, int);
+extern void playSFX(int);
+extern void addItemToInventory(int, int, int);
 
 /* Scene with message boxes in area 0: holds the player, animates its parts and gives an item. */
 void func_80134AD8(TObj *o)
@@ -83,10 +83,10 @@ void func_80134AD8(TObj *o)
             if (PLAYER_H->s2 < 0x259) return;
             if (DAT_800a60a1[0] == 0) return;
             q->anim = D_8013B148;
-            FUN_8001fe6c(q);
+            AnimLoadDuration(q);
             PLAYER_MESSAGE_BOX = showMessageBox(7, DAT_8009cebf[0], 0xd0, 0x6c);
             q->anim = D_8013B134;
-            FUN_8001fe6c(q);
+            AnimLoadDuration(q);
             o->w08 = 0x30;
             o->state = 0;
             o->step++;
@@ -94,7 +94,7 @@ void func_80134AD8(TObj *o)
         }
         break;
     case 3:
-        FUN_8001fec0(q);
+        AnimAdvance(q);
         if (PLAYER_MESSAGE_BOXA[0]->b04 != 2) return;
         switch (DAT_8009cebf[0]) {
         case 0:
@@ -102,7 +102,7 @@ void func_80134AD8(TObj *o)
             case 0:
                 o->w08 = 0x20;
                 q->anim = D_8013B140[0];
-                FUN_8001fe6c(q);
+                AnimLoadDuration(q);
                 o->state++;
                 break;
             case 1:
@@ -133,7 +133,7 @@ void func_80134AD8(TObj *o)
                 DAT_8009cebf[0]++;
                 PLAYER_MESSAGE_BOX = showMessageBox(7, DAT_8009cebf[0], 0x120, 0x6c);
                 q->anim = D_8013B138;
-                FUN_8001fe6c(q);
+                AnimLoadDuration(q);
                 o->state = 0;
                 break;
             }
@@ -147,7 +147,7 @@ void func_80134AD8(TObj *o)
             v[1].p.whole = q->y.p.whole;
             v[2].p.whole = q->b.p.whole;
             q->anim = D_8013B13C;
-            FUN_8001fe6c(q);
+            AnimLoadDuration(q);
             applyItemEffect(A00_VARIANT0_SCENE_ITEM_ENTRY, v, 0, 0, 1);
             o->step = 5;
             break;
@@ -156,32 +156,32 @@ void func_80134AD8(TObj *o)
             PLAYER_MESSAGE_BOXA[0]->b04 = 3;
             o->w08 = 2;
             q->anim = A00_VARIANT0_SCENE_PART_ANIMS;
-            FUN_8001fe6c(q);
+            AnimLoadDuration(q);
             DAT_8009cebf[0] = 3;
             o->b04 = 3;
             break;
         }
         break;
     case 4:
-        FUN_8001fec0(q);
+        AnimAdvance(q);
         if (--o->w08 != 0) return;
         DAT_8009cebf[0]++;
         PLAYER_MESSAGE_BOX = showMessageBox(7, DAT_8009cebf[0], 0x120, 0x6c);
         q->anim = D_8013B138;
-        FUN_8001fe6c(q);
+        AnimLoadDuration(q);
         o->step = 3;
         break;
     case 5:
-        FUN_8001fec0(q);
+        AnimAdvance(q);
         if (o->w08 == 0x32) {
-            FUN_8001e4f0(9);
+            playSFX(9);
             DAT_8009d009 = 1;
-            FUN_80026c50(3, 1, 1);
+            addItemToInventory(3, 1, 1);
         }
         if (--o->w08 != 0) return;
         PLAYER_MESSAGE_BOX = showMessageBox(7, DAT_8009cebf[0], 0x120, 0x6c);
         q->anim = D_8013B138;
-        FUN_8001fe6c(q);
+        AnimLoadDuration(q);
         o->step = 3;
         break;
     }
@@ -208,14 +208,14 @@ extern void *D_8013B140[];
 extern void *A00_VARIANT0_SCENE_PART_ANIMS, *D_8013B134, *D_8013B138, *D_8013B13C,  *D_8013B148;
 extern char A00_VARIANT0_SCENE_ITEM_ENTRY[];
 
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
 extern TObj *showMessageBox(int, int, int, int);
 extern void spawnFlashEffect(int, int, int, int);
 extern void startPadVibration(int, int, int, int);
 extern void applyItemEffect(char *, Fix16 *, int, int, int);
-extern void FUN_8001e4f0(int);
-extern void FUN_80026c50(int, int, int);
+extern void playSFX(int);
+extern void addItemToInventory(int, int, int);
 
 /* Scene with message boxes in area 0: holds the player, animates its parts and gives an item. */
 void a00Variant0EventScene(TObj *o)
@@ -266,10 +266,10 @@ void a00Variant0EventScene(TObj *o)
             if (PLAYER_H->s2 < 0x259) return;
             if (DAT_800a60a1[0] == 0) return;
             q->anim = D_8013B148;
-            FUN_8001fe6c(q);
+            AnimLoadDuration(q);
             PLAYER_MESSAGE_BOX = showMessageBox(7, DAT_8009cebf[0], 0xd0, 0x6c);
             q->anim = D_8013B134;
-            FUN_8001fe6c(q);
+            AnimLoadDuration(q);
             o->w08 = 0x30;
             o->state = 0;
             o->step++;
@@ -277,7 +277,7 @@ void a00Variant0EventScene(TObj *o)
         }
         break;
     case 3:
-        FUN_8001fec0(q);
+        AnimAdvance(q);
         if (PLAYER_MESSAGE_BOX->b04 != 2) return;
         switch (DAT_8009cebf[0]) {
         case 0:
@@ -285,7 +285,7 @@ void a00Variant0EventScene(TObj *o)
             case 0:
                 o->w08 = 0x20;
                 q->anim = D_8013B140[0];
-                FUN_8001fe6c(q);
+                AnimLoadDuration(q);
                 o->state++;
                 break;
             case 1:
@@ -317,7 +317,7 @@ void a00Variant0EventScene(TObj *o)
                 DAT_8009cebf[0]++;
                 PLAYER_MESSAGE_BOX = showMessageBox(7, DAT_8009cebf[0], 0x120, 0x6c);
                 q->anim = D_8013B138;
-                FUN_8001fe6c(q);
+                AnimLoadDuration(q);
                 o->state = 0;
                 break;
             }
@@ -331,7 +331,7 @@ void a00Variant0EventScene(TObj *o)
             v[1].p.whole = q->y.p.whole;
             v[2].p.whole = q->b.p.whole;
             q->anim = D_8013B13C;
-            FUN_8001fe6c(q);
+            AnimLoadDuration(q);
             applyItemEffect(A00_VARIANT0_SCENE_ITEM_ENTRY, v, 0, 0, 1);
             o->step = 5;
             break;
@@ -340,32 +340,32 @@ void a00Variant0EventScene(TObj *o)
             PLAYER_MESSAGE_BOX->b04 = 3;
             o->w08 = 2;
             q->anim = A00_VARIANT0_SCENE_PART_ANIMS;
-            FUN_8001fe6c(q);
+            AnimLoadDuration(q);
             DAT_8009cebf[0] = 3;
             o->b04 = 3;
             break;
         }
         break;
     case 4:
-        FUN_8001fec0(q);
+        AnimAdvance(q);
         if (--o->w08 != 0) return;
         DAT_8009cebf[0]++;
         PLAYER_MESSAGE_BOX = showMessageBox(7, DAT_8009cebf[0], 0x120, 0x6c);
         q->anim = D_8013B138;
-        FUN_8001fe6c(q);
+        AnimLoadDuration(q);
         o->step = 3;
         break;
     case 5:
-        FUN_8001fec0(q);
+        AnimAdvance(q);
         if (o->w08 == 0x32) {
-            FUN_8001e4f0(9);
+            playSFX(9);
             DAT_8009d009 = 1;
-            FUN_80026c50(3, 1, 1);
+            addItemToInventory(3, 1, 1);
         }
         if (--o->w08 != 0) return;
         PLAYER_MESSAGE_BOX = showMessageBox(7, DAT_8009cebf[0], 0x120, 0x6c);
         q->anim = D_8013B138;
-        FUN_8001fe6c(q);
+        AnimLoadDuration(q);
         o->step = 3;
         break;
     }

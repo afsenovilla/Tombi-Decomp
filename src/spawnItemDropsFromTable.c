@@ -15,7 +15,7 @@ extern unsigned char *ITEM_DROP_LISTS[];
 extern AB ITEM_DROP_VELOCITIES[];
 extern unsigned char DAT_8009d0b8;
 extern int D_8009E52C;
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern void spawnItemFromEntry(unsigned char *, V3 *, int, int, O *);
 
 /* Throws out the items that an object holds, by its drop table. */
@@ -37,7 +37,7 @@ void func_80110E9C(O *o)
     } else if (e[0] == 0xfe) {
         switch (e[1]) {
         case 0:
-            if ((FUN_8001f9e0() & 7) < 4) {
+            if ((Rand() & 7) < 4) {
                 spawnItemFromEntry(ITEM_DROP_LISTS[1], &v, 0, -0x400, o);
             } else {
                 l = ITEM_DROP_LISTS[0];
@@ -73,7 +73,7 @@ extern unsigned char ITEM_DROP_ENTRIES[][6];
 extern unsigned char *ITEM_DROP_LISTS[];
 extern AB ITEM_DROP_VELOCITIES[];
 extern unsigned char DAT_8009ce4a, DAT_8009d0b8;
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern void spawnItemFromEntry(unsigned char *, V3 *, int, int, O *);
 
 /* Throws out the items that an object holds, by its drop table. */
@@ -95,7 +95,7 @@ void spawnItemDropsFromTable(O *o)
     } else if (e[0] == 0xfe) {
         switch (e[1]) {
         case 0:
-            if ((FUN_8001f9e0() & 7) < 4) {
+            if ((Rand() & 7) < 4) {
                 spawnItemFromEntry(ITEM_DROP_LISTS[1], &v, 0, -0x400, o);
             } else {
                 l = ITEM_DROP_LISTS[0];

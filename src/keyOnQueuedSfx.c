@@ -8,7 +8,7 @@ extern short VOICE_SFX_ID[];
 extern short VAB_IDS[];
 extern short SFX_NOTE_OVERRIDE;
 extern short SFX_VOLUME_OVERRIDE;
-extern short FUN_80070d44(int, int, int, int, int, int, int, int); /* SsUtKeyOnV */
+extern short SsUtKeyOnV(int, int, int, int, int, int, int, int);
 
 /* Plays the sound effect at the head of the queue if its priority allows it, with the note or volume
  * override its command asks for. */
@@ -27,16 +27,16 @@ int keyOnQueuedSfx(int p)
     *s = e[5];
     switch (p & 0xc00) {
     case 0:
-        LAST_KEYON_VOICE = FUN_80070d44(ch, VAB_IDS[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
+        LAST_KEYON_VOICE = SsUtKeyOnV(ch, VAB_IDS[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
         break;
     case 0x400:
-        LAST_KEYON_VOICE = FUN_80070d44(ch, VAB_IDS[e[0]], e[1], e[2], SFX_NOTE_OVERRIDE, 0, e[4], e[4]);
+        LAST_KEYON_VOICE = SsUtKeyOnV(ch, VAB_IDS[e[0]], e[1], e[2], SFX_NOTE_OVERRIDE, 0, e[4], e[4]);
         break;
     case 0x800:
-        LAST_KEYON_VOICE = FUN_80070d44(ch, VAB_IDS[e[0]], e[1], e[2], e[3], 0, SFX_VOLUME_OVERRIDE, SFX_VOLUME_OVERRIDE);
+        LAST_KEYON_VOICE = SsUtKeyOnV(ch, VAB_IDS[e[0]], e[1], e[2], e[3], 0, SFX_VOLUME_OVERRIDE, SFX_VOLUME_OVERRIDE);
         break;
     case 0xc00:
-        LAST_KEYON_VOICE = FUN_80070d44(ch, VAB_IDS[e[0]], e[1], e[2], SFX_NOTE_OVERRIDE, 0, SFX_VOLUME_OVERRIDE, SFX_VOLUME_OVERRIDE);
+        LAST_KEYON_VOICE = SsUtKeyOnV(ch, VAB_IDS[e[0]], e[1], e[2], SFX_NOTE_OVERRIDE, 0, SFX_VOLUME_OVERRIDE, SFX_VOLUME_OVERRIDE);
         break;
     }
     return LAST_KEYON_VOICE;

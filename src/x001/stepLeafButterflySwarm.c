@@ -12,10 +12,10 @@ extern Fix16 *PLAYER_H[];
 extern short PLAYER_Y[];
 extern TObj *D_8009F2EC[];
 extern TObj *TASK_C;
-extern int FUN_8001f9e0(void); /* Rand */
+extern int Rand(void);
 extern void spawnDebrisObjectB(TObj *, char, int, int, short);
-extern void FUN_8001fe6c(void *); /* AnimLoadDuration */
-extern int FUN_8001fdac(int, int); /* MulNegSinScaled */
+extern void AnimLoadDuration(void *);
+extern int MulNegSinScaled(int, int);
 
 #define S16(o, off) (*(short *)((char *)(o) + (off)))
 
@@ -36,8 +36,8 @@ void stepLeafButterflySwarm(TObj *o)
             n = ((unsigned char*)&GCD.bd0b4)[0];
             if (n > 30) n = 30;
             for (i = 0; i < n; i++) {
-                a = FUN_8001f9e0() & 3;
-                b = FUN_8001f9e0() & 3;
+                a = Rand() & 3;
+                b = Rand() & 3;
                 spawnDebrisObjectB(e, 1, (short)(PLAYER_X[0] + a), (short)(PLAYER_X[2] - b), (short)(PLAYER_X[4] - 0x10));
             }
             GCD.bcee1 = 1;
@@ -48,7 +48,7 @@ void stepLeafButterflySwarm(TObj *o)
         GVARS.b3e = 1;
         GVARS.b42 = 1;
         PLAYER.anim = PLAYER_IDLE_ANIM;
-        FUN_8001fe6c(&PLAYER);
+        AnimLoadDuration(&PLAYER);
         o->a.raw = e->h->raw;
         {
             int y = e->y.raw;
@@ -58,8 +58,8 @@ void stepLeafButterflySwarm(TObj *o)
         }
         break;
     case 2:
-        e->h->raw = o->a.raw + ((((FUN_8001f9e0() & 3) << 8) - 0x180) << 8);
-        e->y.raw = o->y.raw + ((((FUN_8001f9e0() & 7) << 8) - 0x380) << 8);
+        e->h->raw = o->a.raw + ((((Rand() & 3) << 8) - 0x180) << 8);
+        e->y.raw = o->y.raw + ((((Rand() & 7) << 8) - 0x380) << 8);
         if (o->w08 != 0 && --o->w08 <= 0) GCD.bce56 = 3;
         if (GCD.bce56 != 4) break;
         e->h->raw = o->a.raw;
@@ -80,7 +80,7 @@ void stepLeafButterflySwarm(TObj *o)
         break;
     case 4:
         o->w08 = (o->w08 + 2) & 0xff;
-        e->h->raw = o->a.raw + ((FUN_8001fdac(o->w08, 0x40) << 16) >> 8);
+        e->h->raw = o->a.raw + ((MulNegSinScaled(o->w08, 0x40) << 16) >> 8);
         e->y.raw += o->y.raw << 8;
         PLAYER_H[0]->p.whole = e->h->p.whole + (*(short*)&o->d34);
         p = D_8009F2EC[0];

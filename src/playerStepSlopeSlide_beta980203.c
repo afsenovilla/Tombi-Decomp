@@ -17,9 +17,9 @@ extern void playerCheckGroundAndFall(TObj *);
 extern void startPadVibration(int, int, int, int);
 extern void spawnGroundDebris(int, int, int, int);
 extern void applyFrameVelocityX(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern int AnimAdvance(TObj *);
 extern void FUN_800eeb5c(TObj *, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 
 /* Step 0x10 of the player: tumbles down a slope at speed, until they stop, hit something or jump. */
 void playerStepSlopeSlide(TObj *o)
@@ -104,7 +104,7 @@ void playerStepSlopeSlide(TObj *o)
         o->h->raw += ((short*)&GVARS.driftH)[0] << 8;
         o->y.raw += ((short*)&GVARS.driftY)[0] << 8;
         applyFrameVelocityX(o);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->d8c = (o->animFrame & 1) ? 0x100 - (o->b6b >> 2) : o->b6b >> 2;
         o->y.raw += o->d88 << 8;
         o->d88 += 0x20;
@@ -127,8 +127,8 @@ void playerStepSlopeSlide(TObj *o)
         o->d8c = (o->animFrame & 1) ? 0x100 - (o->b6b >> 2) : o->b6b >> 2;
         o->y.raw += o->d88 << 8;
         o->d88 += 0x20;
-        if (FUN_8003fd78(o, 0, 0)) {
-            if (FUN_8001fec0(o)) {
+        if (probeSidesAndApplyTileResponse(o, 0, 0)) {
+            if (AnimAdvance(o)) {
                 o->ba7 = 0;
                 PLAYER_EXT[8] = 0;
                 o->b9c = 0;

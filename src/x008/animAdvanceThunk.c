@@ -1,9 +1,9 @@
 // FUNC 8011379c 32 X008
 // MATCHING 8011379c 32
-extern void FUN_8001fec0(void); /* AnimAdvance */
+extern void AnimAdvance(void);
 
 /* Calls AnimAdvance. */
 void animAdvanceThunk(void)
 {
-    FUN_8001fec0();
+    AnimAdvance();
 }

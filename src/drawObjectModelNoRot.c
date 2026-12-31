@@ -2,7 +2,7 @@
 // MATCHING 80057368 264
 // VERSION SLPM_80165 slpm80165 80046370 276
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80057368 (FUN_80057368.c): also calls func_8003F160(o, 0) at the end.
+// Demo version of PAL main0 80057368 (drawObjectModelNoRot.c): also calls func_8003F160(o, 0) at the end.
 #include "raw7.h"
 typedef struct { short m[3][3]; int t[3]; } MATRIX;
 typedef struct { int vx, vy, vz, pad; } VECTOR;
@@ -14,7 +14,7 @@ extern char *CURRENT_OT;
 extern void func_8003F160(char *, int);
 
 /* Draws the object's model at its position without rotating it. */
-void FUN_80057368(char *o)
+void drawObjectModelNoRot(char *o)
 {
     f0(&M);
     WORK_VEC_A[0] = U16(o, 0x12);

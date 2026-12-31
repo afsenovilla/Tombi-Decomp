@@ -4,14 +4,14 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
-extern void FUN_8003fd78(TObj *, int, int);
+extern void probeSidesAndApplyTileResponse(TObj *, int, int);
 extern TObj *PLAYER_EXT;
 
 /* Makes the player fall when nothing supports them. Returns 1 once they fall fast. */
 int func_800F04AC(TObj *o)
 {
     B(o, 0xad) = 0;
-    FUN_8003fd78(o, 0, 0);
+    probeSidesAndApplyTileResponse(o, 0, 0);
     if ((o->b69 | o->b9c | o->b9e | o->b9f | o->bbe) == 0) {
         B(o, 0xad) = 1;
         o->velY += 0x223;
@@ -34,14 +34,14 @@ int func_800F04AC(TObj *o)
 #else
 #include "TOBJ.H"
 #define B(o, k) (*(unsigned char *)((char *)(o) + (k)))
-extern void FUN_8003fd78(TObj *, int, int);
+extern void probeSidesAndApplyTileResponse(TObj *, int, int);
 extern TObj *PLAYER_EXT;
 
 /* Makes the player fall when nothing supports them. Returns 1 once they fall fast. */
 int playerFallIfUnsupported(TObj *o)
 {
     B(o, 0xad) = 0;
-    FUN_8003fd78(o, 0, 0);
+    probeSidesAndApplyTileResponse(o, 0, 0);
     if ((o->b69 | o->b9c | o->b9e | o->b9f | o->bbe) == 0) {
         B(o, 0xad) = 1;
         o->velY += 0x223;

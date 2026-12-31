@@ -11,7 +11,7 @@ extern unsigned char D_800A7B7C_[];
 extern unsigned char D_800A7B7D_[];
 #define D_800A7B7D D_800A7B7D_[0]
 extern unsigned char D_800A7B7E_[];
-#define D_800A7B7E D_800A7B7E_[0]
+#define PLAYER_STEP D_800A7B7E_[0]
 extern unsigned char D_8009E4E7_[];
 #define D_8009E4E7 D_8009E4E7_[0]
 extern unsigned char D_8009E4EA_[];
@@ -31,7 +31,7 @@ extern void addItemToInventory(int, int, int);
 #define START_TALK() \
     D_800A7B7C = 5; \
     D_800A7B7D = 0; \
-    D_800A7B7E = 0; \
+    PLAYER_STEP = 0; \
     D_8009E4E7 = 1; \
     D_8009E4EA = 1
 
@@ -144,7 +144,7 @@ void func_801249FC_slps01144(TObj *o)
         D_8009E4E6 = 0;
         D_800A7C2A = 0;
         D_800A7B7D = 0;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         *(short *)&o->animFrame = 1;
         o->b68 = 0;
         o->step = 0;

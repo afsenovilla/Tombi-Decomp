@@ -13,8 +13,8 @@ static void *D_8013A368[4] = {
     D_8013A558, D_8013A560, D_8013A594, D_8013A5C8,
 };
 extern void *D_8013A3A8[];
-extern short FUN_8005e420(int, int); /* GetClut */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -27,7 +27,7 @@ extern void phoenixGossipLavaHintB(TObj *);
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Handler of the characters who talk about the Phoenix and the lava caves. */
@@ -56,7 +56,7 @@ void updatePhoenixGossipNpc(TObj *o)
             o->box3 = 0x2e;
             o->w1e = 10;
             o->b0d = 1;
-            o->w08 = FUN_8005e420(0xd0, 0x1e2);
+            o->w08 = GetClut(0xd0, 0x1e2);
             o->d3c = ((int*)&SPAD.i2f8)[0];
             o->wac = 0;
             setAnim(o, D_8013A3A8[0]);

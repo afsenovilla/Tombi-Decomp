@@ -2,7 +2,7 @@
 // MATCHING 801177b0 192
 // VERSION SLPS_01144 x16 80116B60 192
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x016 801177B0 (x016/func_801177B0.c): 8192 -> 32, 16 -> 4096.
+// Japanese version of PAL x016 801177B0 (x016/checkStoneGearsTrigger.c): 8192 -> 32, 16 -> 4096.
 #include "spad.h"
 #include "gcd.h"
 #include "gv6.h"
@@ -12,7 +12,7 @@
 typedef struct { short s0, s2; } S2;
 
 /* Checks if the player is at the broken gears and looks at them or uses the item. */
-void func_801177B0(TObj *o)
+void checkStoneGearsTrigger(TObj *o)
 {
     if (GCD.bce05 == 0xff) return;
     if ((unsigned short)((*(S2 **)&PLAYER.obj.h)->s2 - 0x82) >= 0x28) return;

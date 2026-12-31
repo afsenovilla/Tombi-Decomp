@@ -19,9 +19,9 @@ extern unsigned short D_8013C8E8[];
 extern char MOVE_TABLE_1[];
 extern void spawnItemNotification(int, int);
 extern short probeWallAt(TObj *, short, short, short);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
-extern short FUN_8001fddc(short, int); /* MulCos */
-extern short FUN_8001fdac(short, int); /* MulNegSinScaled */
+extern TObj *ObjAlloc(void);
+extern short MulCos(short, int);
+extern short MulNegSinScaled(short, int);
 extern short TileCollideAt(TObj *o, short x, short y);
 extern void spawnGroundDebris(short, int, int, int);
 extern void applyFrameVelocityY(TObj *);
@@ -84,7 +84,7 @@ void komaPigGrabbedB(TObj *o)
         o->animTimer = ((AH *)o->anim)->w6 & 0x3fff;
         probeWallAt(o, o->h->p.whole + 0x10, o->y.p.whole + 8, 0);
         probeWallAt(o, o->h->p.whole - 0x10, o->y.p.whole + 8, 1);
-        n = FUN_80018448();
+        n = ObjAlloc();
         if (n) {
             n->active = 1;
             n->type = 0x10;
@@ -106,8 +106,8 @@ void komaPigGrabbedB(TObj *o)
             break;
         }
     case 2:
-        c = FUN_8001fddc(s->b, 0x250);
-        d = FUN_8001fdac(s->b, 0x250);
+        c = MulCos(s->b, 0x250);
+        d = MulNegSinScaled(s->b, 0x250);
         if (s->c4) o->h->raw -= c << 8;
         else o->h->raw += c << 8;
         o->y.raw += d << 8;

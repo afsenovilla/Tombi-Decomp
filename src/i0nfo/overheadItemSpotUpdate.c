@@ -2,8 +2,8 @@
 // MATCHING 800ee26c 596
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
-extern void func_800202B4(TObj *o); /* ObjCullRegister */
+extern void AnimLoadDuration(TObj *o);
+extern void ObjCullRegister(TObj *o);
 extern void overheadItemSpotCheckStep(TObj *o);
 extern unsigned char D_8009D064[];
 extern signed char GAME_PLAYER_MODE;
@@ -19,7 +19,7 @@ void overheadItemSpotUpdate(TObj *o)
 {
     Area93C *a;
     unsigned char s;
-    func_800202B4(o);
+    ObjCullRegister(o);
     o->visible = 0;
     o->b6b = 0;
     a = &OVERHEAD_ITEM_SPOT_RECTS[o->b0c];
@@ -45,7 +45,7 @@ void overheadItemSpotUpdate(TObj *o)
             o->state = s + 1;
         case 1:
             o->anim = OVERHEAD_ITEM_SPOT_TAKEN_ANIM;
-            func_8001FE6C(o);
+            AnimLoadDuration(o);
             o->b68 = 0;
             o->state++;
         case 2:
@@ -60,7 +60,7 @@ void overheadItemSpotUpdate(TObj *o)
     case 2:
         if (o->state == 0) {
             o->anim = OVERHEAD_ITEM_SPOT_TAKEN_ANIM;
-            func_8001FE6C(o);
+            AnimLoadDuration(o);
             o->state++;
         }
         break;

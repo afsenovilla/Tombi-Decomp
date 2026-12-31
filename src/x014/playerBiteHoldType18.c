@@ -9,10 +9,10 @@ typedef struct O {
 } O;
 extern O *BITTEN_OBJECT;
 extern void playerAirAccelerateX(void);
-extern void FUN_8001fd94(O *); /* ObjAddVelY7E */
-extern void FUN_800eeb5c(O *, int); /* PlayerSetAnimIfChanged */
+extern void ObjAddVelY7E(O *);
+extern void PlayerSetAnimIfChanged(O *, int);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 
 /* The player holds a bitten object of kind 0x18. */
 void playerBiteHoldType18(O *o)
@@ -25,7 +25,7 @@ void playerBiteHoldType18(O *o)
     o->vy += 8;
     if (o->vy > 0x680) o->vy = 0x680;
     if (o->vy < -0x680) o->vy = -0x680;
-    FUN_8001fd94(o);
+    ObjAddVelY7E(o);
     flag = 0;
     o->y16 += 8;
     if (o->y16 + BITTEN_OBJECT->s70 >= BITTEN_OBJECT->y16) {
@@ -38,8 +38,8 @@ void playerBiteHoldType18(O *o)
             o->h->s2 = BITTEN_OBJECT->h->s2;
             if (flag) {
                 o->s20 = 0;
-                FUN_8001e4f0(9);
-                FUN_800eeb5c(o, 0xd);
+                playSFX(9);
+                PlayerSetAnimIfChanged(o, 0xd);
                 spawnImpactEffect(2, o->x12, o->y16, o->z1a);
                 o->b6++;
             }
@@ -55,8 +55,8 @@ void playerBiteHoldType18(O *o)
             o->h->s2 = BITTEN_OBJECT->h->s2;
             if (flag) {
                 o->s20 = 0;
-                FUN_8001e4f0(9);
-                FUN_800eeb5c(o, 0xd);
+                playSFX(9);
+                PlayerSetAnimIfChanged(o, 0xd);
                 spawnImpactEffect(2, o->x12, o->y16, o->z1a);
                 o->b6++;
             }
@@ -64,8 +64,8 @@ void playerBiteHoldType18(O *o)
     }
     if (o->s20 > 10) {
         o->s20 = 0;
-        FUN_8001e4f0(9);
-        FUN_800eeb5c(o, 0xd);
+        playSFX(9);
+        PlayerSetAnimIfChanged(o, 0xd);
         spawnImpactEffect(2, o->x12, o->y16, o->z1a);
         o->b6++;
     }

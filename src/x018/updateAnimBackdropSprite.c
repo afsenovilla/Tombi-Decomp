@@ -25,7 +25,7 @@ static void *D_8011CA8C[16] = {
     D_8011CCB0, D_8011CCD8, D_8011CCE0, D_8011CCFC,
     D_8011CD34, D_8011CD3C, D_8011CD44, D_8011CD4C,
 };
-extern unsigned short FUN_8005e420(int, int); /* GetClut */
+extern unsigned short GetClut(int, int);
 extern void AnimLoadDuration(TObj *);
 extern void ObjListPush_1F800220(TObj *);
 extern int AnimAdvance(TObj *);
@@ -42,7 +42,7 @@ void updateAnimBackdropSprite(TObj *o)
         o->b0d = 1;
         o->d30 = o->a.p.whole;
         o->d34 = o->y.p.whole;
-        o->w08 = FUN_8005e420(0x80, 0x1ff);
+        o->w08 = GetClut(0x80, 0x1ff);
         o->w1e = 4;
         o->anim = D_8011CA8C[o->b0c];
         o->d3c = ((int*)&SPAD.i2d4)[0];

@@ -4,6 +4,16 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Address names replaced by the real ones wherever the name is known (2026-12-31, the user: "Ok" to "Cambiar las direcciones por
+  su nombre donde ya se conoce"); on master.**  About 9,500 names in 3,680 files of `src/` (functions and data), with
+  `port/fixes.txt` and the shims that quote them.  Convention and traps: docs/DECOMP.md "Comments".  Left by address: in the PAL code
+  7 functions without a name of their own (4 of the memory-card and Select sub-screens, `func_80132BB8`, `func_80132DD0`,
+  `src/x010/func_8011E000.c`); 46 PAL functions whose comment says that part of the purpose is not certain; and about 4,000 data addresses.
+  Run: the PAL, USA and JP matching builds (every sha1 OK); the i386 and arm64 (wasm2c) ports of PAL and USA, headless,
+  old against new: same frames in 12 areas from the debug select (area 11 crashes there before and after), same `--movie`
+  frames and `-v -v -v` trace; the tools' tests. Not run: a device, the JP demos and betas as whole builds. Found on the way:
+  `psyq.c` used three names by address that the USA build then took for empty stubs (now ThreadCreate, SoundStopAll,
+  GRABBED_OBJECT). After such a rename compare `gen/stubs.c` of every port build with the old one
 - **Japanese disc: the save and load screens work (2026-12-31, found while reading the Japanese place names); on master, not released.**
   In every JP build of the port the blocks of the save list were drawn out of place, and the list was always empty: nothing could be loaded.
   Two names the C uses had no address and became stubs: `ROWS_` (a top-level `.set NAME, D_800F2A82-2`; now `filter_src` of
@@ -21,8 +31,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   `file://`, with and without pictures, desktop and phone width.
 - **Every function has an English comment that says what it is for (2026-12-31, the user: "Comenta el código explicando para
   que sirve cada función, en inglés, y hazlo lo más legible que puedas sin romperlo"); on master.**  The game (`src/`), the port,
-  Android, 3DS, Switch, Steam and the tools; third-party code excepted.  In `src/` the `FUN_` / `D_` externs with a known name have it
-  beside them (`/* realName */`); the Spanish comments that were left are in English.  Where the purpose is not clear
+  Android, 3DS, Switch, Steam and the tools; third-party code excepted.  The Spanish comments that were left are in English.  Where the purpose is not clear
   from the code, the comment says so.  Convention for new code: docs/DECOMP.md "Comments".  Run: the PAL and USA matching builds (all OK);
   the PAL i386 port has the same .text and .data as before; same frames as before on i386 and on the arm64 code on
   the PC (PAL, 2400 frames), and the USA game gives the same frames on both; the 12 `tools/test_*.py`; tokens of every C, Java and

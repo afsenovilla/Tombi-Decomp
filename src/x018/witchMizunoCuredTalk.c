@@ -15,7 +15,7 @@ extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventComplete(int, int);
 extern void increaseMaxHealth(void);
 extern void printInfoMessage(int, int);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void removeItemFromInventory(int, int);
 
 #define WD2(o) (*(unsigned short *)((char *)(o) + 0xd2))
 
@@ -65,7 +65,7 @@ void witchMizunoCuredTalk(TObj *o)
         if (GCD.bce28 != 0xff) setEventComplete(0x84, 0);
         increaseMaxHealth();
         printInfoMessage(0x15, 3);
-        FUN_80026e0c(0x99, 1);
+        removeItemFromInventory(0x99, 1);
         o->timer = 0x50;
         o->state = 8;
         break;

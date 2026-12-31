@@ -2,10 +2,10 @@
 // MATCHING 800e9e68 424
 #include "TOBJ.H"
 #include "raw7.h"
-extern int func_8001FEC0(TObj *o); /* AnimAdvance */
+extern int AnimAdvance(TObj *o);
 extern void tunnelPlayerSetMoveAnim(TObj *o);
-extern void func_8001E4F0(int s); /* playSFX */
-extern void func_8001F110(int a); /* stopBgm */
+extern void playSFX(int s);
+extern void stopBgm(int a);
 extern TObj *PLAYER_EXT;
 extern unsigned char GAME_FADE_SCREEN_CONTROL[];
 extern unsigned char GAME_PLAYER_MODE;
@@ -28,14 +28,14 @@ void tunnelPlayerDropExitStep(TObj *o)
         o->velY = 0;
         GAME_PLAYER_MODE = 3;
         o->d8c = 0;
-        func_8001F110(1);
+        stopBgm(1);
         o->state++;
         break;
     case 1:
         if (o->substep != 0 && (*(unsigned short *)0x1F8001F8 & 3) == 0) {
-            func_8001E4F0(0x16);
+            playSFX(0x16);
         }
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         if (--o->timer <= 0) {
@@ -45,7 +45,7 @@ void tunnelPlayerDropExitStep(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         o->y.raw += o->velY << 8;
         o->velY -= 0x30;
         if (o->timer != 0) {

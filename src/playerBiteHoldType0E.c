@@ -3,18 +3,18 @@
 // VERSION SLPM_80165 x00 800FCA2C 812
 // VERSION SLPS_01144 x00 80103850 768
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80103D40 (FUN_80103d40.c): d-pad bits 0x1000-0x8000 (PAL 0x10-0x80). player animation
+// Demo version of PAL x000 80103D40 (playerBiteHoldType0E.c): d-pad bits 0x1000-0x8000 (PAL 0x10-0x80). player animation
 // change inline (PAL calls PlayerSetAnimIfChanged). No angle copy, no position follow in state 2, fixed pad bit 0x40.
 typedef struct { char p_[0x2c]; unsigned short animTimer, animFrame; } AnimP_;
 extern AnimP_ *D_8009C330_anim;
 extern void func_800EDA04(void *);
-extern void func_80020554(void *);
-#define FUN_800eeb5c(o, n) {                                                   \
+extern void AnimLoadDuration(void *);
+#define PlayerSetAnimIfChanged(o, n) {                                                   \
     AnimP_ *p_ = D_8009C330_anim;                                     \
     p_->animTimer = (n);                                              \
     if (p_->animFrame != (n)) {                                       \
         func_800EDA04(o);                                             \
-        func_80020554(o);                                             \
+        AnimLoadDuration(o);                                             \
         D_8009C330_anim->animFrame = D_8009C330_anim->animTimer;      \
     }                                                                 \
 }
@@ -30,13 +30,13 @@ extern O *BITTEN_OBJECT;
 extern O *PLAYER_EXT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
-extern void FUN_8010eaf8(O *);
-extern void FUN_8001fd94(O *);
+extern void playerAirAccelerateX(O *);
+extern void ObjAddVelY7E(O *);
 extern void playerSetAnim(O *, int, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 /* The player holds on to a bitten object of type 0xE, and of type 0x29 in some cases. */
-void FUN_80103d40(O *o)
+void playerBiteHoldType0E(O *o)
 {
     short flag;
     O *p;
@@ -44,12 +44,12 @@ void FUN_80103d40(O *o)
     switch (o->b6) {
     case 1:
         o->s20++;
-        FUN_8010eaf8(o);
+        playerAirAccelerateX(o);
         *(int *)o->h += o->vx << 8;
         o->vy += 8;
         if (o->vy > 0x680) o->vy = 0x680;
         if (o->vy < -0x680) o->vy = -0x680;
-        FUN_8001fd94(o);
+        ObjAddVelY7E(o);
         flag = 0;
         o->y16 += 8;
         if (o->y16 + BITTEN_OBJECT->s70 >= BITTEN_OBJECT->y16) {
@@ -61,7 +61,7 @@ void FUN_80103d40(O *o)
             if (o->h->s2 <= BITTEN_OBJECT->h->s2) {
                 o->h->s2 = BITTEN_OBJECT->h->s2;
                 if (flag) {
-                    FUN_800eeb5c(o, 0xd);
+                    PlayerSetAnimIfChanged(o, 0xd);
                 }
             }
         } else {
@@ -69,13 +69,13 @@ void FUN_80103d40(O *o)
             if (o->h->s2 >= BITTEN_OBJECT->h->s2) {
                 o->h->s2 = BITTEN_OBJECT->h->s2;
                 if (flag) {
-                    FUN_800eeb5c(o, 0xd);
+                    PlayerSetAnimIfChanged(o, 0xd);
                 }
             }
         }
-        if (o->b69 != 0 || FUN_8003fd78(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70), 1) || o->s20 > 10) {
+        if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70), 1) || o->s20 > 10) {
             o->s20 = 0;
-            FUN_800eeb5c(o, 0xd);
+            PlayerSetAnimIfChanged(o, 0xd);
             o->bac = 3;
             o->b9c = 0;
             o->vx = 0;
@@ -114,10 +114,10 @@ extern O *PLAYER_EXT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
 extern void playerAirAccelerateX(O *);
-extern void FUN_8001fd94(O *);
-extern void FUN_800eeb5c(O *, int);
+extern void ObjAddVelY7E(O *);
+extern void PlayerSetAnimIfChanged(O *, int);
 extern void playerSetAnim(O *, int, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 /* The player holds on to a bitten object of type 0xE, and of type 0x29 in some cases. */
 void playerBiteHoldType0E(O *o)
@@ -133,7 +133,7 @@ void playerBiteHoldType0E(O *o)
         o->vy += 8;
         if (o->vy > 0x680) o->vy = 0x680;
         if (o->vy < -0x680) o->vy = -0x680;
-        FUN_8001fd94(o);
+        ObjAddVelY7E(o);
         flag = 0;
         o->y16 += 8;
         if (o->y16 + BITTEN_OBJECT->s70 >= BITTEN_OBJECT->y16) {
@@ -159,9 +159,9 @@ void playerBiteHoldType0E(O *o)
                 }
             }
         }
-        if (o->b69 != 0 || FUN_8003fd78(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70), 1) || o->s20 > 10) {
+        if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70), 1) || o->s20 > 10) {
             o->s20 = 0;
-            FUN_800eeb5c(o, 0xd);
+            PlayerSetAnimIfChanged(o, 0xd);
             o->bac = 3;
             o->b9c = 0;
             o->vx = 0;
@@ -204,10 +204,10 @@ extern O *PLAYER_EXT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
 extern void playerAirAccelerateX(O *);
-extern void FUN_8001fd94(O *);
-extern void FUN_800eeb5c(O *, int);
+extern void ObjAddVelY7E(O *);
+extern void PlayerSetAnimIfChanged(O *, int);
 extern void playerSetAnim(O *, int, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 /* The player holds on to a bitten object of type 0xE, and of type 0x29 in some cases. */
 void playerBiteHoldType0E(O *o)
@@ -223,7 +223,7 @@ void playerBiteHoldType0E(O *o)
         o->vy += 8;
         if (o->vy > 0x680) o->vy = 0x680;
         if (o->vy < -0x680) o->vy = -0x680;
-        FUN_8001fd94(o);
+        ObjAddVelY7E(o);
         flag = 0;
         o->y16 += 8;
         if (o->y16 + BITTEN_OBJECT->s70 >= BITTEN_OBJECT->y16) {
@@ -249,9 +249,9 @@ void playerBiteHoldType0E(O *o)
                 }
             }
         }
-        if (o->b69 != 0 || FUN_8003fd78(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70), 1) || o->s20 > 10) {
+        if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70), 1) || o->s20 > 10) {
             o->s20 = 0;
-            FUN_800eeb5c(o, 0xd);
+            PlayerSetAnimIfChanged(o, 0xd);
             o->bac = 3;
             o->b9c = 0;
             o->vx = 0;

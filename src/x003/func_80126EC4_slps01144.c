@@ -5,8 +5,8 @@
 extern unsigned char D_800716F4[];
 extern unsigned char D_80134EAC[];
 extern void *D_80136340;
-extern void func_80020DE4();
-extern void func_80020A00();
+extern void AnimLoadDuration();
+extern void applyAnimVelocityX();
 
 /* The defeated enemy jumps back and falls off the screen. */
 void func_80126EC4_slps01144(TObj *o)
@@ -31,10 +31,10 @@ void func_80126EC4_slps01144(TObj *o)
         o->box1 = *t++;
         o->box2 = *t;
         o->box3 = t[1];
-        func_80020DE4(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        func_80020A00(o, (unsigned short)(1 - o->animFrame));
+        applyAnimVelocityX(o, (unsigned short)(1 - o->animFrame));
         o->velV += 64;
         if (o->velV > 1024) o->velV = 1024;
         o->y.raw += o->velV << 8;

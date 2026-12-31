@@ -14,8 +14,8 @@ extern int AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, void *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
-extern void FUN_8003e474(int, int, void *); /* ObjSpawnType5 */
+extern void removeItemFromInventory(int, int);
+extern void ObjSpawnType5(int, int, void *);
 
 /* Conversation with the character who has lost something of his boss and asks the player to find it. */
 void lostBossItemNpcTalk(TObj *o)
@@ -119,7 +119,7 @@ void lostBossItemNpcTalk(TObj *o)
     case 6:
         o->state++;
         GVARS.useItemPending = 0;
-        FUN_80026e0c(0x90, 1);
+        removeItemFromInventory(0x90, 1);
         o->d90 = showMessageBoxDirect(3, 1, &o->a);
         ((unsigned char*)&GVARS.b3f)[0] = 1;
         ((unsigned char*)&GVARS.b42)[0] = 1;
@@ -205,7 +205,7 @@ void lostBossItemNpcTalk(TObj *o)
         }
     case 15:
         if (--o->timer == -1) o->state++;
-        if (o->timer == 0x64 || o->timer == 0x50) FUN_8003e474(0x37, 0, &o->a);
+        if (o->timer == 0x64 || o->timer == 0x50) ObjSpawnType5(0x37, 0, &o->a);
         break;
     case 16:
         o->state++;

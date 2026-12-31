@@ -7,11 +7,11 @@
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern void spawnWeaponHitDebris(short, short, short, unsigned char);
 extern void spawnImpactEffect(int, short, short, short);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern short probeFloorPlaneAt(void *, short, short);
 extern void weapon8to9AttachAnchor(TObj *);
 extern unsigned char DAT_800a60d6;
-extern unsigned short DAT_1f800282;
+extern unsigned short COLLISION_HIT_FLAGS;
 extern unsigned short COLLISION_HIT_FLAGS;
 extern TObj *PLAYER_EXT;
 extern char PLAYER[];
@@ -30,8 +30,8 @@ int func_80036350(TObj *o)
         o->ba5 = 0;
         o->b69 = 0;
         if (DAT_800a60d6 == 0) {
-            if (!(DAT_1f800282 & 0x800)) {
-                if (DAT_1f800282 & 2) o->b69 = 1;
+            if (!(COLLISION_HIT_FLAGS & 0x800)) {
+                if (COLLISION_HIT_FLAGS & 2) o->b69 = 1;
             }
         }
         if (!(COLLISION_HIT_FLAGS & 0x3000)) {
@@ -45,7 +45,7 @@ int func_80036350(TObj *o)
             }
         }
         spawnImpactEffect(1, o->a.p.whole, o->y.p.whole, o->b.p.whole);
-        FUN_8001e4f0(5);
+        playSFX(5);
         o->wa8 = 0x4ff;
     }
     if (o->b69 != 0 && DAT_800a60d6 != 4 && DAT_800a60d6 != 7) {
@@ -81,11 +81,11 @@ int func_80036350(TObj *o)
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern void spawnWeaponHitDebris(short, short, short, unsigned char);
 extern void spawnImpactEffect(int, short, short, short);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern short probeFloorPlaneAt(void *, short, short);
 extern void weapon8to9AttachAnchor(TObj *);
 extern unsigned char DAT_800a60d6;
-extern unsigned short DAT_1f800282;
+extern unsigned short COLLISION_HIT_FLAGS;
 extern unsigned short COLLISION_HIT_FLAGS;
 extern TObj *PLAYER_EXT;
 extern char PLAYER[];
@@ -104,8 +104,8 @@ int weapon8to9HitWall(TObj *o)
         o->ba5 = 0;
         o->b69 = 0;
         if (DAT_800a60d6 == 0) {
-            if (!(DAT_1f800282 & 0x800)) {
-                if (DAT_1f800282 & 2) o->b69 = 1;
+            if (!(COLLISION_HIT_FLAGS & 0x800)) {
+                if (COLLISION_HIT_FLAGS & 2) o->b69 = 1;
             }
         }
         if (!(COLLISION_HIT_FLAGS & 0x3000)) {
@@ -119,7 +119,7 @@ int weapon8to9HitWall(TObj *o)
             }
         }
         spawnImpactEffect(1, o->a.p.whole, o->y.p.whole, o->b.p.whole);
-        FUN_8001e4f0(5);
+        playSFX(5);
         o->wa8 = 0x4ff;
     }
     if (o->b69 != 0 && DAT_800a60d6 != 4 && DAT_800a60d6 != 7) {
@@ -154,11 +154,11 @@ int weapon8to9HitWall(TObj *o)
 extern short probeCollisionAtDepthB(TObj *, short, short);
 extern void spawnWeaponHitDebris(short, short, short, unsigned char);
 extern void spawnImpactEffect(int, short, short, short);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern short probeFloorPlaneAt(void *, short, short);
 extern void weapon8to9AttachAnchor(TObj *);
 extern unsigned char DAT_800a60d6;
-extern unsigned short DAT_1f800282;
+extern unsigned short COLLISION_HIT_FLAGS;
 extern unsigned short COLLISION_HIT_FLAGS;
 extern TObj *PLAYER_EXT;
 extern char PLAYER[];
@@ -177,8 +177,8 @@ int weapon8to9HitWall(TObj *o)
         o->ba5 = 0;
         o->b69 = 0;
         if (DAT_800a60d6 == 0) {
-            if (!(DAT_1f800282 & 0x800)) {
-                if (DAT_1f800282 & 2) o->b69 = 1;
+            if (!(COLLISION_HIT_FLAGS & 0x800)) {
+                if (COLLISION_HIT_FLAGS & 2) o->b69 = 1;
             }
         }
         k = (COLLISION_HIT_FLAGS >> 5) & 0xf;
@@ -192,7 +192,7 @@ int weapon8to9HitWall(TObj *o)
             }
         }
         spawnImpactEffect(1, o->a.p.whole, o->y.p.whole, o->b.p.whole);
-        FUN_8001e4f0(5);
+        playSFX(5);
         o->wa8 = 0x4ff;
     }
     if (o->b69 != 0 && DAT_800a60d6 != 4 && DAT_800a60d6 != 7) {

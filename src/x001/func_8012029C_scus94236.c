@@ -8,7 +8,7 @@
 #define S176 (*(short *)0x1F800176)
 extern int D_8013D90C[];
 extern void updateBackdropSpritePos(TObj *);
-extern void func_800188D0(TObj *);
+extern void freeObjectLayer7(TObj *);
 
 /* Handler of a background sprite that moves with the camera or crosses the screen. */
 void func_8012029C_scus94236(TObj *o)
@@ -54,7 +54,7 @@ void func_8012029C_scus94236(TObj *o)
         o->b04++;
         break;
     case 3:
-        func_800188D0(o);
+        freeObjectLayer7(o);
         break;
     }
 }

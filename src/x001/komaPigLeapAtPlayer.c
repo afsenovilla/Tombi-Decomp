@@ -11,7 +11,7 @@ extern char MOVE_TABLE_2[];
 extern int Rand(void);
 extern void ObjSetFacingToPlayer(TObj *o);
 extern void applyFrameVelocityXY(TObj *o);
-extern void func_8012BB18(TObj *o); /* AnimAdvanceWithBox */
+extern void AnimAdvanceWithBox(TObj *o);
 extern short TileCollideAt(TObj *o, short x, short y);
 extern void spawnGroundDebris(short, int, int, int);
 
@@ -72,7 +72,7 @@ void komaPigLeapAtPlayer(TObj *o)
         o->box3 = *p1;
         o->animTimer = ((AH *)o->anim)->w6 & 0x3fff;
     case 1:
-        func_8012BB18(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer != -1) break;
         o->substep++;
         ObjSetFacingToPlayer(o);
@@ -89,7 +89,7 @@ void komaPigLeapAtPlayer(TObj *o)
         o->animTimer = ((AH *)o->anim)->w6 & 0x3fff;
     case 3:
         applyFrameVelocityXY(o);
-        func_8012BB18(o);
+        AnimAdvanceWithBox(o);
         land2(o);
         if (o->h->p.whole >= 0x943) {
             o->active = 2;

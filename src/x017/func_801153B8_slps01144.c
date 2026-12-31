@@ -29,7 +29,7 @@ typedef void (*Fn)(O *);
 extern PL D_800A7B78;
 extern Fn D_80075864[];
 extern unsigned char D_8009E4E2, D_8009EBA9, D_8009E4E4, D_8009E51D;
-extern unsigned short D_8009E50A;
+extern unsigned short GAME_SELECTED_SECTION;
 extern short D_8009E93C, D_8009E93E, D_8009E948;
 extern void func_80028620_slps01144(O *);
 extern int func_80027EA8_slps01144(O *, int, int);
@@ -49,7 +49,7 @@ void func_801153B8(O *o)
         break;
     case 1:
         D_80075864[o->subtype](o);
-        switch (D_8009E50A) {
+        switch (GAME_SELECTED_SECTION) {
         case 1:
             if ((*(short*)((char*)&SPAD.i170 + 2)) >= 0x191) {
                 unsigned char *q = &D_8009EBA9;

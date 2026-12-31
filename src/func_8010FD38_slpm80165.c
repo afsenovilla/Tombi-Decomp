@@ -12,7 +12,7 @@ extern char D_800A2868[];
 extern char D_8010F564[];
 extern char D_8009A278[];
 extern void func_8001EA1C(int);
-extern void func_80051E7C(char *, char *, int, int);
+extern void sprintf(char *, char *, int, int);
 extern void func_80049420(char *, int, int, int);
 extern void func_80049430(char *, char *);
 
@@ -47,7 +47,7 @@ void func_8010FD38(unsigned char *o)
         }
     }
     if (D_1F8001CC == 0) {
-        func_80051E7C(D_800A2868, D_8010F564, D_800893D4, D_800893D5);
+        sprintf(D_800A2868, D_8010F564, D_800893D4, D_800893D5);
         func_80049420(D_8009A278, 8, 1, 0);
         func_80049430(D_8009A278, D_800A2868);
     }

@@ -4,9 +4,9 @@
 #include "gcd.h"
 #include "TOBJ.H"
 
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void collapsingBridgePlankFall(TObj *);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 
 /* Handler of a plank of the bridge that falls when the player walks on it. */
 void updateCollapsingBridge(TObj *o)
@@ -40,7 +40,7 @@ void updateCollapsingBridge(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->b69 == 1) {
             o->w98 = 1;
             o->b6b = 1;
@@ -57,7 +57,7 @@ void updateCollapsingBridge(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

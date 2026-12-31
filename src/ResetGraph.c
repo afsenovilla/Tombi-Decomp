@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 _gpucb;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 static s32 D_800919B8[5] = {
     1024, 1024, 1024, 1024, 1024,
@@ -139,7 +139,7 @@ int ResetGraph(int mode) {
     case 5:
         GPU_memset(&GPU_INFO, 0, sizeof(DEBUG));
         ResetCallback();
-        GPU_cw((s32) D_80091930 & 0xFFFFFF);
+        GPU_cw((s32) gpu & 0xFFFFFF);
         GPU_INFO.version = _reset(mode);
         GPU_INFO.D_80090C9D = 1;
         GPU_INFO.w = D_800919B8[GPU_INFO.version];
@@ -151,7 +151,7 @@ int ResetGraph(int mode) {
     if (GPU_INFO.level >= 2U) {
         GPU_printf("ResetGraph(%d)...\n", mode);
     }
-    return D_80091930->reset(1);
+    return gpu->reset(1);
 }
 
 int SetGraphReverse(int mode);

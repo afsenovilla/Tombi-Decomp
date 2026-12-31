@@ -113,13 +113,13 @@ void updateThrownObject(u8* self)
             self[5] = 0;
             self[6] = 0;
         }
-        if (func_800202B4(self) == 0) {
+        if (ObjCullRegister(self) == 0) {
             self[4] = 3;
         }
         break;
     case 2:
         updateItemPickupAnim((GameObject*)self);
-        if (func_800202B4(self) == 0) {
+        if (ObjCullRegister(self) == 0) {
             self[4] = 3;
         }
         break;

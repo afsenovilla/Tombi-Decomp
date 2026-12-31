@@ -5,7 +5,7 @@
 // Demo version of PAL x000 801320A8 (redBirdStep1C.c): notification 1 (PAL 0).
 #include "TOBJ.H"
 extern void spawnItemNotification(int, int);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void *DAT_8013ad40[];
 extern void *DAT_8013ad44[];
 
@@ -33,21 +33,21 @@ void redBirdStep1C(TObj *o)
     case 3:
         o->wac = 4;
         o->anim = DAT_8013ad40[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 2:
     case 4:
     case 7:
         o->wac = 5;
         o->anim = DAT_8013ad44[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     }
 }
 #else
 #include "TOBJ.H"
 extern void spawnItemNotification(int, int);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void *DAT_8013ad40[];
 extern void *DAT_8013ad44[];
 
@@ -75,14 +75,14 @@ void redBirdStep1C(TObj *o)
     case 3:
         o->wac = 4;
         o->anim = DAT_8013ad40[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 2:
     case 4:
     case 7:
         o->wac = 5;
         o->anim = DAT_8013ad44[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     }
 }

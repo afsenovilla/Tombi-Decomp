@@ -2,7 +2,7 @@
 // MATCHING 800ef05c 244
 #include "TOBJ.H"
 extern short spawnPlayerFootstepEffect(void);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern short FREE_OBJECT_COUNT;
 extern unsigned short TICK_COUNT;
 static short DAT_801151e0[32] = {
@@ -15,7 +15,7 @@ void spawnPlayerSplashEffect(unsigned int a, short x, short y, short z)
 {
     TObj *p;
     short *t;
-    if (spawnPlayerFootstepEffect() == 0 && FREE_OBJECT_COUNT > 5 && (p = FUN_80018448()) != 0) {
+    if (spawnPlayerFootstepEffect() == 0 && FREE_OBJECT_COUNT > 5 && (p = ObjAlloc()) != 0) {
         p->active = 1;
         p->type = 0x31;
         p->subtype = 1;

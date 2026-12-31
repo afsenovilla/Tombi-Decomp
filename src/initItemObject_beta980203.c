@@ -120,8 +120,8 @@ extern unsigned char DAT_8009ce5b;
 extern unsigned char DAT_8009d0c1;
 extern unsigned char DAT_8009d0bc;
 extern int SPR_DATA[];
-extern unsigned short FUN_8005e420(int, int);
-extern void FUN_8001fe6c(TObj *);
+extern unsigned short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
 
 /* Sets up an item object from its table: sprite, palette, box and size. */
 void initItemObject(TObj *o)
@@ -159,13 +159,13 @@ void initItemObject(TObj *o)
     }
     switch (d->b6) {
     case 0:
-        o->w08 = FUN_8005e420(d->cx, d->cy);
+        o->w08 = GetClut(d->cx, d->cy);
         break;
     case 1:
-        o->w08 = FUN_8005e420(d->cx, d->cy + (o->b0c & 0x7f));
+        o->w08 = GetClut(d->cx, d->cy + (o->b0c & 0x7f));
         break;
     case 2:
-        o->w08 = FUN_8005e420(ITEM_CLUT_POSITIONS[o->b0c & 0x7f].x, ITEM_CLUT_POSITIONS[o->b0c & 0x7f].y);
+        o->w08 = GetClut(ITEM_CLUT_POSITIONS[o->b0c & 0x7f].x, ITEM_CLUT_POSITIONS[o->b0c & 0x7f].y);
         break;
     case 3:
         if (DAT_8009d0c1 == 0)
@@ -174,7 +174,7 @@ void initItemObject(TObj *o)
             v = 1;
         else
             v = 2;
-        o->w08 = FUN_8005e420(d->cx, d->cy + v);
+        o->w08 = GetClut(d->cx, d->cy + v);
         break;
     }
     switch (d->b7) {
@@ -185,6 +185,6 @@ void initItemObject(TObj *o)
         o->anim = d->anims[o->b0c & 0x7f];
         break;
     }
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 #endif

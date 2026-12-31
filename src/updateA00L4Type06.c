@@ -12,8 +12,8 @@ typedef struct {
 typedef void (*FN)(O *);
 extern char *T7490[];
 extern FN T7484[], T7478[], T7468[];
-extern int FUN_800202b4(O *);
-extern void FUN_80018838(O *);
+extern int ObjCullRegister(O *);
+extern void ObjFreeDup(O *);
 
 /* Handler of a simple model of area 0 that is only drawn. */
 void updateA00L4Type06(O *o)
@@ -44,7 +44,7 @@ void updateA00L4Type06(O *o)
         o->w7e = w;
         break;
     case 1:
-        if (FUN_800202b4(o)) {
+        if (ObjCullRegister(o)) {
             switch (o->sub) {
             case 0:
                 T7484[o->b0c](o);
@@ -62,7 +62,7 @@ void updateA00L4Type06(O *o)
         o->st = o->st + 1;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
@@ -75,8 +75,8 @@ typedef struct {
 typedef void (*FN)(O *);
 extern char *T7490[];
 extern FN T7484[], T7478[], T7468[];
-extern int FUN_800202b4(O *);
-extern void FUN_80018838(O *);
+extern int ObjCullRegister(O *);
+extern void ObjFreeDup(O *);
 
 /* Handler of a simple model of area 0 that is only drawn. */
 void updateA00L4Type06(O *o)
@@ -107,7 +107,7 @@ void updateA00L4Type06(O *o)
         o->w7e = w;
         break;
     case 1:
-        if (FUN_800202b4(o)) {
+        if (ObjCullRegister(o)) {
             switch (o->sub) {
             case 0:
                 T7484[o->b0c](o);
@@ -125,7 +125,7 @@ void updateA00L4Type06(O *o)
         o->st = o->st + 1;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

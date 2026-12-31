@@ -11,15 +11,15 @@ typedef void (*Fn)(TObj *);
 
 extern PL PLAYER;
 extern void sectionClearCameraFollow();
-extern void FUN_8002a4d0(); /* cameraEventScrollHandler */
+extern void cameraEventScrollHandler();
 extern char D_80116934[];
 extern void sectionClearCameraReturn();
-extern void func_8002A0FC(); /* cameraModeHandler3 */
+extern void cameraModeHandler3();
 extern void updateLookScroll();
-extern void func_8002A258(); /* cameraModeHandler5 */
+extern void cameraModeHandler5();
 static Fn D_8012568C[7] = {
-    (Fn)sectionClearCameraFollow, (Fn)FUN_8002a4d0, (Fn)D_80116934, (Fn)sectionClearCameraReturn,
-    (Fn)func_8002A0FC, (Fn)updateLookScroll, (Fn)func_8002A258,
+    (Fn)sectionClearCameraFollow, (Fn)cameraEventScrollHandler, (Fn)D_80116934, (Fn)sectionClearCameraReturn,
+    (Fn)cameraModeHandler3, (Fn)updateLookScroll, (Fn)cameraModeHandler5,
 };
 static short D_801256A8[8] = {
     0x1e, 0x6f, 0x7c, 0x22, 0x50, 0x55, 0x36, 0xa0,
@@ -27,7 +27,7 @@ static short D_801256A8[8] = {
 extern unsigned char A14_SECTION_STREAM_IDS[];
 extern unsigned char D_8009C93Fx[];
 extern unsigned short VIEW_CAMERA_Y[];
-extern void D_8001D6A4(void); /* moviePlayerTask */
+extern void moviePlayerTask(void);
 extern unsigned int stepScrollReturnY(TObj *);
 extern unsigned int stepScrollClearX(TObj *);
 extern void cameraFollowPlayerX(TObj *);
@@ -94,7 +94,7 @@ void updateSectionClearController(TObj *o)
             SoundStopAll();
             SPAD.b1cc = 1;
             SPAD.b1cd = A14_SECTION_STREAM_IDS[GAME.selectedSection];
-            ThreadCreate(1, D_8001D6A4);
+            ThreadCreate(1, moviePlayerTask);
             o->step++;
         }
         break;

@@ -2,7 +2,7 @@
 // MATCHING 80119f40 360
 // VERSION SLPM_80165 x00 800EC1EC 360
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x002 80119F40 (func_80119F40.c): short index without the &1 mask; scratchpad read through a
+// Demo version of PAL x002 80119F40 (spawnSparkleNear.c): short index without the &1 mask; scratchpad read through a
 // literal address.
 #include "TOBJ.H"
 
@@ -12,7 +12,7 @@ extern T D_80115FF4;
 extern TObj *ObjAlloc(void);
 
 /* Creates a sparkle near a position. */
-void func_80119F40(int k, int x, int y, int z)
+void spawnSparkleNear(int k, int x, int y, int z)
 {
     T t;
     TObj *o;

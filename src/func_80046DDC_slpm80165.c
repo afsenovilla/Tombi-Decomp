@@ -1,6 +1,6 @@
 // VERSION SLPM_80165 slpm80165 80046DDC 468
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80050EA4 (FUN_80050ea4.c): another draw list (scratchpad 0x22C/0x240/0x25A/0x270),
+// Demo version of PAL main0 80050EA4 (drawCategory1Objects.c): another draw list (scratchpad 0x22C/0x240/0x25A/0x270),
 // kinds 0-3, no visibility test.
 typedef struct { char p0[1]; unsigned char vis; char p1[8]; unsigned char k; } O;
 #define G1c6 D_1F8001C6
@@ -16,7 +16,7 @@ extern void func_800438CC(O *), func_80046FB0(O *), func_800472B8(O *), func_800
 
 /* Draws the visible category 1 objects (the player's weapons). While the picture is frozen it repeats the
  * last list. */
-void FUN_80050ea4(void)
+void drawCategory1Objects(void)
 {
     int n;
     O **pp;

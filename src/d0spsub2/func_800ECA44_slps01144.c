@@ -27,8 +27,8 @@ extern short D_800F3084[];        /* draw tpage */
 extern int D_800F3090, D_800F2AFC; /* draw string, empty slot string */
 extern void *D_800F3094;          /* draw font */
 extern char D_800EEE54[];         /* font */
-extern unsigned short func_8005AD6C(int x, int y); /* GetClut */
-extern void func_8004C7BC(int a, int b); /* AddDrawMode */
+extern unsigned short GetClut(int x, int y);
+extern void AddDrawMode(int a, int b);
 extern void func_800ED0E0(int a); /* memCardDrawString */
 
 /* Draws the icon of a save, or the frame of an empty slot. */
@@ -46,7 +46,7 @@ void func_800ECA44(int big, int pri, int pal, int lit)
         y = D_800F3082;
         D_800F3080.x = x + 0x10;
         D_800F3082 = y + 0x10;
-        D_800F3086 = func_8005AD6C(0x150, 0x1F0);
+        D_800F3086 = GetClut(0x150, 0x1F0);
         s = D_800F2BC4;
         D_800F3094 = D_800EEE54;
         D_800F3090 = D_800F2AFC;
@@ -73,8 +73,8 @@ void func_800ECA44(int big, int pri, int pal, int lit)
         S->v0 = s->v;
         S->w = s->w;
         S->h = s->h;
-        if (s->x == 0) S->clut = func_8005AD6C(0x140, pal + 0x1F0);
-        else S->clut = func_8005AD6C(s->cx, s->cy);
+        if (s->x == 0) S->clut = GetClut(0x140, pal + 0x1F0);
+        else S->clut = GetClut(s->cx, s->cy);
         s++;
         p = NP_;
         *p = *S;
@@ -82,6 +82,6 @@ void func_800ECA44(int big, int pri, int pal, int lit)
         NP_++;
     } while (s->x != -1);
     D_800F3084[0] = 1;
-    func_8004C7BC(1, pri + 4);
+    AddDrawMode(1, pri + 4);
 }
 #endif

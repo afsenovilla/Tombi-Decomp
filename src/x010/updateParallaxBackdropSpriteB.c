@@ -5,7 +5,7 @@
 #include "TOBJ.H"
 extern void *D_80131C88;
 extern unsigned short SCREEN_ORIGIN_X[];
-extern void FUN_80018da4(TObj *); /* ObjListPush_1F80022C */
+extern void ObjListPush_1F80022C(TObj *);
 extern void freeObjectLayer7(TObj *);
 
 /* Handler of a background sprite that moves slower than the camera. */
@@ -39,7 +39,7 @@ void updateParallaxBackdropSpriteB(TObj *o)
         ay = o->d34 - cy;
         ay -= (sc >> 8) << 3;
         o->y.p.whole = (short)ay >> 1;
-        FUN_80018da4(o);
+        ObjListPush_1F80022C(o);
         break;
     }
     case 2:

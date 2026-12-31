@@ -7,7 +7,7 @@
 typedef struct { short a, b, c, d; } E8;
 
 extern int AnimAdvance(TObj *);
-extern unsigned int FUN_8001f9e0(void);
+extern unsigned int Rand(void);
 extern void evilPigSetAnimBox(TObj *, int);
 extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
@@ -23,7 +23,7 @@ void func_8011D498(TObj *o)
     switch (o->substep) {
     case 0:
         q[4] = 1;
-        q[5] = FUN_8001f9e0() & 3;
+        q[5] = Rand() & 3;
         evilPigSetAnimBox(o, 0x14);
         o->substep++;
         evilPigPlayAttackSfx();
@@ -74,7 +74,7 @@ void func_8011D498(TObj *o)
 typedef struct { short a, b, c, d; } E8;
 
 extern int AnimAdvance(TObj *);
-extern unsigned int FUN_8001f9e0(void);
+extern unsigned int Rand(void);
 extern void evilPigSetAnimBox(TObj *, int);
 extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
@@ -90,7 +90,7 @@ void evilPigAttackDeepJungle(TObj *o)
     switch (o->substep) {
     case 0:
         q[4] = 1;
-        q[5] = FUN_8001f9e0() & 3;
+        q[5] = Rand() & 3;
         evilPigSetAnimBox(o, 0x14);
         o->substep++;
         evilPigPlayAttackSfx();

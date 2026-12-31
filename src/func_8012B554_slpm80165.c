@@ -2,12 +2,12 @@
 #if defined(VERSION_SLPM_80165)
 // Demo-only helper: while D_8009AD6D < 6, spawns a type-21 marker object and links it at +0x1c; else frees itself.
 extern unsigned char D_8009AD6D;
-extern unsigned char *func_80017040(void);
+extern unsigned char *allocObjectLayer2(void);
 void func_8012B554_slpm80165(unsigned char *o)
 {
     unsigned char *n;
     if (D_8009AD6D < 6) {
-        n = func_80017040();
+        n = allocObjectLayer2();
         if (n != 0) {
             n[0] = 1;
             n[2] = 21;

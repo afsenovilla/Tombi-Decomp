@@ -8,7 +8,7 @@ extern short D_8007A1F0[], COS_TABLE[];
 extern short D_80078DB4[];
 extern void *D_8013987C[];
 extern void AnimLoadDuration(TObj *);
-extern int func_800205D8(int, int); /* angleFromDelta */
+extern int angleFromDelta(int, int);
 
 /* The launcher pulls the player towards itself. */
 void playerLauncherPullPlayer(TObj *o)
@@ -39,7 +39,7 @@ void playerLauncherPullPlayer(TObj *o)
         AnimLoadDuration(q);
         break;
     case 1:
-        a = func_800205D8(q->h->p.whole - PLAYER.h->p.whole, q->y.p.whole - PLAYER.y.p.whole) & 0xff;
+        a = angleFromDelta(q->h->p.whole - PLAYER.h->p.whole, q->y.p.whole - PLAYER.y.p.whole) & 0xff;
         o->wb0 = a;
         dy = (o->velH * D_8007A1F0[a]) >> 12;
         dx = (o->velH * COS_TABLE[a]) >> 12;
@@ -80,7 +80,7 @@ void playerLauncherPullPlayer(TObj *o)
         o->y.p.whole -= 0x30;
         break;
     case 2:
-        a = func_800205D8(D_80078DB4[0] - PLAYER.h->p.whole, D_80078DB4[1] - PLAYER.y.p.whole) & 0xff;
+        a = angleFromDelta(D_80078DB4[0] - PLAYER.h->p.whole, D_80078DB4[1] - PLAYER.y.p.whole) & 0xff;
         o->wb0 = a;
         dy = (o->velH * D_8007A1F0[a]) >> 12;
         dx = (o->velH * COS_TABLE[a]) >> 12;

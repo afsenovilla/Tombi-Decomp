@@ -2,7 +2,7 @@
 #if defined(VERSION_SLPS_01144)
 // JP DSPSUB3 twin of DSPSUB func_800EE1B4 (ItemListStep), with the five D0SPSUB3 differences of the USA file
 // src/d0spsub3/func_800EBAD4_scus94236.c (tab cursor call (m), confirm mask 0x830 = JP of 0x5008, no mode cases
-// 4..7 and func_8001E388 in the default tail, state 1 page store before playSFX(8) + return 0, state 4 playSFX(8)
+// 4..7 and playSFXWithNote in the default tail, state 1 page store before playSFX(8) + return 0, state 4 playSFX(8)
 // first). JP-only on top: two message lists (w 0 / 1, else 2) and no D_800A7B78 = 3 store in the confirm block.
 typedef struct { unsigned char b0, state, sub, p3; char p4[0xE]; short mode; short page; short cursor; char p18[6]; short sel; } Menu;
 typedef struct { short next; unsigned char fn, a; short b, c; } Cond;
@@ -38,7 +38,7 @@ extern void func_800EEA58(void *o, int a);
 extern Obj *allocObjectLayer2(void);
 extern void printInfoMessage(int id, int kind);
 extern void playSFX(int id);
-extern void func_8001E388(int a, int b);
+extern void playSFXWithNote(int a, int b);
 extern void func_800EB298(int a, int b);
 
 /* Step of the item list: moves the cursor, changes page and uses or explains an item. */
@@ -73,7 +73,7 @@ int func_800EDC50(Menu *m)
                 return 0;
             }
         } else if (JOYPAD_STATE & 0x40) {
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             return 1;
         } else if (JOYPAD_STATE & 0x830) {
             switch (m->cursor) {
@@ -129,10 +129,10 @@ int func_800EDC50(Menu *m)
             case 9:
             case 10:
             case 11:
-                func_8001E388(10, 10);
+                playSFXWithNote(10, 10);
                 return 1;
             }
-            func_8001E388(10, 10);
+            playSFXWithNote(10, 10);
         }
         return 0;
     case 2:
@@ -153,7 +153,7 @@ int func_800EDC50(Menu *m)
             }
         } else if (JOYPAD_STATE & 0x40) {
             m->sel = -1;
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             m->state = 1;
         } else if ((JOYPAD_STATE & 0x830) && m->cursor == 0) {
             Cond *c, *base;
@@ -179,7 +179,7 @@ int func_800EDC50(Menu *m)
                     D_800FF328 = z;
                     }
                     D_800FF32C = -1;
-                    func_8001E388(10, 10);
+                    playSFXWithNote(10, 10);
                     m->sub = 0;
                     m->state++;
                 } else {
@@ -220,7 +220,7 @@ int func_800EDC50(Menu *m)
             found:
                 func_800EE89C(0, w, 2);
                 D_800FF4A0 = 0;
-                func_8001E388(10, 10);
+                playSFXWithNote(10, 10);
                 m->state = 6;
             }
         }
@@ -243,7 +243,7 @@ int func_800EDC50(Menu *m)
                 }
             } else if (JOYPAD_STATE & 0x40) {
                 D_800FF324 = -1;
-                func_8001E388(0x1B, 0x1C);
+                playSFXWithNote(0x1B, 0x1C);
                 m->state--;
             } else if (JOYPAD_STATE & 0x830) {
                 unsigned short bits;
@@ -255,7 +255,7 @@ int func_800EDC50(Menu *m)
                 }
                 D_800FF330 = z;
                 D_800FF32C = 0;
-                func_8001E388(10, 10);
+                playSFXWithNote(10, 10);
                 m->sub++;
             }
             break;
@@ -272,7 +272,7 @@ int func_800EDC50(Menu *m)
                 }
             } else if (JOYPAD_STATE & 0x40) {
                 D_800FF32C = -1;
-                func_8001E388(0x1B, 0x1C);
+                playSFXWithNote(0x1B, 0x1C);
                 m->sub--;
             } else if (JOYPAD_STATE & 0x830) {
                 int x;
@@ -298,7 +298,7 @@ int func_800EDC50(Menu *m)
                     printInfoMessage(7, 1);
                 }
                 D_800FF324 = -1;
-                func_8001E388(10, 10);
+                playSFXWithNote(10, 10);
                 return 1;
             }
             break;
@@ -322,12 +322,12 @@ int func_800EDC50(Menu *m)
             }
         } else if (JOYPAD_STATE & 0x40) {
             m->sel = -1;
-            func_8001E388(0x1B, 0x1C);
+            playSFXWithNote(0x1B, 0x1C);
             m->state = 1;
         } else if (JOYPAD_STATE & 0x830) {
             func_800EE89C(1, D_800FF394[m->sel], 2);
             D_800FF4A0 = 0;
-            func_8001E388(10, 10);
+            playSFXWithNote(10, 10);
             m->state++;
         }
         break;

@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 extern TObj PLAYER;
 extern short boxesOverlapSigned(TObj *, TObj *);
-extern int func_80042D5C(TObj *, TObj *); /* resolveHitResultF */
+extern int resolveHitResultF(TObj *, TObj *);
 
 /* Handles a weapon hitting the purple crawler, which lets go of the player. */
 void purpleCrawlerWeaponHit(TObj *p, TObj *o)
@@ -19,7 +19,7 @@ void purpleCrawlerWeaponHit(TObj *p, TObj *o)
     }
     o->b6a = 0;
     o->w7a = p->animFrame & 1;
-    if (func_80042D5C(p, o)) {
+    if (resolveHitResultF(p, o)) {
         o->active = 3;
         o->b04 = 2;
         o->step = 0;

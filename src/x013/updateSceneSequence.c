@@ -36,10 +36,10 @@ extern PL PLAYER;
 extern CMD *D_801181FC[];
 extern XY D_80118200[];
 extern unsigned char GAME_FADE_SCREEN_CONTROL[];
-#define D_8009C975 GAME_FADE_SCREEN_CONTROL[0]
+#define GAME_FADE_SCREEN_CONTROL GAME_FADE_SCREEN_CONTROL[0]
 extern unsigned char SCRIPT_FLAGS[];
 extern int GAME_STATS_PLAY_HOURS, GAME_STATS_PLAY_MINUTES, GAME_STATS_EVENTS_STARTED, GAME_STATS_EVENTS_CLEARED;
-extern char D_8001D6A4[];
+extern char moviePlayerTask[];
 extern void playerSetAnim(PL *, int, int);
 extern O *showMessageBox(int, int, int, int);
 extern void setEventStarted(int, int, int);
@@ -133,13 +133,13 @@ void updateSceneSequence(O *o)
         case 8:
             break;
         case 9:
-            D_8009C975 = 3;
+            GAME_FADE_SCREEN_CONTROL = 3;
             PLAYER.xw++;
             o->wb6++;
             break;
         case 10:
             PLAYER.xw++;
-            if (D_8009C975 != 1) break;
+            if (GAME_FADE_SCREEN_CONTROL != 1) break;
             PLAYER.b04 = 5;
             PLAYER.step = 0x40;
             PLAYER.state = 0;
@@ -147,11 +147,11 @@ void updateSceneSequence(O *o)
             o->wb6++;
             break;
         case 11:
-            D_8009C975 = 4;
+            GAME_FADE_SCREEN_CONTROL = 4;
             o->wb6++;
             break;
         case 12:
-            if (D_8009C975 != 0) break;
+            if (GAME_FADE_SCREEN_CONTROL != 0) break;
             o->wb6++;
             break;
         case 13:
@@ -159,7 +159,7 @@ void updateSceneSequence(O *o)
             SPAD.b1cd = 0x14;
             SPAD.s1c6 = 2;
             stopBgm(0);
-            ThreadCreate(1, D_8001D6A4);
+            ThreadCreate(1, moviePlayerTask);
             o->wb6++;
             break;
         case 14:
@@ -216,7 +216,7 @@ void updateSceneSequence(O *o)
                 drawGameStats(GAME_STATS_PLAY_HOURS, GAME_STATS_PLAY_MINUTES, GAME_STATS_EVENTS_STARTED, GAME_STATS_EVENTS_CLEARED);
                 if (!(SPAD.s1fc & 0x6008)) break;
                 if (GCD.bce48 == 0xff && GCD.bcdcb == 0xff && GV2.sda != 0 && GCD.bce0b == 0xff) {
-                    D_8009C975 = 3;
+                    GAME_FADE_SCREEN_CONTROL = 3;
                     o->step = 0xb;
                     break;
                 }
@@ -292,13 +292,13 @@ void updateSceneSequence(O *o)
             case 9:
                 if (--o->timer != 0 && o->d90->substep != 1) break;
                 o->d90->substep = 1;
-                D_8009C975 = 3;
+                GAME_FADE_SCREEN_CONTROL = 3;
                 o->step++;
                 break;
             case 11:
                 drawGameStats(GAME_STATS_PLAY_HOURS, GAME_STATS_PLAY_MINUTES, GAME_STATS_EVENTS_STARTED, GAME_STATS_EVENTS_CLEARED);
             case 10:
-                if (D_8009C975 != 1) break;
+                if (GAME_FADE_SCREEN_CONTROL != 1) break;
                 o->wb6++;
                 break;
             }

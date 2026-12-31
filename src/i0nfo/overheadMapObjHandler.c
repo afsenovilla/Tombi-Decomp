@@ -6,11 +6,11 @@
 // 24-bit display modes; GetGraphType() is 0 here)
 #include "TOBJ.H"
 extern void overheadLoadMapTiles();
-extern int func_8005EFE4(void);
+extern int GetGraphType(void);
 extern void overheadBuildVisibleTileList(TObj *o);
 extern void overheadRefreshMap(TObj *o);
-extern void func_80018DA4(TObj *o);
-extern void func_80018934(TObj *o);
+extern void ObjListPush_1F80022C(TObj *o);
+extern void freeObjectLayer7(TObj *o);
 
 /* Handler of the map of the rooms seen from above: loads it, scrolls it and draws it. */
 void overheadMapObjHandler(TObj *o)
@@ -33,24 +33,24 @@ void overheadMapObjHandler(TObj *o)
     case 1:
         overheadRefreshMap(o);
         o->visible = 1;
-        func_80018DA4(o);
+        ObjListPush_1F80022C(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        func_80018934(o);
+        freeObjectLayer7(o);
         break;
     }
 }
 #else
 #include "TOBJ.H"
 extern void overheadLoadMapTiles();
-extern int func_8005EFE4(void);
+extern int GetGraphType(void);
 extern void overheadBuildVisibleTileList(TObj *o);
 extern void overheadRefreshMap(TObj *o);
-extern void func_80018DA4(TObj *o);
-extern void func_80018934(TObj *o);
+extern void ObjListPush_1F80022C(TObj *o);
+extern void freeObjectLayer7(TObj *o);
 
 /* Handler of the map of the rooms seen from above: loads it, scrolls it and draws it. */
 void overheadMapObjHandler(TObj *o)
@@ -59,7 +59,7 @@ void overheadMapObjHandler(TObj *o)
     case 0:
         overheadLoadMapTiles();
         o->b0a = 3;
-        o->w1e = (func_8005EFE4() == 1 || func_8005EFE4() == 2) ? 0x20C : 0x8C;
+        o->w1e = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x20C : 0x8C;
         o->w08 = 0x7F88;
         o->d30 = 0x20;
         o->d34 = 0x20;
@@ -73,13 +73,13 @@ void overheadMapObjHandler(TObj *o)
     case 1:
         overheadRefreshMap(o);
         o->visible = 1;
-        func_80018DA4(o);
+        ObjListPush_1F80022C(o);
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        func_80018934(o);
+        freeObjectLayer7(o);
         break;
     }
 }

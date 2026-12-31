@@ -6,12 +6,12 @@ extern unsigned short GAME;
 extern unsigned char KOMA_PIG_DUST_PUFF_VARIANT_BY_AREA[], KOMA_PIG_DUST_PUFF_VARIANT_B_BY_AREA[];
 extern void **KOMA_PIG_DUST_PUFF_ANIMS_BY_AREA[];
 extern char MOVE_TABLE_0[];
-extern void FUN_8001e4f0(int); /* playSFX */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern void FUN_800187e4(TObj *); /* ObjFree */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void playSFX(int);
+extern void AnimLoadDuration(TObj *);
+extern void ObjFree(TObj *);
+extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 
 /* Handler of the dust that the Koma pig raises. */
 void updateKomaPigDustPuff(TObj *o)
@@ -34,30 +34,30 @@ void updateKomaPigDustPuff(TObj *o)
             a = 0x27;
             o->b0c = KOMA_PIG_DUST_PUFF_VARIANT_B_BY_AREA[GAME];
         }
-        FUN_8001e4f0(a);
+        playSFX(a);
         o->anim = KOMA_PIG_DUST_PUFF_ANIMS_BY_AREA[GAME][o->b0c];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         if (o->subtype == 0) {
-            if (FUN_8001fec0(o) != 0)
+            if (AnimAdvance(o) != 0)
                 o->b04 = 3;
             applyAnimVelocityX(o, 1 - o->animFrame);
             o->timer = o->timer - 1;
             if (o->timer == -1)
                 o->b04 = 3;
         } else {
-            if (FUN_8001fec0(o) != 0)
+            if (AnimAdvance(o) != 0)
                 o->b04 = 3;
         }
-        if (FUN_800202b4(o) == 0)
+        if (ObjCullRegister(o) == 0)
             o->b04 = 3;
         break;
     case 2:
         o->b04 = o->b04 + 1;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

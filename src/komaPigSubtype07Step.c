@@ -5,7 +5,7 @@
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern unsigned short *DAT_8013a214;
 extern char MOVE_TABLE_0[];
-extern void FUN_80127214(TObj *);
+extern void AnimAdvanceWithBox(TObj *);
 
 /* Start of Koma pig variant 7: stays attached to another object. */
 void komaPigSubtype07Step(TObj *o)
@@ -27,7 +27,7 @@ void komaPigSubtype07Step(TObj *o)
         o->animTimer = ((unsigned short *)o->anim)[3] & 0x3fff;
         break;
     case 1:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         q = (TObj *)o->d94;
         o->h->p.whole = q->h->p.whole;
         o->y.p.whole = q->y.p.whole - 0x17;

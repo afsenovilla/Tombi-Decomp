@@ -17,8 +17,8 @@ extern char D_801230F0[];
 extern char D_80123118[];
 extern char D_80123134[];
 extern void *D_8011FBE0[9];
-extern void func_80020DE4(TObj *);
-extern int func_80020E38(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern void freeObjectLayer2(TObj *);
 extern void cullObjectToDrawList(TObj *, int);
@@ -48,11 +48,11 @@ void func_8011DD3C_slps01144(TObj *o)
         setbox(o, 0x10, 0x20, 0x10, 0x20);
         o->d3c = ((int*)&SPAD.i2d0)[0];
         o->anim = D_8011FBD4[o->b0c];
-        func_80020DE4(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         cullObjectToDrawList(o, 160);
-        func_80020E38(o);
+        AnimAdvance(o);
         break;
     case 2:
         cullObjectToDrawList(o, 160);
@@ -65,16 +65,16 @@ void func_8011DD3C_slps01144(TObj *o)
             o->movetab = D_800716F4;
             o->step++;
             o->anim = D_8011FBE0[0];
-            func_80020DE4(o);
+            AnimLoadDuration(o);
             break;
         case 1:
             if (o->velV > 0) {
                 o->anim = D_8011FBD8;
-                func_80020DE4(o);
+                AnimLoadDuration(o);
                 o->step++;
             }
         case 2:
-            func_80020E38(o);
+            AnimAdvance(o);
             applyAnimVelocityX(o, 1 - o->animFrame);
             o->velV += 0x40;
             if (o->velV > 0x400)

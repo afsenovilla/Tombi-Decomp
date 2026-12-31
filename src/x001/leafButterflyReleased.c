@@ -7,7 +7,7 @@
 extern signed char GAME_PLAYER_MODE[];
 extern int Rand(void);
 extern int AnimAdvance(TObj *o);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void removeItemFromInventory(int, int);
 
 /* The leaf butterfly is let go by using its item, and flies inside its area. */
 void leafButterflyReleased(TObj *o)
@@ -32,7 +32,7 @@ void leafButterflyReleased(TObj *o)
         if (o->animFrame & 1) o->velH = -o->velH;
         o->velX = 0;
         o->velY = 0;
-        FUN_80026e0c(0x10, 1);
+        removeItemFromInventory(0x10, 1);
         o->state++;
     case 1:
         AnimAdvance(o);

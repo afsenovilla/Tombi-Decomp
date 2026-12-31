@@ -13,7 +13,7 @@ extern void *D_8013A208[];
 extern void *D_8013A20C[];
 extern void *D_8013A210[];
 extern unsigned char KOMA_PIG_ANIM_BOXES[];
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, short);
 extern int AnimAdvanceWithBox(TObj *);
@@ -60,7 +60,7 @@ void updateA00L2Type2C(TObj *o)
 
     switch (o->substep) {
     case 0:
-        FUN_8001e4f0(7);
+        playSFX(7);
         o->timer = 4;
         o->velV = -0x400;
         o->movetab = MOVE_TABLE_2;

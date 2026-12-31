@@ -39,7 +39,7 @@ extern unsigned short LOADED_AREA, LOADED_SECTION, LOADED_SPAWN_POINT;
 extern unsigned short PENDING_STEP, PENDING_STATE;
 extern unsigned char GAME_KEEP_BGM;
 extern unsigned char *PTR_80077b64[];
-extern int FUN_8001beec(void);
+extern int resolveAreaVariant(void);
 extern void loadAreaListFile(int);
 extern int loadAreaSectionResources(int a);
 extern void queueAreaSectionLists(int a, int b, int c);
@@ -52,7 +52,7 @@ void loadCurrentArea(unsigned short p)
     int u;
     int idx;
     unsigned char c;
-    u = FUN_8001beec() & 0xff;
+    u = resolveAreaVariant() & 0xff;
     idx = GAME.a + AREA_VARIANT;
     c = PTR_80077b64[idx][GAME.b];
     PENDING_STEP = 0;

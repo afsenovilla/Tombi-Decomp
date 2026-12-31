@@ -9,11 +9,11 @@ extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 #include "raw7.h"
 extern char A00_AP_BOX_100K_ITEM_ENTRY[];
-extern void FUN_800202b4(TObj *);
+extern void ObjCullRegister(TObj *);
 extern void a00ApBox100kShowRequiredAp(TObj *);
 extern void a00ApBox100kCheckAp(TObj *);
 extern void a00ApBox100kOpenAnim(TObj *);
-extern void FUN_80018838(TObj *);
+extern void ObjFreeDup(TObj *);
 extern void spawnItemFromEntry(void *, Fix16 *, int, int, TObj *);
 
 /* Handler of the 100,000 AP box of area 0: shows the points needed, opens and gives its prize. */
@@ -43,7 +43,7 @@ void func_80121078(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->b0c == 0) {
             a00ApBox100kShowRequiredAp(o);
             switch (o->step) {
@@ -70,7 +70,7 @@ void func_80121078(TObj *o)
         }
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             if (o->b0c == 0) {
@@ -96,7 +96,7 @@ void func_80121078(TObj *o)
         }
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }
@@ -104,11 +104,11 @@ void func_80121078(TObj *o)
 #include "TOBJ.H"
 #include "raw7.h"
 extern char A00_AP_BOX_100K_ITEM_ENTRY[];
-extern void FUN_800202b4(TObj *);
+extern void ObjCullRegister(TObj *);
 extern void a00ApBox100kShowRequiredAp(TObj *);
 extern void a00ApBox100kCheckAp(TObj *);
 extern void a00ApBox100kOpenAnim(TObj *);
-extern void FUN_80018838(TObj *);
+extern void ObjFreeDup(TObj *);
 extern void spawnItemFromEntry(void *, Fix16 *, int, int, TObj *);
 
 /* Handler of the 100,000 AP box of area 0: shows the points needed, opens and gives its prize. */
@@ -138,7 +138,7 @@ void updateA00ApBox100k(TObj *o)
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->b0c == 0) {
             a00ApBox100kShowRequiredAp(o);
             a00ApBox100kCheckAp(o);
@@ -150,7 +150,7 @@ void updateA00ApBox100k(TObj *o)
         }
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             if (o->b0c == 0) {
@@ -176,7 +176,7 @@ void updateA00ApBox100k(TObj *o)
         }
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

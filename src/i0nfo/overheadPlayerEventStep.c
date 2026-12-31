@@ -2,9 +2,9 @@
 // MATCHING 800e9cd8 648
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FC14(TObj *o, int a, int b); /* setObjectSpeedPolar2 */
-extern void func_8001FCE4(TObj *o); /* ObjApplyVelocity */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void setObjectSpeedPolar2(TObj *o, int a, int b);
+extern void ObjApplyVelocity(TObj *o);
+extern void AnimAdvance(TObj *o);
 extern void overheadPlayerStatusAnim(TObj *o);
 extern void overheadPlayerSetMoveAnim(TObj *o);
 extern void overheadPlayerDropExitStep(TObj *o);
@@ -22,7 +22,7 @@ void overheadPlayerEventStep(TObj *o)
         if (TALK_POSE != 0) {
             overheadPlayerStatusAnim(o);
         } else if (o->active == 5) {
-            func_8001FEC0(o);
+            AnimAdvance(o);
         } else {
             PLAYER_EXT->animTimer = o->animFrame |= 8;
             overheadPlayerSetMoveAnim(o);
@@ -36,7 +36,7 @@ void overheadPlayerEventStep(TObj *o)
             o->b9e = 1;
             o->state++;
         case 1:
-            func_8001FEC0(o);
+            AnimAdvance(o);
             if (--o->timer <= 0) {
                 o->b9e = 0;
                 o->step = 0;
@@ -54,11 +54,11 @@ void overheadPlayerEventStep(TObj *o)
             o->b9e = 1;
             o->state++;
         case 1:
-            func_8001FEC0(o);
+            AnimAdvance(o);
             k = o->animFrame & 7;
             o->wb6 = k << 5;
-            func_8001FC14(o, k << 5, o->wb2);
-            func_8001FCE4(o);
+            setObjectSpeedPolar2(o, k << 5, o->wb2);
+            ObjApplyVelocity(o);
             overheadCollideMapTile(o, o->h->p.whole, o->y.p.whole, (short)o->animFrame);
             if (--o->timer <= 0) {
                 o->b9e = 0;

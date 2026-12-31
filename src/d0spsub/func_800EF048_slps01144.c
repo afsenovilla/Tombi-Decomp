@@ -4,7 +4,7 @@
 typedef struct { unsigned char state, sub; char p2[0x10]; short mode; short page; short cursor; char p18[6]; short sel; } Menu;
 extern unsigned short JOYPAD_STATE;
 extern unsigned char D_80108D0C[];
-extern unsigned char D_8009E94B[];
+extern unsigned char GAME_INVENTORY_SCREEN[];
 extern unsigned char D_8010A4C4[];
 extern unsigned char D_8010A4C8;
 extern int func_800ED918(Menu *m, int a);
@@ -93,7 +93,7 @@ int func_800EF048(Menu *m)
             m->sub = 1;
         } else if (JOYPAD_STATE & 0x820) {
             int k = D_80108D0C[m->sel];
-            if (D_8009E94B[k]) {
+            if (GAME_INVENTORY_SCREEN[k]) {
                 func_800EEE88(0, k - 1, 3);
                 D_8010A4C8 = 0;
                 playSFXWithNote(10, 10);

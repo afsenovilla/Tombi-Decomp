@@ -2,8 +2,8 @@
 // FLAGS.SCUS_94236 -O2 -G0 -fno-strength-reduce
 #if defined(VERSION_SCUS_94236)
 // USA version: JP C of src/x006/func_8011AA34_slps01144.c (func_8011AA34_slps01144) (1.000 masked) [-O2 -G0 -fno-strength-reduce] (tools/demo_sweep.py)
-#define ObjListPush_1F80022C func_80018D40
-#define freeObjectLayer7 func_800188D0
+#define ObjListPush_1F80022C ObjListPush_1F80022C
+#define freeObjectLayer7 freeObjectLayer7
 #include "spad.h"
 #include "TOBJ.H"
 

@@ -5,7 +5,7 @@
 
 extern unsigned char D_8009D12F;
 extern void initJuiceSeller(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void juiceSellerTalk(TObj *);
 extern void juiceSellerSqueezeTalk(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -18,7 +18,7 @@ void updateJuiceSeller(TObj *o)
         initJuiceSeller(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             if (GVARS.useItemPending != 0) {

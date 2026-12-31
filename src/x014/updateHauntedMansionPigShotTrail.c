@@ -7,7 +7,7 @@ extern void *D_8012A010;
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjCullRegister(TObj *);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 /* Handler of a sprite that the shot of the mansion's Evil Pig leaves behind, sliding for a moment. */
 void updateHauntedMansionPigShotTrail(TObj *o)
@@ -42,7 +42,7 @@ void updateHauntedMansionPigShotTrail(TObj *o)
         break;
     case 2:
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

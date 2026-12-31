@@ -5,10 +5,10 @@
 extern int DAT_1f8002dc[];
 extern void *D_80139514[];
 extern char MOVE_TABLE_2[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjFree(TObj *);
 
 /* Handler of a piece that flies off the screen. What it belongs to is not certain. */
 void updateL3Type2FObject(TObj *o)
@@ -25,10 +25,10 @@ void updateL3Type2FObject(TObj *o)
         o->d3c = DAT_1f8002dc[0];
         o->wac = 5;
         o->anim = D_80139514[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        if (FUN_800202b4(o) != 0) {
+        if (ObjCullRegister(o) != 0) {
             switch (o->step) {
             case 0:
                 o->b0b = 1;
@@ -38,7 +38,7 @@ void updateL3Type2FObject(TObj *o)
                 o->wac = 5;
                 o->step++;
                 o->anim = D_80139514[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 break;
             case 1:
                 applyAnimVelocityX(o, 1 - o->animFrame);
@@ -59,7 +59,7 @@ void updateL3Type2FObject(TObj *o)
         break;
     case 2:
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

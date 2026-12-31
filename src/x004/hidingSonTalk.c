@@ -14,8 +14,8 @@ extern AT3 HIDING_SON_DEFS_ANIMS[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
-extern short FUN_80040278(TObj *, int, int);
-extern void FUN_80026c50(int, int, int);
+extern short TileCollideAt(TObj *, int, int);
+extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 
 /* Conversation with the son who plays hide-and-seek, to whom the player takes a food basket from his
@@ -73,7 +73,7 @@ void hidingSonTalk(TObj *o)
         o->h->raw += o->velX << 8;
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
-        if (FUN_80040278(o, o->h->p.whole, o->y.p.whole)) {
+        if (TileCollideAt(o, o->h->p.whole, o->y.p.whole)) {
             o->anim = HIDING_SON_DEFS_ANIMS[o->subtype].p[0];
             AnimLoadDuration(o);
             o->velX = -0x180;
@@ -129,8 +129,8 @@ void hidingSonTalk(TObj *o)
         if (((TObj *)o->d90)->b04 != 2)
             break;
         ((TObj *)o->d90)->b04 = 3;
-        FUN_80026c50(0x37, 1, 1);
-        FUN_80026c50(0x37, 1, 1);
+        addItemToInventory(0x37, 1, 1);
+        addItemToInventory(0x37, 1, 1);
         o->state = 14;
         break;
     case 14:
@@ -157,8 +157,8 @@ extern AT3 HIDING_SON_DEFS_ANIMS[];
 extern TObj *showMessageBoxDirect(int, int, B12 *);
 extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
-extern short FUN_80040278(TObj *, int, int);
-extern void FUN_80026c50(int, int, int);
+extern short TileCollideAt(TObj *, int, int);
+extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 
 /* Conversation with the son who plays hide-and-seek, to whom the player takes a food basket from his
@@ -216,7 +216,7 @@ void hidingSonTalk(TObj *o)
         o->h->raw += o->velX << 8;
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
-        if (FUN_80040278(o, o->h->p.whole, o->y.p.whole)) {
+        if (TileCollideAt(o, o->h->p.whole, o->y.p.whole)) {
             o->anim = HIDING_SON_DEFS_ANIMS[o->subtype].p[0];
             AnimLoadDuration(o);
             o->velX = -0x180;
@@ -272,8 +272,8 @@ void hidingSonTalk(TObj *o)
         if (((TObj *)o->d90)->b04 != 2)
             break;
         ((TObj *)o->d90)->b04 = 3;
-        FUN_80026c50(0x37, 1, 1);
-        FUN_80026c50(0x37, 1, 1);
+        addItemToInventory(0x37, 1, 1);
+        addItemToInventory(0x37, 1, 1);
         o->state = 14;
         break;
     case 14:

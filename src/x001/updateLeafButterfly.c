@@ -8,7 +8,7 @@ extern unsigned char D_8009E501;
 extern unsigned char D_8009EAB2;
 extern unsigned char D_8009EB70;
 extern unsigned char D_8009EA57, D_8009EC5C;
-extern unsigned short D_8009E508;
+extern unsigned short GAME;
 void ObjCullRegister(TObj *o);
 void AnimLoadDuration(TObj *o);
 void addItemToInventory(int a, int b, int c);
@@ -53,7 +53,7 @@ void func_80136930(TObj *o)
                 if (D_8009EA57 == 1 && D_8009EC5C == 0) setEventStarted(178, 0, 0);
                 D_8009E501--;
                 addItemToInventory(0x10, 1, 1);
-                if (D_8009E508 == 1) {
+                if (GAME == 1) {
                     D_8009EAB2++;
                     o->b04 = 3;
                     o->step = 0;

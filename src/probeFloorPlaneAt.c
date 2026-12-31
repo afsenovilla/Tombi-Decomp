@@ -2,7 +2,7 @@
 // MATCHING 80041ebc 608
 // VERSION SLPM_80165 slpm80165 8003EA64 624
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80041EBC (func_80041EBC.c): returns 0 for a negative column first; 4-bit slope field (PAL
+// Demo version of PAL main0 80041EBC (probeFloorPlaneAt.c): returns 0 for a negative column first; 4-bit slope field (PAL
 // 3 bits).
 #include "spad.h"
 typedef struct O { char p[0x44]; short *q; } O;
@@ -10,7 +10,7 @@ extern unsigned short *getCollisionPlaneAt(int, int);
 extern unsigned short *COLLISION_SEG_PTR;
 
 /* Returns the floor height below a point. */
-int func_80041EBC(O *o, short a, short b)
+int probeFloorPlaneAt(O *o, short a, short b)
 {
     short n;
     int cnt;

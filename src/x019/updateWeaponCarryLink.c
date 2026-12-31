@@ -1,7 +1,7 @@
 // FUNC 800ebb48 284 X019
 // MATCHING 800ebb48 284
 #include "TOBJ.H"
-extern void FUN_800187e4(void); /* ObjFree */
+extern void ObjFree(void);
 
 /* Keeps an item attached to the weapon that caught it. */
 void updateWeaponCarryLink(TObj *o)
@@ -30,7 +30,7 @@ void updateWeaponCarryLink(TObj *o)
         o->b04 = o->b04 + 1;
         break;
     case 1:
-        FUN_800187e4();
+        ObjFree();
         break;
     }
 }

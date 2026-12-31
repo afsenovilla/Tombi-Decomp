@@ -63,7 +63,7 @@ void updatePoolType66Object(TObj *o)
     }
 }
 #elif defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8002C73C (func_8002C73C.c): Height -0x24 (PAL -0x28, no area 0x405 case); clears
+// Demo version of PAL main0 8002C73C (updatePoolType66Object.c): Height -0x24 (PAL -0x28, no area 0x405 case); clears
 // D_800893C8[4] while following.
 #include "player.h"
 #include "TOBJ.H"
@@ -76,7 +76,7 @@ extern void ObjFree(TObj *o);
 extern signed char *D_800893C8;
 
 /* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
-void func_8002C73C(TObj *o)
+void updatePoolType66Object(TObj *o)
 {
     unsigned char s = o->b04;
     short t;

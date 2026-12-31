@@ -3,7 +3,7 @@
 // VERSION SLPM_80165 slpm80165 8004A844 208
 // VERSION SLPS_01144 slps01144 8004F720 220
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8004432C (FUN_8004432c.c): no type 0xb exception, the hit object becomes active 6 (PAL 4).
+// Demo version of PAL main0 8004432C (collidePlayerWithCat5Object.c): no type 0xb exception, the hit object becomes active 6 (PAL 4).
 typedef struct { char p0[2]; unsigned short s2; } H;
 typedef struct {
     char t0, t1, t2, t3, t4, t5, t6, t7; char p0[0x16 - 8]; unsigned short s16;
@@ -26,7 +26,7 @@ static __inline__ short hit(TO *a, TO *b)
 
 /* Tests the player against one category 5 object; on contact the player takes the hit and the object is
  * removed. */
-void FUN_8004432c(TO *a, TO *b)
+void collidePlayerWithCat5Object(TO *a, TO *b)
 {
     if ((unsigned short)(a->h44->s2 - b->h44->s2 + 0x2d) >= 0x5b)
         return;

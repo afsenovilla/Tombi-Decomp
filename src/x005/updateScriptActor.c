@@ -8,8 +8,8 @@ typedef struct {
 } Ent5de4;
 extern Ent5de4 SCRIPT_ACTOR_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void AnimJump(TObj *, int);
+extern void ObjCullRegister(TObj *);
 extern void scriptActorRun(TObj *);
 extern void scriptActorLeaveScene(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -28,7 +28,7 @@ void updateScriptActor(TObj *o)
         o->w1e = SCRIPT_ACTOR_DEFS[o->subtype].w1e;
         o->d3c = SPR_DATA[SCRIPT_ACTOR_DEFS[o->subtype].idx];
         o->anim = SCRIPT_ACTOR_DEFS[o->subtype].tab[o->w74];
-        FUN_8001fe94(o, o->w76);
+        AnimJump(o, o->w76);
         o->b0a = 2;
         o->d8c = 0;
         o->b0d = 0;
@@ -47,11 +47,11 @@ void updateScriptActor(TObj *o)
         o->b04++;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         scriptActorRun(o);
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->step == 0)
             scriptActorLeaveScene(o);
         break;

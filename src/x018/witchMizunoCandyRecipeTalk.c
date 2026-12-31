@@ -14,11 +14,11 @@ extern unsigned char PLAYER_STATE[], PLAYER_SUBSTATE[], PLAYER_STEP[];
 extern short D_800A60EA[];
 extern short DRAW_FROZEN;
 extern int AnimAdvance(TObj *);
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void removeItemFromInventory(int, int);
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void addItemToInventory(int, int, int);
 
 #define WD2(o) (((E *)(o))->wd2)
 
@@ -27,7 +27,7 @@ static __inline__ void setanim(TObj *o, short n)
 {
     if (WD2(o) != n) {
         o->anim = WITCH_MIZUNO_DEFS_ANIMS[o->subtype].p[n];
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         WD2(o) = n;
     }
 }
@@ -73,7 +73,7 @@ void witchMizunoCandyRecipeTalk(TObj *o)
             GCD.bcff5 = 1;
             break;
         }
-        FUN_80026e0c(GVARS.useItemId, 1);
+        removeItemFromInventory(GVARS.useItemId, 1);
         for (i = 0; i < 6; i++)
             ;
         for (i = 0; i < 6; i++)
@@ -156,7 +156,7 @@ void witchMizunoCandyRecipeTalk(TObj *o)
         break;
     case 0x60:
         setEventComplete(0x78, 0);
-        FUN_80026c50(0x73, 1, 1);
+        addItemToInventory(0x73, 1, 1);
         o->timer = 0x12c;
         o->state = 0x62;
         break;

@@ -9,7 +9,7 @@ extern int SPR_DATA[];
    list at +8; one table, not PAL's two) */
 typedef struct { unsigned short w1e; short p2; short k; short p6; void **anims; } WTD;
 extern WTD D_800768DC[];
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 
 /* Sets the sprite of a weapon's trail. No caller found. */
 void func_8003024C(TObj *o)
@@ -17,7 +17,7 @@ void func_8003024C(TObj *o)
     o->w1e = D_800768DC[o->subtype].w1e;
     o->d3c = SPR_DATA[D_800768DC[o->subtype].k];
     o->anim = D_800768DC[o->subtype].anims[o->b0c];
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
     o->b0a = 13;
     o->b0d = 0x80;
     *(signed char *)&o->b0f = -7;
@@ -42,7 +42,7 @@ static char DAT_80114c24[52] = {
     0x70, 0x22, 1, -0x80,
 };
 #endif
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 
 /* Sets the sprite of a weapon's trail. No caller found. */
 void initWeaponTrailSprite(TObj *o)
@@ -51,7 +51,7 @@ void initWeaponTrailSprite(TObj *o)
     o->w1e = 0x13;
     o->d3c = SPR_DATA[*(short *)(WEAPON_TRAIL_DEFS + o->subtype * 12)];
     o->anim = *(void **)(*(int *)(DAT_80114c24 + o->subtype * 12) + o->b0c * 4);
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
     u = PLAYER_ANIM_FRAME;
     o->b0a = 2;
     o->b0d = 0x80;

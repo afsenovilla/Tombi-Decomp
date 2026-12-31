@@ -20,14 +20,14 @@ extern short GVARS_PLAYER_DRIFT_H;
 extern short GVARS_PLAYER_DRIFT_Y[];
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_A, BUTTON_MASK_B, BUTTON_MASK_C, SPAWN_AXIS_SWAP;
 extern char D_80010A30[];
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
 extern void playerSelectGroundAnim(TObj *);
 extern void playerAnimateTalkPose(TObj *);
 extern short playerIdleAnimUpdate(TObj *);
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void setObjectSpeedPolar2(TObj *, int, int);
-extern void FUN_8001fce4(TObj *);
+extern void ObjApplyVelocity(TObj *);
 extern int playerTryTalkToNpc(void);
 extern void playerTryAttack(TObj *, short);
 
@@ -63,7 +63,7 @@ void func_800F13F0(TObj *o)
     if (*(volatile unsigned short *)&PAD_PRESSED & 0xa000) {
         if (o->wb2 == 0) {
             o->anim = D_80010A30;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             PL->w2c = 999;
             PL->w2e = 0xffff;
             PL->w28 = 0xffff;
@@ -94,7 +94,7 @@ void func_800F13F0(TObj *o)
                 PL->w2e = 0xffff;
                 playerSelectGroundAnim(o);
             }
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             {
                 short u = o->wb0;
                 if (u < 0)
@@ -124,7 +124,7 @@ void func_800F13F0(TObj *o)
                 setObjectSpeedPolar2(o, o->wb6, o->wb2);
                 o->h->raw += GVARS_PLAYER_DRIFT_H << 8;
                 o->y.raw += GVARS_PLAYER_DRIFT_Y[0] << 8;
-                FUN_8001fce4(o);
+                ObjApplyVelocity(o);
             }
             break;
         }
@@ -276,14 +276,14 @@ extern short GVARS_PLAYER_DRIFT_Y[];
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_A, BUTTON_MASK_B, BUTTON_MASK_C, SPAWN_AXIS_SWAP;
 extern char D_8001080c[];
 extern char D_800113cc[];
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
 extern void playerSelectGroundAnim(TObj *);
 extern void playerAnimateTalkPose(TObj *);
 extern short playerIdleAnimUpdate(TObj *);
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void setObjectSpeedPolar2(TObj *, int, int);
-extern void FUN_8001fce4(TObj *);
+extern void ObjApplyVelocity(TObj *);
 extern int playerTryTalkToNpc(void);
 extern void playerTryAttack(TObj *, short);
 
@@ -328,7 +328,7 @@ void playerStepIdle(TObj *o)
                 o->anim = D_8001080c;
             else
                 o->anim = D_800113cc;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             PL->w2c = 999;
             PL->w2e = 0xffff;
             PL->w28 = 0xffff;
@@ -364,7 +364,7 @@ void playerStepIdle(TObj *o)
                 if (!c)
                     playerSelectGroundAnim(o);
                 if (*(unsigned short *)o->anim || (!DAT_8009c93f && !PAUSE_MENU_LOCK))
-                    FUN_8001fec0(o);
+                    AnimAdvance(o);
             }
             {
                 short u = o->wb0;
@@ -397,7 +397,7 @@ void playerStepIdle(TObj *o)
                 setObjectSpeedPolar2(o, o->wb6, o->wb2);
                 o->h->raw += GVARS_PLAYER_DRIFT_H << 8;
                 o->y.raw += GVARS_PLAYER_DRIFT_Y[0] << 8;
-                FUN_8001fce4(o);
+                ObjApplyVelocity(o);
             }
             break;
         }

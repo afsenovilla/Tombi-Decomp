@@ -12,7 +12,7 @@ static void *D_8013E6B0[5] = {
     D_8013EC18, D_8013EB28, D_8013EB30, D_8013EB38,
     D_8013EB40,
 };
-void func_80018DA4(TObj *o);
+void ObjListPush_1F80022C(TObj *o);
 void freeObjectLayer7(TObj *o);
 
 /* Handler of a background sprite that moves slower than the camera, by its depth. */
@@ -40,7 +40,7 @@ void updateParallaxBackdropSprite(TObj *o)
         switch (o->subtype) {
         case 0:
             o->visible = 1;
-            func_80018DA4(o);
+            ObjListPush_1F80022C(o);
             break;
         case 1: {
             short t; unsigned int u;
@@ -56,7 +56,7 @@ void updateParallaxBackdropSprite(TObj *o)
                 if ((short)t < o->d38) t = o->d38;
                 t = (t & 0xfff) >> 4; o->y.p.whole = t;
                 o->visible = 1;
-                func_80018DA4(o);
+                ObjListPush_1F80022C(o);
             }
             break;
         }

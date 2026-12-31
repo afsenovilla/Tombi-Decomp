@@ -3,7 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_80020DE4(TObj *o);
+extern void AnimLoadDuration(TObj *o);
 extern unsigned char D_8009E9DD[];
 extern int SPR_DATA[];
 typedef struct { unsigned char b0, b1, b2, b3; unsigned short w1e; short spad; void **anims; } EntD5C;
@@ -19,7 +19,7 @@ void func_800EF2B8(TObj *o)
     o->w1e = ((unsigned short *)&D_800F0334[o->subtype])[0];
     o->d3c = SPR_DATA[((short *)&D_800F0336[o->subtype])[0]];
     o->anim = ((void ***)&D_800F0338[o->subtype])[0][U16(o, 0xB4)];
-    func_80020DE4(o);
+    AnimLoadDuration(o);
     o->b6b = 0x7F;
     o->d8c = 0;
     o->b0d = 0;

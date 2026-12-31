@@ -38,8 +38,8 @@ extern unsigned char DAT_8009d079;
 extern int *VILLAGER_NPC_WALK_PATHS[];
 extern char MODEL_PRIM_BUFFERS[];
 extern void copyModelPrimGroups(int, int);
-extern void FUN_80024ea0(int, int, int); /* subtractScaledVertices */
-extern short FUN_8001e4f0(int); /* playSFX */
+extern void subtractScaledVertices(int, int, int);
+extern short playSFX(int);
 extern void queueSfxKeyOff(int);
 extern void spawnLayer3Object(int, int, int, int);
 extern void setEventComplete(int, int);
@@ -84,7 +84,7 @@ void villagerNpcWalkPath(S *o)
             if (r < 0x1000) {
                 e->wcc = w;
                 if (o->timer == 0)
-                    o->wac = FUN_8001e4f0(0x17);
+                    o->wac = playSFX(0x17);
             } else {
                 e->wcc = 0x1000;
             }
@@ -93,7 +93,7 @@ void villagerNpcWalkPath(S *o)
                 PLAYER_Y += t + o->box2;
             o->box2 = -t;
             o->box3 = -t;
-            FUN_80024ea0(e->b8, e->bc, e->wcc);
+            subtractScaledVertices(e->b8, e->bc, e->wcc);
             o->timer++;
             o->velV += o->velY / o->timer;
             if (o->subtype == 0 && *(short *)((char *)o + 0x20) == 4)
@@ -120,7 +120,7 @@ void villagerNpcWalkPath(S *o)
             o->w22 = 0;
             o->d30 = o->timer;
             queueSfxKeyOff(o->wac);
-            o->wac = FUN_8001e4f0(0x1b);
+            o->wac = playSFX(0x1b);
             break;
         }
         o->b69 = 0;
@@ -133,7 +133,7 @@ void villagerNpcWalkPath(S *o)
         if (o->b69 == 0) {
             o->state = 3;
             o->w22 = 0;
-            o->wac = FUN_8001e4f0(0x1b);
+            o->wac = playSFX(0x1b);
             break;
         }
         o->b69 = 0;
@@ -153,7 +153,7 @@ void villagerNpcWalkPath(S *o)
         t = (v * 9 >> 10) - 0x36;
         o->box2 = -t;
         o->box3 = -t;
-        FUN_80024ea0(e->b8, e->bc, e->wcc);
+        subtractScaledVertices(e->b8, e->bc, e->wcc);
         if (o->velV > 0) {
             o->w22++;
             if (o->timer > 2)

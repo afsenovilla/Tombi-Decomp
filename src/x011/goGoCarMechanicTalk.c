@@ -8,7 +8,7 @@
 typedef struct { unsigned char c[12]; } B12;
 typedef struct { void **p; int x, y; } AT;
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern TObj *allocObjectLayer5(void);
 extern void setEventStarted(int, int, int);
 extern signed char GAME_PLAYER_MODE;
@@ -38,7 +38,7 @@ void goGoCarMechanicTalk(TObj *o)
         o->animFrame = o->b68 & 1;
         v = *(B12 *)&o->a;
         o->anim = FACTORY_NPC_DEFS_ANIMS[o->subtype].p[1];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->d90 = showMessageBoxDirect(2, 6, &v);
         o->state++;
         break;
@@ -59,14 +59,14 @@ void goGoCarMechanicTalk(TObj *o)
             q->animFrame = 0;
         }
         o->anim = FACTORY_NPC_DEFS_ANIMS[o->subtype].p[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state = 2;
         break;
     case 2:
         if (GCD.bd082 != 1) break;
         v = *(B12 *)&o->a;
         o->anim = FACTORY_NPC_DEFS_ANIMS[o->subtype].p[2];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->d90 = showMessageBoxDirect(2, 7, &v);
         o->state++;
         break;
@@ -107,7 +107,7 @@ void goGoCarMechanicTalk(TObj *o)
         if (((unsigned char *)o->d90)[4] != 2) break;
         ((unsigned char *)o->d90)[4] = 3;
         o->anim = FACTORY_NPC_DEFS_ANIMS[o->subtype].p[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state++;
         break;
     case 9:

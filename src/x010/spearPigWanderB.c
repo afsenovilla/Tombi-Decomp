@@ -8,9 +8,9 @@ extern void *SPEAR_PIG_ANIMS[];
 extern unsigned char SPEAR_PIG_RAND_TIMERS[], D_8012F484[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void ObjSetFacingToPlayer(TObj *);
 extern int Rand(void);
-extern short FUN_80040278(TObj *, int, int); /* TileCollideAt */
+extern short TileCollideAt(TObj *, int, int);
 extern short probeWallAt(TObj *, short, short, short);
 
 #define SETA(K)                                  \
@@ -60,14 +60,14 @@ void spearPigWanderB(TObj *o)
         o->state++;
     case 1:
         o->state++;
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->w7a = o->animFrame;
         o->timer = SPEAR_PIG_RAND_TIMERS[Rand() & 7];
         if (*(unsigned short *)&o->wb4) SETA(1)
         else SETA(0x16)
         break;
     case 2:
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         if (--o->timer == -1) {
             o->timer = 0x78;
             if (Rand() & 1) {
@@ -83,7 +83,7 @@ void spearPigWanderB(TObj *o)
         }
         break;
     case 3:
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         AnimAdvance(o);
         if (o->animFrame) {
             o->h->raw -= 0x8000;
@@ -100,7 +100,7 @@ void spearPigWanderB(TObj *o)
         }
         break;
     case 4:
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->w7a = 1 - o->animFrame;
         AnimAdvance(o);
         if (o->w7a) {
@@ -119,7 +119,7 @@ void spearPigWanderB(TObj *o)
     }
     yy = o->y.p.whole;
     o->y.p.whole = yy + 2;
-    if (o->b69 == 1 || FUN_80040278(o, o->h->p.whole, (short)(yy + 0x1c))) o->b69 = 0;
+    if (o->b69 == 1 || TileCollideAt(o, o->h->p.whole, (short)(yy + 0x1c))) o->b69 = 0;
     if (o->ba7 == 0) {
         if (((SPAD.s1f8 + SPAD.i198) & 3) == 0 && near(o)) {
             o->ba7 = 1;

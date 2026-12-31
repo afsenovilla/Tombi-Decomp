@@ -4,7 +4,7 @@
 // VERSION SCUS_94236 x04 8011DA28 696
 // FLAGS -O2 -G0 -fno-strength-reduce
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x004 8011E778 (x004/func_8011E778.c): 257 -> 241.
+// Japanese version of PAL x004 8011E778 (x004/drawArea4Kind4Sprites.c): 257 -> 241.
 #include "TOBJ.H"
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -26,7 +26,7 @@ extern OTB *CURRENT_OT;
 extern void SetDrawMode(DR_MODE *, int, int, int, void *);
 
 /* Draws the translucent sprites of area 4. */
-void func_8011E778(TObj *o)
+void drawArea4Kind4Sprites(TObj *o)
 {
     int i;
     int n;
@@ -72,7 +72,7 @@ void func_8011E778(TObj *o)
 }
 #elif defined(VERSION_SCUS_94236)
 // USA version of PAL x004 8011E778 (drawArea4Kind4Sprites.c): SLPS_01144 branch of src/x004/drawArea4Kind4Sprites.c (0.989 masked) [-O2 -G0 -fno-strength-reduce] (tools/demo_sweep.py)
-// Japanese version of PAL x004 8011E778 (x004/func_8011E778.c): 257 -> 241.
+// Japanese version of PAL x004 8011E778 (x004/drawArea4Kind4Sprites.c): 257 -> 241.
 #include "TOBJ.H"
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -94,7 +94,7 @@ extern OTB *CURRENT_OT;
 extern void SetDrawMode(DR_MODE *, int, int, int, void *);
 
 /* Draws the translucent sprites of area 4. */
-void func_8011E778(TObj *o)
+void drawArea4Kind4Sprites(TObj *o)
 {
     int i;
     int n;

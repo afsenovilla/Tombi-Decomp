@@ -3,7 +3,7 @@
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
 
-extern unsigned char D_8009EAAE, D_8009E4E7, D_8009E4E0, D_8009E4E6;
+extern unsigned char D_8009EAAE, D_8009E4E7, GVARS_PLAYER_HURT_STATE, D_8009E4E6;
 extern void playSFX(int);
 #define S16A (*(unsigned short *)0x1F80016A)
 #define S16E (*(short *)0x1F80016E)
@@ -27,7 +27,7 @@ void func_80117908_slps01144(TObj *o)
                 o->timer = 16;
                 D_8009EAAE = 0;
                 D_8009E4E7 = 1;
-                D_8009E4E0 = 1;
+                GVARS_PLAYER_HURT_STATE = 1;
                 D_8009E4E6 = 1;
             }
         }

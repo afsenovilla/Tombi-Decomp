@@ -8,11 +8,11 @@
 extern int DAT_1f8002d4[];
 extern void *D_80134D0C[];
 extern unsigned char D_80131168[];
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void cullObjectPerspective(TObj *);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern void spawnPoolType05Ring(TObj *, short, short, short);
-extern unsigned int FUN_8001f9e0(void); /* Rand */
+extern unsigned int Rand(void);
 extern void freeObjectLayer2(TObj *);
 
 #define SPARKLE(o)                                                         \
@@ -111,7 +111,7 @@ void updateCountedCollectible(TObj *o)
         if (GAME.selectedSection < 4)
             cullObjectPerspective(o);
         else
-            FUN_800202b4(o);
+            ObjCullRegister(o);
         if (o->subtype == 0x16)
             goto sparkle;
         break;
@@ -119,7 +119,7 @@ void updateCountedCollectible(TObj *o)
         if (GAME.selectedSection < 4)
             cullObjectPerspective(o);
         else
-            FUN_800202b4(o);
+            ObjCullRegister(o);
         switch (o->step) {
         case 0:
             o->step = 1;
@@ -138,7 +138,7 @@ void updateCountedCollectible(TObj *o)
                 o->b0f = o->ba7;
                 break;
             }
-            FUN_8001e4f0(0xf7);
+            playSFX(0xf7);
             spawnPoolType05Ring(o, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             c = &GCD.bcefb;
             *c = *c + 1;
@@ -179,7 +179,7 @@ void updateCountedCollectible(TObj *o)
             }
             o->y.p.whole = o->d34 + (SPAD.s1f8 & 1);
             k = 2;
-            o->h->p.whole = o->d30 - k + (FUN_8001f9e0() & 3);
+            o->h->p.whole = o->d30 - k + (Rand() & 3);
             break;
         case 5:
             o->active = 1;

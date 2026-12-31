@@ -10,10 +10,10 @@ extern unsigned char *BITTEN_OBJECT;
 extern char D_80011108[];
 extern unsigned char PLAYER_PERCH_ANIM_PAIRS[][2];
 extern unsigned short BUTTON_MASK_B;
-extern void FUN_800efc04(TObj *); /* ObjSetAnimFromTable */
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
-extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void ObjSetAnimFromTable(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimAdvance(TObj *);
+extern void SfxPlay3(int, int);
 extern void probeCollisionAtDepthC(TObj *, int, int);
 extern void playerFlipPlaceAndAccelerate(TObj *, int, int);
 extern void playerPerchFlipLandCheck(TObj *);
@@ -28,8 +28,8 @@ static __inline__ void setanim(TObj *o, unsigned short anim)
     p->animTimer = anim;
     if (p->animFrame != anim) {
         p->animTimer = anim;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         PLAYER_EXT->animFrame = PLAYER_EXT->animTimer;
     }
 }
@@ -89,10 +89,10 @@ void playerStepFlipOntoPerch(TObj *o)
         U8(o, 0xe3) = 0;
         PLAYER_EXT->active = 0;
         o->anim = D_80011108;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->d30 = o->h->p.whole;
         o->d34 = o->y.p.whole - 4;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         o->state++;
     case 1:
         rot(o);
@@ -123,7 +123,7 @@ void playerStepFlipOntoPerch(TObj *o)
             }
         }
         setanim(o, 7);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         {
             unsigned int v = (short)o->wb6 >> 4;
             playerFlipPlaceAndAccelerate(o, (v >> 2) & 0x3f, v);
@@ -153,7 +153,7 @@ void playerStepFlipOntoPerch(TObj *o)
         }
         break;
     case 3:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (((volatile unsigned short*)&GV6.s70)[0] & BUTTON_MASK_B) {
             (*(unsigned char*)((char*)&PLAYER_EXT->w08 + 1)) = 0;
             o->step = 0xb;

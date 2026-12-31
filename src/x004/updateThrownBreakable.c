@@ -4,10 +4,10 @@
 #include "gv2.h"
 #include "TOBJ.H"
 extern void *D_8013B104[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void thrownBreakableFly(TObj *);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern void spawnPoolType05Ring(TObj *, short, short, short);
 extern void freeObjectLayer1(TObj *);
 
@@ -29,14 +29,14 @@ void updateThrownBreakable(TObj *o)
         o->d8c = 0;
         o->ba5 = 1;
         o->anim = D_8013B104[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        if (FUN_800202b4(o)) thrownBreakableFly(o);
+        if (ObjCullRegister(o)) thrownBreakableFly(o);
         break;
     case 2:
-        if (FUN_800202b4(o)) {
-            FUN_8001e4f0(0x34);
+        if (ObjCullRegister(o)) {
+            playSFX(0x34);
             spawnPoolType05Ring(o, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             { unsigned char *c = &GV2.bae; *c |= 1 << o->subtype; }
             o->b04 = 3;

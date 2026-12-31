@@ -10,8 +10,8 @@ extern volatile unsigned short PAD_PRESSED[], PAD_PRESSED_PREV;
 extern char HUD_STATE;
 extern char DISPLAY_BUFFER_0_BG_R, DISPLAY_BUFFER_0_BG_G, DISPLAY_BUFFER_0_BG_B, DISPLAY_BUFFER_1_BG_R, DISPLAY_BUFFER_1_BG_G, DISPLAY_BUFFER_1_BG_B;
 extern void InitSubsystems(void);
-extern void FUN_80017b44(void); /* initHud */
-extern void FUN_80021858(void); /* initPlayerAtSpawn */
+extern void initHud(void);
+extern void initPlayerAtSpawn(void);
 extern void initSectionCamera(void);
 extern void spawnSectionUnlayeredObjects(void);
 extern void initHudState(void);
@@ -29,8 +29,8 @@ void areaMode5Handler(void)
     switch (t->c) {
     case 0:
         InitSubsystems();
-        FUN_80017b44();
-        FUN_80021858();
+        initHud();
+        initPlayerAtSpawn();
         initSectionCamera();
         spawnSectionUnlayeredObjects();
         initHudState();

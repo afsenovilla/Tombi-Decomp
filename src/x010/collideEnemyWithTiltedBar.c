@@ -4,8 +4,8 @@
    the box0+dx temp; asm("" : "=r"(ac) : "0"(ac)) in case 0 raises ac's priority; c is an int pinned s3 extended
    through v0-pinned copies; py case extends dy first; b69 = 1 through a v0-pinned temp after an asm barrier. */
 #include "TOBJ.H"
-extern int FUN_80063548(int); /* rcos */
-extern int FUN_8006347c(int); /* rsin */
+extern int rcos(int);
+extern int rsin(int);
 
 /* Collision of an enemy with a bar that is tilted at an angle. */
 short collideEnemyWithTiltedBar(TObj *o, TObj *e, unsigned char mode, int ang)
@@ -48,8 +48,8 @@ short collideEnemyWithTiltedBar(TObj *o, TObj *e, unsigned char mode, int ang)
         { register int u asm("$2"); u = ang - k; if ((unsigned)((u & 0xfff) - 0x500) > 0x900)
             return 1; }
     case 0:
-        c = (unsigned)(FUN_80063548(ang) * e->box0) >> 12;
-        s = (unsigned)(FUN_8006347c(ang) * e->box0) >> 12;
+        c = (unsigned)(rcos(ang) * e->box0) >> 12;
+        s = (unsigned)(rsin(ang) * e->box0) >> 12;
         break;
     }
     ac = c; asm(""); if ((short)c < 0) ac = -c;

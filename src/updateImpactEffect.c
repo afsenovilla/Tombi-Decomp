@@ -3,7 +3,7 @@
 // VERSION SLPM_80165 slpm80165 8002BE54 436
 // VERSION SLPS_01144 slps01144 8002CA7C 436
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8002BE80 (func_8002BE80.c): subtype 2 keeps its animation, follows the player at y.
+// Demo version of PAL main0 8002BE80 (updateImpactEffect.c): subtype 2 keeps its animation, follows the player at y.
 #include "player.h"
 #include "TOBJ.H"
 extern void *D_80012034[];
@@ -19,7 +19,7 @@ extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
 /* Handler of type 0xF: plays the impact's animation and sound, then removes it. */
-void func_8002BE80(TObj *o)
+void updateImpactEffect(TObj *o)
 {
     unsigned char s = o->b04;
     int d;

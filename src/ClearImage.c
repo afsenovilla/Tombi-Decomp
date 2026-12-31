@@ -70,7 +70,7 @@ typedef struct QueueItem {
 } QueueItem;
 
 extern s32 D_80090C54;
-extern GPU* D_80091930; /* gpu */
+extern GPU* gpu;
 extern DEBUG GPU_INFO;
 extern s32 D_80090D1C[];
 extern s32 D_80090D30[];
@@ -216,7 +216,7 @@ void checkRECT(const char* log, RECT* r);
 int ClearImage(RECT* rect, u8 r, u8 g, u8 b)
 {
     checkRECT("ClearImage", rect);
-    return D_80091930->addque2(D_80091930->clr, rect, sizeof(RECT), (b << 0x10) | (g << 8) | r);
+    return gpu->addque2(gpu->clr, rect, sizeof(RECT), (b << 0x10) | (g << 8) | r);
 }
 
 /**

@@ -9,7 +9,7 @@ extern unsigned char D_8012F494[];
 extern void playSFX(int);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void ObjSetFacingToPlayer(TObj *);
 extern int Rand(void);
 extern short TileCollideAt(TObj *, short, short);
 
@@ -60,7 +60,7 @@ static __inline__ int near(TObj *o)
 /* The spear pig makes a high jump to attack. */
 void spearPigJumpAttack(TObj *o)
 {
-    FUN_8001f8e4(o);
+    ObjSetFacingToPlayer(o);
     switch (o->state) {
     case 0:
         o->b9c = 0;

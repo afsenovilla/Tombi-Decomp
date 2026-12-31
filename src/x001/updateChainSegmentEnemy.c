@@ -13,7 +13,7 @@ extern E20 CHAIN_SEGMENT_ENEMY_DEFS[];
 extern int SPR_DATA[];
 extern char MOVE_TABLE_2[];
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int ObjCullRegister(TObj *);
 extern int rcos(int);
 extern int rsin(int);
 extern void spawnItemNotification(int, int);
@@ -61,10 +61,10 @@ void func_8012DD24(TObj *o)
         break;
     case 1:
         if (GVARS.b42) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
-        if (FUN_800202b4(o) == 0) break;
+        if (ObjCullRegister(o) == 0) break;
         o->b0f = PLAYER.obj.b0f + 1;
         p = *(TObj **)&o->wa8;
         if (p == 0) break;
@@ -79,7 +79,7 @@ void func_8012DD24(TObj *o)
         o->y.p.whole = p->y.p.whole + (t >> 12);
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             p = (TObj *)o->d90;
@@ -155,7 +155,7 @@ static char D_8013C94A[50] = {
 #endif
 extern char MOVE_TABLE_2[];
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *);
+extern int ObjCullRegister(TObj *);
 extern int rcos(int);
 extern int rsin(int);
 extern void spawnItemNotification(int, int);
@@ -205,10 +205,10 @@ void updateChainSegmentEnemy(TObj *o)
         break;
     case 1:
         if (GVARS.b42) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
-        if (FUN_800202b4(o) == 0) break;
+        if (ObjCullRegister(o) == 0) break;
         o->b0f = PLAYER.obj.b0f + 1;
         p = *(TObj **)&o->wa8;
         if (p == 0) break;
@@ -223,7 +223,7 @@ void updateChainSegmentEnemy(TObj *o)
         o->y.p.whole = p->y.p.whole + (t >> 12);
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             p = (TObj *)o->d90;

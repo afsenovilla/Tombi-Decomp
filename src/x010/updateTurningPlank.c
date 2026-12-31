@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 
 extern void cullObjectToDrawList(TObj *, int);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 extern void turningPlankPurifiedStep(TObj *);
 extern void turningPlankTurnStep(TObj *);
 
@@ -89,7 +89,7 @@ void updateTurningPlank(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

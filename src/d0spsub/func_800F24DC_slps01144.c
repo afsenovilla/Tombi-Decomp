@@ -7,7 +7,7 @@ extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern int D_80108F1C[], D_801091F4[];
 extern int D_80108F70, D_80108F84;
 extern char D_8010580C[];
-extern int D_801113E8;
+extern int SUBSCREEN_MAP_LINK;
 extern Text D_80111408;
 extern void func_800ED0DC(int pri);
 
@@ -18,7 +18,7 @@ void func_800F24DC(Menu *m, int i)
     D_80111408.y = 0x18;
     if (GAME == 0xE) D_80111408.str = D_80108F1C[GAME_SELECTED_SECTION + GAME];
     else D_80111408.str = D_801091F4[i];
-    switch (D_801113E8) {
+    switch (SUBSCREEN_MAP_LINK) {
     case 0x26:
     case 0x27:
     case 0x2E:

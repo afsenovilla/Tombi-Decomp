@@ -11,7 +11,7 @@ static short D_801265A0[8] = {
 extern short DAT_8007a1f0[];
 extern short COS_TABLE[];
 extern int Rand(void);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern int baccusVillagePigShotCheckLanded(TObj *);
 
 /* The shot of the Evil Pig of Baccus Village falls from the top of the screen. */
@@ -25,9 +25,9 @@ void baccusVillagePigShotFall(TObj *o)
         o->velH = 0;
         o->step++;
         if (GAME.selectedSection == 7)
-            FUN_8001e4f0(0xf0);
+            playSFX(0xf0);
         else
-            FUN_8001e4f0(0xcf);
+            playSFX(0xcf);
         break;
     case 1:
         {

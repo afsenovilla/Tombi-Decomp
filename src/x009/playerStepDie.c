@@ -4,7 +4,7 @@
 extern unsigned char GAME_BITTEN_JUMP_KIND, DAT_8009cf06, GVARS_PLAYER_HURT_STATE, DAT_8009c942;
 extern unsigned short GAME, GAME_SELECTED_SECTION;
 extern unsigned char *GRABBED_OBJECT;
-extern void FUN_8001f110(int); /* stopBgm */
+extern void stopBgm(int);
 extern void playJingle(int);
 
 /* Hurt step of the player when no vitality is left: music, wait and game over. */
@@ -18,7 +18,7 @@ void playerStepDie(TObj *o)
         if (*p != 1) {
             DAT_8009c942 = 1;
             *p = 1;
-            FUN_8001f110(0);
+            stopBgm(0);
             playJingle(3);
         }
         o->timer = 0xb4;

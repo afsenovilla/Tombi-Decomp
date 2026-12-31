@@ -7,14 +7,14 @@ extern unsigned short GAME[];
 extern int SPR_DATA[];
 extern unsigned char PLAYER_DRAW_DEPTH;
 extern char *PLAYER_HELD_OBJECT;
-extern char *FUN_80018448(void); /* ObjAlloc */
-extern void FUN_8001fe6c(char *); /* AnimLoadDuration */
+extern char *ObjAlloc(void);
+extern void AnimLoadDuration(char *);
 
 /* Creates a large flash of light at a position, with the graphics of the current area. */
 void spawnFlashEffect(short a, int x, int y, int z)
 {
     char *n;
-    n = FUN_80018448();
+    n = ObjAlloc();
     if (n != 0) {
         n[0] = 1;
         n[2] = 0x1b;
@@ -26,7 +26,7 @@ void spawnFlashEffect(short a, int x, int y, int z)
         *(int *)(n + 0x3c) = SPR_DATA[FLASH_EFFECT_DEFS_BY_AREA[GAME[0]].idx];
         if (a == 2 && *(int *)GAME == 0x50000) a = 3;
         *(void **)(n + 0x24) = FLASH_EFFECT_DEFS_BY_AREA[GAME[0]].ptrs[a];
-        FUN_8001fe6c(n);
+        AnimLoadDuration(n);
         n[0xd] = 0;
         n[0xa] = 2;
         n[0x68] = 0;

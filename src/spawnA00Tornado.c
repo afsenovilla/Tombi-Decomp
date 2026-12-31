@@ -26,7 +26,7 @@ typedef struct {
     S3 c6;
     short cc;
 } OX;
-extern OX *func_80017A1C(void);
+extern OX *ObjAlloc(void);
 extern void func_80119438_slps01144(OX *, int);
 extern unsigned int D_8009E52C;
 extern unsigned char GAME_AREA00_INTRO_PHASE;
@@ -47,7 +47,7 @@ void func_80119278(int x, int y, int z, unsigned char sub)
     register unsigned short cz asm("$6");
     if (!(D_8009E52C & 1)) return;
     if (GAME_AREA00_INTRO_PHASE < 3) {
-        o = func_80017A1C();
+        o = ObjAlloc();
         if (o != 0) {
             o->active = 1;
             o->type = 9;
@@ -80,7 +80,7 @@ void func_80119278(int x, int y, int z, unsigned char sub)
             o->c6.x = cx;
             o->c6.y = cy;
             o->c6.z = cz;
-            p = func_80017A1C();
+            p = ObjAlloc();
             if (p != 0) {
                 p->active = 1;
                 p->type = 9;
@@ -121,7 +121,7 @@ typedef struct {
     S3 c6;
     short cc;
 } OX;
-extern OX *FUN_80018448(void);
+extern OX *ObjAlloc(void);
 extern void spawnA00TornadoOrbiters(OX *, int);
 extern unsigned char GAME_AREA00_INTRO_PHASE;
 extern void *PTR_DAT_8013b1b8[];
@@ -135,7 +135,7 @@ void spawnA00Tornado(int x, int y, int z, unsigned char sub)
     void *a;
 
     if (GAME_AREA00_INTRO_PHASE < 3) {
-        o = FUN_80018448();
+        o = ObjAlloc();
         if (o != 0) {
             o->active = 1;
             o->type = 9;
@@ -163,7 +163,7 @@ void spawnA00Tornado(int x, int y, int z, unsigned char sub)
             o->c6.x = *(volatile short *)&o->c0.x;
             o->c6.y = *(volatile short *)&o->c0.y;
             o->c6.z = *(volatile short *)&o->c0.z;
-            p = FUN_80018448();
+            p = ObjAlloc();
             if (p != 0) {
                 p->active = 1;
                 p->type = 9;

@@ -72,7 +72,7 @@ static E8 *D_801305DC[20] = {
     (E8 *)D_801305BC, (E8 *)D_801305C4, (E8 *)D_801305CC, (E8 *)D_801305D4,
 };
 extern signed char GAME_PLAYER_MODE[];
-#define D_8009D2B0 GAME_PLAYER_MODE[0]
+#define GAME_PLAYER_MODE GAME_PLAYER_MODE[0]
 extern unsigned char GAME_SELECTED_SPAWN_POINT;
 extern short D_1F80016Ax[], PLAYER_Y_WHOLE[];
 #define PLAYER_H_WHOLE D_1F80016Ax[0]
@@ -99,7 +99,7 @@ extern void checkScrollItemDoorA(O *);
 
 #define T1(n) \
     if (tryStartItemInteraction(o, 1, n)) { \
-        D_8009D2B0 = 0; \
+        GAME_PLAYER_MODE = 0; \
         GVARS.b3f = 1; \
         GVARS.b42 = 1; \
     } \
@@ -109,7 +109,7 @@ extern void checkScrollItemDoorA(O *);
     if (!tryStartItemInteraction(o, 2, n)) break; \
     o->w5a = k; \
     o->step = 4; \
-    D_8009D2B0 = 0; \
+    GAME_PLAYER_MODE = 0; \
     GVARS.b3f = 1; \
     GVARS.b42 = 1; \
     break;
@@ -118,7 +118,7 @@ extern void checkScrollItemDoorA(O *);
     if (!tryStartItemInteraction(o, 2, n)) break; \
     GVARS.b3f = 1; \
     GVARS.b42 = 1; \
-    D_8009D2B0 = 0; \
+    GAME_PLAYER_MODE = 0; \
     o->w5a = k; \
     o->step = 4; \
     break;
@@ -249,7 +249,7 @@ void updateAreaScroll(O *o)
             }
             if (PLAYER_H_WHOLE >= 0x653 && (*(short*)((char*)&SPAD.i170 + 2)) == 0x4ec && D_1F80016E >= -0x225
                 && tryStartItemInteraction(o, 1, 5)) {
-                D_8009D2B0 = 0;
+                GAME_PLAYER_MODE = 0;
                 GVARS.b3f = 1;
                 GVARS.b42 = 1;
                 GCD.bcfee = 1;
@@ -448,7 +448,7 @@ void updateAreaScroll(O *o)
                 }
                 if (PLAYER_H_WHOLE < 0x11f) break;
                 if (D_1F80016E < -0x36f) break;
-                q = &D_8009D2B0;
+                q = &GAME_PLAYER_MODE;
                 if (*q == 3) break;
                 if (GCD.bcdf1 != 0xff) break;
                 o->step = 6;
@@ -460,7 +460,7 @@ void updateAreaScroll(O *o)
             }
             if (PLAYER_H_WHOLE < 0x11f) break;
             if (D_1F80016E < -0x27) break;
-            q = &D_8009D2B0;
+            q = &GAME_PLAYER_MODE;
             if (*q == 3) break;
             o->step = 10;
         tail11:

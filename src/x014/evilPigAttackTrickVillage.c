@@ -8,12 +8,12 @@
 typedef struct { short a, b, c, d; } E8;
 
 extern int AnimAdvance(TObj *);
-extern unsigned int FUN_8001f9e0(void);
+extern unsigned int Rand(void);
 extern unsigned char D_80126110[];
 extern void evilPigSetAnimBox(TObj *, int);
 extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
-extern void FUN_8001f8e4(TObj *);
+extern void ObjSetFacingToPlayer(TObj *);
 extern void spawnTrickVillagePigShotB(TObj *, unsigned char);
 extern void spawnTrickVillagePigShot(TObj *);
 extern void evilPigSetBoxByDirection(TObj *);
@@ -27,7 +27,7 @@ void func_8011CF08(TObj *o)
     switch (o->substep) {
     case 0:
         if (o->d38 < 0x80) {
-            q[5] = D_80126110[FUN_8001f9e0() & 0xf];
+            q[5] = D_80126110[Rand() & 0xf];
             if (q[5] == 0)
                 q[4] = 2;
             else
@@ -49,7 +49,7 @@ void func_8011CF08(TObj *o)
         break;
     case 2:
         if (AnimAdvance(o)) {
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             if (q[5] == 0)
                 spawnTrickVillagePigShotB(o, q[3]);
             else
@@ -95,12 +95,12 @@ void func_8011CF08(TObj *o)
 typedef struct { short a, b, c, d; } E8;
 
 extern int AnimAdvance(TObj *);
-extern unsigned int FUN_8001f9e0(void);
+extern unsigned int Rand(void);
 extern unsigned char D_80126110[];
 extern void evilPigSetAnimBox(TObj *, int);
 extern void evilPigPlayAttackSfx(void);
 extern void evilPigPlayAttackSfxB(void);
-extern void FUN_8001f8e4(TObj *);
+extern void ObjSetFacingToPlayer(TObj *);
 extern void spawnTrickVillagePigShotB(TObj *, unsigned char);
 extern void spawnTrickVillagePigShot(TObj *);
 extern void evilPigSetBoxByDirection(TObj *);
@@ -114,7 +114,7 @@ void evilPigAttackTrickVillage(TObj *o)
     switch (o->substep) {
     case 0:
         if (o->d38 < 0x80 && GAME.selectedSection != 7) {
-            q[5] = D_80126110[FUN_8001f9e0() & 0xf];
+            q[5] = D_80126110[Rand() & 0xf];
             if (q[5] == 0)
                 q[4] = 2;
             else
@@ -136,7 +136,7 @@ void evilPigAttackTrickVillage(TObj *o)
         break;
     case 2:
         if (AnimAdvance(o)) {
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             if (q[5] == 0)
                 spawnTrickVillagePigShotB(o, q[3]);
             else

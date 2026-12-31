@@ -18,10 +18,10 @@ typedef struct { void **tbl; int x; int y; } E;
 extern E WITCH_MIZUNO_DEFS_ANIMS[];
 extern unsigned char D_8009D132;
 extern short DRAW_FROZEN;
-extern void FUN_8001fe94(P *, int); /* AnimJump */
+extern void AnimJump(P *, int);
 extern TObj *showMessageBoxDirect(int, int, V *);
 extern int AnimAdvance(P *);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern void removeItemFromInventory(int, int);
 extern void setEventComplete(int, int);
 
 /* Sets an animation of the object. */
@@ -29,7 +29,7 @@ static __inline__ void SetAnim(P *o, short n)
 {
     if (o->wd2 != n) {
         o->o.anim = WITCH_MIZUNO_DEFS_ANIMS[o->o.subtype].tbl[n];
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->wd2 = n;
     }
 }
@@ -81,8 +81,8 @@ void witchMizunoCrystalBallsFoundTalk(P *o)
         if (p->b04 == 2) {
             p->b04 = 3;
             o->o.timer = 0xc8;
-            FUN_80026e0c(0x8e, 1);
-            FUN_80026e0c(0x13, 1);
+            removeItemFromInventory(0x8e, 1);
+            removeItemFromInventory(0x13, 1);
             setEventComplete(0x72, 0);
             o->o.state = 8;
         }

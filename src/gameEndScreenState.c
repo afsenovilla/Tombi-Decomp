@@ -67,7 +67,7 @@ void gameEndScreenState(void)
         task->step.value = 0;
         *(u8*)0x1F8001CE = 0;
         task->state2++;
-        func_8004FA80(0x5D, 1);
+        queueSystemLoadList(0x5D, 1);
         break;
     case 1:
         if (*(u8*)0x1F8001CE == 0) break;
@@ -89,16 +89,16 @@ void gameEndScreenState(void)
                 }
             }
             if ((s16)CURRENT_TASK->countdown == 0x3C) {
-                func_8001F110(1);
+                stopBgm(1);
             }
         }
-        func_8001DBDC();
+        updateSound();
         break;
     }
     case 3:
     {
         Task* t;
-        func_8001F4BC();
+        SoundStopAll();
         t = TASK_C;
         *(char*)0x1F8001D0 = 0;
         t->state0 = 1;

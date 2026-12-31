@@ -1,8 +1,8 @@
 // FUNC 800ed024 564 X010
 // MATCHING 800ed024 564
 #include "TOBJ.H"
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern int ObjCullRegister(TObj *);
+extern void ObjFreeDup(TObj *);
 extern short SPAWN_AXIS_SWAP;
 extern unsigned int DAT_8009c978[];
 extern void (*VILLAGER_NPC_STEP_TABLE[])(TObj *);
@@ -60,7 +60,7 @@ void updateL4Type00Object(TObj *o)
         o->w98 = 0;
         break;
     case 1:
-        if (FUN_800202b4(o) && o->state == 0) {
+        if (ObjCullRegister(o) && o->state == 0) {
             if (o->b69 != 0) o->step = 1;
             else if (o->b68 != 0) o->step = 2;
         }
@@ -70,7 +70,7 @@ void updateL4Type00Object(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

@@ -6,7 +6,7 @@ typedef struct { unsigned char _p[0xa]; unsigned char ba, bb; short wc, we; } EX
 extern void applyFrameVelocityX(TObj *);
 extern void FUN_80127214(TObj *);
 extern int FUN_801274cc(TObj *);
-extern TObj *FUN_80018448(void);
+extern TObj *ObjAlloc(void);
 extern char MOVE_TABLE_0[];
 extern unsigned char DAT_80138fd8[];
 extern unsigned short *PTR_DAT_8013a1b8[];
@@ -53,7 +53,7 @@ void komaPigState6(TObj *o)
         o->y.raw += o->velV << 8;
         if (FUN_801274cc(o)) {
             if (!(o->b69 & 8)) {
-                q = FUN_80018448();
+                q = ObjAlloc();
                 if (q != 0) {
                     q->active = 1;
                     q->type = 0x10;

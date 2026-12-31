@@ -19,14 +19,14 @@ static void *D_801357B8[5] = {
 };
 extern void *D_801357CC[];
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Conversation with the character who was singing and tells what a miner found. */
@@ -117,14 +117,14 @@ static void *D_801357B8[5] = {
 };
 extern void *D_801357CC[];
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Conversation with the character who was singing and tells what a miner found. */

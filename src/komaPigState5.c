@@ -2,11 +2,11 @@
 // MATCHING 80128190 1832
 #include "TOBJ.H"
 typedef struct { short w0; unsigned short w2; short w4; char p6[4]; unsigned char ba, bb; } EX;
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void ObjSetFacingToPlayer(TObj *);
 extern void applyFrameVelocityX(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern void applyFrameVelocityXY(TObj *);
-extern int FUN_80127214(TObj *);
+extern int AnimAdvanceWithBox(TObj *);
 extern int enemyProbeGround(TObj *);
 extern int enemyCheckWallAhead(TObj *);
 extern unsigned char enemyPickActionByPlayerDistance(TObj *);
@@ -50,7 +50,7 @@ void komaPigState5(TObj *o)
         o->b9d = 0;
         o->b9c = 0;
         o->substep++;
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->timer = 0x28;
         o->movetab = MOVE_TABLE_0;
         o->wac = 9;
@@ -59,7 +59,7 @@ void komaPigState5(TObj *o)
         fin(o);
         break;
     case 1:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer != -1) goto move;
         o->timer = 0xc;
         o->b68 = 1;
@@ -71,7 +71,7 @@ void komaPigState5(TObj *o)
         goto common;
     case 2:
         if (--o->timer == -1) o->substep++;
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         applyFrameVelocityY(o);
         if (o->animFrame != 0) o->h->raw -= o->velH << 8;
         else o->h->raw += o->velH << 8;
@@ -93,7 +93,7 @@ void komaPigState5(TObj *o)
         a = PTR_DAT_8013a194[0];
         SETBOX(a);
     case 4:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         applyFrameVelocityX(o);
         o->velV += 0x40;
         o->y.raw += o->velV << 8;
@@ -107,7 +107,7 @@ void komaPigState5(TObj *o)
         o->substep = 0;
         break;
     case 5:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         applyFrameVelocityX(o);
         o->velV += 0x40;
         o->y.raw += o->velV << 8;
@@ -127,7 +127,7 @@ void komaPigState5(TObj *o)
         break;
     case 6:
         if (--o->timer == -1) o->substep++;
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         applyFrameVelocityXY(o);
         if (!enemyProbeGround(o)) goto fall;
         if (o->wb2 != 0) {
@@ -144,7 +144,7 @@ void komaPigState5(TObj *o)
         o->velH = 0x250;
         o->substep++;
     case 8:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         applyFrameVelocityY(o);
         if (o->animFrame != 0) o->h->raw -= o->velH << 8;
         else o->h->raw += o->velH << 8;
@@ -177,7 +177,7 @@ void komaPigState5(TObj *o)
         a = PTR_DAT_8013a198[0];
         SETBOX(a);
     case 10:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->timer = 0x3c;
             o->wac = 0xb;
@@ -188,7 +188,7 @@ void komaPigState5(TObj *o)
         }
         goto move;
     case 11:
-        FUN_80127214(o);
+        AnimAdvanceWithBox(o);
         if (--o->timer == -1) {
             o->state = 0;
             o->substep = 0;

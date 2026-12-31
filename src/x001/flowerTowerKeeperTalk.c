@@ -6,8 +6,8 @@
 
 extern void *D_8013FACC[], *D_8013FAB8[];
 extern TObj *showMessageBoxDirect(int, int, Fix16 *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 
 /* Conversation with the keeper of the flower tower. */
 void flowerTowerKeeperTalk(TObj *o)
@@ -20,7 +20,7 @@ void flowerTowerKeeperTalk(TObj *o)
         o->state++;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->b68 == 0)
             break;
         o->state++;
@@ -36,10 +36,10 @@ void flowerTowerKeeperTalk(TObj *o)
         o->wac = 0xf;
         o->animFrame = o->b68 & 1;
         o->anim = D_8013FACC[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 != 2)
             break;
@@ -52,7 +52,7 @@ void flowerTowerKeeperTalk(TObj *o)
         o->wac = 10;
         o->animFrame = o->w98;
         o->anim = D_8013FAB8[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state = 0;
         break;
     }

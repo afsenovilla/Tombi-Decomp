@@ -21,17 +21,17 @@ static void *D_80122C1C[7] = {
 extern char MOVE_TABLE_0[];
 extern short *D_8012037C[];
 extern int compareScfe2Range(void);
-extern short FUN_8005e420(int, int); /* GetClut */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern short GetClut(int, int);
+extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern int showMessageBox(int, int, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void addItemToInventory(int, int, int);
 extern void increaseMaxHealth(void);
 extern void printInfoMessage(int, int);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of a character that follows a script: messages, movements and start or end of events. */
@@ -67,14 +67,14 @@ void updateSceneSequence(TObj *o)
         o->w1e = 8;
         o->wb6 = 0;
         o->b0d = 1;
-        o->w08 = FUN_8005e420(0x90, 0x1e0);
+        o->w08 = GetClut(0x90, 0x1e0);
         {
             int d = (int)(*(void **)&SPAD.i2d4);
             void *a = D_80122C14[0];
             o->d3c = d;
             o->anim = a;
         }
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b0a = 0;
         o->b0f = 0;
         o->animFrame = 0;
@@ -100,7 +100,7 @@ void updateSceneSequence(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_80122C18[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->animFrame = 1;
                 o->step++;
             case 1:
@@ -114,7 +114,7 @@ void updateSceneSequence(TObj *o)
             switch (o->step) {
             case 0:
                 o->anim = D_80122C18[0];
-                FUN_8001fe6c(o);
+                AnimLoadDuration(o);
                 o->animFrame = 1;
                 o->step++;
             case 1:
@@ -132,7 +132,7 @@ void updateSceneSequence(TObj *o)
         case 4:
             o->anim = D_80122C1C[0];
             o->animFrame = 1;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->d90 = showMessageBox(2, e[1], 0xdc, 0x7e);
             o->wb6++;
             break;
@@ -140,7 +140,7 @@ void updateSceneSequence(TObj *o)
         case 5:
             o->anim = D_80122C14[0];
             o->animFrame = 1;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->d90 = showMessageBox(2, e[1], 0xdc, 0x7e);
             o->wb6++;
             break;
@@ -148,12 +148,12 @@ void updateSceneSequence(TObj *o)
         case 6:
             if (((unsigned char *)o->d90)[4] < 2) break;
             o->anim = D_80122C14[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             ((unsigned char *)o->d90)[4]++;
             goto next;
             break;
         case 7:
-            FUN_80026c50(e[1], 1, 1);
+            addItemToInventory(e[1], 1, 1);
             o->wb6++;
             break;
             break;
@@ -241,7 +241,7 @@ void updateSceneSequence(TObj *o)
             break;
         }
         if ((unsigned short)o->wb4 != 6) {
-            if (FUN_800202b4(o)) FUN_8001fec0(o);
+            if (ObjCullRegister(o)) AnimAdvance(o);
         }
         break;
     case 2:

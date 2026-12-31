@@ -19,7 +19,7 @@ extern void playSFX(int);
 extern void applyFrameVelocityX(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
 extern short probeWallAt(TObj *, short, short, int);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 extern short probeCollisionAtDepthA(TObj *, short, short);
 extern void purpleCrawlerChooseStep(TObj *);
 
@@ -65,7 +65,7 @@ static __inline__ int land(TObj *o)
         o->wba = 1;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         o->wba = 0;
         o->wb2 = COLLISION_HIT_HEIGHT;
@@ -161,7 +161,7 @@ void purpleCrawlerClimb(TObj *o)
             break;
         }
         if (o->wb0 & 1) {
-            if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+            if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
                 p->w8 = 0;
                 o->state = 5;
                 break;
@@ -243,7 +243,7 @@ void purpleCrawlerClimb(TObj *o)
             o->y.raw += 0x8000;
             if (AnimAdvance(o)) {
                 o->state = 0;
-                if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+                if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
                     o->wb2 = COLLISION_HIT_HEIGHT;
                     o->d8c = (-COLLISION_HIT_HEIGHT << 2) & 0xff;
                     o->wae = COLLISION_HIT_SURFACE;
@@ -255,7 +255,7 @@ void purpleCrawlerClimb(TObj *o)
                     o->step = 7;
                 }
             } else {
-                FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10);
+                TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10);
             }
         }
         break;

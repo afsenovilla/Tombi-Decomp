@@ -9,7 +9,7 @@ extern TObj PLAYER;
 extern S2 *PLAYER_H;
 extern unsigned char PLAYER_STATE, PLAYER_SUBSTATE, PLAYER_STEP, D_800A60D6;
 extern short PLAYER_ANIM_FRAME;
-extern short func_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 /* The shot of the Evil Pig of the flower forest comes out, waits and goes back. */
 void flowerForestPigShotSlide(TObj *o)
@@ -51,7 +51,7 @@ void flowerForestPigShotSlide(TObj *o)
             if (o->h->p.whole < CAMERA_SCROLL.maxX + 0xa0) {
                 short y = o->y.p.whole + 4;
                 o->y.p.whole = y;
-                if (func_80040278(o, o->h->p.whole, (short)(y + o->box2))) {
+                if (TileCollideAt(o, o->h->p.whole, (short)(y + o->box2))) {
                     o->wb2 = (*(unsigned short*)&SPAD.s27e);
                     goto d4;
                 }
@@ -96,7 +96,7 @@ void flowerForestPigShotSlide(TObj *o)
             if (CAMERA_SCROLL.minX - 0xa0 < o->h->p.whole) {
                 short y = o->y.p.whole + 4;
                 o->y.p.whole = y;
-                if (func_80040278(o, o->h->p.whole, (short)(y + o->box2))) {
+                if (TileCollideAt(o, o->h->p.whole, (short)(y + o->box2))) {
                     o->wb2 = (*(unsigned short*)&SPAD.s27e);
                     goto d7;
                 }

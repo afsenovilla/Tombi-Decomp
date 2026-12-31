@@ -24,15 +24,15 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern char MOVE_TABLE_1[];
 extern char PLAYER_IDLE_ANIM[];
 extern void FUN_800efc04(TObj *);
-extern void FUN_8001fe94(TObj *, int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void AnimJump(TObj *, int);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, int);
-extern void FUN_8001fd94(TObj *);
+extern void ObjAddVelY7E(TObj *);
 extern void ObjGravityStep(TObj *);
 extern short playerHurtCheckFastFall(TObj *);
-extern short FUN_80040278(TObj *, int, int);
-extern short FUN_8003fd78(TObj *, int, int);
+extern short TileCollideAt(TObj *, int, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern void playerHandleHazardContact(TObj *, int);
 
 #define SETANIM_IF(n) \
@@ -40,7 +40,7 @@ extern void playerHandleHazardContact(TObj *, int);
     if (PLAYER_EXT->w2e != n) { \
         PLAYER_EXT->w2c = n; \
         FUN_800efc04(o); \
-        FUN_8001fe94(o, 0); \
+        AnimJump(o, 0); \
         PLAYER_EXT->w2e = PLAYER_EXT->w2c; \
     }
 
@@ -55,10 +55,10 @@ extern void playerHandleHazardContact(TObj *, int);
 
 #define GROUND() \
     ObjGravityStep(o); \
-    FUN_8001fd94(o); \
+    ObjAddVelY7E(o); \
     if (playerHurtCheckFastFall(o)) \
         return; \
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole)) { \
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole)) { \
         o->b69 = 1; \
         o->velY = 0; \
         o->b9c = 0; \
@@ -86,7 +86,7 @@ extern void playerHandleHazardContact(TObj *, int);
 static __inline__ int fall(TObj *o)
 {
     (*(unsigned char*)((char*)&o->wac + 1)) = 0;
-    FUN_8003fd78(o, 0, 0);
+    probeSidesAndApplyTileResponse(o, 0, 0);
     if ((o->b69 | o->b9c | o->b9e | o->b9f | o->bbe) == 0) {
         (*(unsigned char*)((char*)&o->wac + 1)) = 1;
         o->velY += 0x223;
@@ -129,7 +129,7 @@ void playerHurtLandRecover(TObj *o)
     case 1:
         if (o->timer != 0)
             o->timer--;
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         applyAnimVelocityX(o, (o->animFrame & 1) ^ 1);
         {
             int d0 = o->d8c;
@@ -148,7 +148,7 @@ void playerHurtLandRecover(TObj *o)
         }
         if (o->b69 == 0) {
             ObjGravityStep(o);
-            FUN_8001fd94(o);
+            ObjAddVelY7E(o);
             if (o->timer == 0) {
                 o->d8c = 0;
                 LAND();
@@ -157,7 +157,7 @@ void playerHurtLandRecover(TObj *o)
             }
             if (playerHurtCheckFastFall(o))
                 return;
-            if (FUN_80040278(o, o->h->p.whole, o->y.p.whole)) {
+            if (TileCollideAt(o, o->h->p.whole, o->y.p.whole)) {
                 o->b69 = 1;
                 o->velY = 0;
                 o->b9c = 0;
@@ -176,7 +176,7 @@ void playerHurtLandRecover(TObj *o)
         }
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->timer != 0 && --o->timer <= 0)
             o->substep++;
         if (o->b69 == 0) {
@@ -216,13 +216,13 @@ void playerHurtLandRecover(TObj *o)
         } else {
             ADD7C();
             ObjGravityStep(o);
-            if (FUN_8003fd78(o, 0, 0)) {
+            if (probeSidesAndApplyTileResponse(o, 0, 0)) {
                 o->b69 = 1;
                 o->velY = 0;
             }
             if (playerHurtCheckFastFall(o))
                 return;
-            if (FUN_8001fec0(o)) {
+            if (AnimAdvance(o)) {
                 PLAYER_EXT->b8 = 0;
                 o->active = 3;
                 S16(o, 0xd4) = 0x8c;
@@ -274,7 +274,7 @@ void playerHurtLandRecover(TObj *o)
                 } else {
                 reset:
                     o->anim = PLAYER_IDLE_ANIM;
-                    FUN_8001fe6c(o);
+                    AnimLoadDuration(o);
                     o->step = 0;
                     o->state = 0;
                     o->substep = 0;
@@ -286,12 +286,12 @@ void playerHurtLandRecover(TObj *o)
         break;
     case 5:
         o->visible = 1;
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->b69 == 0) {
             GROUND();
         } else {
             ObjGravityStep(o);
-            if (FUN_8003fd78(o, 0, 0)) {
+            if (probeSidesAndApplyTileResponse(o, 0, 0)) {
                 o->b69 = 1;
                 o->velY = 0;
             }

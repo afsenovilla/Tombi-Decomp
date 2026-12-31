@@ -6,8 +6,8 @@
 #include "gamestate.h"
 extern TObj PLAYER;
 extern unsigned short D_80135EC0[], D_80135EC8[];
-extern int FUN_8001f9e0(void); /* Rand */
-extern void FUN_80018980(TObj *); /* PoolFree_1F800210 */
+extern int Rand(void);
+extern void PoolFree_1F800210(TObj *);
 
 #define W1C(o) (*(short *)((char *)(o) + 0x1c))
 #define U8(o, n) (*(unsigned char *)((char *)(o) + (n)))
@@ -71,8 +71,8 @@ void updateWindPush(TObj *o)
             break;
         case 1:
             o->w08 = 0;
-            W1C(o) = D_80135EC0[FUN_8001f9e0() & 3];
-            o->w1e = D_80135EC8[FUN_8001f9e0() & 3];
+            W1C(o) = D_80135EC0[Rand() & 3];
+            o->w1e = D_80135EC8[Rand() & 3];
             o->step++;
             break;
         case 2:
@@ -108,7 +108,7 @@ void updateWindPush(TObj *o)
         }
         break;
     case 3:
-        FUN_80018980(o);
+        PoolFree_1F800210(o);
         break;
     }
 }

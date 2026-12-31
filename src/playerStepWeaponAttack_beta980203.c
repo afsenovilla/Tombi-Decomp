@@ -28,17 +28,17 @@ extern unsigned char GAME_EQUIPPED_WEAPON;
 extern short D_8007A038[];
 extern char D_80010E80[], D_80010EA0[], D_80010EC0[];
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001fe94(TObj *, int);
+extern void AnimJump(TObj *, int);
 extern TObj *allocObjectLayer1(void);
 extern void playerAttackDecelerate(TObj *);
 extern void setObjectSpeedPolar2(TObj *, int, int);
-extern void FUN_8001fce4(TObj *);
+extern void ObjApplyVelocity(TObj *);
 extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
+extern void ObjAddVelY7E(TObj *);
 extern void playerSelectGroundAnim(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
+extern void AnimAdvance(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void SfxPlay3(int, int);
 
 #define YADJ() \
     if ((*(unsigned char*)((char*)&o->wac + 1)) == 0) { \
@@ -83,7 +83,7 @@ extern void FUN_8001e5f4(int, int);
 
 #define LAND() \
     YADJ(); \
-    FUN_8001e5f4(0x1c, 0x7f); \
+    SfxPlay3(0x1c, 0x7f); \
     o->b9c = 0; \
     o->ba7 = 0; \
     (*(unsigned char*)&o->wac) = 0; \
@@ -151,7 +151,7 @@ void playerStepWeaponAttack(TObj *o)
             (*(char **)&PLAYER.obj.anim) = D_80010EC0;
             break;
         }
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->state = 1;
         c = S8(o, 0xd7);
         if (c < D_8007A038[GAME_EQUIPPED_WEAPON]) {
@@ -176,9 +176,9 @@ void playerStepWeaponAttack(TObj *o)
         setObjectSpeedPolar2(o, o->wb6, o->wb2);
         o->h->raw += GVARS.driftH << 8;
         o->y.raw += ((short*)&GVARS.driftY)[0] << 8;
-        FUN_8001fce4(o);
+        ObjApplyVelocity(o);
         FUN_8010f0f4(o);
-        FUN_8001fd94(o);
+        ObjAddVelY7E(o);
         if (PLAYER_EXT->b0 == 0 && U8(o, 0xc6) == 0) {
             playerSelectGroundAnim(o);
             o->b9d = 0;
@@ -229,9 +229,9 @@ void playerStepWeaponAttack(TObj *o)
         FUN_8010f0f4(o);
         o->h->raw += GVARS.driftH << 8;
         o->y.raw += ((short*)&GVARS.driftY)[0] << 8;
-        FUN_8001fce4(o);
-        FUN_8001fd94(o);
-        FUN_8001fec0(o);
+        ObjApplyVelocity(o);
+        ObjAddVelY7E(o);
+        AnimAdvance(o);
         if (U8(o, 0xc8)) {
             DROP();
             break;
@@ -247,7 +247,7 @@ void playerStepWeaponAttack(TObj *o)
         }
         if (o->b69 == 1) {
             LAND();
-        } else if (FUN_8003fd78(o, 0, 0)) {
+        } else if (probeSidesAndApplyTileResponse(o, 0, 0)) {
             LAND();
         }
         break;

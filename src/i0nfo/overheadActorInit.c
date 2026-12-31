@@ -9,8 +9,8 @@ typedef struct {
 } ObjInit;
 extern ObjInit OVERHEAD_ACTOR_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE94(TObj *o, int n); /* AnimJump */
-extern void func_800202B4(TObj *o); /* ObjCullRegister */
+extern void AnimJump(TObj *o, int n);
+extern void ObjCullRegister(TObj *o);
 
 /* Sets up a character: box, graphics and animation. */
 void overheadActorInit(TObj *o)
@@ -22,11 +22,11 @@ void overheadActorInit(TObj *o)
     o->w1e = OVERHEAD_ACTOR_DEFS[o->subtype].w1e;
     o->d3c = SPR_DATA[OVERHEAD_ACTOR_DEFS[o->subtype].spad];
     o->anim = OVERHEAD_ACTOR_DEFS[o->subtype].anims[o->w74];
-    func_8001FE94(o, o->w76);
+    AnimJump(o, o->w76);
     o->w08 = 0x7809;
     o->d8c = 0;
     o->b0d = 0;
     o->category |= 0x80;
     o->b04++;
-    func_800202B4(o);
+    ObjCullRegister(o);
 }

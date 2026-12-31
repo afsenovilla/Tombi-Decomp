@@ -22,7 +22,7 @@ extern B64 D_800E74F4;
 extern B32 D_800F55CC;
 extern B384 D_800F544C;
 extern SJ *D_800F5424[];
-extern void *func_8005B814(void *p, int c, int n);
+extern void *memset(void *p, int c, int n);
 extern void memCardStoreChecksum(void *p, int n);
 
 /* Fills the save data of a memory card slot: header, icon, title, game state and checksum. */
@@ -34,7 +34,7 @@ void func_800E954C(int slot_)
     int i;
     unsigned char *p;
     { register int t asm("$17"); t = slot_; asm("" : "=r"(t) : "0"(t)); slot = t; }
-    func_8005B814(h, 0, 0x2000);
+    memset(h, 0, 0x2000);
     *(B12 *)D_8009C61C = *(B12 *)D_800A53A8;
     D_8009BCEA[0] = 0;
     D_8009BCDA[0] = 1;
@@ -95,7 +95,7 @@ void func_800E954C(int slot_)
             *(SJ *)&h[0x3E + i * 2] = *D_800F5424[*p++];
         }
     }
-    func_8005B814(h + 0x44, 0, 0x1C);
+    memset(h + 0x44, 0, 0x1C);
     {
         register char *g asm("$16");
         g = h;

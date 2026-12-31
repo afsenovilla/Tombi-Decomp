@@ -3,19 +3,19 @@
 // VERSION SLPM_80165 x00 800FB38C 1284
 // VERSION SLPS_01144 x00 801025E8 1004
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80102AC0 (func_80102AC0.c): d-pad bits 0x1000-0x8000 (PAL 0x10-0x80). player animation change inline (PAL calls PlayerSetAnimIfChanged). Also moves by velX and runs two more step helpers; fixed pad bit 0x40.
+// Demo version of PAL x000 80102AC0 (playerBiteHoldType02.c): d-pad bits 0x1000-0x8000 (PAL 0x10-0x80). player animation change inline (PAL calls PlayerSetAnimIfChanged). Also moves by velX and runs two more step helpers; fixed pad bit 0x40.
 #include "gv6.h"
 #include "TOBJ.H"
 typedef struct { char p_[0x2c]; unsigned short animTimer, animFrame; } AnimP_;
 extern AnimP_ *D_8009C330_anim;
 extern void func_800EDA04(void *);
-extern void func_80020554(void *);
+extern void AnimLoadDuration(void *);
 #define PlayerSetAnimIfChanged(o, n) {                                                   \
     AnimP_ *p_ = D_8009C330_anim;                                     \
     p_->animTimer = (n);                                              \
     if (p_->animFrame != (n)) {                                       \
         func_800EDA04(o);                                             \
-        func_80020554(o);                                             \
+        AnimLoadDuration(o);                                             \
         D_8009C330_anim->animFrame = D_8009C330_anim->animTimer;      \
     }                                                                 \
 }
@@ -23,13 +23,13 @@ extern TObj *BITTEN_OBJECT;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
 extern unsigned char GAME_PLAYER_MODE;
 extern void ObjMotionStep(TObj *);
-extern void FUN_8001f96c(int, int, int, int);
+extern void spawnImpactEffect(int, int, int, int);
 extern short ObjTileCollide(TObj *, int, int);
 
-extern void func_8010A91C(TObj *), func_8002047C(TObj *);
+extern void func_8010A91C(TObj *), ObjAddVelY7E(TObj *);
 
 /* The player holds on to a bitten pig (types 2 and 0x21). */
-void func_80102AC0(TObj *o)
+void playerBiteHoldType02(TObj *o)
 {
     short f;
     volatile unsigned short *k;
@@ -41,7 +41,7 @@ void func_80102AC0(TObj *o)
         ObjMotionStep(o);
         o->h->raw += o->velX << 8;
         func_8010A91C(o);
-        func_8002047C(o);
+        ObjAddVelY7E(o);
         BITTEN_OBJECT->animFrame = o->animFrame & 1;
         f = 0;
         o->y.p.whole += 8;
@@ -56,7 +56,7 @@ void func_80102AC0(TObj *o)
                 if (f) {
                     o->timer = 0;
                     PlayerSetAnimIfChanged(o, 0xd);
-                    FUN_8001f96c(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+                    spawnImpactEffect(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
                     if (BITTEN_OBJECT->type == 2) BITTEN_OBJECT->state = 2;
                 }
             }
@@ -67,7 +67,7 @@ void func_80102AC0(TObj *o)
                 if (f) {
                     o->timer = 0;
                     PlayerSetAnimIfChanged(o, 0xd);
-                    FUN_8001f96c(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+                    spawnImpactEffect(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
                     if (BITTEN_OBJECT->type == 2) BITTEN_OBJECT->state = 2;
                 }
             }
@@ -76,13 +76,13 @@ void func_80102AC0(TObj *o)
             BITTEN_OBJECT->h->p.whole = o->h->p.whole;
             BITTEN_OBJECT->y.p.whole = o->y.p.whole + 8;
             PlayerSetAnimIfChanged(o, 0xd);
-            FUN_8001f96c(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+            spawnImpactEffect(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             o->state = 2;
         } else if (o->b69 != 0 || ObjTileCollide(o, 0, 1)) {
             BITTEN_OBJECT->h->p.whole = o->h->p.whole;
             BITTEN_OBJECT->y.p.whole = o->y.p.whole + 8;
             PlayerSetAnimIfChanged(o, 0xd);
-            FUN_8001f96c(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+            spawnImpactEffect(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             if (BITTEN_OBJECT->type == 2) BITTEN_OBJECT->state = 2;
             o->state = 2;
         } else if (o->timer >= 11) {
@@ -90,7 +90,7 @@ void func_80102AC0(TObj *o)
             BITTEN_OBJECT->y.p.whole = o->y.p.whole + 8;
             o->timer = 0;
             PlayerSetAnimIfChanged(o, 0xd);
-            FUN_8001f96c(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
+            spawnImpactEffect(2, o->a.p.whole, o->y.p.whole, o->b.p.whole);
             if (BITTEN_OBJECT->type == 2) BITTEN_OBJECT->state = 2;
             o->state = 2;
         }

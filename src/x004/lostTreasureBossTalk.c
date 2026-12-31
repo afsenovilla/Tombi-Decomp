@@ -21,16 +21,16 @@ static void *D_801357E0[7] = {
     D_80135ADC, D_80135AE4, D_80135B04,
 };
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
-extern short FUN_80040278(TObj *, int, int);
+extern short TileCollideAt(TObj *, int, int);
 extern void setEventStarted(int, int, int);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Conversation with the boss whose right-hand man has lost his treasure. */
@@ -91,14 +91,14 @@ void func_8012B994(TObj *o)
         p->b04 = 3;
         o->wac = 1;
         o->anim = D_801357DC[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state++;
         break;
     case 5:
         AnimAdvance(o);
         o->h->p.whole -= 2;
         o->y.p.whole += 2;
-        FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
+        TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
         if (o->h->p.whole < 10) {
             setEventStarted(0x51, 0, 0);
             o->state++;
@@ -135,16 +135,16 @@ static void *D_801357E0[7] = {
     D_80135ADC, D_80135AE4, D_80135B04,
 };
 extern int showMessageBoxDirect(int, int, void *);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern void AnimAdvance(TObj *);
-extern short FUN_80040278(TObj *, int, int);
+extern short TileCollideAt(TObj *, int, int);
 extern void setEventStarted(int, int, int);
 
 /* Sets an animation of the object. */
 static __inline__ void setAnim(TObj *o, void *a)
 {
     o->anim = a;
-    FUN_8001fe6c(o);
+    AnimLoadDuration(o);
 }
 
 /* Conversation with the boss whose right-hand man has lost his treasure. */
@@ -205,14 +205,14 @@ void lostTreasureBossTalk(TObj *o)
         p->b04 = 3;
         o->wac = 1;
         o->anim = D_801357DC[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->state++;
         break;
     case 5:
         AnimAdvance(o);
         o->h->p.whole -= 2;
         o->y.p.whole += 2;
-        FUN_80040278(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
+        TileCollideAt(o, o->h->p.whole, (short)(o->y.p.whole + 0x10));
         if (o->h->p.whole < 10) {
             setEventStarted(0x51, 0, 0);
             o->timer = 0x168;

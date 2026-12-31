@@ -10,8 +10,8 @@ typedef struct { char p0[0xc]; unsigned char b0c, b0d, b0e, b0f, b10, b11, b12, 
 extern P *NEXT_PRIM;
 extern int CURRENT_OT;
 extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
-extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
-extern int FUN_8005efe4(void);
+extern void SetDrawMode(void *, int, int, int, int), AddPrim(int, void *), SetSemiTrans(void *, int);
+extern int GetGraphType(void);
 
 /* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void func_8004CF38(unsigned char a)
@@ -20,8 +20,8 @@ void func_8004CF38(unsigned char a)
     void *r, *r2;
     int m;
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     p = NEXT_PRIM;
     r2 = NEXT_PRIM = (P *)((char *)p + 0xc);
     p->s18 = 0x140;
@@ -30,7 +30,7 @@ void func_8004CF38(unsigned char a)
     p->s14 = 0;
     p->s16 = 0;
     p->b13 = 0x60;
-    FUN_8005e634(r2, 1);
+    SetSemiTrans(r2, 1);
     if (GVARS_FADE_EFFECT == 2) {
         p->b10 = 0;
         p->b11 = 0;
@@ -39,19 +39,19 @@ void func_8004CF38(unsigned char a)
         p->b11 = a;
     }
     p->b12 = a;
-    FUN_8005e580(CURRENT_OT + 0x10, r2);
+    AddPrim(CURRENT_OT + 0x10, r2);
     r = NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0x10);
     if ((unsigned)(GVARS_FADE_EFFECT - 1) < 2) {
-        if (FUN_8005efe4() == 1) m = 0x80;
-        else if (FUN_8005efe4() == 2) m = 0x80;
+        if (GetGraphType() == 1) m = 0x80;
+        else if (GetGraphType() == 2) m = 0x80;
         else m = 0x20;
     } else {
-        if (FUN_8005efe4() == 1) m = 0x100;
-        else if (FUN_8005efe4() == 2) m = 0x100;
+        if (GetGraphType() == 1) m = 0x100;
+        else if (GetGraphType() == 2) m = 0x100;
         else m = 0x40;
     }
-    FUN_80060008(r, 0, 0, m, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, m, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0xc);
 }
 #endif
@@ -61,8 +61,8 @@ typedef struct { char p0[0xc]; unsigned char b0c, b0d, b0e, b0f, b10, b11, b12, 
 extern P *NEXT_PRIM;
 extern int CURRENT_OT;
 extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
-extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
-extern int FUN_8005efe4(void);
+extern void SetDrawMode(void *, int, int, int, int), AddPrim(int, void *), SetSemiTrans(void *, int);
+extern int GetGraphType(void);
 
 /* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void drawScreenFade(unsigned char a)
@@ -71,8 +71,8 @@ void drawScreenFade(unsigned char a)
     void *r;
     int t, m;
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     p = NEXT_PRIM;
     r = NEXT_PRIM = (P *)((char *)p + 0xc);
     p->s18 = 0x140;
@@ -81,7 +81,7 @@ void drawScreenFade(unsigned char a)
     p->s14 = 0;
     p->s16 = 0;
     p->b13 = 0x60;
-    FUN_8005e634(r, 1);
+    SetSemiTrans(r, 1);
     if (GVARS_FADE_EFFECT == 2) {
         p->b10 = 0;
         p->b11 = 0;
@@ -90,19 +90,19 @@ void drawScreenFade(unsigned char a)
         p->b11 = a;
     }
     p->b12 = a;
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    AddPrim(CURRENT_OT + 0x10, r);
     r = NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0x10);
     if (WARP_FADE_ACTIVE == 1 || (unsigned)(GVARS_FADE_EFFECT - 1) < 2) {
-        if (FUN_8005efe4() == 1) m = 0x80;
-        else if (FUN_8005efe4() == 2) m = 0x80;
+        if (GetGraphType() == 1) m = 0x80;
+        else if (GetGraphType() == 2) m = 0x80;
         else m = 0x20;
     } else {
-        if (FUN_8005efe4() == 1) m = 0x100;
-        else if (FUN_8005efe4() == 2) m = 0x100;
+        if (GetGraphType() == 1) m = 0x100;
+        else if (GetGraphType() == 2) m = 0x100;
         else m = 0x40;
     }
-    FUN_80060008(r, 0, 0, m, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, m, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0xc);
 }
 #elif defined(VERSION_BETA_980203)
@@ -112,8 +112,8 @@ typedef struct { char p0[0xc]; unsigned char b0c, b0d, b0e, b0f, b10, b11, b12, 
 extern P *NEXT_PRIM;
 extern int CURRENT_OT;
 extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
-extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
-extern int FUN_8005efe4(void);
+extern void SetDrawMode(void *, int, int, int, int), AddPrim(int, void *), SetSemiTrans(void *, int);
+extern int GetGraphType(void);
 
 /* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void drawScreenFade(unsigned char a)
@@ -122,8 +122,8 @@ void drawScreenFade(unsigned char a)
     void *r;
     int t, m;
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     p = NEXT_PRIM;
     r = NEXT_PRIM = (P *)((char *)p + 0xc);
     p->s18 = 0x140;
@@ -132,7 +132,7 @@ void drawScreenFade(unsigned char a)
     p->s14 = 0;
     p->s16 = 0;
     p->b13 = 0x60;
-    FUN_8005e634(r, 1);
+    SetSemiTrans(r, 1);
     if (GVARS_FADE_EFFECT == 2) {
         p->b10 = 0;
         p->b11 = 0;
@@ -141,19 +141,19 @@ void drawScreenFade(unsigned char a)
         p->b11 = a;
     }
     p->b12 = a;
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    AddPrim(CURRENT_OT + 0x10, r);
     r = NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0x10);
     if (WARP_FADE_ACTIVE == 1 || (unsigned)(GVARS_FADE_EFFECT - 1) < 2) {
-        if (FUN_8005efe4() == 1) m = 0x80;
-        else if (FUN_8005efe4() == 2) m = 0x80;
+        if (GetGraphType() == 1) m = 0x80;
+        else if (GetGraphType() == 2) m = 0x80;
         else m = 0x20;
     } else {
-        if (FUN_8005efe4() == 1) m = 0x100;
-        else if (FUN_8005efe4() == 2) m = 0x100;
+        if (GetGraphType() == 1) m = 0x100;
+        else if (GetGraphType() == 2) m = 0x100;
         else m = 0x40;
     }
-    FUN_80060008(r, 0, 0, m, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, m, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0xc);
 }
 #elif defined(VERSION_SCES_01331_R0)
@@ -162,7 +162,7 @@ typedef struct { char p0[0xc]; unsigned char b0c, b0d, b0e, b0f, b10, b11, b12, 
 extern P *NEXT_PRIM;
 extern int CURRENT_OT;
 extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
-extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
+extern void SetDrawMode(void *, int, int, int, int), AddPrim(int, void *), SetSemiTrans(void *, int);
 
 /* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void drawScreenFade(unsigned char a)
@@ -171,8 +171,8 @@ void drawScreenFade(unsigned char a)
     void *r, *r2;
     int m;
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     p = NEXT_PRIM;
     r2 = NEXT_PRIM = (P *)((char *)p + 0xc);
     p->s18 = 0x140;
@@ -181,7 +181,7 @@ void drawScreenFade(unsigned char a)
     p->s14 = 0;
     p->s16 = 0;
     p->b13 = 0x60;
-    FUN_8005e634(r2, 1);
+    SetSemiTrans(r2, 1);
     if (GVARS_FADE_EFFECT == 2) {
         p->b10 = 0;
         p->b11 = 0;
@@ -190,12 +190,12 @@ void drawScreenFade(unsigned char a)
         p->b11 = a;
     }
     p->b12 = a;
-    FUN_8005e580(CURRENT_OT + 0x10, r2);
+    AddPrim(CURRENT_OT + 0x10, r2);
     r = NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0x10);
     if (WARP_FADE_ACTIVE == 1 || (unsigned)(GVARS_FADE_EFFECT - 1) < 2) m = 0x20;
     else m = 0x40;
-    FUN_80060008(r, 0, 0, m, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, m, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0xc);
 }
 #else
@@ -203,8 +203,8 @@ typedef struct { char p0[0xc]; unsigned char b0c, b0d, b0e, b0f, b10, b11, b12, 
 extern P *NEXT_PRIM;
 extern int CURRENT_OT;
 extern unsigned char WARP_FADE_ACTIVE, GVARS_FADE_EFFECT;
-extern void FUN_80060008(void *, int, int, int, int), FUN_8005e580(int, void *), FUN_8005e634(void *, int);
-extern int FUN_8005efe4(void);
+extern void SetDrawMode(void *, int, int, int, int), AddPrim(int, void *), SetSemiTrans(void *, int);
+extern int GetGraphType(void);
 
 /* Draws a full-screen translucent rectangle of the given strength, for fades. */
 void drawScreenFade(unsigned char a)
@@ -213,8 +213,8 @@ void drawScreenFade(unsigned char a)
     void *r;
     int t, m;
     r = NEXT_PRIM;
-    FUN_80060008(r, 0, 0, 0, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, 0, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     p = NEXT_PRIM;
     r = NEXT_PRIM = (P *)((char *)p + 0xc);
     p->s18 = 0x140;
@@ -223,7 +223,7 @@ void drawScreenFade(unsigned char a)
     p->s14 = 0;
     p->s16 = 0;
     p->b13 = 0x60;
-    FUN_8005e634(r, 1);
+    SetSemiTrans(r, 1);
     if (GVARS_FADE_EFFECT == 2) {
         p->b10 = 0;
         p->b11 = 0;
@@ -232,19 +232,19 @@ void drawScreenFade(unsigned char a)
         p->b11 = a;
     }
     p->b12 = a;
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    AddPrim(CURRENT_OT + 0x10, r);
     r = NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0x10);
     if (WARP_FADE_ACTIVE == 1 || (unsigned)(GVARS_FADE_EFFECT - 1) < 2) {
-        if (FUN_8005efe4() == 1) m = 0x80;
-        else if (FUN_8005efe4() == 2) m = 0x80;
+        if (GetGraphType() == 1) m = 0x80;
+        else if (GetGraphType() == 2) m = 0x80;
         else m = 0x20;
     } else {
-        if (FUN_8005efe4() == 1) m = 0x100;
-        else if (FUN_8005efe4() == 2) m = 0x100;
+        if (GetGraphType() == 1) m = 0x100;
+        else if (GetGraphType() == 2) m = 0x100;
         else m = 0x40;
     }
-    FUN_80060008(r, 0, 0, m, 0);
-    FUN_8005e580(CURRENT_OT + 0x10, r);
+    SetDrawMode(r, 0, 0, m, 0);
+    AddPrim(CURRENT_OT + 0x10, r);
     NEXT_PRIM = (P *)((char *)NEXT_PRIM + 0xc);
 }
 #endif

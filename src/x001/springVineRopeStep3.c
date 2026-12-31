@@ -9,7 +9,7 @@ extern char D_8013E7D8[];
 extern char D_8013E7E0[];
 extern char D_8013E7F0[];
 extern char D_8013E7E8[];
-static void *D_8013E5BC[4] = {
+static void *D_8013E5BC[4] = {   /* SPRING_VINE_ANIMS */
     D_8013E7D8, D_8013E7E0, D_8013E7F0, D_8013E7E8,
 };
 

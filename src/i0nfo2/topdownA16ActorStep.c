@@ -2,8 +2,8 @@
 // MATCHING 800f3a6c 444
 #include "TOBJ.H"
 #include "raw7.h"
-extern void func_8001FE94(TObj *o, int n); /* AnimJump */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
+extern void AnimJump(TObj *o, int n);
+extern void AnimAdvance(TObj *o);
 extern void topdownA16ActorPatrolVStep(TObj *o);
 extern void topdownA16ActorPatrolHStep(TObj *o);
 extern void topdownA16ActorPatrolDiagStepA(TObj *o);
@@ -22,10 +22,10 @@ void topdownA16ActorStep(TObj *o)
             switch (o->state) {
             case 0:
                 o->anim = TOPDOWN_A16_ACTOR_ANIMS[o->subtype][0][o->animFrame];
-                func_8001FE94(o, 0);
+                AnimJump(o, 0);
                 o->state++;
             case 1:
-                func_8001FEC0(o);
+                AnimAdvance(o);
                 break;
             }
             break;
@@ -54,7 +54,7 @@ void topdownA16ActorStep(TObj *o)
         topdownA16ActorTalkStep(o);
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         break;
     }
     if (D_800A60A3 != 0) {

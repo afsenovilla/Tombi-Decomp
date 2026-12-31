@@ -3,10 +3,10 @@
 // VERSION SLPS_01144 info3 800EB1FC 532
 #if defined(VERSION_SLPS_01144)
 #include "TOBJ.H"
-extern void func_8001FBAC(TObj *o, int a, int b);
-extern void func_8001FCE4(TObj *o);
-extern void func_8001FEC0(TObj *o);
-extern void func_8005A9A4(int a, int b);
+extern void setObjectSpeedPolar(TObj *o, int a, int b);
+extern void ObjApplyVelocity(TObj *o);
+extern void AnimAdvance(TObj *o);
+extern void setEventComplete(int a, int b);
 extern void tunnelPlayerSetMoveAnim(TObj *o);
 extern void tunnelCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char GVARS_PLAYER_LANDED;
@@ -24,7 +24,7 @@ void tunnelPlayerWalkStep(TObj *o)
             o->state++;
         case 1:
             tunnelPlayerSetMoveAnim(o);
-            func_8001FEC0(o);
+            AnimAdvance(o);
             if (o->animFrame & 8) {
                 o->wb2 = 0;
                 o->wb6 = 0;
@@ -33,14 +33,14 @@ void tunnelPlayerWalkStep(TObj *o)
                 if (PAD_PRESSED[0] & *(unsigned short *)0x1F8003C4) o->wb2 = 0x280;
                 else o->wb2 = 0x180;
             }
-            func_8001FBAC(o, o->wb6, o->wb2);
-            func_8001FCE4(o);
+            setObjectSpeedPolar(o, o->wb6, o->wb2);
+            ObjApplyVelocity(o);
             if (D_8009CE34 != 0 && D_8009CE35 != 0xFF) {
                 if (o->h->p.whole >= 0x546 && o->h->p.whole < 0x5AA && o->y.p.whole >= -0x2FF && o->y.p.whole < -0x2DF) {
-                    func_8005A9A4(0x91, 1);
+                    setEventComplete(0x91, 1);
                 }
                 if (o->h->p.whole >= 0x334 && o->h->p.whole < 0x37A && o->y.p.whole >= -0x190 && o->y.p.whole < -0x170) {
-                    func_8005A9A4(0x91, 1);
+                    setEventComplete(0x91, 1);
                 }
             }
             tunnelCollideMapTile(o, o->h->p.whole, o->y.p.whole, (short)o->animFrame);
@@ -64,10 +64,10 @@ void tunnelPlayerWalkStep(TObj *o)
 }
 #else
 #include "TOBJ.H"
-extern void func_8001FBAC(TObj *o, int a, int b);
-extern void func_8001FCE4(TObj *o);
-extern void func_8001FEC0(TObj *o);
-extern void func_8005A9A4(int a, int b);
+extern void setObjectSpeedPolar(TObj *o, int a, int b);
+extern void ObjApplyVelocity(TObj *o);
+extern void AnimAdvance(TObj *o);
+extern void setEventComplete(int a, int b);
 extern void tunnelPlayerSetMoveAnim(TObj *o);
 extern void tunnelCollideMapTile(TObj *o, int x, int y, int z);
 extern unsigned char GVARS_PLAYER_LANDED;
@@ -85,7 +85,7 @@ void tunnelPlayerWalkStep(TObj *o)
             o->state++;
         case 1:
             tunnelPlayerSetMoveAnim(o);
-            func_8001FEC0(o);
+            AnimAdvance(o);
             if (o->animFrame & 8) {
                 o->wb2 = 0;
                 o->wb6 = 0;
@@ -94,14 +94,14 @@ void tunnelPlayerWalkStep(TObj *o)
                 if (PAD_PRESSED[0] & *(unsigned short *)0x1F8003C4) o->wb2 = 0x280;
                 else o->wb2 = 0x180;
             }
-            func_8001FBAC(o, o->wb6, o->wb2);
-            func_8001FCE4(o);
+            setObjectSpeedPolar(o, o->wb6, o->wb2);
+            ObjApplyVelocity(o);
             if (D_8009CE34 != 0 && D_8009CE35 != 0xFF) {
                 if (o->h->p.whole >= 0x546 && o->h->p.whole < 0x5AA && o->y.p.whole >= -0x2FF && o->y.p.whole < -0x2DF) {
-                    func_8005A9A4(0x91, 1);
+                    setEventComplete(0x91, 1);
                 }
                 if (o->h->p.whole >= 0x334 && o->h->p.whole < 0x37A && o->y.p.whole >= -0x190 && o->y.p.whole < -0x170) {
-                    func_8005A9A4(0x91, 1);
+                    setEventComplete(0x91, 1);
                 }
             }
             tunnelCollideMapTile(o, o->h->p.whole, o->y.p.whole, (short)o->animFrame);

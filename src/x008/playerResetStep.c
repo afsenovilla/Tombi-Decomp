@@ -1,12 +1,12 @@
 // FUNC 800ef150 92 X008
 // MATCHING 800ef150 92
-extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
+extern void SfxPlay3(int, int);
 extern char *PLAYER_EXT;
 
 /* Returns the player to standing, with the landing sound. */
 void playerResetStep(char *o)
 {
-    FUN_8001e5f4(0x1c, 0x7f);
+    SfxPlay3(0x1c, 0x7f);
     PLAYER_EXT[8] = 0;
     o[0xa7] = 0;
     o[0xac] = 0;

@@ -11,7 +11,7 @@ extern void FUN_80115ec4(TObj *);
 extern void FUN_801180ac(TObj *);
 extern void FUN_80117928(TObj *);
 extern void FUN_80115f24(TObj *);
-extern void FUN_8011658c(TObj *); /* updatePointsBalloon */
+extern void updatePointsBalloon(TObj *);
 
 /* Runs the handler of the points number of the current area. */
 void updatePoolType00ByArea(TObj *o)
@@ -26,6 +26,6 @@ void updatePoolType00ByArea(TObj *o)
     case 9: FUN_801180ac(o); break;
     case 10: FUN_80117928(o); break;
     case 12: FUN_80115f24(o); break;
-    case 17: FUN_8011658c(o); break;
+    case 17: updatePointsBalloon(o); break;
     }
 }

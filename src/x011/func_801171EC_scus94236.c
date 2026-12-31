@@ -11,8 +11,8 @@ extern signed char D_8009C618[];
 extern unsigned char D_800A539C[], D_800A539D[], D_800A539E[];
 extern short D_800A544A[];
 extern short DRAW_FROZEN;
-extern void func_800229FC(TObj *);
-extern int func_800307AC(int, int, V6 *);
+extern void AnimLoadDuration(TObj *);
+extern int showMessageBoxDirect(int, int, V6 *);
 
 /* The researcher of the Mushroom Forest repeats what they know about the yellow Bonsugee. */
 void func_801171EC(TObj *o)
@@ -33,15 +33,15 @@ void func_801171EC(TObj *o)
         o->wbc = o->animFrame;
         o->animFrame = o->b68 & 1;
         o->anim = D_80118F14[o->subtype].anims[2];
-        func_800229FC(o);
-        o->d90 = func_800307AC(2, 1, &v);
+        AnimLoadDuration(o);
+        o->d90 = showMessageBoxDirect(2, 1, &v);
         o->state++;
         break;
     case 1:
         p = (TObj *)o->d90;
         if (p->b04 != 2) break;
         p->b04 = 3;
-        o->d90 = func_800307AC(2, 2, &v);
+        o->d90 = showMessageBoxDirect(2, 2, &v);
         o->state++;
         break;
     case 2:
@@ -49,7 +49,7 @@ void func_801171EC(TObj *o)
         if (q->b04 != 2) break;
         q->b04 = 3;
         o->anim = D_80118F14[o->subtype].anims[0];
-        func_800229FC(o);
+        AnimLoadDuration(o);
         o->state++;
         break;
     case 3:

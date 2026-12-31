@@ -6,9 +6,9 @@
 extern unsigned char PURPLE_CRAWLER_RAND_TABLE[];
 extern char D_80077D00[], MOVE_TABLE_1[], MOVE_TABLE_0[];
 extern void *D_8013FC74[];
-extern unsigned int FUN_8001f9e0(void); /* Rand */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern unsigned int Rand(void);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void applyFrameVelocityX(TObj *);
 extern short probeCollisionAtDepthA(TObj *, short, short);
 extern short probeWallAt(TObj *, short, short, short);
@@ -31,11 +31,11 @@ void purpleCrawlerRun(TObj *o)
             o->movetab = D_80077D00;
             o->timer = 500;
         } else {
-            if (PURPLE_CRAWLER_RAND_TABLE[FUN_8001f9e0() & 0xf])
+            if (PURPLE_CRAWLER_RAND_TABLE[Rand() & 0xf])
                 o->movetab = MOVE_TABLE_1;
             else
                 o->movetab = D_80077D00;
-            if (PURPLE_CRAWLER_RAND_TABLE[FUN_8001f9e0() & 0xf])
+            if (PURPLE_CRAWLER_RAND_TABLE[Rand() & 0xf])
                 o->timer = 0x78;
             else
                 o->timer = 0x3c;
@@ -47,7 +47,7 @@ void purpleCrawlerRun(TObj *o)
             o->animFrame = (*(short*)((char*)&SPAD.i168 + 2)) < o->h->p.whole;
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         applyFrameVelocityX(o);
         if (o->w22 == 0) {
             if (o->animFrame) {
@@ -132,7 +132,7 @@ void purpleCrawlerRun(TObj *o)
             o->movetab = MOVE_TABLE_0;
             o->wac = 1;
             o->anim = D_8013FC74[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     case 3:
@@ -150,7 +150,7 @@ void purpleCrawlerRun(TObj *o)
             o->movetab = MOVE_TABLE_0;
             o->wac = 1;
             o->anim = D_8013FC74[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     }

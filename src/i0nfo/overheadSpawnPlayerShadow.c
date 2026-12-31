@@ -1,12 +1,12 @@
 // FUNC 800edfb8 196 I0NFO
 // MATCHING 800edfb8 196
 #include "TOBJ.H"
-extern TObj *func_800183B8(void); /* allocObjectLayer2 */
+extern TObj *allocObjectLayer2(void);
 
 /* Creates the player's shadow. */
 void overheadSpawnPlayerShadow(TObj *o, char sub)
 {
-    TObj *n = func_800183B8();
+    TObj *n = allocObjectLayer2();
     if (n != 0) {
         n->active = 2;
         n->type = 0x19;

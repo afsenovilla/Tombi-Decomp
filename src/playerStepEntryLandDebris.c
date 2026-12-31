@@ -7,14 +7,14 @@
 #include "TOBJ.H"
 extern char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e4f0(int);
-extern void FUN_800eae0c(int, short, int, int);
+extern void SfxPlay3(int, int);
+extern void playSFX(int);
+extern void spawnGroundDebris(int, short, int, int);
 
 /* Start of a player step with a landing that raises dust. No caller found. */
 void playerStepEntryLandDebris(TObj *o)
 {
-    FUN_8001e5f4(0x1c, 0x7f);
+    SfxPlay3(0x1c, 0x7f);
     PLAYER_EXT[8] = 0;
     o->step = 3;
     o->ba7 = 0;
@@ -22,23 +22,23 @@ void playerStepEntryLandDebris(TObj *o)
     *(char *)&o->wac = 0;
     o->b9c = 0;
     if (o->bbe & 0x20) {
-        FUN_8001e4f0(0x3e);
-        FUN_800eae0c(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
-        FUN_800eae0c(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
+        playSFX(0x3e);
+        spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
+        spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
     }
 }
 #else
 #include "TOBJ.H"
 extern char *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001e4f0(int);
+extern void SfxPlay3(int, int);
+extern void playSFX(int);
 extern void spawnGroundDebris(int, short, int, int);
 
 /* Start of a player step with a landing that raises dust. No caller found. */
 void playerStepEntryLandDebris(TObj *o)
 {
-    FUN_8001e5f4(0x1c, 0x7f);
+    SfxPlay3(0x1c, 0x7f);
     PLAYER_EXT[8] = 0;
     o->step = 3;
     o->state = 1;
@@ -47,7 +47,7 @@ void playerStepEntryLandDebris(TObj *o)
     o->b9c = 0;
     o->d8c = SLOPE_TILT_TABLE[o->wb0];
     if (o->bbe & 0x20) {
-        FUN_8001e4f0(0x3e);
+        playSFX(0x3e);
         spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
         spawnGroundDebris(o->h->p.whole, o->y.p.whole, o->d->p.whole, 0);
     }

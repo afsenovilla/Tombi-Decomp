@@ -8,12 +8,12 @@ extern char D_80077CE8[];
 extern void *D_8013A6B4[];
 extern void *D_8013A6B8[];
 extern void *D_8013A6BC[];
-extern int FUN_8001fec0(TObj *);
+extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
 extern short probeCollisionAtDepthA(TObj *, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 extern void cloneItemPickupObject(TObj *);
 
 /* Checks if the object has reached the ground. */
@@ -23,7 +23,7 @@ static __inline__ int hit(TObj *o)
         o->b69 = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         return 1;
     }
@@ -46,10 +46,10 @@ void func_8012DD08(TObj *o)
         o->animFrame = 1 - o->w7a;
         o->state++;
         o->anim = D_8013A6B4[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         applyAnimVelocityX(o, o->w7a);
         k = 0x10;
         if (o->w7a & 1) k = -0x10;
@@ -64,7 +64,7 @@ void func_8012DD08(TObj *o)
         }
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         applyAnimVelocityX(o, o->w7a);
         k = 0x10;
         if (o->w7a & 1) k = -0x10;
@@ -82,10 +82,10 @@ void func_8012DD08(TObj *o)
         o->wac = 8;
         o->state++;
         o->anim = D_8013A6B8[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 4:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw -= 0x8000;
         if (probeCollisionAtDepthA(o, o->h->p.whole, o->y.p.whole - 0x10) || --o->timer == -1) {
             o->timer = 300;
@@ -95,19 +95,19 @@ void func_8012DD08(TObj *o)
     case 5:
         o->ba7 += 2;
         o->y.raw += (short)(NEG_SIN_TABLE[o->ba7] << 2);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == -1) {
             o->timer = 0x3c;
             o->wac = 9;
             o->state++;
             o->anim = D_8013A6BC[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     case 6:
         o->ba7 += 2;
         o->y.raw += (short)(NEG_SIN_TABLE[o->ba7] << 2);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == -1) {
             o->active = 1;
             o->b04 = 1;
@@ -125,12 +125,12 @@ extern char D_80077CE8[];
 extern void *D_8013A6B4[];
 extern void *D_8013A6B8[];
 extern void *D_8013A6BC[];
-extern int FUN_8001fec0(TObj *);
+extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern short probeWallAt(TObj *, short, short, short);
 extern short probeCollisionAtDepthA(TObj *, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 extern void cloneItemPickupObject(TObj *);
 
 /* Checks if the object has reached the ground. */
@@ -140,7 +140,7 @@ static __inline__ int hit(TObj *o)
         o->b69 = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         return 1;
     }
@@ -162,10 +162,10 @@ void wingedForkPigHit(TObj *o)
         o->animFrame = 1 - o->w7a;
         o->state++;
         o->anim = D_8013A6B4[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         applyAnimVelocityX(o, o->w7a);
         k = 0xe;
         if (o->w7a & 1) k = -0xe;
@@ -180,7 +180,7 @@ void wingedForkPigHit(TObj *o)
         }
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         applyAnimVelocityX(o, o->w7a);
         k = 0xe;
         if (o->w7a & 1) k = -0xe;
@@ -198,10 +198,10 @@ void wingedForkPigHit(TObj *o)
         o->wac = 8;
         o->state++;
         o->anim = D_8013A6B8[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 4:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw -= 0x8000;
         if (probeCollisionAtDepthA(o, o->h->p.whole, o->y.p.whole - 0x10) || --o->timer == -1) {
             o->timer = 300;
@@ -211,19 +211,19 @@ void wingedForkPigHit(TObj *o)
     case 5:
         o->ba7 += 2;
         o->y.raw += (short)(NEG_SIN_TABLE[o->ba7] << 2);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == -1) {
             o->timer = 0x3c;
             o->wac = 9;
             o->state++;
             o->anim = D_8013A6BC[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     case 6:
         o->ba7 += 2;
         o->y.raw += (short)(NEG_SIN_TABLE[o->ba7] << 2);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == -1) {
             o->active = 1;
             o->b04 = 1;

@@ -2,18 +2,18 @@
 // MATCHING 80122a18 504
 // VERSION SLPM_80165 x00 800FCDD4 628
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80122A18 (FUN_80122a18.c): player animation change inline (PAL calls
+// Demo version of PAL x000 80122A18 (playerBiteHoldType15.c): player animation change inline (PAL calls
 // PlayerSetAnimIfChanged).
 typedef struct { char p_[0x2c]; unsigned short animTimer, animFrame; } AnimP_;
 extern AnimP_ *D_8009C330_anim;
 extern void func_800EDA04(void *);
-extern void func_80020554(void *);
-#define FUN_800eeb5c(o, n) {                                                   \
+extern void AnimLoadDuration(void *);
+#define PlayerSetAnimIfChanged(o, n) {                                                   \
     AnimP_ *p_ = D_8009C330_anim;                                     \
     p_->animTimer = (n);                                              \
     if (p_->animFrame != (n)) {                                       \
         func_800EDA04(o);                                             \
-        func_80020554(o);                                             \
+        AnimLoadDuration(o);                                             \
         D_8009C330_anim->animFrame = D_8009C330_anim->animTimer;      \
     }                                                                 \
 }
@@ -25,23 +25,23 @@ typedef struct O {
     char p7[0x9c - 0x80]; unsigned char b9c; char p8[0xac - 0x9d]; unsigned char bac;
 } O;
 extern O *BITTEN_OBJECT;
-extern void FUN_8010eaf8(void);
-extern void FUN_8001fd94(O *);
-extern void FUN_8001f96c(int, int, int, int);
-extern short FUN_8003fd78(O *, int, int);
+extern void playerAirAccelerateX(void);
+extern void ObjAddVelY7E(O *);
+extern void spawnImpactEffect(int, int, int, int);
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 /* The player holds on to a bitten object of type 0x15. */
-void FUN_80122a18(O *o)
+void playerBiteHoldType15(O *o)
 {
     short flag;
     O *p;
     if (o->b6 != 1) return;
-    FUN_8010eaf8();
+    playerAirAccelerateX();
     *(int *)o->h += o->vx << 8;
     o->vy += 8;
     if (o->vy > 0x680) o->vy = 0x680;
     if (o->vy < -0x680) o->vy = -0x680;
-    FUN_8001fd94(o);
+    ObjAddVelY7E(o);
     flag = 0;
     o->y16 += 8;
     if (o->y16 + BITTEN_OBJECT->s70 >= BITTEN_OBJECT->y16) {
@@ -53,8 +53,8 @@ void FUN_80122a18(O *o)
         if (o->h->s2 <= BITTEN_OBJECT->h->s2) {
             o->h->s2 = BITTEN_OBJECT->h->s2;
             if (flag) {
-                FUN_800eeb5c(o, 0xd);
-                FUN_8001f96c(2, o->x12, o->y16, o->z1a);
+                PlayerSetAnimIfChanged(o, 0xd);
+                spawnImpactEffect(2, o->x12, o->y16, o->z1a);
             }
         }
     } else {
@@ -62,13 +62,13 @@ void FUN_80122a18(O *o)
         if (o->h->s2 >= BITTEN_OBJECT->h->s2) {
             o->h->s2 = BITTEN_OBJECT->h->s2;
             if (flag) {
-                FUN_800eeb5c(o, 0xd);
-                FUN_8001f96c(2, o->x12, o->y16, o->z1a);
+                PlayerSetAnimIfChanged(o, 0xd);
+                spawnImpactEffect(2, o->x12, o->y16, o->z1a);
             }
         }
     }
-    if (FUN_8003fd78(o, 0x10e, 1)) {
-        FUN_800eeb5c(o, 0xd);
+    if (probeSidesAndApplyTileResponse(o, 0x10e, 1)) {
+        PlayerSetAnimIfChanged(o, 0xd);
         o->bac = 3;
         o->b9c = 0;
         o->vx = 0;
@@ -89,10 +89,10 @@ typedef struct O {
 } O;
 extern O *BITTEN_OBJECT;
 extern void playerAirAccelerateX(void);
-extern void FUN_8001fd94(O *);
-extern void FUN_800eeb5c(O *, int);
+extern void ObjAddVelY7E(O *);
+extern void PlayerSetAnimIfChanged(O *, int);
 extern void spawnImpactEffect(int, int, int, int);
-extern short FUN_8003fd78(O *, int, int);
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 /* The player holds on to a bitten object of type 0x15. */
 void playerBiteHoldType15(O *o)
@@ -105,7 +105,7 @@ void playerBiteHoldType15(O *o)
     o->vy += 8;
     if (o->vy > 0x680) o->vy = 0x680;
     if (o->vy < -0x680) o->vy = -0x680;
-    FUN_8001fd94(o);
+    ObjAddVelY7E(o);
     flag = 0;
     o->y16 += 8;
     if (o->y16 + BITTEN_OBJECT->s70 >= BITTEN_OBJECT->y16) {
@@ -117,7 +117,7 @@ void playerBiteHoldType15(O *o)
         if (o->h->s2 <= BITTEN_OBJECT->h->s2) {
             o->h->s2 = BITTEN_OBJECT->h->s2;
             if (flag) {
-                FUN_800eeb5c(o, 0xd);
+                PlayerSetAnimIfChanged(o, 0xd);
                 spawnImpactEffect(2, o->x12, o->y16, o->z1a);
             }
         }
@@ -126,13 +126,13 @@ void playerBiteHoldType15(O *o)
         if (o->h->s2 >= BITTEN_OBJECT->h->s2) {
             o->h->s2 = BITTEN_OBJECT->h->s2;
             if (flag) {
-                FUN_800eeb5c(o, 0xd);
+                PlayerSetAnimIfChanged(o, 0xd);
                 spawnImpactEffect(2, o->x12, o->y16, o->z1a);
             }
         }
     }
-    if (FUN_8003fd78(o, 0x10e, 1)) {
-        FUN_800eeb5c(o, 0xd);
+    if (probeSidesAndApplyTileResponse(o, 0x10e, 1)) {
+        PlayerSetAnimIfChanged(o, 0xd);
         o->bac = 3;
         o->b9c = 0;
         o->vx = 0;

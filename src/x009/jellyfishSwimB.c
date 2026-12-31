@@ -6,12 +6,12 @@
 extern void *D_8012EE84[], *D_8012EE94[], *D_8012EE80[];
 extern char MOVE_TABLE_2[], D_80077D00[];
 extern short COS_TABLE[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 #define WALLCHK(o, r)                                                       \
     {                                                                       \
@@ -48,7 +48,7 @@ void jellyfishSwimB(TObj *o)
         o->wac = 0;
         o->state++;
         o->anim = D_8012EE84[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->d30 = PAR(o)->h->p.whole;
         o->d34 = PAR(o)->y.p.whole;
         break;
@@ -60,7 +60,7 @@ void jellyfishSwimB(TObj *o)
         else
             o->animFrame = 0;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if ((unsigned short)(o->h->p.whole - (*(unsigned short*)((char*)&SPAD.i174 + 2)) - 0x30) < 0x110) {
             applyAnimVelocityX(o, o->animFrame);
             {
@@ -70,12 +70,12 @@ void jellyfishSwimB(TObj *o)
             }
             o->y.raw += o->velV << 8;
             if (o->velV >= -0x17f) o->velV += o->velY;
-            FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
+            TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
         } else {
             o->wac = 4;
             o->state++;
             o->anim = D_8012EE94[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->movetab = D_80077D00;
         }
         break;
@@ -83,23 +83,23 @@ void jellyfishSwimB(TObj *o)
         applyAnimVelocityX(o, o->animFrame);
         WALLCHK(o, r);
         o->y.raw += o->velV << 8;
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
-        if (FUN_8001fec0(o)) o->state++;
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
+        if (AnimAdvance(o)) o->state++;
         break;
     case 4:
         o->state++;
         o->wac = 0;
         o->anim = D_8012EE80[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->velV = 0x100;
         o->d88 = 0;
         o->animFrame = 1 - o->animFrame;
-        FUN_8001e4f0(0x97);
+        playSFX(0x97);
         break;
     case 5:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->y.raw += (COS_TABLE[o->d88] * o->velV) >> 4;
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
         o->d88 = (o->d88 + 2) & 0xff;
         break;
     }
@@ -145,7 +145,7 @@ void jellyfishSwimB(TObj *o)
             else
                 o->y.p.whole += dz >> 1;
             WALLCHK(o, r);
-            FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x30);
+            TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
             o->d30 = PAR(o)->h->p.whole;
             o->d34 = PAR(o)->y.p.whole;
         }

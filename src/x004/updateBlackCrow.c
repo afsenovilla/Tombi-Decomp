@@ -25,7 +25,7 @@ static void *D_801345F4[4] = {
     D_801348F8, D_8013490C, D_80134950, D_801349AC,
 };
 extern char MOVE_TABLE_0[], D_80077D90[];
-extern short FUN_8005e420(int, int);
+extern short GetClut(int, int);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int Rand(void);
@@ -55,7 +55,7 @@ void func_801255F4(TObj *o)
         o->active = 1;
         o->w1e = 1;
         o->b0d = 1;
-        o->w08 = FUN_8005e420(0xe0, 0x1f0);
+        o->w08 = GetClut(0xe0, 0x1f0);
         o->b0a = 1;
         o->d84 = 0;
         o->d88 = 0;
@@ -114,8 +114,8 @@ void func_801255F4(TObj *o)
         } else {
             X(o)->wca = 0;
         }
-        if (!((*(Fix16 **)&PLAYER.obj.d)->p.whole < o->d->p.whole)) o->w08 = FUN_8005e420(0xe0, 0x1f0);
-        else o->w08 = FUN_8005e420(0xe0, 0x1f2);
+        if (!((*(Fix16 **)&PLAYER.obj.d)->p.whole < o->d->p.whole)) o->w08 = GetClut(0xe0, 0x1f0);
+        else o->w08 = GetClut(0xe0, 0x1f2);
         break;
     case 2:
         if (GVARS.b42) {
@@ -239,7 +239,7 @@ static void *D_801345F4[4] = {
     D_801348F8, D_8013490C, D_80134950, D_801349AC,
 };
 extern char MOVE_TABLE_0[], D_80077D90[];
-extern short FUN_8005e420(int, int);
+extern short GetClut(int, int);
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern int Rand(void);
@@ -269,7 +269,7 @@ void updateBlackCrow(TObj *o)
         o->active = 1;
         o->w1e = 1;
         o->b0d = 1;
-        o->w08 = FUN_8005e420(0xe0, 0x1f0);
+        o->w08 = GetClut(0xe0, 0x1f0);
         o->b0a = 1;
         o->d84 = 0;
         o->d88 = 0;
@@ -326,8 +326,8 @@ void updateBlackCrow(TObj *o)
         } else {
             X(o)->wca = 0;
         }
-        if (!((*(Fix16 **)&PLAYER.obj.d)->p.whole < o->d->p.whole)) o->w08 = FUN_8005e420(0xe0, 0x1f0);
-        else o->w08 = FUN_8005e420(0xe0, 0x1f2);
+        if (!((*(Fix16 **)&PLAYER.obj.d)->p.whole < o->d->p.whole)) o->w08 = GetClut(0xe0, 0x1f0);
+        else o->w08 = GetClut(0xe0, 0x1f2);
         X(o)->wc0 = SPAWN_AXIS_SWAP;
         break;
     case 2:

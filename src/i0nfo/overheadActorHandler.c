@@ -1,8 +1,8 @@
 // FUNC 800ede4c 364 I0NFO
 // MATCHING 800ede4c 364
 #include "TOBJ.H"
-extern void func_80018790(TObj *o); /* freeObjectLayer2 */
-extern void func_800202B4(TObj *o); /* ObjCullRegister */
+extern void freeObjectLayer2(TObj *o);
+extern void ObjCullRegister(TObj *o);
 extern void overheadActorStep(TObj *o);
 extern void overheadActorInit(TObj *o);
 extern void overheadActorInitSimple(TObj *o);
@@ -25,7 +25,7 @@ void overheadActorHandler(TObj *o)
     case 1:
         switch (o->subtype) {
         case 1:
-            func_800202B4(o);
+            ObjCullRegister(o);
             p = (TObj *)o->d90;
             o->a.raw = p->a.raw;
             if (GAME_PLAYER_MODE[0] != 3) {
@@ -46,11 +46,11 @@ void overheadActorHandler(TObj *o)
         }
         break;
     case 2:
-        func_800202B4(o);
+        ObjCullRegister(o);
         break;
     case 3:
         o->visible = 1;
-        func_80018790(o);
+        freeObjectLayer2(o);
         break;
     }
 }

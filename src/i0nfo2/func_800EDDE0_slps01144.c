@@ -14,7 +14,7 @@ typedef struct { u_long tag; u_long code[2]; } DR_MODE;
 typedef struct { char pad[0xc90]; u_long a[1]; } OTB;
 extern char *NEXT_PRIM;
 extern OTB *CURRENT_OT;
-extern void func_8005C954(DR_MODE *, int, int, int, void *);
+extern void SetDrawMode(DR_MODE *, int, int, int, void *);
 typedef struct {
     unsigned short tp0, clut0, tp1, clut1, tp2, clut2;
 } TexInfo;
@@ -38,7 +38,7 @@ void func_800EDDE0(TObj *o)
     if (y > 0) y -= 0x20;
     if (o->b6b != 0) {
         dm = (DR_MODE *)NEXT_PRIM;
-        func_8005C954(dm, 0, 0, 0, 0);
+        SetDrawMode(dm, 0, 0, 0, 0);
         addPrim(&CURRENT_OT->a[(signed char)o->b0f], dm);
         NEXT_PRIM += 0xC;
         i = 0;
@@ -56,10 +56,10 @@ void func_800EDDE0(TObj *o)
             p->h = e->h;
             if (i == 0) {
                 p->clut = D_800A61B2.v;
-                func_8005C954(dm, 0, 0, D_800A61B0.v, 0);
+                SetDrawMode(dm, 0, 0, D_800A61B0.v, 0);
             } else {
                 p->clut = D_800A61B6.v;
-                func_8005C954(dm, 0, 0, D_800A61B4.v, 0);
+                SetDrawMode(dm, 0, 0, D_800A61B4.v, 0);
             }
             c = o->b6b << 7;
             p->r0 = c;

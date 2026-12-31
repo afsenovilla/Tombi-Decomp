@@ -2,8 +2,8 @@
 // MATCHING 801064d0 500
 // VERSION SLPS_01144 x00 801061CC 564
 #if defined(VERSION_SLPS_01144)
-extern void FUN_8001e560(int, int), FUN_800ee680(unsigned char *), FUN_8001fec0(unsigned char *), playerSetFallLean(unsigned char *), FUN_80040278(unsigned char *, int, int);
-extern int FUN_8003facc(unsigned char *);
+extern void SfxPlay2(int, int), ObjMotionStep(unsigned char *), AnimAdvance(unsigned char *), playerSetFallLean(unsigned char *), TileCollideAt(unsigned char *, int, int);
+extern int ObjCheckHeadCollision(unsigned char *);
 extern unsigned char *BITTEN_OBJECT;
 extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern int GAME_AREA00_EVENT_CONTROL;
@@ -24,13 +24,13 @@ void func_801061CC(unsigned char *o)
             q[5] = 1;
             o[0xac] = 0;
         }
-        FUN_8001e560(0x22, 0x23);
+        SfxPlay2(0x22, 0x23);
         o[7] = o[7] + 1;
     case 1:
         **(int **)(o + 0x40) += GVARS_PLAYER_DRIFT_H << 8;
         *(int *)(o + 0x14) += GVARS_PLAYER_DRIFT_Y << 8;
-        FUN_800ee680(o);
-        FUN_8001fec0(o);
+        ObjMotionStep(o);
+        AnimAdvance(o);
         if (*(short *)(o + 0x7e) > 0) {
             *(int *)(o + 0x84) = 0;
             o[0x9c] = 2;
@@ -48,8 +48,8 @@ void func_801061CC(unsigned char *o)
             o[6] = 3;
             o[7] = 0;
         }
-        FUN_80040278(o, (*(short **)(o + 0x40))[1], (short)(*(unsigned short *)(o + 0x16) + 0x10));
-        if (FUN_8003facc(o) != 0) {
+        TileCollideAt(o, (*(short **)(o + 0x40))[1], (short)(*(unsigned short *)(o + 0x16) + 0x10));
+        if (ObjCheckHeadCollision(o) != 0) {
             *(int *)(o + 0x84) = 0;
             o[0x9c] = 2;
             o[0xac] = 1;
@@ -69,8 +69,8 @@ void func_801061CC(unsigned char *o)
     }
 }
 #else
-extern void FUN_8001e560(int, int), FUN_800ee680(unsigned char *), FUN_8001fec0(unsigned char *), playerSetFallLean(unsigned char *), FUN_80040278(unsigned char *, int, int);
-extern int FUN_8003facc(unsigned char *);
+extern void SfxPlay2(int, int), ObjMotionStep(unsigned char *), AnimAdvance(unsigned char *), playerSetFallLean(unsigned char *), TileCollideAt(unsigned char *, int, int);
+extern int ObjCheckHeadCollision(unsigned char *);
 extern unsigned char *BITTEN_OBJECT;
 extern short GVARS_PLAYER_DRIFT_H, GVARS_PLAYER_DRIFT_Y;
 extern int GAME_AREA00_EVENT_CONTROL;
@@ -90,13 +90,13 @@ void playerBittenJumpType0E(unsigned char *o)
             q[5] = 1;
             o[0xac] = 0;
         }
-        FUN_8001e560(0x22, 0x23);
+        SfxPlay2(0x22, 0x23);
         o[7] = o[7] + 1;
     case 1:
         **(int **)(o + 0x40) += GVARS_PLAYER_DRIFT_H << 8;
         *(int *)(o + 0x14) += GVARS_PLAYER_DRIFT_Y << 8;
-        FUN_800ee680(o);
-        FUN_8001fec0(o);
+        ObjMotionStep(o);
+        AnimAdvance(o);
         if (*(short *)(o + 0x7e) > 0) {
             *(int *)(o + 0x84) = 0;
             o[0x9c] = 2;
@@ -109,8 +109,8 @@ void playerBittenJumpType0E(unsigned char *o)
             o[6] = 3;
             o[7] = 0;
         }
-        FUN_80040278(o, (*(short **)(o + 0x40))[1], (short)(*(unsigned short *)(o + 0x16) + 0x10));
-        if (FUN_8003facc(o) != 0) {
+        TileCollideAt(o, (*(short **)(o + 0x40))[1], (short)(*(unsigned short *)(o + 0x16) + 0x10));
+        if (ObjCheckHeadCollision(o) != 0) {
             *(int *)(o + 0x84) = 0;
             o[0x9c] = 2;
             o[0xac] = 1;

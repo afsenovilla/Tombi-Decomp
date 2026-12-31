@@ -18,7 +18,7 @@ extern short PLAYER_H_WHOLE, PLAYER_Y_WHOLE, PLAYER_D_WHOLE;
 extern short DRAW_FROZEN;
 extern unsigned char MOVIE_PLAY_STATE, MOVIE_ID;
 extern S2 *PLAYER_H;
-extern char DAT_8001d6a4[];
+extern char moviePlayerTask[];
 extern unsigned int stepScrollReturnY(TObj *);
 extern unsigned int stepScrollClearX(TObj *);
 extern void cameraFollowPlayerX(TObj *);
@@ -30,9 +30,9 @@ extern int tryStartItemInteraction(TObj *, int, int);
 extern void markSectionVisited(void);
 extern void updateCameraFollow(TObj *);
 extern void cameraEventScrollHandler(TObj *);
-extern void FUN_8001f110(int);
-extern void FUN_8001f4bc(void);
-extern void FUN_800171b8(int, char *);
+extern void stopBgm(int);
+extern void SoundStopAll(void);
+extern void ThreadCreate(int, char *);
 extern void startAreaBgm(void);
 
 /* Camera of area 0 during the change between its scrolling sections. */
@@ -180,7 +180,7 @@ void func_80115F54(TObj *o)
             if (PLAYER_Y_WHOLE < -0x40) break;
             if (DAT_8009cda8 != 0) break;
             DAT_8009c93f = 1;
-            FUN_8001f110(1);
+            stopBgm(1);
             GAME_FADE_SCREEN_CONTROL = 3;
             GVARS_FADE_EFFECT = 0;
             o->step = 0xb;
@@ -212,11 +212,11 @@ void func_80115F54(TObj *o)
         if (GAME_FADE_SCREEN_CONTROL != 1) break;
         DAT_8009cda8 = 0xff;
         DRAW_FROZEN = 2;
-        FUN_8001f4bc();
+        SoundStopAll();
         o->step++;
         MOVIE_PLAY_STATE = 1;
         MOVIE_ID = 4;
-        FUN_800171b8(1, DAT_8001d6a4);
+        ThreadCreate(1, moviePlayerTask);
         break;
     case 12:
         if (MOVIE_PLAY_STATE != 0) break;
@@ -252,7 +252,7 @@ extern short DRAW_FROZEN;
 extern unsigned char MOVIE_PLAY_STATE, MOVIE_ID;
 extern int DAT_800a609c;
 extern S2 *PLAYER_H;
-extern char DAT_8001d6a4[];
+extern char moviePlayerTask[];
 extern unsigned int stepScrollReturnY(TObj *);
 extern unsigned int stepScrollClearX(TObj *);
 extern void cameraFollowPlayerX(TObj *);
@@ -264,9 +264,9 @@ extern int tryStartItemInteraction(TObj *, int, int);
 extern void markSectionVisited(void);
 extern void updateCameraFollow(TObj *);
 extern void cameraEventScrollHandler(TObj *);
-extern void FUN_8001f110(int);
-extern void FUN_8001f4bc(void);
-extern void FUN_800171b8(int, char *);
+extern void stopBgm(int);
+extern void SoundStopAll(void);
+extern void ThreadCreate(int, char *);
 extern void startAreaBgm(void);
 
 /* Camera of area 0 during the change between its scrolling sections. */
@@ -422,7 +422,7 @@ void updateA00ScrollController(TObj *o)
             if (PLAYER_Y_WHOLE < -0x40) break;
             if (DAT_8009cda8 != 0) break;
             DAT_8009c93f = 1;
-            FUN_8001f110(1);
+            stopBgm(1);
             GAME_FADE_SCREEN_CONTROL = 3;
             GVARS_FADE_EFFECT = 0;
             o->step = 0xb;
@@ -455,11 +455,11 @@ void updateA00ScrollController(TObj *o)
         if (GAME_FADE_SCREEN_CONTROL != 1) break;
         DAT_8009cda8 = 0xff;
         DRAW_FROZEN = 2;
-        FUN_8001f4bc();
+        SoundStopAll();
         o->step++;
         MOVIE_PLAY_STATE = 1;
         MOVIE_ID = 4;
-        FUN_800171b8(1, DAT_8001d6a4);
+        ThreadCreate(1, moviePlayerTask);
         break;
     case 12:
         if (MOVIE_PLAY_STATE != 0) break;

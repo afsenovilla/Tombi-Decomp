@@ -37,24 +37,24 @@ extern int GRABBED_OBJECT;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern short PLAYER_FOOT_OFFSET_BY_DIR[];
 extern T800F2B98 PLAYER_ANIM_TABLE;
-extern short FUN_8001fddc(int, int); /* MulCos */
+extern short MulCos(int, int);
 extern void playerSetJumpRiseVelocity(TObj *);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *);
+extern void SfxPlay2(int, int);
+extern void AnimAdvance(TObj *);
 extern short spawnPlayerFootstepEffect(void);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern void playerUpdateSpeedFromPad(TObj *);
 extern void playerAirAccelerateX(TObj *);
-extern void FUN_8010f0f4(TObj *); /* ObjGravityStep */
-extern void FUN_8001fd94(TObj *); /* ObjAddVelY7E */
+extern void ObjGravityStep(TObj *);
+extern void ObjAddVelY7E(TObj *);
 extern void playerAirSpinToFall(TObj *);
-extern int FUN_8003facc(TObj *); /* ObjCheckHeadCollision */
-extern void FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern int ObjCheckHeadCollision(TObj *);
+extern void TileCollideAt(TObj *, short, short);
 extern void playerJumpArea3Float(TObj *);
 extern void playerUpdateFall(TObj *);
 extern void playerLandFromJump(TObj *);
-extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern int playerProbeGrab(TObj *, int);
 extern void playerEnterGrabStep(TObj *, int);
 
@@ -85,7 +85,7 @@ void playerStepJump(TObj *o)
         *(unsigned char *)&o->da0 = 0;
         *((unsigned char *)&o->da0 + 1) = 0;
         o->wb6 = 0;
-        o->velX = FUN_8001fddc(0, d);
+        o->velX = MulCos(0, d);
         o->velY = 0;
         PLAYER_EXT->b8 = 0;
         PLAYER_EXT->w2c = 4;
@@ -101,9 +101,9 @@ void playerStepJump(TObj *o)
         playerSetJumpRiseVelocity(o);
         tab = PLAYER_ANIM_TABLE;
         o->anim = tab.p[PLAYER_EXT->w2c];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
-        FUN_8001e560(2, 4);
+        SfxPlay2(2, 4);
         o->state = 1;
     case 1:
         if (o->velY >= 0) {
@@ -129,11 +129,11 @@ void playerStepJump(TObj *o)
     common:
         o->h->raw += GVARS_PLAYER_DRIFT_H << 8;
         o->y.raw += GVARS_PLAYER_DRIFT_Y[0] << 8;
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->ba7 != 0) {
             short a = o->a.p.whole, y = o->y.p.whole, b = o->b.p.whole;
             TObj *q;
-            if (spawnPlayerFootstepEffect() == 0 && FREE_OBJECT_COUNT >= 6 && (q = FUN_80018448()) != 0) {
+            if (spawnPlayerFootstepEffect() == 0 && FREE_OBJECT_COUNT >= 6 && (q = ObjAlloc()) != 0) {
                 short *t;
                 q->active = 1;
                 q->type = 0x31;
@@ -149,8 +149,8 @@ void playerStepJump(TObj *o)
         playerUpdateSpeedFromPad(o);
         playerAirAccelerateX(o);
         o->h->raw += o->velX << 8;
-        FUN_8010f0f4(o);
-        FUN_8001fd94(o);
+        ObjGravityStep(o);
+        ObjAddVelY7E(o);
         if (o->velY >= -899) playerAirSpinToFall(o);
         if (o->velY > 0) {
             { int e;
@@ -166,7 +166,7 @@ void playerStepJump(TObj *o)
             *(unsigned char *)&o->wac = 1;
             o->state = 3; }
         }
-        if (FUN_8003facc(o)) {
+        if (ObjCheckHeadCollision(o)) {
             { int e;
             PLAYER_EXT->b8 = 1;
             e = 0x10;
@@ -180,13 +180,13 @@ void playerStepJump(TObj *o)
             *(unsigned char *)&o->wac = 1;
             o->state = 3; }
         }
-        FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10);
+        TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10);
         o->b69 = 0;
         break;
     case 3:
         o->h->raw += GVARS_PLAYER_DRIFT_H << 8;
         o->y.raw += GVARS_PLAYER_DRIFT_Y[0] << 8;
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (X(o)->c9 != 0) playerJumpArea3Float(o);
         else playerUpdateFall(o);
         playerUpdateSpeedFromPad(o);
@@ -194,7 +194,7 @@ void playerStepJump(TObj *o)
         o->b9e = 0;
         o->wb0 = 0;
         o->wb6 = 0;
-        FUN_8003facc(o);
+        ObjCheckHeadCollision(o);
         if (*(unsigned char *)&o->wac == 2) {
             BITTEN_OBJECT = X(o)->e4;
             PLAYER_EXT->b8 = 0;
@@ -230,7 +230,7 @@ void playerStepJump(TObj *o)
                     o->state = 0;
                 }
             }
-        } else if (FUN_8003fd78(o, 4, 0) != 0) {
+        } else if (probeSidesAndApplyTileResponse(o, 4, 0) != 0) {
             playerLandFromJump(o);
             if (*((unsigned char *)&o->waa + 1) & 0x80) {
                 o->ba4 = 0;

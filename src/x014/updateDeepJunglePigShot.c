@@ -5,9 +5,9 @@
 #include "TOBJ.H"
 extern void *D_8012A004[];
 extern TObj *allocObjectLayer2(void);
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 extern void deepJunglePigShotHop(TObj *);
 extern void deepJunglePigShotSubtype2Step(TObj *);
@@ -85,13 +85,13 @@ void updateDeepJunglePigShot(TObj *o)
         o->b04++;
         o->d3c = ((int*)&SPAD.i2dc)[0];
         o->anim = D_8012A004[o->subtype];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         break;
     case 1:
         switch (o->subtype) {
         case 0:
             if (GVARS.b42 == 1) goto anim;
-            if (!FUN_8001fec0(o)) goto anim;
+            if (!AnimAdvance(o)) goto anim;
             o->y.p.whole += 8;
             sp2(o, 2);
             goto anim;
@@ -100,7 +100,7 @@ void updateDeepJunglePigShot(TObj *o)
             goto anim;
         case 2:
             if (GVARS.b42 == 1) {
-                if (o->visible == 1) FUN_800202b4(o);
+                if (o->visible == 1) ObjCullRegister(o);
             } else {
                 deepJunglePigShotSubtype2Step(o);
                 if (o->visible == 1) goto anim;
@@ -111,10 +111,10 @@ void updateDeepJunglePigShot(TObj *o)
     case 2:
         if (GVARS.b42 == 1) {
         anim:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             break;
         }
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->subtype == 1) {
             SPAWN(o, 0, 0);
             o->b04++;

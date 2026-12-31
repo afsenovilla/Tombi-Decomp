@@ -3,8 +3,8 @@
 #include "spad.h"
 #include "TOBJ.H"
 extern void *D_8012A018;
-extern void FUN_80018ca4(TObj *); /* ObjListPush_1F800220 */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern void ObjListPush_1F800220(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of a decoration sprite of the Evil Pigs' rooms. */
 void updateBossRoomDecorSprite(TObj *o)
@@ -22,12 +22,12 @@ void updateBossRoomDecorSprite(TObj *o)
         break;
     case 1:
         o->visible = 1;
-        FUN_80018ca4(o);
+        ObjListPush_1F800220(o);
         break;
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

@@ -9,9 +9,9 @@ typedef struct O {
 } O;
 extern O *PLAYER_EXT;
 extern unsigned char SLOPE_TILT_TABLE[];
-extern short FUN_8003fd78(O *, int, int); /* probeSidesAndApplyTileResponse */
-extern void FUN_800efc04(O *); /* ObjSetAnimFromTable */
-extern void FUN_8001fe94(O *, int); /* AnimJump */
+extern short probeSidesAndApplyTileResponse(O *, int, int);
+extern void ObjSetAnimFromTable(O *);
+extern void AnimJump(O *, int);
 extern void probeCollisionAtDepthC(O *, int, int);
 
 /* Sets an animation of the object. */
@@ -21,8 +21,8 @@ static __inline__ void setanim(O *o, unsigned short x)
     p->w2c = x;
     if (p->w2e != x) {
         p->w2c = x;
-        FUN_800efc04(o);
-        FUN_8001fe94(o, 0);
+        ObjSetAnimFromTable(o);
+        AnimJump(o, 0);
         PLAYER_EXT->w2e = PLAYER_EXT->w2c;
     }
 }
@@ -33,14 +33,14 @@ void playerPerchFlipLandCheck(O *o)
     H *h;
     int t;
     short d;
-    if (o->b69 != 0 || FUN_8003fd78(o, 0, 0)) {
+    if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, 0, 0)) {
         if (o->bbe & 8) {
             PLAYER_EXT->b8 = o->w2e & 1;
             o->b5 = 0x1b;
             o->b6 = 0;
             if ((o->bbe & 1) != o->w2e) {
                 setanim(o, 8);
-                FUN_8001fe94(o, 2);
+                AnimJump(o, 2);
             } else {
                 setanim(o, 0x11);
             }

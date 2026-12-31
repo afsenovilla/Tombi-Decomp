@@ -2,7 +2,7 @@
 // MATCHING 8011191c 308
 extern unsigned char PLAYER;
 extern void playerPowerAuraInit(void *);
-extern void FUN_800202b4(void *); /* ObjCullRegister */
+extern void ObjCullRegister(void *);
 extern void playerPowerAuraFacingStep(void *);
 extern void playerPowerAuraHiddenStep(void *);
 extern void freeObjectLayer1(void *);
@@ -16,7 +16,7 @@ void updatePlayerPowerAura(unsigned char *o)
         break;
     case 1:
         if ((unsigned)(PLAYER - 4) >= 2) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             switch (o[3]) {
             case 0:
                 playerPowerAuraFacingStep(o);

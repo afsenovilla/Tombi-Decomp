@@ -8,8 +8,8 @@ extern ScriptCtx AREA_SCRIPT_CTX;
 extern unsigned char *SCRIPT_CODE;
 extern unsigned int D_800A0A10, D_800A0A14;
 extern int AREA_SCRIPT_RESULT;
-extern int func_80038CD0(unsigned char); /* execCoreOpcode */
-extern int func_8003AFB4(unsigned char); /* execGameOpcode */
+extern int execCoreOpcode(unsigned char);
+extern int execGameOpcode(unsigned char);
 
 /* Runs the commands of the area's script until one of them waits. */
 static __inline__ unsigned char run(void)
@@ -30,9 +30,9 @@ static __inline__ unsigned char run(void)
         unsigned char *b = SCRIPT_CODE;
         unsigned char c = b[q->pc];
         if (c < 0x80) {
-            r = func_80038CD0(c);
+            r = execCoreOpcode(c);
         } else {
-            r = func_8003AFB4(c);
+            r = execGameOpcode(c);
         }
     } while (r != 0);
     return p->state;

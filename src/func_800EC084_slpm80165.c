@@ -6,7 +6,7 @@
 // anim 0x55 also clears.
 #include "TOBJ.H"
 extern char D_800108BC[];
-extern void func_8002057C(TObj *, int);
+extern void AnimJump(TObj *, int);
 
 void func_800EC084(TObj *o)
 {
@@ -16,7 +16,7 @@ void func_800EC084(TObj *o)
         o->d8c = (o->d8c + 4) & 0xff;
         if (o->d8c > 0x40) {
             o->anim = D_800108BC;
-            func_8002057C(o, 3);
+            AnimJump(o, 3);
             o->d8c = 0;
         }
     } else {
@@ -25,7 +25,7 @@ void func_800EC084(TObj *o)
         o->d8c = (o->d8c - 4) & 0xff;
         if (o->d8c < 0xc0) {
             o->anim = D_800108BC;
-            func_8002057C(o, 3);
+            AnimJump(o, 3);
             o->d8c = 0;
         }
     }

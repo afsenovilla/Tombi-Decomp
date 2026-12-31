@@ -8,7 +8,7 @@
 
 extern void *FLOWER_TOWER_KEEPER_ANIMS[];
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 extern void brokenFountainScene(TObj *);
 extern void flowerTowerKeeperTalk(TObj *);
@@ -48,7 +48,7 @@ void updateFlowerTowerKeeper(TObj *o)
         o->b6b = 1;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->b6b == 0)
             brokenFountainScene(o);
         else

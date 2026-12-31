@@ -9,7 +9,7 @@ extern void *D_8013987C[];
 extern TObj *ObjAlloc(void);
 extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 extern void stepPlayerLauncher(TObj *);
 extern void stepPlayerLauncherScripted(TObj *);
 
@@ -96,7 +96,7 @@ void updatePlayerLauncher(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

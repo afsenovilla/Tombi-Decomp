@@ -10,7 +10,7 @@ typedef struct {
 } ObjInit3;
 extern ObjInit3 TOPDOWN_A16_SCENERY_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 
 /* Sets up a scenery sprite of Stonetown. No caller found: its code is repeated inside the handler. */
 void topdownA16SceneryInit(TObj *o)
@@ -19,7 +19,7 @@ void topdownA16SceneryInit(TObj *o)
     o->d3c = SPR_DATA[TOPDOWN_A16_SCENERY_DEFS[o->subtype].spad];
     o->b0d = 1;
     o->anim = TOPDOWN_A16_SCENERY_DEFS[o->subtype].anims[(unsigned short)o->wb4];
-    func_8001FE6C(o);
+    AnimLoadDuration(o);
     o->d8c = 0;
     if ((unsigned short)o->wb6 != 0) {
         o->b6b = 0;

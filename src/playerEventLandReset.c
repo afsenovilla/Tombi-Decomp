@@ -4,7 +4,7 @@
 // VERSION SLPS_01144 x00 80100D88 260
 // FLAGS -O2 -G0 -fno-schedule-insns
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 8010186C (FUN_8010186c.c): does not reset +0x8c from the per-object table. also clears +0x8c.
+// Demo version of PAL x000 8010186C (playerEventLandReset.c): does not reset +0x8c from the per-object table. also clears +0x8c.
 typedef struct P { char p0[8]; unsigned char b8; char p1[0x20-9]; short h20; char p2[0x28-0x22]; unsigned short h28; unsigned short h2a; char p3[2]; unsigned short h2e; } P;
 typedef struct O { char p0[6]; unsigned char state; char p1[0x24-7]; void *anim; char p2[0x7c-0x28]; short vx; short vy;
   char p3[0x8c-0x80]; int d8c; char p4[0x9c-0x90]; unsigned char b9c; char p5[0xa4-0x9d]; unsigned char ba4; unsigned char ba5;
@@ -14,10 +14,10 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern unsigned char DAT_8009d2af;
 extern unsigned char GVARS_PLAYER_LANDED;
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_8001fe94(O *, int);
+extern void AnimJump(O *, int);
 
 /* Leaves the player standing still after landing during an event. */
-void FUN_8010186c(O *o)
+void playerEventLandReset(O *o)
 {
     P *p;
     unsigned char *q;
@@ -34,7 +34,7 @@ void FUN_8010186c(O *o)
     o->d8c = 0;
     PLAYER_EXT->h20 = 0;
     o->anim = PLAYER_IDLE_ANIM;
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
     p = PLAYER_EXT;
     p->h2e = 0xffff;
     p->h28 = 0xffff;
@@ -58,7 +58,7 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern unsigned char DAT_8009d2af;
 extern unsigned char GVARS_PLAYER_LANDED;
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_8001fe94(O *, int);
+extern void AnimJump(O *, int);
 
 /* Leaves the player standing still after landing during an event. */
 void func_80100D88(O *o)
@@ -79,7 +79,7 @@ void func_80100D88(O *o)
     o->d8c = SLOPE_TILT_TABLE[i];
     p->h20 = 0;
     o->anim = PLAYER_IDLE_ANIM;
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
     p = PLAYER_EXT;
     p->h2e = 0xffff;
     p->h28 = 0xffff;
@@ -109,7 +109,7 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern unsigned char DAT_8009d2af;
 extern unsigned char GVARS_PLAYER_LANDED;
 extern char PLAYER_IDLE_ANIM[];
-extern void FUN_8001fe94(O *, int);
+extern void AnimJump(O *, int);
 
 /* Leaves the player standing still after landing during an event. */
 void playerEventLandReset(O *o)
@@ -130,7 +130,7 @@ void playerEventLandReset(O *o)
     o->d8c = SLOPE_TILT_TABLE[i];
     p->h20 = 0;
     o->anim = PLAYER_IDLE_ANIM;
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
     p = PLAYER_EXT;
     p->h2e = 0xffff;
     p->h28 = 0xffff;

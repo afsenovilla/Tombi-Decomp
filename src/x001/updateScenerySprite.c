@@ -23,7 +23,7 @@ static void **D_8013C3C4[16] = {
     (void **)D_8013E768, (void **)D_8013E76C, (void **)D_8013E770, (void **)D_8013E774,
     (void **)D_8013E778, (void **)D_8013E77C, (void **)D_8013E780, (void **)D_8013E784,
 };
-extern short FUN_8005e420(int, int); /* GetClut */
+extern short GetClut(int, int);
 extern int cullObjectToDrawList(TObj *, int);
 extern void ObjFree(TObj *);
 
@@ -38,7 +38,7 @@ void updateScenerySprite(TObj *o)
         o->b0d = 0;
         if (SCENERY_SPRITE_CLUT_Y[o->subtype]) {
             o->b0d = 1;
-            o->w08 = FUN_8005e420(SCENERY_SPRITE_CLUT_X[o->subtype], SCENERY_SPRITE_CLUT_Y[o->subtype] + o->b0c);
+            o->w08 = GetClut(SCENERY_SPRITE_CLUT_X[o->subtype], SCENERY_SPRITE_CLUT_Y[o->subtype] + o->b0c);
         }
         o->d3c = ((int*)&SPAD.i2d4)[0];
         o->anim = *D_8013C3C4[o->subtype];

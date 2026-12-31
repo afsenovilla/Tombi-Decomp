@@ -10,10 +10,10 @@
 #include "gamestate.h"
 
 extern unsigned short SPAWN_AXIS_SWAP;
-extern void func_800182C4(TObj *);
-extern void func_80017E0C(TObj *);
+extern void ObjListPush_1F800224(TObj *);
+extern void ObjFreeDup(TObj *);
 extern void playSFX(int);
-extern void func_8001C88C(int, int, int);
+extern void setEventStarted(int, int, int);
 extern void func_8001C988(int, int);
 extern int func_80119DD8(TObj *);
 extern int func_8011A048(TObj *);
@@ -25,7 +25,7 @@ extern unsigned char D_8009EC82[], D_8009EC81[], D_800A7C23[];
 #define S172 (*(short*)((char*)&SPAD.i170 + 2))
 #define DONE(id, cond) \
     if (cond) func_8001C988(id, 0); \
-    else { func_8001C88C(id, 0, 0); o->state = 0; }
+    else { setEventStarted(id, 0, 0); o->state = 0; }
 
 /* Handler of the doors and other moving parts of the area. */
 void func_8011A6BC_slps01144(TObj *o)
@@ -59,7 +59,7 @@ void func_8011A6BC_slps01144(TObj *o)
             func_8011D598_slps01144(o);
         } else {
             o->visible = 1;
-            func_800182C4(o);
+            ObjListPush_1F800224(o);
         }
         switch (o->subtype) {
         case 4:
@@ -160,7 +160,7 @@ void func_8011A6BC_slps01144(TObj *o)
     case 2:
         break;
     case 3:
-        func_80017E0C(o);
+        ObjFreeDup(o);
         break;
     }
 }

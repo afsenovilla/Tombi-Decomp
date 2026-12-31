@@ -21,7 +21,7 @@ static void *D_8012DB94[4] = {
 extern int D_1F8002D4[];
 extern short NEG_SIN_TABLE[];
 extern void AnimLoadDuration(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void ObjFreeDup(TObj *);
 
 /* Handler of a platform that moves up and down in the water. Its exact kind is not certain. */
@@ -73,7 +73,7 @@ void updateBobbingPlatform(TObj *o)
         AnimLoadDuration(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->subtype) {
             e = (TObj *)o->d90;
             o->a.p.whole = e->a.p.whole;

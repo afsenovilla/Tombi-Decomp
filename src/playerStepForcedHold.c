@@ -3,8 +3,8 @@
 #include "TOBJ.H"
 extern char *PLAYER_EXT;
 extern void PlayerSetAnimIfChanged(TObj *, int);
-extern void FUN_800eeb5c(TObj *, int);
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern void AnimAdvance(TObj *);
 
 /* Forced step of the player: is held still. */
 void playerStepForcedHold(TObj *o)
@@ -19,9 +19,9 @@ void playerStepForcedHold(TObj *o)
         o->velV = 0;
         *(char *)&o->wac = 0;
         o->animFrame = o->animFrame & 1;
-        FUN_800eeb5c(o, 0x1e);
+        PlayerSetAnimIfChanged(o, 0x1e);
         o->state++;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
     }
 }

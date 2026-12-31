@@ -9,7 +9,7 @@ typedef struct {
 } ObjInit;
 extern ObjInit OVERHEAD_ACTOR_DEFS[];
 extern int SPR_DATA[];
-extern void func_8001FE6C(TObj *o); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *o);
 
 /* Sets up a character with its first animation (simple variants). */
 void overheadActorInitSimple(TObj *o)
@@ -21,6 +21,6 @@ void overheadActorInitSimple(TObj *o)
     o->w1e = OVERHEAD_ACTOR_DEFS[o->subtype].w1e;
     o->d3c = SPR_DATA[OVERHEAD_ACTOR_DEFS[o->subtype].spad];
     o->anim = *OVERHEAD_ACTOR_DEFS[o->subtype].anims;
-    func_8001FE6C(o);
+    AnimLoadDuration(o);
     o->b04++;
 }

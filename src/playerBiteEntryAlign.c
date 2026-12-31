@@ -23,7 +23,7 @@ typedef struct O {
     unsigned short wba;
 } O;
 extern O *BITTEN_OBJECT;
-extern void FUN_800eeb5c();
+extern void PlayerSetAnimIfChanged();
 extern void playerSetSlopeTilt();
 
 /* Starts holding a bitten object, turned with it. No caller found. */
@@ -31,7 +31,7 @@ void playerBiteEntryAlign(O *o)
 {
     O *p;
     o->timer = 0;
-    FUN_800eeb5c(o, 0x23);
+    PlayerSetAnimIfChanged(o, 0x23);
     o->wac = 3;
     o->b9c = 0;
     p = BITTEN_OBJECT;

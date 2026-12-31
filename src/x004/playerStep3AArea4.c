@@ -9,7 +9,7 @@ extern PL *PLAYER_EXT;
 extern unsigned char D_801152E8[];
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 extern void playerSetAnim(TObj *, int, int);
-extern short FUN_8003fd78(TObj *, int, int); /* probeSidesAndApplyTileResponse */
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern int AnimAdvance(TObj *);
 
 /* Player step of area 4: walks in depth through a door or passage. */
@@ -50,7 +50,7 @@ void playerStep3AArea4(TObj *o)
         if (o->velX <= 0) {
             o->state = 9;
             playerSetAnim(o, 0x19, 2);
-            if (FUN_8003fd78(o, o->w74, o->w76) && ((*(unsigned char*)&o->da0) >> 4) == 4) {
+            if (probeSidesAndApplyTileResponse(o, o->w74, o->w76) && ((*(unsigned char*)&o->da0) >> 4) == 4) {
                 o->velX = 0x5a;
                 o->velY = 0x5a;
                 o->state = 1;

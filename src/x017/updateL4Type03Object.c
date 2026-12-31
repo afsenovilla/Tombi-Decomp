@@ -1,10 +1,10 @@
 // FUNC 800edf94 504 X017
 // MATCHING 800edf94 504
 #include "TOBJ.H"
-extern void FUN_800202b4(TObj *); /* ObjCullRegister */
+extern void ObjCullRegister(TObj *);
 extern void l4Type03StepB(TObj *);
 extern void l4Type03Step(TObj *);
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void ObjFreeDup(TObj *);
 extern unsigned short GAME;
 
 /* Handler of an object that the player can hold and pull. */
@@ -47,7 +47,7 @@ void updateL4Type03Object(TObj *o)
         o->b04++;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->b0c) {
         case 1:
             l4Type03StepB(o);
@@ -81,7 +81,7 @@ void updateL4Type03Object(TObj *o)
         o->b04++;
         break;
     case 3:
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

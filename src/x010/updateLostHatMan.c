@@ -5,8 +5,8 @@
 extern unsigned char GVARS_USE_ITEM_ID;
 extern void initLostHatMan(TObj *);
 extern void lostHatManTalk(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern int ObjCullRegister(TObj *);
+extern int AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Checks if the player is using the item that this place needs. */
@@ -23,7 +23,7 @@ void updateLostHatMan(TObj *o)
         initLostHatMan(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->b0c == 0x28) {
             switch (o->step) {
             case 0:
@@ -34,7 +34,7 @@ void updateLostHatMan(TObj *o)
                 break;
             }
         }
-        if (o->anim && o->active) FUN_8001fec0(o);
+        if (o->anim && o->active) AnimAdvance(o);
         break;
     case 2:
         o->b04++;

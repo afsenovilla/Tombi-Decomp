@@ -17,8 +17,8 @@ typedef struct P { char pad[4]; char b4; char pad1[0xb]; short s10; } P;
 extern P *PLAYER_EXT;
 extern char *GRABBED_OBJECT;
 extern void FUN_80010dac();
-extern void FUN_8001fe94();
-extern void FUN_8001e560(int, int);
+extern void AnimJump();
+extern void SfxPlay2(int, int);
 
 /* Starts spinning around the object the player has grabbed. No caller found. */
 void func_8010BA44(O *o)
@@ -26,7 +26,7 @@ void func_8010BA44(O *o)
     P *p; short v;
     PLAYER_EXT->b4 = 1;
     GRABBED_OBJECT[0x69] = 4;
-    FUN_8001e560(0x1e, 8);
+    SfxPlay2(0x1e, 8);
     p = PLAYER_EXT;
     v = (*(short *)(GRABBED_OBJECT + 0x6e) << 8) / 0x18;
     if (o->animFrame & 1)
@@ -50,18 +50,18 @@ typedef struct P { char pad[4]; char b4; char pad1[0xb]; short s10; } P;
 extern P *PLAYER_EXT;
 extern char *GRABBED_OBJECT;
 extern void FUN_80010dac();
-extern void FUN_8001fe94();
-extern void FUN_8001e560(int, int);
+extern void AnimJump();
+extern void SfxPlay2(int, int);
 
 /* Starts spinning around the object the player has grabbed. No caller found. */
 void playerGrabSpinEntry(O *o)
 {
     P *p; short v;
     o->anim = (void *)FUN_80010dac;
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
     PLAYER_EXT->b4 = 1;
     GRABBED_OBJECT[0x69] = 4;
-    FUN_8001e560(0x1e, 8);
+    SfxPlay2(0x1e, 8);
     p = PLAYER_EXT;
     v = (*(short *)(GRABBED_OBJECT + 0x6e) << 8) / 0x18;
     if (o->animFrame & 1)

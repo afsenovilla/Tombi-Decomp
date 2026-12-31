@@ -6,7 +6,7 @@
 
 #include "TOBJ.H"
 typedef struct { short v[6]; } V6;
-extern unsigned char D_8009E4EA, D_8009EE58, D_800A7B7C, D_800A7B7D, D_800A7B7E;
+extern unsigned char D_8009E4EA, D_8009EE58, D_800A7B7C, D_800A7B7D, PLAYER_STEP;
 extern short D_800A7C2A;
 extern short D_1F8001C6_[];
 #define D_1F8001C6 D_1F8001C6_[0]
@@ -26,7 +26,7 @@ void func_80117260_slps01144(TObj *o)
         D_8009EE58 = 2;
         D_800A7B7C = 5;
         D_800A7B7D = 0;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         o->wbc = o->animFrame;
         o->animFrame = o->b68 & 1;
         v = *(V6 *)&o->a;
@@ -74,7 +74,7 @@ void func_80117260_slps01144(TObj *o)
         }
         D_800A7B7C = 1;
         D_800A7B7D = 0;
-        D_800A7B7E = 0;
+        PLAYER_STEP = 0;
         o->b68 = 0;
         o->step = 0;
         o->state = 0;

@@ -10,9 +10,9 @@ extern void *PTR_8013ac18[];
 extern void *PTR_8013ac34[];
 extern void *PTR_8013ac3c[];
 extern unsigned char DAT_8009ce4a;
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_800202b4(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
+extern void ObjCullRegister(TObj *);
 extern void npcCharlesHopToSpot(TObj *);
 extern void npcCharlesHopAway(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -35,7 +35,7 @@ void func_801333FC(TObj *o)
         o->b0d = 0;
         o->d3c = DAT_1f8002d0[0];
         o->anim = PTR_8013ac18[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->d8c = 0;
         o->category |= 0x80;
         o->b04++;
@@ -45,15 +45,15 @@ void func_801333FC(TObj *o)
     case 1:
         if (GAME.area00_eventControl & 0x40) {
             o->active = 2;
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->visible == 0)
                 o->b04 = 3;
         } else {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
         }
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             st = o->state;
@@ -70,7 +70,7 @@ void func_801333FC(TObj *o)
             an = PTR_8013ac3c[0];
         set:
             o->anim = an;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->state++;
             goto fec;
         case 2:
@@ -85,7 +85,7 @@ void func_801333FC(TObj *o)
             return;
         }
     fec:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         break;
     case 3:
         freeObjectLayer2(o);
@@ -100,9 +100,9 @@ extern void *PTR_8013ac18[];
 extern void *PTR_8013ac34[];
 extern void *PTR_8013ac3c[];
 extern unsigned char DAT_8009ce4a;
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
-extern void FUN_800202b4(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
+extern void ObjCullRegister(TObj *);
 extern void npcCharlesHopToSpot(TObj *);
 extern void npcCharlesHopAway(TObj *);
 extern void freeObjectLayer2(TObj *);
@@ -125,7 +125,7 @@ void updateNpcCharles(TObj *o)
         o->b0d = 0;
         o->d3c = DAT_1f8002d0[0];
         o->anim = PTR_8013ac18[0];
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->d8c = 0;
         o->category |= 0x80;
         o->b04++;
@@ -134,21 +134,21 @@ void updateNpcCharles(TObj *o)
         break;
     case 1:
         if (o->subtype == 0x63) {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             npcCharlesHopToSpot(o);
             break;
         }
         if (DAT_8009ce4a == 0xff) {
             o->active = 2;
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->visible == 0)
                 o->b04 = 3;
         } else {
-            FUN_800202b4(o);
+            ObjCullRegister(o);
         }
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             st = o->state;
@@ -165,7 +165,7 @@ void updateNpcCharles(TObj *o)
             an = PTR_8013ac3c[0];
         set:
             o->anim = an;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->state++;
             goto fec;
         case 2:
@@ -180,7 +180,7 @@ void updateNpcCharles(TObj *o)
             return;
         }
     fec:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         break;
     case 3:
         freeObjectLayer2(o);

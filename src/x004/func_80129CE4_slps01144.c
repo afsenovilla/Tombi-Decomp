@@ -59,17 +59,17 @@ extern void applyAnimVelocityX(TObj *, unsigned short);
 extern int showMessageBox(int, int, int, int);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
-extern void FUN_8001f110(int);
-extern void FUN_800171b8(int, void *);
-extern void FUN_8001d6a4();
+extern void stopBgm(int);
+extern void ThreadCreate(int, void *);
+extern void moviePlayerTask();
 extern void startAreaBgm(void);
 extern void dispatchAreaItemUpdate(TObj *, Pos *, int);
-extern void FUN_8003fd78(TObj *, int, int);
+extern void probeSidesAndApplyTileResponse(TObj *, int, int);
 extern void playerSetAnim(TObj *, short, short);
-extern void FUN_80026c50(int, int, int);
-extern void FUN_8001e4f0(int);
-extern int FUN_800202b4(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void addItemToInventory(int, int, int);
+extern void playSFX(int);
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Handler of a character that follows a script: messages, movements and start or end of events. */
@@ -248,8 +248,8 @@ void func_80129CE4(TObj *o)
             D_1F8001CC = 1;
             D_1F8001CD = 3;
             D_1F8001C6 = 2;
-            FUN_8001f110(0);
-            FUN_800171b8(1, FUN_8001d6a4);
+            stopBgm(0);
+            ThreadCreate(1, moviePlayerTask);
             o->wb6++;
             break;
         case 16:
@@ -334,7 +334,7 @@ void func_80129CE4(TObj *o)
             }
             break;
         case 22:
-            FUN_80026c50(0x24, 1, 1);
+            addItemToInventory(0x24, 1, 1);
             o->wb6++;
             break;
         case 24:
@@ -346,7 +346,7 @@ void func_80129CE4(TObj *o)
             o->wb6 = o->wba;
             break;
         }
-        if (FUN_800202b4(o)) FUN_8001fec0(o);
+        if (ObjCullRegister(o)) AnimAdvance(o);
         break;
     case 2:
         o->b04++;

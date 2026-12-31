@@ -4,8 +4,8 @@
 typedef struct { short vx, vy, vz, pad; } SV;
 typedef struct { int vx, vy, vz; } LV;
 extern void getBaseMatrix(void *);
-extern void FUN_80063ddc(void *); /* SetRotMatrix */
-extern void FUN_80063bcc(SV *, LV *); /* ApplyRotMatrix */
+extern void SetRotMatrix(void *);
+extern void ApplyRotMatrix(SV *, LV *);
 
 #define V(o) ((LV *)&(o)->w5c)
 
@@ -24,8 +24,8 @@ void followParentRotation(TObj *o)
     r.vx = o->d30 >> 16;
     r.vy = o->d34 >> 16;
     r.vz = o->d38 >> 16;
-    FUN_80063ddc(&p->w48);
-    FUN_80063bcc(&r, V(o));
+    SetRotMatrix(&p->w48);
+    ApplyRotMatrix(&r, V(o));
     V(o)->vx += p->a.p.whole;
     V(o)->vy += p->y.p.whole;
     V(o)->vz += p->b.p.whole;

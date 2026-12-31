@@ -2,7 +2,7 @@
 // MATCHING 801171a4 168
 #include "TOBJ.H"
 extern void initBacoTownNpc(TObj *);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
+extern int ObjCullRegister(TObj *);
 extern void stepBacoTownNpcTalk(TObj *);   /* 0x80116E78, the jal of case 1 */
 extern void freeObjectLayer2(TObj *);
 
@@ -14,7 +14,7 @@ void updateBacoTownNpc(TObj *o)
         initBacoTownNpc(o);
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         stepBacoTownNpcTalk(o);
         break;
     case 2:

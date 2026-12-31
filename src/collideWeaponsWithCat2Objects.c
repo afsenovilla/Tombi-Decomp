@@ -12,7 +12,7 @@ extern TObj **ONSCREEN_OBJECT_LIST;
 extern TObj **CAT2_OBJECT_LIST;
 extern int weaponOnHitGetResult(TObj *, TObj *);
 extern void spawnImpactEffect(int, int, int, int);
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void playSFX(int);
 extern void FUN_80125f04(TObj *, TObj *);
 extern void weaponHitCat2Type01(TObj *, TObj *);
 extern void weaponHitCat2Type02(TObj *, TObj *);
@@ -101,9 +101,9 @@ static __inline__ void col(TObj *a, TObj *b)
         if (r >= 0) {
             spawnImpactEffect(1, a->a.p.whole, a->y.p.whole, a->b.p.whole);
             if ((b->category & 0x7f) == 4)
-                FUN_8001e4f0(6);
+                playSFX(6);
             else
-                FUN_8001e4f0(7);
+                playSFX(7);
         }
     }
 }

@@ -19,10 +19,10 @@ static unsigned *D_80133B84[5] = {
     (unsigned *)D_80133D68, (unsigned *)D_80133D8C, (unsigned *)D_80133DB0, (unsigned *)D_801341E0,
     (unsigned *)D_80134398,
 };
-extern int FUN_8001f9e0(void); /* Rand */
+extern int Rand(void);
 extern void applyFrameVelocityY(TObj *);
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
-extern void FUN_8001e560(int, int); /* SfxPlay2 */
+extern void ObjSetFacingToPlayer(TObj *);
+extern void SfxPlay2(int, int);
 extern void komaPigAnimAdvanceX04(TObj *);
 extern int komaPigCheckLanded(TObj *);
 extern int komaPigCheckWall(TObj *);
@@ -55,7 +55,7 @@ void komaPigIdle(TObj *o)
         o->b9d = 0;
         o->timer = 0x38;
         o->substep++;
-        if (D_80130FB4[FUN_8001f9e0() & 0xf] != 0) o->timer = 0x60;
+        if (D_80130FB4[Rand() & 0xf] != 0) o->timer = 0x60;
         o->wac = 7;
         a = D_80133B78[0];
         goto common;
@@ -89,7 +89,7 @@ void komaPigIdle(TObj *o)
         x->b1 = c + 1;
         o->substep++;
         x->b0 = 0;
-        m = D_80130FC4[FUN_8001f9e0() & 0xf];
+        m = D_80130FC4[Rand() & 0xf];
         o->wac = m;
         a = KOMA_PIG_ANIMS_B[m];
         goto common;
@@ -99,7 +99,7 @@ void komaPigIdle(TObj *o)
         if (o->animTimer == 1) {
             k = AnimAdvanceWithBox(o);
             s = ((unsigned short *)o->anim)[2];
-            if (s != 0) FUN_8001e560(s >> 8, s & 0xff);
+            if (s != 0) SfxPlay2(s >> 8, s & 0xff);
         } else {
             k = AnimAdvanceWithBox(o);
         }
@@ -125,7 +125,7 @@ void komaPigIdle(TObj *o)
         if (o->animTimer == 1) {
             k = AnimAdvanceWithBox(o);
             s = ((unsigned short *)o->anim)[2];
-            if (s != 0) FUN_8001e560(s >> 8, s & 0xff);
+            if (s != 0) SfxPlay2(s >> 8, s & 0xff);
         } else {
             k = AnimAdvanceWithBox(o);
         }
@@ -149,7 +149,7 @@ void komaPigIdle(TObj *o)
         goto common;
     case 7:
         if (--o->timer == -1) {
-            FUN_8001f8e4(o);
+            ObjSetFacingToPlayer(o);
             o->state = 0;
             o->substep = 0;
             r = enemyPickActionByPlayerDistance(o);
@@ -169,7 +169,7 @@ void komaPigIdle(TObj *o)
         if (o->animTimer == 1) {
             k = AnimAdvanceWithBox(o);
             s = ((unsigned short *)o->anim)[2];
-            if (s != 0) FUN_8001e560(s >> 8, s & 0xff);
+            if (s != 0) SfxPlay2(s >> 8, s & 0xff);
         } else {
             k = AnimAdvanceWithBox(o);
         }

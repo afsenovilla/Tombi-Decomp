@@ -27,11 +27,11 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B;
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[];
 extern char D_80011108[];
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(TObj *, int);
+extern void SfxPlay3(int, int);
+extern void AnimJump(TObj *, int);
 extern int AnimAdvance(TObj *);
-extern void FUN_800efc04(TObj *);
-extern int FUN_8001fe0c(unsigned char, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern int MulNegSin(unsigned char, int);
 extern void playerFlipOntoObjectPlace(TObj *, int, int);
 
 #define BUTTONS(o) \
@@ -100,7 +100,7 @@ void func_800F89B4(TObj *o)
         o->d8c = 0;
         o->d30 = GRABBED_OBJECT->h->p.whole + o->wb8;
         o->d34 = GRABBED_OBJECT->y.p.whole + o->wba;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         (*(unsigned char*)&o->waa) = 1;
         o->state++;
     case 1:
@@ -122,7 +122,7 @@ void func_800F89B4(TObj *o)
         a = o->wb6 >> 4;
         PLAYER_EXT->w2e = 0xffff;
         o->anim = D_80011108;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         PLAYER_EXT->b01 = 0x10;
         playerFlipOntoObjectPlace(o, q, a);
         if (o->wb2 < 2)
@@ -149,8 +149,8 @@ void func_800F89B4(TObj *o)
         PLAYER_EXT->w2c = 7;
         if (PLAYER_EXT->w2e != 7) {
             PLAYER_EXT->w2c = 7;
-            FUN_800efc04(o);
-            FUN_8001fe94(o, 0);
+            ObjSetAnimFromTable(o);
+            AnimJump(o, 0);
             PLAYER_EXT->w2e = PLAYER_EXT->w2c;
         }
         AnimAdvance(o);
@@ -206,9 +206,9 @@ void func_800F89B4(TObj *o)
         o->d34 = GRABBED_OBJECT->y.p.whole + o->wba;
         o->h->p.whole = o->d30;
         if (o->animFrame & 1)
-            o->y.p.whole = FUN_8001fe0c((GRABBED_OBJECT->d8c >> 4) + 0x70, GRABBED_OBJECT->box0) + o->d34 + 0x10;
+            o->y.p.whole = MulNegSin((GRABBED_OBJECT->d8c >> 4) + 0x70, GRABBED_OBJECT->box0) + o->d34 + 0x10;
         else
-            o->y.p.whole = FUN_8001fe0c((GRABBED_OBJECT->d8c >> 4) + 0x10, GRABBED_OBJECT->box0) + o->d34 + 0x10;
+            o->y.p.whole = MulNegSin((GRABBED_OBJECT->d8c >> 4) + 0x10, GRABBED_OBJECT->box0) + o->d34 + 0x10;
         AnimAdvance(o);
         BUTTONS(o);
         if (*(volatile unsigned short *)&PAD_PRESSED & 0x4000) {
@@ -264,11 +264,11 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B;
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[];
 extern char D_80011108[];
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(TObj *, int);
+extern void SfxPlay3(int, int);
+extern void AnimJump(TObj *, int);
 extern int AnimAdvance(TObj *);
-extern void FUN_800efc04(TObj *);
-extern int FUN_8001fe0c(unsigned char, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern int MulNegSin(unsigned char, int);
 extern void playerFlipOntoObjectPlace(TObj *, int, int);
 
 #define BUTTONS(o) \
@@ -337,7 +337,7 @@ void playerStepFlipOntoObject(TObj *o)
         o->d8c = 0;
         o->d30 = GRABBED_OBJECT->h->p.whole + o->wb8;
         o->d34 = GRABBED_OBJECT->y.p.whole + o->wba;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         (*(unsigned char*)&o->waa) = 1;
         o->state++;
     case 1:
@@ -359,7 +359,7 @@ void playerStepFlipOntoObject(TObj *o)
         a = o->wb6 >> 4;
         PLAYER_EXT->w2e = 0xffff;
         o->anim = D_80011108;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         PLAYER_EXT->b01 = 0x10;
         playerFlipOntoObjectPlace(o, q, a);
         if (o->wb2 < 2)
@@ -386,8 +386,8 @@ void playerStepFlipOntoObject(TObj *o)
         PLAYER_EXT->w2c = 7;
         if (PLAYER_EXT->w2e != 7) {
             PLAYER_EXT->w2c = 7;
-            FUN_800efc04(o);
-            FUN_8001fe94(o, 0);
+            ObjSetAnimFromTable(o);
+            AnimJump(o, 0);
             PLAYER_EXT->w2e = PLAYER_EXT->w2c;
         }
         AnimAdvance(o);
@@ -443,9 +443,9 @@ void playerStepFlipOntoObject(TObj *o)
         o->d34 = GRABBED_OBJECT->y.p.whole + o->wba;
         o->h->p.whole = o->d30;
         if (o->animFrame & 1)
-            o->y.p.whole = FUN_8001fe0c((GRABBED_OBJECT->d8c >> 4) + 0x70, GRABBED_OBJECT->box0) + o->d34 + 0x10;
+            o->y.p.whole = MulNegSin((GRABBED_OBJECT->d8c >> 4) + 0x70, GRABBED_OBJECT->box0) + o->d34 + 0x10;
         else
-            o->y.p.whole = FUN_8001fe0c((GRABBED_OBJECT->d8c >> 4) + 0x10, GRABBED_OBJECT->box0) + o->d34 + 0x10;
+            o->y.p.whole = MulNegSin((GRABBED_OBJECT->d8c >> 4) + 0x10, GRABBED_OBJECT->box0) + o->d34 + 0x10;
         AnimAdvance(o);
         BUTTONS(o);
         if (*(volatile unsigned short *)&PAD_PRESSED & 0x40) {
@@ -500,11 +500,11 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B;
 extern unsigned char PLAYER_SWING_ANIM_PAIRS[];
 extern char D_80011108[];
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(TObj *, int);
+extern void SfxPlay3(int, int);
+extern void AnimJump(TObj *, int);
 extern int AnimAdvance(TObj *);
-extern void FUN_800efc04(TObj *);
-extern int FUN_8001fe0c(unsigned char, int);
+extern void ObjSetAnimFromTable(TObj *);
+extern int MulNegSin(unsigned char, int);
 extern void playerFlipOntoObjectPlace(TObj *, int, int);
 
 #define BUTTONS(o) \
@@ -573,7 +573,7 @@ void playerStepFlipOntoObject(TObj *o)
         o->d8c = 0;
         o->d30 = GRABBED_OBJECT->h->p.whole + o->wb8;
         o->d34 = GRABBED_OBJECT->y.p.whole + o->wba;
-        FUN_8001e5f4(4, 0x7f);
+        SfxPlay3(4, 0x7f);
         (*(unsigned char*)&o->waa) = 1;
         o->state++;
     case 1:
@@ -595,7 +595,7 @@ void playerStepFlipOntoObject(TObj *o)
         a = o->wb6 >> 4;
         PLAYER_EXT->w2e = 0xffff;
         o->anim = D_80011108;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         PLAYER_EXT->b01 = 0x10;
         playerFlipOntoObjectPlace(o, q, a);
         if (o->wb2 < 2)
@@ -622,8 +622,8 @@ void playerStepFlipOntoObject(TObj *o)
         PLAYER_EXT->w2c = 7;
         if (PLAYER_EXT->w2e != 7) {
             PLAYER_EXT->w2c = 7;
-            FUN_800efc04(o);
-            FUN_8001fe94(o, 0);
+            ObjSetAnimFromTable(o);
+            AnimJump(o, 0);
             PLAYER_EXT->w2e = PLAYER_EXT->w2c;
         }
         AnimAdvance(o);
@@ -679,9 +679,9 @@ void playerStepFlipOntoObject(TObj *o)
         o->d34 = GRABBED_OBJECT->y.p.whole + o->wba;
         o->h->p.whole = o->d30;
         if (o->animFrame & 1)
-            o->y.p.whole = FUN_8001fe0c((GRABBED_OBJECT->d8c >> 4) + 0x70, GRABBED_OBJECT->box0) + o->d34 + 0x10;
+            o->y.p.whole = MulNegSin((GRABBED_OBJECT->d8c >> 4) + 0x70, GRABBED_OBJECT->box0) + o->d34 + 0x10;
         else
-            o->y.p.whole = FUN_8001fe0c((GRABBED_OBJECT->d8c >> 4) + 0x10, GRABBED_OBJECT->box0) + o->d34 + 0x10;
+            o->y.p.whole = MulNegSin((GRABBED_OBJECT->d8c >> 4) + 0x10, GRABBED_OBJECT->box0) + o->d34 + 0x10;
         AnimAdvance(o);
         BUTTONS(o);
         if (*(volatile unsigned short *)&PAD_PRESSED & 0x40) {

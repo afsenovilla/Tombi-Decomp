@@ -1,17 +1,17 @@
 // FUNC 800ec378 168 X018
 // MATCHING 800ec378 168
 #include "TOBJ.H"
-extern void func_800202b4(void); /* ObjCullRegister */
+extern void ObjCullRegister(void);
 extern void weaponTrailFollowStep(TObj *o);
 extern void weaponTrailOrbitStep(TObj *o);
-extern int func_8001fec0(TObj *o); /* AnimAdvance */
+extern int AnimAdvance(TObj *o);
 extern unsigned char PLAYER_VISIBLE;
 extern unsigned char PLAYER_DRAW_DEPTH;
 
 /* Handler of the trail of a weapon, second version. No caller found. */
 void updateWeaponTrailObjectAlt(TObj *o)
 {
-    func_800202b4();
+    ObjCullRegister();
     switch (o->subtype) {
     case 0:
     case 1:
@@ -25,7 +25,7 @@ void updateWeaponTrailObjectAlt(TObj *o)
     case 9:
         o->visible = PLAYER_VISIBLE;
         o->b0f = PLAYER_DRAW_DEPTH - 1;
-        if (func_8001fec0(o) != 0) {
+        if (AnimAdvance(o) != 0) {
             o->b04 = 3;
         }
         break;

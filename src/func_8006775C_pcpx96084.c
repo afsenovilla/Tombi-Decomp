@@ -3,13 +3,13 @@
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
 // Sprite parts from the list D_800AE2DC ({id, a, dx, frame} until id -1): each one is set up in D_800E2454
-// (x = object +0x10 + dx, image = object's frame table at +0x40) and submitted by func_8006897C.
+// (x = object +0x10 + dx, image = object's frame table at +0x40) and submitted by stopIntr.
 #include "TOBJ.H"
 typedef struct { short id, a, x, z; void *img; int clut; } SPR;
 extern short D_800AE2DC[];
 extern SPR D_800E2454;
 extern int D_1F800174;
-extern void func_8006897C(void);
+extern void stopIntr(void);
 
 void func_8006775C_pcpx96084(TObj *o)
 {
@@ -21,7 +21,7 @@ void func_8006775C_pcpx96084(TObj *o)
         D_800E2454.z = 0;
         D_800E2454.img = *(void **)((char *)o + 0x18);
         D_800E2454.clut = D_1F800174;
-        func_8006897C();
+        stopIntr();
         p += 4;
     }
 }

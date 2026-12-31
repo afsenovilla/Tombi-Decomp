@@ -6,7 +6,7 @@
 #define S16(p, o) (*(short *)((p) + (o)))
 #define PTR(p, o) (*(unsigned char **)((p) + (o)))
 extern short func_8004E858(unsigned char *, unsigned char *);
-extern void func_8004D980(unsigned char *, int);
+extern void decreaseObjectTimer(unsigned char *, int);
 extern void func_800208E4(int, int, int, int);
 #define SPAD_19E (*(short *)0x1F80019E)
 
@@ -45,7 +45,7 @@ void func_801201B4_slps01144(unsigned char *a, unsigned char *b)
                 a[5] = 1;
                 a[6] = 0;
                 a[7] = 0;
-                func_8004D980(a, 1);
+                decreaseObjectTimer(a, 1);
             } else if (U8(a, 0x9c) == 0 || r != (U16(a, 0x2e) & 1)) {
                 int ah, bh;
                 a[0] = 2;
@@ -55,7 +55,7 @@ void func_801201B4_slps01144(unsigned char *a, unsigned char *b)
                 a[5] = 0;
                 a[6] = 0;
                 U16(a, 0x2e) = ah < bh;
-                func_8004D980(a, 1);
+                decreaseObjectTimer(a, 1);
             }
         }
         break;

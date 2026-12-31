@@ -2,14 +2,14 @@
 // FLAGS -O2 -G0
 #if defined(VERSION_SLPM_80165)
 // Demo version of playerInitAreaHook (src/x001/playerInitAreaHook.c) without the event-flag clear and the
-// FUN_80026e0c call at the end.
+// removeItemFromInventory call at the end.
 #include "gcd.h"
 #include "TOBJ.H"
 #include "gamestate.h"
 extern TObj *GRABBED_OBJECT;
 extern void spawnHeldPuppyBaron(int, int, int, int);
 extern void spawnCaughtForestDwarf(int, int, int);
-extern void FUN_80026e0c(int, int);
+extern void removeItemFromInventory(int, int);
 
 /* Prepares the player on entering area 0: drawing depth, frog, tornado and landing. */
 void playerInitAreaHook(TObj *o)

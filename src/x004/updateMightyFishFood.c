@@ -6,9 +6,9 @@
 #include "TOBJ.H"
 extern unsigned char D_800B146D, D_800B1475, D_800B1471;
 extern void *D_80134D84;
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimLoadDuration(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void AnimAdvance(TObj *);
 extern int rcos(int);
 extern void setEventComplete(int, int);
 extern void printInfoMessage(int, int);
@@ -45,14 +45,14 @@ void updateMightyFishFood(TObj *o)
             o->d3c = ((int*)&SPAD.i2d4)[0];
             o->d30 = o->a.p.whole;
             o->w22 = 0;
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->b04++;
         } else {
             o->active = 2;
         }
         break;
     case 1:
-        if (FUN_800202b4(o)) FUN_8001fec0(o);
+        if (ObjCullRegister(o)) AnimAdvance(o);
         o->a.p.whole = o->d30 + (rcos(o->w22 & 0xfff) >> 7);
         if ((o->w22 & 0xfff) > 0x800) o->animFrame = 0;
         else o->animFrame = 1;

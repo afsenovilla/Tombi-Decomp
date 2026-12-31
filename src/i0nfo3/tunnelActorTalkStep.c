@@ -3,13 +3,13 @@
 #include "TOBJ.H"
 #include "raw7.h"
 typedef struct { short s[6]; } Pos6;
-extern void func_8001FE94(TObj *o, int n); /* AnimJump */
-extern void func_8001FEC0(TObj *o); /* AnimAdvance */
-extern void func_80026F4C(TObj *o); /* increaseMaxHealth */
-extern int func_8002DCC8(int a, int b, Pos6 *p); /* showMessageBoxDirect */
-extern void func_8004D620(int a, int b); /* printInfoMessage */
-extern void func_8005A8A8(int e, int a, int b); /* setEventStarted */
-extern void func_8005A9A4(int a, int b); /* setEventComplete */
+extern void AnimJump(TObj *o, int n);
+extern void AnimAdvance(TObj *o);
+extern void increaseMaxHealth(TObj *o);
+extern int showMessageBoxDirect(int a, int b, Pos6 *p);
+extern void printInfoMessage(int a, int b);
+extern void setEventStarted(int e, int a, int b);
+extern void setEventComplete(int a, int b);
 extern short tunnelActorOpenDialogue(TObj *o);
 extern unsigned char D_8009C942[];
 extern unsigned char SCRIPT_FLAGS[];
@@ -41,7 +41,7 @@ void tunnelActorTalkStep(TObj *o)
         f = o->b69 + 3;
         o->animFrame = o->b69 - 1;
         o->anim = TUNNEL_ACTOR_ANIMS[o->subtype][0][f];
-        func_8001FE94(o, 0);
+        AnimJump(o, 0);
         S16(o, 0xD2) = f;
         o->b68 = 2;
         o->state++;
@@ -52,7 +52,7 @@ void tunnelActorTalkStep(TObj *o)
         }
         break;
     case 1:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;
@@ -60,11 +60,11 @@ void tunnelActorTalkStep(TObj *o)
         }
         break;
     case 2:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         if (((TObj *)o->d90)->b04 == 2) {
             ((TObj *)o->d90)->b04 = 3;
             if (SCRIPT_FLAGS[o->wac] == 0) {
-                func_8005A8A8(o->wac, 0, 0);
+                setEventStarted(o->wac, 0, 0);
                 o->timer = 0xC8;
             } else {
                 o->timer = 2;
@@ -88,12 +88,12 @@ void tunnelActorTalkStep(TObj *o)
         }
         break;
     case 4:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;
             if (D_8009CE36 != 0xFF) {
-                func_8005A9A4(0x92, 0);
+                setEventComplete(0x92, 0);
                 o->timer = 0xC8;
             } else {
                 o->timer = 2;
@@ -102,15 +102,15 @@ void tunnelActorTalkStep(TObj *o)
         }
         break;
     case 5:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;
             o->timer = 4;
             if (D_8009CFEC[0] == 0) {
                 D_8009CFEC[0] = 1;
-                func_80026F4C(p);
-                func_8004D620(0x15, 3);
+                increaseMaxHealth(p);
+                printInfoMessage(0x15, 3);
                 o->timer = 0x3C;
             }
             o->state++;
@@ -118,12 +118,12 @@ void tunnelActorTalkStep(TObj *o)
         break;
     case 6:
         if (--o->timer <= 0) {
-            o->d90 = func_8002DCC8(5, 3, &pos);
+            o->d90 = showMessageBoxDirect(5, 3, &pos);
             o->state++;
         }
         break;
     case 7:
-        func_8001FEC0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;

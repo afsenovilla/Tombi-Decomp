@@ -10,9 +10,9 @@ extern unsigned short PLAYER_D_WHOLE[];
 typedef struct { short x; } SX;
 extern SX PLAYER_H_WHOLE;
 extern short COS_TABLE[];
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *); /* ObjFree */
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
+extern int ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
+extern void removeItemFromInventory(int, int);
 extern void spawnFlowerTearsSparkle(TObj *);
 
 /* Handler of the flower tear that flies from the player when the item is used on the flower tower. */
@@ -44,7 +44,7 @@ void updateFlowerTearsThrow(TObj *o)
             }
             break;
         case 1:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             o->timer = 0x3c;
             o->velV = 0x180;
             o->step++;
@@ -56,7 +56,7 @@ void updateFlowerTearsThrow(TObj *o)
             o->d88 = 0;
             break;
         case 2:
-            FUN_800202b4(o);
+            ObjCullRegister(o);
             if (o->d88 < 0x41) {
                 o->h->raw += o->velH << 8;
                 o->y.raw -= (COS_TABLE[o->d88 & 0xff] * o->velV) >> 4;
@@ -72,7 +72,7 @@ void updateFlowerTearsThrow(TObj *o)
             break;
         case 3:
             GCD.bd081 = 1;
-            FUN_80026e0c(0xd, 1);
+            removeItemFromInventory(0xd, 1);
             o->b04 = 3;
             break;
         }
@@ -80,7 +80,7 @@ void updateFlowerTearsThrow(TObj *o)
     case 2:
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

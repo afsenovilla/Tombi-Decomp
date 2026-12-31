@@ -8,7 +8,7 @@ typedef struct { unsigned char b0, b1; char p2[0xa - 2]; unsigned char b0a, b0b;
 extern char D_80077D3C[];
 extern B KOMA_PIG_ANIM_BOXES[];
 extern A *KOMA_PIG_ANIMS[];
-extern void FUN_8001f8e4(TObj *); /* ObjSetFacingToPlayer */
+extern void ObjSetFacingToPlayer(TObj *);
 extern void applyFrameVelocityY(TObj *);
 extern int AnimAdvanceWithBox(TObj *);
 extern int komaPigCheckLanded(TObj *);
@@ -52,7 +52,7 @@ void komaPigRest(TObj *o)
         o->b9c = 0;
         x->w0e = 0;
         o->substep++;
-        FUN_8001f8e4(o);
+        ObjSetFacingToPlayer(o);
         o->timer = 0x28;
         o->wac = 8;
         SETANIM(8);

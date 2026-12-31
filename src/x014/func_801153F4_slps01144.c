@@ -8,11 +8,11 @@ extern unsigned char D_8009E4E1, D_8009E4E7;
 #define D_800A60D6 D_800A7C16
 #define cameraFollowPlayerX func_80028A84
 #define cameraFollowPlayerY func_8002876C
-#define syncObjectTargetY func_80028608
+#define syncObjectTargetY syncObjectTargetY
 #define cameraFollowRampStep func_800299F0
-#define stepScrollApproachX func_800292E8
+#define stepScrollApproachX stepScrollApproachX
 #define cameraScrollInputStep func_800296D4
-#define FUN_800274e4 func_80028300
+#define dispatchAreaItemHandler dispatchAreaItemHandler
 #define cameraClampAroundTarget func_80028538
 #include "spad.h"
 #include "gv6.h"
@@ -29,7 +29,7 @@ extern void syncObjectTargetY(TObj *);
 extern void cameraFollowRampStep(TObj *);
 extern void stepScrollApproachX(TObj *);
 extern void cameraScrollInputStep(TObj *, int);
-extern void FUN_800274e4(TObj *);
+extern void dispatchAreaItemHandler(TObj *);
 extern void cameraClampAroundTarget(TObj *);
 
 /* Camera of the Evil Pigs' rooms that follows the player. */
@@ -94,7 +94,7 @@ void func_801153F4_slps01144(TObj *o)
     stepScrollApproachX(o);
     if (D_8009E4E7 == 0 && p->b9e == 0 && (*(volatile unsigned short *)&D_8009F200 & 0xc))
         cameraScrollInputStep(o, 1);
-    FUN_800274e4(o);
+    dispatchAreaItemHandler(o);
     if ((*(short*)((char*)&VIEW_CAMERA_Y_FIX + 2)) > (*(short*)((char*)&o->d30 + 2))) VIEW_CAMERA_Y_FIX = (*(short*)((char*)&o->d30 + 2)) << 16;
     cameraClampAroundTarget(o);
 }

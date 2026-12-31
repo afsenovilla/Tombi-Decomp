@@ -17,8 +17,8 @@ extern unsigned short PAD_PRESSED;
 extern unsigned short JOYPAD_STATE, BUTTON_MASK_A, BUTTON_MASK_B;
 extern void playerSwimDirFromPadB(TObj *);
 extern void playerReleaseBittenAndClearFlags(TObj *);
-extern void FUN_800eeb5c(TObj *, int); /* PlayerSetAnimIfChanged */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void PlayerSetAnimIfChanged(TObj *, int);
+extern int AnimAdvance(TObj *);
 extern void playerSwimMove(TObj *);
 extern void playerSetAnim(TObj *, int, int);
 
@@ -54,17 +54,17 @@ void playerStepSwim(TObj *o)
             o->wb6 = 0;
         }
         o->wb2 = 0;
-        FUN_800eeb5c(o, 0x43);
+        PlayerSetAnimIfChanged(o, 0x43);
         o->state++;
     case 1:
         break;
     default:
         return;
     }
-    if (FUN_8001fec0(o)) {
+    if (AnimAdvance(o)) {
         PLAYER_EXT->w2c = 0x47;
         if (PLAYER_EXT->w2e != 0x47)
-            FUN_800eeb5c(o, 0x47);
+            PlayerSetAnimIfChanged(o, 0x47);
     }
     switch (o->w76 & 7) {
     case 0: o->w7a = 0; break;
@@ -103,7 +103,7 @@ void playerStepSwim(TObj *o)
     if (JOYPAD_STATE & BUTTON_MASK_A) {
         PLAYER_EXT->w2c = 0x43;
         if (PLAYER_EXT->w2e != 0x43) {
-            FUN_800eeb5c(o, 0x43);
+            PlayerSetAnimIfChanged(o, 0x43);
             o->wb2 = 0x400;
         }
     }

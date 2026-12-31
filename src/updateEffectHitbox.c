@@ -84,7 +84,7 @@ void updateEffectHitbox(u8* self)
         case 1:
         case 3:
         case 4:
-            func_800202B4(self);
+            ObjCullRegister(self);
             break;
         }
         break;

@@ -12,20 +12,20 @@ typedef struct { short v[6]; } V6;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT TEN_THOUSAND_YEAR_ELDER_DEFS_ANIMS[];
 extern unsigned char GAME_PLAYER_HEALTH, GAME_PLAYER_MAX_HEALTH;
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
+extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern int smb2(int, int, V6 *) asm("showMessageBoxDirect");
 extern void setEventComplete(int, int);
 extern void setEventStarted(int, int, int);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
-extern void FUN_8001e4f0(int); /* playSFX */
+extern void removeItemFromInventory(int, int);
+extern void addItemToInventory(int, int, int);
+extern void playSFX(int);
 
 /* Sets an animation of the object. */
 static __inline__ void setanim(TObj *o, int n)
 {
     o->anim = TEN_THOUSAND_YEAR_ELDER_DEFS_ANIMS[o->subtype].anims[n];
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
 }
 
 /* The 10000 Year Old Man gets the math beads back, tells the story of the Evil Pigs and gives the key to
@@ -56,7 +56,7 @@ void tenThousandYearElderBeadsTalk(TObj *o)
         o->d90 = showMessageBoxDirect(5, 6, &v);
         setanim(o, 2);
         for (i = 0; i < 10; i++)
-            FUN_80026e0c(i + 0x43, ((unsigned char*)&GCD.bd0e7)[i]);
+            removeItemFromInventory(i + 0x43, ((unsigned char*)&GCD.bd0e7)[i]);
         o->state++;
         break;
     case 3:
@@ -64,7 +64,7 @@ void tenThousandYearElderBeadsTalk(TObj *o)
         TObj *p = (TObj *)o->d90;
         if (p->b04 != 2) break;
         p->b04 = 3;
-        FUN_80026c50(0x2c, 1, 1);
+        addItemToInventory(0x2c, 1, 1);
         v = *(V6 *)&o->a;
         o->d90 = showMessageBoxDirect(5, 7, &v);
         o->state++;
@@ -92,7 +92,7 @@ void tenThousandYearElderBeadsTalk(TObj *o)
         TObj *p = (TObj *)o->d90;
         if (p->b04 != 2) break;
         p->b04 = 3;
-        FUN_80026c50(0x95, 1, 1);
+        addItemToInventory(0x95, 1, 1);
         setanim(o, 0);
         setEventStarted(0x9c, 0, 0);
         o->timer = 300;
@@ -123,7 +123,7 @@ void tenThousandYearElderBeadsTalk(TObj *o)
         p->b04 = 3;
         c = &GAME_PLAYER_HEALTH;
         {unsigned char t = GAME_PLAYER_MAX_HEALTH; if (*c < t) { unsigned short u = t; PLX.s6108 = u; PLX.s610a = u; *c = u;
-            FUN_8001e4f0(10);
+            playSFX(10);
         }}
         setanim(o, 0);
         PLAYER.obj.b04 = 1;

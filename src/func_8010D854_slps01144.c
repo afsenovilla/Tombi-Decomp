@@ -9,7 +9,7 @@ extern TObj *D_8009DEE0;
 extern int BITTEN_OBJECT;
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern short MulCosDup(int, int);
-extern short func_80040940(TObj *, int, int);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
 extern void playerSetAnim(TObj *, int, int);
 
 /* Step 0x44 of the player: spins under water to attack. */
@@ -72,7 +72,7 @@ void func_8010D854(TObj *o)
         o->b69 = 0;
         return;
     }
-    if (func_80040940(o, 0, 0)) {
+    if (probeSidesAndApplyTileResponse(o, 0, 0)) {
         o->b69 = 0;
         o->velY -= 0x10;
         return;

@@ -13,10 +13,10 @@ extern O *PLAYER_EXT;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_B, JOYPAD_STATE;
 extern void playerAirAccelerateX(O *);
-extern void FUN_8001fd94(O *); /* ObjAddVelY7E */
-extern void FUN_800eeb5c(O *, int); /* PlayerSetAnimIfChanged */
+extern void ObjAddVelY7E(O *);
+extern void PlayerSetAnimIfChanged(O *, int);
 extern void playerSetAnim(O *, int, int);
-extern short FUN_8003fd78(O *, int, int); /* probeSidesAndApplyTileResponse */
+extern short probeSidesAndApplyTileResponse(O *, int, int);
 
 /* The player holds a bitten object of kind 0xE. */
 void playerBiteHoldType0E(O *o)
@@ -32,7 +32,7 @@ void playerBiteHoldType0E(O *o)
         o->vy += 8;
         if (o->vy > 0x680) o->vy = 0x680;
         if (o->vy < -0x680) o->vy = -0x680;
-        FUN_8001fd94(o);
+        ObjAddVelY7E(o);
         flag = 0;
         o->y16 += 8;
         if (o->y16 + BITTEN_OBJECT->s70 >= BITTEN_OBJECT->y16) {
@@ -58,9 +58,9 @@ void playerBiteHoldType0E(O *o)
                 }
             }
         }
-        if (o->b69 != 0 || FUN_8003fd78(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70), 1) || o->s20 > 10) {
+        if (o->b69 != 0 || probeSidesAndApplyTileResponse(o, (short)(BITTEN_OBJECT->y16 - o->y16 - o->s70), 1) || o->s20 > 10) {
             o->s20 = 0;
-            FUN_800eeb5c(o, 0xd);
+            PlayerSetAnimIfChanged(o, 0xd);
             o->bac = 3;
             o->b9c = 0;
             o->vx = 0;

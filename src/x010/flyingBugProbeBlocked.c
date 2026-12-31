@@ -4,7 +4,7 @@
 
 extern short probeWallAt(TObj *, short, short, int);
 extern short probeCollisionAtDepthA(TObj *, short, short);
-extern short FUN_80040278(TObj *, short, short); /* TileCollideAt */
+extern short TileCollideAt(TObj *, short, short);
 
 /* Checks if the flying bug has a wall, a ceiling or the ground in front. */
 int flyingBugProbeBlocked(TObj *o, unsigned char dir)
@@ -51,7 +51,7 @@ int flyingBugProbeBlocked(TObj *o, unsigned char dir)
     case 11:
         if (probeWallAt(o, o->h->p.whole - 0x10, o->y.p.whole, 1))
             r = 2;
-        if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10))
+        if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10))
             r |= 4;
         break;
     case 12:
@@ -60,7 +60,7 @@ int flyingBugProbeBlocked(TObj *o, unsigned char dir)
     case 15:
         if (probeWallAt(o, o->h->p.whole + 0x10, o->y.p.whole, 0))
             r = 1;
-        if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10))
+        if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10))
             r |= 4;
         break;
     }

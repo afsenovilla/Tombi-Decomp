@@ -25,12 +25,12 @@ extern int bossCaptureBossInReach(TObj *, S8 *);
 extern int bossCapturePullBoss(TObj *, S8 *);
 extern int bossCaptureBounceDirection(TObj *, unsigned char);
 extern void spawnBossCaptureEffectRing(TObj *, int, int, int);
-extern void FUN_8001e4f0(int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void playSFX(int);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void cdSeekStream(int);
-extern void FUN_8001f110(int);
-extern void FUN_80026e0c(int, int);
+extern void stopBgm(int);
+extern void removeItemFromInventory(int, int);
 
 #define turn(o, T)                                  \
     {                                               \
@@ -52,7 +52,7 @@ extern void FUN_80026e0c(int, int);
 static __inline__ void setAnim(TObj *p, void *a)
 {
     p->anim = a;
-    FUN_8001fe6c(p);
+    AnimLoadDuration(p);
 }
 
 #define MOVE(o)                                                     \
@@ -81,7 +81,7 @@ void func_801170C4(TObj *o)
     switch (o->state) {
     case 0:
         if (!bossCaptureBossInReach(o, s)) break;
-        FUN_8001e4f0(D_80125C40[GAME_SELECTED_SECTION[0]]);
+        playSFX(D_80125C40[GAME_SELECTED_SECTION[0]]);
         o->velH = 0x500;
         o->state++;
         s->b0 = 2;
@@ -111,7 +111,7 @@ void func_801170C4(TObj *o)
         if (u >= 0x80) *(signed char *)&o->ba5 = -0x80;
         else o->ba5 = u;
         turn(o, *(unsigned char *)&o->d38);
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             o->velH = 0x500;
             *(signed char *)&o->ba5 = -0x80;
             o->state++;
@@ -125,7 +125,7 @@ void func_801170C4(TObj *o)
         u = o->ba5 + 2;
         if (u >= 0x100) *(signed char *)&o->ba5 = -1;
         else o->ba5 = u;
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         MOVE(o);
         o->velH += 0x40;
         if (o->velH > 0x1500) {
@@ -137,7 +137,7 @@ void func_801170C4(TObj *o)
         ROT(o);
         break;
     case 4:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         MOVE(o);
         ROT(o);
         if (--o->timer == -1) o->state++;
@@ -148,7 +148,7 @@ void func_801170C4(TObj *o)
             if (w <= 0) o->ba5 = 0;
             else o->ba5 = w;
         }
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         MOVE(o);
         ROT(o);
         o->velH -= 0x40;
@@ -176,7 +176,7 @@ void func_801170C4(TObj *o)
             else o->ba5 = w;
         }
         turn(o, *(unsigned char *)&o->wb0);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->h->raw += o->velH << 8;
         o->y.raw += o->velV << 8;
         if (--o->timer == 0) {
@@ -195,9 +195,9 @@ void func_801170C4(TObj *o)
         else o->ba5 = u;
         o->ba6 = o->ba5;
         turn(o, *(unsigned char *)&o->wb0);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == 0) {
-            FUN_8001e4f0(D_80125C50[GAME_SELECTED_SECTION[0]]);
+            playSFX(D_80125C50[GAME_SELECTED_SECTION[0]]);
             o->timer = 0x3c;
             o->state++;
             setAnim(o, D_80129F80[0]);
@@ -214,14 +214,14 @@ void func_801170C4(TObj *o)
             unsigned char *p;
             o->state++;
             o->anim = 0;
-            FUN_8001f110(1);
+            stopBgm(1);
             {
                 int n = D_80125C68[GAME_SELECTED_SECTION[0]];
                 p = &GV2.bc3;
                 D_800A4555 = 4;
                 *p |= 1 << n;
             }
-            FUN_80026e0c(D_80125C60[GAME_SELECTED_SECTION[0]], 1);
+            removeItemFromInventory(D_80125C60[GAME_SELECTED_SECTION[0]], 1);
         }
         break;
     case 9:
@@ -253,12 +253,12 @@ extern int bossCaptureBossInReach(TObj *, S8 *);
 extern int bossCapturePullBoss(TObj *, S8 *);
 extern int bossCaptureBounceDirection(TObj *, unsigned char);
 extern void spawnBossCaptureEffectRing(TObj *, int, int, int);
-extern void FUN_8001e4f0(int);
-extern void FUN_8001fe6c(TObj *);
-extern int FUN_8001fec0(TObj *);
+extern void playSFX(int);
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
 extern void cdSeekStream(int);
-extern void FUN_8001f110(int);
-extern void FUN_80026e0c(int, int);
+extern void stopBgm(int);
+extern void removeItemFromInventory(int, int);
 
 #define turn(o, T)                                  \
     {                                               \
@@ -280,7 +280,7 @@ extern void FUN_80026e0c(int, int);
 static __inline__ void setAnim(TObj *p, void *a)
 {
     p->anim = a;
-    FUN_8001fe6c(p);
+    AnimLoadDuration(p);
 }
 
 #define MOVE(o)                                                     \
@@ -309,7 +309,7 @@ void bossRoomPlatformCaptureBoss(TObj *o)
     switch (o->state) {
     case 0:
         if (!bossCaptureBossInReach(o, s)) break;
-        FUN_8001e4f0(D_80125C40[GAME_SELECTED_SECTION[0]]);
+        playSFX(D_80125C40[GAME_SELECTED_SECTION[0]]);
         o->velH = 0x500;
         o->state++;
         s->b0 = 2;
@@ -339,7 +339,7 @@ void bossRoomPlatformCaptureBoss(TObj *o)
         if (u >= 0x80) *(signed char *)&o->ba5 = -0x80;
         else o->ba5 = u;
         turn(o, *(unsigned char *)&o->d38);
-        if (FUN_8001fec0(o)) {
+        if (AnimAdvance(o)) {
             o->velH = 0x500;
             *(signed char *)&o->ba5 = -0x80;
             o->state++;
@@ -353,7 +353,7 @@ void bossRoomPlatformCaptureBoss(TObj *o)
         u = o->ba5 + 2;
         if (u >= 0x100) *(signed char *)&o->ba5 = -1;
         else o->ba5 = u;
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         MOVE(o);
         o->velH += 0x40;
         if (o->velH > 0x1500) {
@@ -365,7 +365,7 @@ void bossRoomPlatformCaptureBoss(TObj *o)
         ROT(o);
         break;
     case 4:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         MOVE(o);
         ROT(o);
         if (--o->timer == -1) o->state++;
@@ -376,7 +376,7 @@ void bossRoomPlatformCaptureBoss(TObj *o)
             if (w <= 0) o->ba5 = 0;
             else o->ba5 = w;
         }
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         MOVE(o);
         ROT(o);
         o->velH -= 0x40;
@@ -404,7 +404,7 @@ void bossRoomPlatformCaptureBoss(TObj *o)
             else o->ba5 = w;
         }
         turn(o, *(unsigned char *)&o->wb0);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         o->h->raw += o->velH << 8;
         o->y.raw += o->velV << 8;
         if (--o->timer == 0) {
@@ -424,9 +424,9 @@ void bossRoomPlatformCaptureBoss(TObj *o)
         else o->ba5 = u;
         o->ba6 = o->ba5;
         turn(o, *(unsigned char *)&o->wb0);
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer == 0) {
-            FUN_8001e4f0(D_80125C50[GAME_SELECTED_SECTION[0]]);
+            playSFX(D_80125C50[GAME_SELECTED_SECTION[0]]);
             o->timer = 0x3c;
             o->state++;
             setAnim(o, D_80129F80[0]);
@@ -443,14 +443,14 @@ void bossRoomPlatformCaptureBoss(TObj *o)
             unsigned char *p;
             o->state++;
             o->anim = 0;
-            FUN_8001f110(1);
+            stopBgm(1);
             {
                 int n = D_80125C68[GAME_SELECTED_SECTION[0]];
                 p = &GV2.bc3;
                 D_800A4555 = 4;
                 *p |= 1 << n;
             }
-            FUN_80026e0c(D_80125C60[GAME_SELECTED_SECTION[0]], 1);
+            removeItemFromInventory(D_80125C60[GAME_SELECTED_SECTION[0]], 1);
         }
         break;
     case 9:

@@ -15,7 +15,7 @@ typedef struct {
     void **p60;
 } Menu;
 typedef struct { short x, y, dw, idx; } Slot;
-extern Menu D_800A6120;
+extern Menu MENU_STATE;
 extern Slot D_800FE6E4[], D_800FE6CC[], D_800FF154[], D_800FF1E4[];
 extern unsigned short D_8009EE4C;
 extern short D_800FF324;
@@ -31,12 +31,12 @@ extern void func_800EC920(int n);
 /* Draws the item page: tabs, item grid, names, page number and options. */
 void func_800EF1AC(void)
 {
-    Menu *m = &D_800A6120;
+    Menu *m = &MENU_STATE;
     int pages;
     Slot *s;
     short end;
     func_800EB590(m);
-    switch (D_800A6120.mode) {
+    switch (MENU_STATE.mode) {
     case 1:
     case 2:
     case 3:

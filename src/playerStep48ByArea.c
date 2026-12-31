@@ -13,7 +13,7 @@ typedef struct { unsigned char z; char p[0x1f]; short s20; } P;
 typedef struct { char p[2]; unsigned char k; } K;
 extern P *PLAYER_EXT;
 extern K *BITTEN_OBJECT;
-extern void FUN_800eeb5c(O *, int);
+extern void PlayerSetAnimIfChanged(O *, int);
 extern void playerReleaseBittenAndClearFlags(O *);
 extern void FUN_8011c758(O *);
 extern void FUN_8011d5f4(O *);
@@ -35,7 +35,7 @@ void func_80106754(O *o)
         o->d8c = 0;
         o->af = o->af & 1;
         PLAYER_EXT->z = 0;
-        FUN_800eeb5c(o, 13);
+        PlayerSetAnimIfChanged(o, 13);
         o->a7 = 0;
         o->a6 = o->a6 + 1;
     } else {
@@ -64,7 +64,7 @@ typedef struct { unsigned char z; char p[0x1f]; short s20; } P;
 typedef struct { char p[2]; unsigned char k; } K;
 extern P *PLAYER_EXT;
 extern K *BITTEN_OBJECT;
-extern void FUN_800eeb5c(O *, int);
+extern void PlayerSetAnimIfChanged(O *, int);
 extern void playerReleaseBittenAndClearFlags(O *);
 extern void FUN_8011c758(O *);
 extern void FUN_8011d5f4(O *);
@@ -86,7 +86,7 @@ void playerStep48ByArea(O *o)
         o->d8c = 0;
         o->af = o->af & 1;
         PLAYER_EXT->z = 0;
-        FUN_800eeb5c(o, 13);
+        PlayerSetAnimIfChanged(o, 13);
         o->a7 = 0;
         o->a6 = o->a6 + 1;
     } else {
@@ -123,7 +123,7 @@ typedef struct { unsigned char z; char p[0x1f]; short s20; } P;
 typedef struct { char p[2]; unsigned char k; } K;
 extern P *PLAYER_EXT;
 extern K *BITTEN_OBJECT;
-extern void FUN_800eeb5c(O *, int);
+extern void PlayerSetAnimIfChanged(O *, int);
 extern void playerReleaseBittenAndClearFlags(O *);
 extern void FUN_8011c758(O *);
 extern void FUN_8011d5f4(O *);
@@ -145,7 +145,7 @@ void playerStep48ByArea(O *o)
         o->d8c = 0;
         o->af = o->af & 1;
         PLAYER_EXT->z = 0;
-        FUN_800eeb5c(o, 13);
+        PlayerSetAnimIfChanged(o, 13);
         o->a7 = 0;
         o->a6 = o->a6 + 1;
     } else {

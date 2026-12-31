@@ -12,8 +12,8 @@ extern int NEXT_PRIM;
 extern short DAT_800a45ea;
 extern unsigned char GAME_AREA_TRANSITION;
 extern unsigned char GAME_KEEP_BGM;
-extern void FUN_8004dd8c(void);
-extern void FUN_8005f060(int);
+extern void titleSequenceTask(void);
+extern void SetDispMask(int);
 extern void stopPadVibration(void);
 extern void loadSoundSet(int);
 extern void queueSystemLoadList(int, int);
@@ -21,8 +21,8 @@ extern void clearMenuParams(void);
 extern void startBgmTrack(int);
 extern int FUN_800e9888(void);
 extern void FUN_800ea37c(void);
-extern void FUN_8001dbdc(void);
-extern void FUN_8001f110(int);
+extern void updateSound(void);
+extern void stopBgm(int);
 extern void setTask(void (*)(void));
 
 /* Game task step for Continue: loads the memory card screen and runs it until a game is loaded or
@@ -32,7 +32,7 @@ void func_80019824(void)
     int r;
     switch (TASK_C->w4a) {
     case 0:
-        FUN_8005f060(0);
+        SetDispMask(0);
         LOAD_COMPLETE_SYM = 0;
         loadSoundSet(5);
         TASK_C->w4a++;
@@ -43,7 +43,7 @@ void func_80019824(void)
         clearMenuParams();
         DAT_800a45ea = 5;
         startBgmTrack(0);
-        FUN_8005f060(1);
+        SetDispMask(1);
         TASK_C->w4a++;
         break;
     case 2:
@@ -54,25 +54,25 @@ void func_80019824(void)
         else if (r == -1)
             TASK_C->w4a = 4;
         FUN_800ea37c();
-        FUN_8001dbdc();
+        updateSound();
         break;
     case 3:
         GAME_AREA_TRANSITION = 0;
         GAME_KEEP_BGM = 0;
-        FUN_8001f110(0);
+        stopBgm(0);
         TASK_C->w48 = 1;
         TASK_C->w4a = 1;
         TASK_C->w4c = 0;
         TASK_C->w4e = 0;
         break;
     case 4:
-        FUN_8001f110(0);
+        stopBgm(0);
         IN_GAME = 0;
         TASK_C->w48 = 1;
         TASK_C->w4a = 0;
         TASK_C->w4c = 0;
         TASK_C->w4e = 0;
-        setTask(FUN_8004dd8c);
+        setTask(titleSequenceTask);
         break;
     }
 }
@@ -87,8 +87,8 @@ extern int NEXT_PRIM;
 extern short DAT_800a45ea;
 extern unsigned char GAME_AREA_TRANSITION;
 extern unsigned char GAME_KEEP_BGM;
-extern void FUN_8004dd8c(void);
-extern void FUN_8005f060(int);
+extern void titleSequenceTask(void);
+extern void SetDispMask(int);
 extern void stopPadVibration(void);
 extern void loadSoundSet(int);
 extern void queueSystemLoadList(int, int);
@@ -96,8 +96,8 @@ extern void clearMenuParams(void);
 extern void startBgmTrack(int);
 extern int FUN_800e9888(void);
 extern void FUN_800ea37c(void);
-extern void FUN_8001dbdc(void);
-extern void FUN_8001f110(int);
+extern void updateSound(void);
+extern void stopBgm(int);
 extern void setTask(void (*)(void));
 
 /* Game task step for Continue: loads the memory card screen and runs it until a game is loaded or
@@ -107,7 +107,7 @@ void gameLoadSaveState(void)
     int r;
     switch (TASK_C->w4a) {
     case 0:
-        FUN_8005f060(0);
+        SetDispMask(0);
         stopPadVibration();
         LOAD_COMPLETE_SYM = 0;
         loadSoundSet(3);
@@ -120,7 +120,7 @@ void gameLoadSaveState(void)
         clearMenuParams();
         DAT_800a45ea = 5;
         startBgmTrack(0);
-        FUN_8005f060(1);
+        SetDispMask(1);
         TASK_C->w4a++;
         break;
     case 2:
@@ -131,25 +131,25 @@ void gameLoadSaveState(void)
         else if (r == -1)
             TASK_C->w4a = 4;
         FUN_800ea37c();
-        FUN_8001dbdc();
+        updateSound();
         break;
     case 3:
         GAME_AREA_TRANSITION = 0;
         GAME_KEEP_BGM = 0;
-        FUN_8001f110(0);
+        stopBgm(0);
         TASK_C->w48 = 1;
         TASK_C->w4a = 1;
         TASK_C->w4c = 0;
         TASK_C->w4e = 0;
         break;
     case 4:
-        FUN_8001f110(0);
+        stopBgm(0);
         IN_GAME = 0;
         TASK_C->w48 = 1;
         TASK_C->w4a = 0;
         TASK_C->w4c = 0;
         TASK_C->w4e = 0;
-        setTask(FUN_8004dd8c);
+        setTask(titleSequenceTask);
         break;
     }
 }

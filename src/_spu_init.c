@@ -19,20 +19,20 @@ typedef void (*SpuTransferCallbackProc)(void);
 /* libspu's register block as the library declares it (psyz's libspu_private.h, `union
    SpuUnion`): the registers by name, or as 0x100 16-bit words for the functions that are
    handed a register number. SpuRXX is libspu_spu_1.c's. */
-extern SpuUnion *D_800988E4;        /* _spu_RXX -> 0x1F801C00 */
+extern SpuUnion *_spu_RXX;        /* _spu_RXX -> 0x1F801C00 */
 extern volatile s32 *dma_dpcr;            /* SPU.OBJ .data+0x10, static: -> 0x1F8010F0, DPCR */
-extern u16 D_800988FC;                      /* _spu_tsa */
-extern s32 D_80098900;                      /* _spu_transMode */
-extern s32 D_80098904;                      /* _spu_addrMode */
-extern s32 D_80098908;                      /* _spu_mem_mode */
-extern s32 D_8009890C;                      /* _spu_mem_mode_plus */
-extern s32 D_80098910;                      /* _spu_mem_mode_unit */
-extern s32 D_80098914;                      /* _spu_mem_mode_unitM */
-extern s32 D_80098918;                      /* _spu_inTransfer */
-extern volatile SpuTransferCallbackProc D_8009891C;    /* _spu_transferCallback */
-extern volatile SpuIRQCallbackProc D_80098920;         /* _spu_IRQCallback */
+extern u16 _spu_tsa;                      /* _spu_tsa */
+extern s32 _spu_transMode;                      /* _spu_transMode */
+extern s32 _spu_addrMode;                      /* _spu_addrMode */
+extern s32 _spu_mem_mode;                      /* _spu_mem_mode */
+extern s32 _spu_mem_mode_plus;                      /* _spu_mem_mode_plus */
+extern s32 _spu_mem_mode_unit;                      /* _spu_mem_mode_unit */
+extern s32 _spu_mem_mode_unitM;                      /* _spu_mem_mode_unitM */
+extern s32 _spu_inTransfer;                      /* _spu_inTransfer */
+extern volatile SpuTransferCallbackProc _spu_transferCallback;    /* _spu_transferCallback */
+extern volatile SpuIRQCallbackProc _spu_IRQCallback;         /* _spu_IRQCallback */
 extern u8 _spu_dummy[];                     /* SPU.OBJ .data+0x40, static: sixteen bytes of 7 */
-extern volatile u16 D_8009D5E0[];           /* _spu_RQ[10] */
+extern volatile u16 _spu_RQ[];           /* _spu_RQ[10] */
 extern char D_8001636C[];                   /* "SPU:T/O [%s]\n" */
 extern char D_8001637C[];                   /* "wait (reset)" */
 void _spu_Fw1ts(void);
@@ -61,72 +61,72 @@ s32 _spu_init(s32 bHot)
     u32 n;
 
     *dma_dpcr |= 0xB0000;
-    D_800988E4->rxx.main_vol.left = 0;
-    D_800988E4->rxx.main_vol.right = 0;
-    D_800988E4->rxx.spucnt = 0;
-    D_80098900 = 0;
-    D_80098904 = 0;
-    D_800988FC = 0;
+    _spu_RXX->rxx.main_vol.left = 0;
+    _spu_RXX->rxx.main_vol.right = 0;
+    _spu_RXX->rxx.spucnt = 0;
+    _spu_transMode = 0;
+    _spu_addrMode = 0;
+    _spu_tsa = 0;
     _spu_Fw1ts();
-    D_800988E4->rxx.main_vol.left = 0;
-    D_800988E4->rxx.main_vol.right = 0;
+    _spu_RXX->rxx.main_vol.left = 0;
+    _spu_RXX->rxx.main_vol.right = 0;
     n = 0;
-    while (D_800988E4->rxx.spustat & 0x7FF) {
+    while (_spu_RXX->rxx.spustat & 0x7FF) {
         if (++n > 0xF00) {
             printf(D_8001636C, D_8001637C);
             break;
         }
     }
-    D_80098908 = 2;
-    D_8009890C = 3;
-    D_80098910 = 8;
-    D_80098914 = 7;
-    D_800988E4->rxx.data_trans = 4;
-    D_800988E4->rxx.rev_vol.left = 0;
-    D_800988E4->rxx.rev_vol.right = 0;
-    D_800988E4->rxx.key_off[0] = 0xFFFF;
-    D_800988E4->rxx.key_off[1] = 0xFFFF;
-    D_800988E4->rxx.rev_mode[0] = 0;
-    D_800988E4->rxx.rev_mode[1] = 0;
+    _spu_mem_mode = 2;
+    _spu_mem_mode_plus = 3;
+    _spu_mem_mode_unit = 8;
+    _spu_mem_mode_unitM = 7;
+    _spu_RXX->rxx.data_trans = 4;
+    _spu_RXX->rxx.rev_vol.left = 0;
+    _spu_RXX->rxx.rev_vol.right = 0;
+    _spu_RXX->rxx.key_off[0] = 0xFFFF;
+    _spu_RXX->rxx.key_off[1] = 0xFFFF;
+    _spu_RXX->rxx.rev_mode[0] = 0;
+    _spu_RXX->rxx.rev_mode[1] = 0;
     for (i = 0; i < 10; i++) {
-        D_8009D5E0[i] = 0;
+        _spu_RQ[i] = 0;
     }
     if (bHot == 0) {
-        D_800988E4->rxx.chan_fm[0] = 0;
-        D_800988E4->rxx.chan_fm[1] = 0;
-        D_800988E4->rxx.noise_mode[0] = 0;
-        D_800988E4->rxx.noise_mode[1] = 0;
-        D_800988E4->rxx.cd_vol.left = 0;
-        D_800988E4->rxx.cd_vol.right = 0;
-        D_800988E4->rxx.ex_vol.left = 0;
-        D_800988E4->rxx.ex_vol.right = 0;
-        D_800988FC = 0x200;
+        _spu_RXX->rxx.chan_fm[0] = 0;
+        _spu_RXX->rxx.chan_fm[1] = 0;
+        _spu_RXX->rxx.noise_mode[0] = 0;
+        _spu_RXX->rxx.noise_mode[1] = 0;
+        _spu_RXX->rxx.cd_vol.left = 0;
+        _spu_RXX->rxx.cd_vol.right = 0;
+        _spu_RXX->rxx.ex_vol.left = 0;
+        _spu_RXX->rxx.ex_vol.right = 0;
+        _spu_tsa = 0x200;
         func_8009E0F8(_spu_dummy, 0x10);
         for (i = 0; i < 24; i++) {
-            D_800988E4->rxx.voice[i].volume.left = 0;
-            D_800988E4->rxx.voice[i].volume.right = 0;
-            D_800988E4->rxx.voice[i].pitch = 0x3FFF;
-            D_800988E4->rxx.voice[i].addr = 0x200;
-            D_800988E4->rxx.voice[i].adsr[0] = 0;
-            D_800988E4->rxx.voice[i].adsr[1] = 0;
+            _spu_RXX->rxx.voice[i].volume.left = 0;
+            _spu_RXX->rxx.voice[i].volume.right = 0;
+            _spu_RXX->rxx.voice[i].pitch = 0x3FFF;
+            _spu_RXX->rxx.voice[i].addr = 0x200;
+            _spu_RXX->rxx.voice[i].adsr[0] = 0;
+            _spu_RXX->rxx.voice[i].adsr[1] = 0;
         }
-        D_800988E4->rxx.key_on[0] = 0xFFFF;
-        D_800988E4->rxx.key_on[1] = 0xFF;
+        _spu_RXX->rxx.key_on[0] = 0xFFFF;
+        _spu_RXX->rxx.key_on[1] = 0xFF;
         _spu_Fw1ts();
         _spu_Fw1ts();
         _spu_Fw1ts();
         _spu_Fw1ts();
-        D_800988E4->rxx.key_off[0] = 0xFFFF;
-        D_800988E4->rxx.key_off[1] = 0xFF;
+        _spu_RXX->rxx.key_off[0] = 0xFFFF;
+        _spu_RXX->rxx.key_off[1] = 0xFF;
         _spu_Fw1ts();
         _spu_Fw1ts();
         _spu_Fw1ts();
         _spu_Fw1ts();
     }
-    D_80098918 = 1;
-    D_800988E4->rxx.spucnt = 0xC000;
-    D_8009891C = 0;
-    D_80098920 = 0;
+    _spu_inTransfer = 1;
+    _spu_RXX->rxx.spucnt = 0xC000;
+    _spu_transferCallback = 0;
+    _spu_IRQCallback = 0;
     return 0;
 }
 extern char D_800138F4[];                   /* "wait (wrdy H -> L)" */
@@ -134,7 +134,7 @@ extern char D_80013908[];                   /* "wait (dmaf clear/W)" */
 
 /* libspu _spu_FwriteByIO (SPU.OBJ, static): write size bytes at addr to SPU
    RAM through the data port, without DMA.  Keeps SPUSTAT's low eleven bits,
-   sets the transfer address register to _spu_tsa (D_800988FC) and waits one
+   sets the transfer address register to _spu_tsa (_spu_tsa) and waits one
    _spu_Fw1ts.  Then per block of at most 0x40 bytes: the words go into the
    transfer FIFO, SPUCNT's transfer mode (bits 4-5) is set to 1, manual
    write, and after one _spu_Fw1ts SPUSTAT bit 10 (busy) is polled until it

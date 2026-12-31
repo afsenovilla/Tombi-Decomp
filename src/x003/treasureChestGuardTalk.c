@@ -10,13 +10,13 @@ typedef struct { short v[6]; } V6;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT TREASURE_CHEST_GUARD_DEFS_ANIMS[];
 extern unsigned char D_8009CE58[]; /* debt: second name for GCD.bce5d so chk() re-reads it */
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern int AnimAdvance(TObj *);
+extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 
 #define WC2(o) (*(unsigned short *)((char *)(o) + 0xc2))
 
@@ -24,7 +24,7 @@ extern short FUN_80040278(TObj *, short, short);
 static __inline__ void setanim(TObj *o, int n)
 {
     o->anim = TREASURE_CHEST_GUARD_DEFS_ANIMS[o->subtype].anims[n];
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
 }
 
 /* Checks if the event that this character talks about is under way. */
@@ -40,7 +40,7 @@ void func_8012A66C(TObj *o)
     TObj *p;
     unsigned char k;
 
-    FUN_8001fec0(o);
+    AnimAdvance(o);
     switch (o->state) {
     case 0:
         if (GCD.bce5d == 0xff) {
@@ -109,7 +109,7 @@ void func_8012A66C(TObj *o)
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
         probeWallAt(o, o->h->p.whole, o->y.p.whole, o->animFrame);
-        if (FUN_80040278(o, o->h->p.whole, o->y.p.whole)) o->state = 0x46;
+        if (TileCollideAt(o, o->h->p.whole, o->y.p.whole)) o->state = 0x46;
     vis:
         if (!o->visible) o->state = 0x49;
         break;
@@ -183,13 +183,13 @@ typedef struct { short v[6]; } V6;
 typedef struct { void **anims; int a; int b; } AT;
 extern AT TREASURE_CHEST_GUARD_DEFS_ANIMS[];
 extern unsigned char D_8009CE58[]; /* debt: second name for GCD.bce5d so chk() re-reads it */
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001fe94(TObj *, int);
+extern int AnimAdvance(TObj *);
+extern void AnimJump(TObj *, int);
 extern int showMessageBoxDirect(int, int, V6 *);
 extern void setEventStarted(int, int, int);
 extern void setEventComplete(int, int);
 extern short probeWallAt(TObj *, short, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 
 #define WC2(o) (*(unsigned short *)((char *)(o) + 0xc2))
 
@@ -197,7 +197,7 @@ extern short FUN_80040278(TObj *, short, short);
 static __inline__ void setanim(TObj *o, int n)
 {
     o->anim = TREASURE_CHEST_GUARD_DEFS_ANIMS[o->subtype].anims[n];
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
 }
 
 /* Checks if the event that this character talks about is under way. */
@@ -213,7 +213,7 @@ void treasureChestGuardTalk(TObj *o)
     TObj *p;
     unsigned char k;
 
-    FUN_8001fec0(o);
+    AnimAdvance(o);
     switch (o->state) {
     case 0:
         if (GCD.bce5d == 0xff) {
@@ -282,7 +282,7 @@ void treasureChestGuardTalk(TObj *o)
         o->y.raw += o->velY << 8;
         o->velY += 0x40;
         probeWallAt(o, o->h->p.whole, o->y.p.whole, o->animFrame);
-        if (FUN_80040278(o, o->h->p.whole, o->y.p.whole)) o->state = 0x46;
+        if (TileCollideAt(o, o->h->p.whole, o->y.p.whole)) o->state = 0x46;
     vis:
         if (!o->visible) o->state = 0x49;
         break;

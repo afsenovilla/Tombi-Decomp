@@ -7,7 +7,7 @@ extern SPRT *NEXT_PRIM;
 extern int CURRENT_OT;
 extern unsigned short *PTR_DAT_800121b8, *PTR_DAT_800121cc, *PTR_DAT_800121d0, *PTR_DAT_800121d4, *PTR_DAT_800121b0, *PTR_DAT_800121b4;
 extern void drawSpriteFrameParts(int, short, short, unsigned short);
-extern void FUN_80059464(int, int); /* AddDrawMode */
+extern void AddDrawMode(int, int);
 extern void SetSprt(SPRT *);
 extern void SetSemiTrans(SPRT *, int);
 extern void AddPrim(void *, void *);
@@ -23,23 +23,23 @@ void drawHudWeaponIcon(int o, short x, short y)
     switch (GAME_EQUIPPED_WEAPON) {
     case 0:
         drawSpriteFrameParts(o, x, y, *PTR_DAT_800121b8);
-        FUN_80059464(0x14, 1);
+        AddDrawMode(0x14, 1);
         break;
     case 5:
         drawSpriteFrameParts(o, x, y, *PTR_DAT_800121cc);
-        FUN_80059464(0x15, 1);
+        AddDrawMode(0x15, 1);
         break;
     case 6:
         drawSpriteFrameParts(o, x, y, *PTR_DAT_800121d0);
-        FUN_80059464(0x15, 1);
+        AddDrawMode(0x15, 1);
         break;
     case 7:
         drawSpriteFrameParts(o, x, y, *PTR_DAT_800121d4);
-        FUN_80059464(0x15, 1);
+        AddDrawMode(0x15, 1);
         break;
     case 8:
         drawSpriteFrameParts(o, x, y, *PTR_DAT_800121b0);
-        FUN_80059464(0x14, 1);
+        AddDrawMode(0x14, 1);
         break;
     case 9:
         p = NEXT_PRIM;
@@ -58,7 +58,7 @@ void drawHudWeaponIcon(int o, short x, short y)
         p->h = c;
         AddPrim(ot, p);
         NEXT_PRIM++;
-        FUN_80059464(0x14, 1);
+        AddDrawMode(0x14, 1);
         break;
     }
 }

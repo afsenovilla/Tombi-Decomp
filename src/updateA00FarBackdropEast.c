@@ -5,7 +5,7 @@
 // volatile b/visible stores keep the game order (matching debt)
 // Tried: no volatile with every order of the a/y/b stores, b inside/after the `one` block, short/uchar one, FUN(o, o->visible = 1): sb stays above sh zero (2) or two li (25).
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 80122724 (func_80122724.c):  Starts at its placed height (PAL +0x180).
+// Demo version of PAL x000 80122724 (updateA00FarBackdropEast.c):  Starts at its placed height (PAL +0x180).
 // volatile b/visible stores keep the game order (matching debt)
 // Tried: no volatile with every order of the a/y/b stores, b inside/after the `one` block, short/uchar one, FUN(o, o->visible = 1): sb stays above sh zero (2) or two li (25).
 #include "TOBJ.H"
@@ -13,11 +13,11 @@ extern void *A00_FAR_BACKDROP_EAST_ANIMS[];
 extern int DAT_1f8002d4[];
 extern short SCREEN_ORIGIN_X;
 extern unsigned short SCREEN_ORIGIN_Y;
-extern void FUN_80018da4(TObj *, int);
+extern void ObjListPush_1F80022C(TObj *, int);
 extern void freeObjectLayer7(TObj *);
 
 /* Handler of the far backdrop of the east part of area 0, which scrolls slower than the camera. */
-void func_80122724(TObj *o)
+void updateA00FarBackdropEast(TObj *o)
 {
     unsigned short v, t;
     short r;
@@ -51,7 +51,7 @@ void func_80122724(TObj *o)
             o->a.p.whole = v;
             o->y.p.whole = ((unsigned)(o->d34 - SCREEN_ORIGIN_Y) & 0xfff) >> 4;
             *(volatile short *)&o->b.p.whole = 0;
-            { int one = 1; *(volatile unsigned char *)&o->visible = one; FUN_80018da4(o, one); }
+            { int one = 1; *(volatile unsigned char *)&o->visible = one; ObjListPush_1F80022C(o, one); }
         }
         break;
     case 2:
@@ -68,7 +68,7 @@ extern void *A00_FAR_BACKDROP_EAST_ANIMS[];
 extern int DAT_1f8002d4[];
 extern short SCREEN_ORIGIN_X;
 extern unsigned short SCREEN_ORIGIN_Y;
-extern void FUN_80018da4(TObj *, int);
+extern void ObjListPush_1F80022C(TObj *, int);
 extern void freeObjectLayer7(TObj *);
 
 /* Handler of the far backdrop of the east part of area 0, which scrolls slower than the camera. */
@@ -106,7 +106,7 @@ void func_80121700_slps01144(TObj *o)
             o->a.p.whole = v;
             o->y.p.whole = ((unsigned)(o->d34 - SCREEN_ORIGIN_Y) & 0xfff) >> 4;
             *(volatile short *)&o->b.p.whole = 0;
-            { int one = 1; *(volatile unsigned char *)&o->visible = one; FUN_80018da4(o, one); }
+            { int one = 1; *(volatile unsigned char *)&o->visible = one; ObjListPush_1F80022C(o, one); }
         }
         break;
     case 2:
@@ -123,7 +123,7 @@ extern void *A00_FAR_BACKDROP_EAST_ANIMS[];
 extern int DAT_1f8002d4[];
 extern short SCREEN_ORIGIN_X;
 extern unsigned short SCREEN_ORIGIN_Y;
-extern void FUN_80018da4(TObj *, int);
+extern void ObjListPush_1F80022C(TObj *, int);
 extern void freeObjectLayer7(TObj *);
 
 /* Handler of the far backdrop of the east part of area 0, which scrolls slower than the camera. */
@@ -162,7 +162,7 @@ void updateA00FarBackdropEast(TObj *o)
             o->a.p.whole = v;
             o->y.p.whole = ((unsigned)(o->d34 - SCREEN_ORIGIN_Y) & 0xfff) >> 4;
             *(volatile short *)&o->b.p.whole = 0;
-            { int one = 1; *(volatile unsigned char *)&o->visible = one; FUN_80018da4(o, one); }
+            { int one = 1; *(volatile unsigned char *)&o->visible = one; ObjListPush_1F80022C(o, one); }
         }
         break;
     case 2:

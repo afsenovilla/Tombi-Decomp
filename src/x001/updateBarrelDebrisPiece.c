@@ -18,8 +18,8 @@ static void *D_8013E6E4[7] = {
 extern char MOVE_TABLE_1[];
 extern void AnimLoadDuration(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_800187e4(TObj *); /* ObjFree */
+extern int ObjCullRegister(TObj *);
+extern void ObjFree(TObj *);
 
 /* Handler of a piece of a broken barrel. */
 void updateBarrelDebrisPiece(TObj *o)
@@ -51,14 +51,14 @@ void updateBarrelDebrisPiece(TObj *o)
         if (o->w22 & 1) o->d8c = (unsigned char)(o->d8c + 8);
         else o->d8c = (unsigned char)(o->d8c - 8);
         if (o->w22 != 2) applyAnimVelocityX(o, o->w22);
-        if (o->timer >= 0x1e || ((SPAD.s1f8 + SPAD.i198) & 1)) FUN_800202b4(o);
+        if (o->timer >= 0x1e || ((SPAD.s1f8 + SPAD.i198) & 1)) ObjCullRegister(o);
         if (--o->timer == -1) o->b04 = 2;
         break;
     case 2:
         o->b04++;
         break;
     case 3:
-        FUN_800187e4(o);
+        ObjFree(o);
         break;
     }
 }

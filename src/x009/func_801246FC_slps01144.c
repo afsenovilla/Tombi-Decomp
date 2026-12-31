@@ -6,7 +6,7 @@
 
 extern void *D_8012BC00[], *D_8012BC10[], *D_8012BBFC[];
 extern char D_800716F4[], D_800716E8[];
-extern short D_80077150[];
+extern short COS_TABLE[];
 extern void AnimLoadDuration(TObj *);
 extern int AnimAdvance(TObj *);
 extern void applyAnimVelocityX(TObj *, unsigned short);
@@ -98,7 +98,7 @@ void func_801246FC_slps01144(TObj *o)
         break;
     case 5:
         AnimAdvance(o);
-        o->y.raw += (D_80077150[o->d88] * o->velV) >> 4;
+        o->y.raw += (COS_TABLE[o->d88] * o->velV) >> 4;
         TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x30);
         o->d88 = (o->d88 + 2) & 0xff;
         break;

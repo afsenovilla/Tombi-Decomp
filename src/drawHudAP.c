@@ -24,7 +24,7 @@ extern void drawSpriteFrame(O58 *, int, int, int);
 extern void SetSprt(SPRT *);
 extern void SetSemiTrans(SPRT *, int);
 extern void AddPrim(void *, void *);
-extern void FUN_80059464(int, int); /* AddDrawMode */
+extern void AddDrawMode(int, int);
 
 /* Draws the adventure points without leading zeros, inside a frame that fits the digits. */
 void drawHudAP(O58 *o, int x0, int y0)
@@ -74,5 +74,5 @@ void drawHudAP(O58 *o, int x0, int y0)
         NEXT_PRIM++;
         r += 8;
     } while (cnt != 0);
-    FUN_80059464(0x15, 1);
+    AddDrawMode(0x15, 1);
 }

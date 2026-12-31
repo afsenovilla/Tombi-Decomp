@@ -13,7 +13,7 @@ extern unsigned char KOMA_PIG_ANIM_BOXES[];
 extern int AnimAdvanceWithBox(TObj *);
 extern void applyFrameVelocityX(TObj *);
 extern short TileCollideAt(TObj *, short, short);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 
 /* Sets the collision box of the object for its animation. */
 static __inline__ void SetBox(TObj *o)
@@ -30,7 +30,7 @@ static __inline__ void SetBox(TObj *o)
 /* Creates the object that goes with this one. */
 static __inline__ void Spawn(TObj *o)
 {
-    TObj *n = FUN_80018448();
+    TObj *n = ObjAlloc();
     if (n) {
         n->active = 1;
         n->type = 0x10;

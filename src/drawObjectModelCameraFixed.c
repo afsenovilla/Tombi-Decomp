@@ -4,7 +4,7 @@
 // VERSION BETA_980203 beta980203 8004C534 316
 // VERSION SCUS_94236 scus94236 8004D7E0 316
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL main0 800579A8 (FUN_800579a8.c): 128 -> 120.
+// Japanese version of PAL main0 800579A8 (drawObjectModelCameraFixed.c): 128 -> 120.
 #include "raw7.h"
 typedef struct { short m[3][3]; int t[3]; } MATRIX;
 extern MATRIX M;
@@ -16,7 +16,7 @@ extern void f0(void *), RotMatrix(void *, void *), MulMatrix0(void *, void *, vo
 extern char *CURRENT_OT;
 
 /* Draws the object's rotated model at a fixed distance from the eye, ignoring the camera. */
-void FUN_800579a8(char *o)
+void drawObjectModelCameraFixed(char *o)
 {
     f0(&OBJECT_MATRIX);
     f0(&B);
@@ -38,7 +38,7 @@ void FUN_800579a8(char *o)
 }
 #elif defined(VERSION_BETA_980203)
 // Beta version of PAL main0 800579A8 (drawObjectModelCameraFixed.c): SLPS_01144 branch of src/drawObjectModelCameraFixed.c [-O2 -G0] (tools/demo_sweep.py)
-// Japanese version of PAL main0 800579A8 (FUN_800579a8.c): 128 -> 120.
+// Japanese version of PAL main0 800579A8 (drawObjectModelCameraFixed.c): 128 -> 120.
 #include "raw7.h"
 typedef struct { short m[3][3]; int t[3]; } MATRIX;
 extern MATRIX M;
@@ -50,7 +50,7 @@ extern void f0(void *), RotMatrix(void *, void *), MulMatrix0(void *, void *, vo
 extern char *CURRENT_OT;
 
 /* Draws the object's rotated model at a fixed distance from the eye, ignoring the camera. */
-void FUN_800579a8(char *o)
+void drawObjectModelCameraFixed(char *o)
 {
     f0(&OBJECT_MATRIX);
     f0(&B);
@@ -72,7 +72,7 @@ void FUN_800579a8(char *o)
 }
 #elif defined(VERSION_SCUS_94236)
 // USA version of PAL main0 800579A8 (drawObjectModelCameraFixed.c): SLPS_01144 branch of src/drawObjectModelCameraFixed.c [-O2 -G0] (tools/demo_sweep.py)
-// Japanese version of PAL main0 800579A8 (FUN_800579a8.c): 128 -> 120.
+// Japanese version of PAL main0 800579A8 (drawObjectModelCameraFixed.c): 128 -> 120.
 #include "raw7.h"
 typedef struct { short m[3][3]; int t[3]; } MATRIX;
 extern MATRIX M;
@@ -84,7 +84,7 @@ extern void f0(void *), RotMatrix(void *, void *), MulMatrix0(void *, void *, vo
 extern char *CURRENT_OT;
 
 /* Draws the object's rotated model at a fixed distance from the eye, ignoring the camera. */
-void FUN_800579a8(char *o)
+void drawObjectModelCameraFixed(char *o)
 {
     f0(&OBJECT_MATRIX);
     f0(&B);

@@ -17,17 +17,17 @@ extern unsigned char DAT_8009ce61;
 extern unsigned char DAT_8009d119;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_LANE_JUMP_ANIM[];
-extern int FUN_8001fddc(int, int);
-extern void FUN_800eeb5c(TObj *, int);
+extern int MulCos(int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playSFXWithPitchSlide(int, int, int, int);
 extern void startAreaBgm(void);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(TObj *, int);
+extern void ObjGravityStep(TObj *);
+extern void ObjAddVelY7E(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void SfxPlay3(int, int);
+extern void AnimJump(TObj *, int);
 extern void setEventStarted(int, int, int);
 
 /* Event step of the player: jumps back to the path they were on. */
@@ -44,30 +44,30 @@ void func_80108F78(TObj *o)
         OB(o, 0xa3) = 2;
         o->wb6 = 0;
         o->animFrame &= 1;
-        o->velX = FUN_8001fddc(0, o->wb2);
+        o->velX = MulCos(0, o->wb2);
         o->velY = -0x570;
         PLAYER_EXT->w20 = 5;
-        FUN_800eeb5c(o, 0x19);
+        PlayerSetAnimIfChanged(o, 0x19);
         if (GAME == 0) {
             playSFXWithPitchSlide(0xd, 1, -8, 0x96);
             startAreaBgm();
         }
         o->state = 1;
     case 1:
-        FUN_8010f0f4(o);
+        ObjGravityStep(o);
         if (GAME == 0)
             o->d->raw -= 0x80000;
         else
             o->d->raw -= 0x50000;
         if (o->d->p.whole < WF6(o))
             o->d->p.whole = WF6(o);
-        FUN_8001fd94(o);
-        FUN_8001fec0(o);
+        ObjAddVelY7E(o);
+        AnimAdvance(o);
         if (o->velY > 0) {
             o->b9c = 2;
             o->state = 2;
         }
-        if (FUN_8003facc(o)) {
+        if (ObjCheckHeadCollision(o)) {
             o->b9c = 2;
             o->velY = 0;
             o->velV = 0;
@@ -77,26 +77,26 @@ void func_80108F78(TObj *o)
     case 2:
         o->wb0 = 0;
         o->wb6 = 0;
-        FUN_8010f0f4(o);
+        ObjGravityStep(o);
         o->d->raw -= 0x28000;
         if (o->d->p.whole < WF6(o))
             o->d->p.whole = WF6(o);
-        FUN_8001fd94(o);
-        FUN_8001fec0(o);
+        ObjAddVelY7E(o);
+        AnimAdvance(o);
         if (o->b69 == 1) {
-            FUN_8001e5f4(0x1c, 0x7f);
+            SfxPlay3(0x1c, 0x7f);
             *(signed char *)&o->b0f = -8;
             OB(o, 0xa3) = 0;
             o->anim = PLAYER_LANE_JUMP_ANIM;
-            FUN_8001fe94(o, 2);
+            AnimJump(o, 2);
             o->d->p.whole = WF6(o);
             o->d8c = SLOPE_TILT_TABLE[o->wb0];
             o->state = 3;
-        } else if (FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        } else if (probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             OB(o, 0xa3) = 0;
             o->anim = PLAYER_LANE_JUMP_ANIM;
-            FUN_8001fe94(o, 2);
+            AnimJump(o, 2);
             o->d->p.whole = WF6(o);
             o->d8c = SLOPE_TILT_TABLE[o->wb0];
             o->state = 3;
@@ -104,9 +104,9 @@ void func_80108F78(TObj *o)
         break;
     case 3:
         o->velY = 0x780;
-        FUN_8001fd94(o);
-        FUN_8003fd78(o, 0, 0);
-        if (FUN_8001fec0(o)) {
+        ObjAddVelY7E(o);
+        probeSidesAndApplyTileResponse(o, 0, 0);
+        if (AnimAdvance(o)) {
             GVARS_PLAYER_LANDED[0] = 1;
             *(signed char *)&o->b0f = -8;
             OB(o, 0xa5) = 0;
@@ -144,17 +144,17 @@ extern unsigned char DAT_8009ce61;
 extern unsigned char DAT_8009d119;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_LANE_JUMP_ANIM[];
-extern int FUN_8001fddc(int, int);
-extern void FUN_800eeb5c(TObj *, int);
+extern int MulCos(int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playSFXWithPitchSlide(int, int, int, int);
 extern void startAreaBgm(void);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(TObj *, int);
+extern void ObjGravityStep(TObj *);
+extern void ObjAddVelY7E(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void SfxPlay3(int, int);
+extern void AnimJump(TObj *, int);
 extern void setEventStarted(int, int, int);
 
 /* Event step of the player: jumps back to the path they were on. */
@@ -171,30 +171,30 @@ void playerEventStepLaneJumpBack(TObj *o)
         OB(o, 0xa3) = 2;
         o->wb6 = 0;
         o->animFrame &= 1;
-        o->velX = FUN_8001fddc(0, o->wb2);
+        o->velX = MulCos(0, o->wb2);
         o->velY = -0x570;
         PLAYER_EXT->w20 = 5;
-        FUN_800eeb5c(o, 0x19);
+        PlayerSetAnimIfChanged(o, 0x19);
         if (GAME == 0) {
             playSFXWithPitchSlide(0xd, 1, -8, 0x96);
             startAreaBgm();
         }
         o->state = 1;
     case 1:
-        FUN_8010f0f4(o);
+        ObjGravityStep(o);
         if (GAME == 0)
             o->d->raw -= 0x80000;
         else
             o->d->raw -= 0x50000;
         if (o->d->p.whole < WF6(o))
             o->d->p.whole = WF6(o);
-        FUN_8001fd94(o);
-        FUN_8001fec0(o);
+        ObjAddVelY7E(o);
+        AnimAdvance(o);
         if (o->velY > 0) {
             o->b9c = 2;
             o->state = 2;
         }
-        if (FUN_8003facc(o)) {
+        if (ObjCheckHeadCollision(o)) {
             o->b9c = 2;
             o->velY = 0;
             o->velV = 0;
@@ -204,17 +204,17 @@ void playerEventStepLaneJumpBack(TObj *o)
     case 2:
         o->wb0 = 0;
         o->wb6 = 0;
-        FUN_8010f0f4(o);
+        ObjGravityStep(o);
         o->d->raw -= 0x28000;
         if (o->d->p.whole < WF6(o))
             o->d->p.whole = WF6(o);
-        FUN_8001fd94(o);
-        FUN_8001fec0(o);
-        if (o->b69 == 1 || FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        ObjAddVelY7E(o);
+        AnimAdvance(o);
+        if (o->b69 == 1 || probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             OB(o, 0xa3) = 1;
             o->anim = PLAYER_LANE_JUMP_ANIM;
-            FUN_8001fe94(o, 2);
+            AnimJump(o, 2);
             o->d->p.whole = WF6(o);
             o->d8c = SLOPE_TILT_TABLE[o->wb0];
             OB(o, 0xac) = 0;
@@ -224,9 +224,9 @@ void playerEventStepLaneJumpBack(TObj *o)
         break;
     case 3:
         o->velY = 0x780;
-        FUN_8001fd94(o);
-        FUN_8003fd78(o, 0, 0);
-        if (FUN_8001fec0(o)) {
+        ObjAddVelY7E(o);
+        probeSidesAndApplyTileResponse(o, 0, 0);
+        if (AnimAdvance(o)) {
             GVARS_PLAYER_LANDED[0] = 1;
             *(signed char *)&o->b0f = -8;
             OB(o, 0xa5) = 0;
@@ -263,17 +263,17 @@ extern unsigned char DAT_8009ce61;
 extern unsigned char DAT_8009d119;
 extern unsigned char SLOPE_TILT_TABLE[];
 extern char PLAYER_LANE_JUMP_ANIM[];
-extern int FUN_8001fddc(int, int);
-extern void FUN_800eeb5c(TObj *, int);
+extern int MulCos(int, int);
+extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void playSFXWithPitchSlide(int, int, int, int);
 extern void startAreaBgm(void);
-extern void FUN_8010f0f4(TObj *);
-extern void FUN_8001fd94(TObj *);
-extern int FUN_8001fec0(TObj *);
-extern int FUN_8003facc(TObj *);
-extern short FUN_8003fd78(TObj *, int, int);
-extern void FUN_8001e5f4(int, int);
-extern void FUN_8001fe94(TObj *, int);
+extern void ObjGravityStep(TObj *);
+extern void ObjAddVelY7E(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCheckHeadCollision(TObj *);
+extern short probeSidesAndApplyTileResponse(TObj *, int, int);
+extern void SfxPlay3(int, int);
+extern void AnimJump(TObj *, int);
 extern void setEventStarted(int, int, int);
 
 /* Event step of the player: jumps back to the path they were on. */
@@ -290,30 +290,30 @@ void playerEventStepLaneJumpBack(TObj *o)
         OB(o, 0xa3) = 2;
         o->wb6 = 0;
         o->animFrame &= 1;
-        o->velX = FUN_8001fddc(0, o->wb2);
+        o->velX = MulCos(0, o->wb2);
         o->velY = -0x570;
         PLAYER_EXT->w20 = 5;
-        FUN_800eeb5c(o, 0x19);
+        PlayerSetAnimIfChanged(o, 0x19);
         if (GAME == 0) {
             playSFXWithPitchSlide(0xd, 1, -8, 0x96);
             startAreaBgm();
         }
         o->state = 1;
     case 1:
-        FUN_8010f0f4(o);
+        ObjGravityStep(o);
         if (GAME == 0)
             o->d->raw -= 0x80000;
         else
             o->d->raw -= 0x50000;
         if (o->d->p.whole < WF6(o))
             o->d->p.whole = WF6(o);
-        FUN_8001fd94(o);
-        FUN_8001fec0(o);
+        ObjAddVelY7E(o);
+        AnimAdvance(o);
         if (o->velY > 0) {
             o->b9c = 2;
             o->state = 2;
         }
-        if (FUN_8003facc(o)) {
+        if (ObjCheckHeadCollision(o)) {
             o->b9c = 2;
             o->velY = 0;
             o->velV = 0;
@@ -323,17 +323,17 @@ void playerEventStepLaneJumpBack(TObj *o)
     case 2:
         o->wb0 = 0;
         o->wb6 = 0;
-        FUN_8010f0f4(o);
+        ObjGravityStep(o);
         o->d->raw -= 0x28000;
         if (o->d->p.whole < WF6(o))
             o->d->p.whole = WF6(o);
-        FUN_8001fd94(o);
-        FUN_8001fec0(o);
-        if (o->b69 == 1 || FUN_8003fd78(o, 0, 0)) {
-            FUN_8001e5f4(0x1c, 0x7f);
+        ObjAddVelY7E(o);
+        AnimAdvance(o);
+        if (o->b69 == 1 || probeSidesAndApplyTileResponse(o, 0, 0)) {
+            SfxPlay3(0x1c, 0x7f);
             OB(o, 0xa3) = 1;
             o->anim = PLAYER_LANE_JUMP_ANIM;
-            FUN_8001fe94(o, 2);
+            AnimJump(o, 2);
             o->d->p.whole = WF6(o);
             o->d8c = SLOPE_TILT_TABLE[o->wb0];
             OB(o, 0xac) = 0;
@@ -343,9 +343,9 @@ void playerEventStepLaneJumpBack(TObj *o)
         break;
     case 3:
         o->velY = 0x780;
-        FUN_8001fd94(o);
-        FUN_8003fd78(o, 0, 0);
-        if (FUN_8001fec0(o)) {
+        ObjAddVelY7E(o);
+        probeSidesAndApplyTileResponse(o, 0, 0);
+        if (AnimAdvance(o)) {
             GVARS_PLAYER_LANDED[0] = 1;
             *(signed char *)&o->b0f = -8;
             OB(o, 0xa5) = 0;

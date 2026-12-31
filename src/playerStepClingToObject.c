@@ -28,9 +28,9 @@ extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short PAD_PRESSED;
 extern void PLAYER_CROUCH_ANIM();
 extern void FUN_80010dac();
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e560(int, int);
+extern void AnimJump(TObj *, int);
+extern int AnimAdvance(TObj *);
+extern void SfxPlay2(int, int);
 extern void playerReleaseClingObject(TObj *);
 extern void playerTryAttack(TObj *, int);
 
@@ -66,7 +66,7 @@ static __inline__ void turn(TObj *o)
     short v;
     PLAYER_EXT->b4 = 1;
     GRABBED_OBJECT->b69 = 4;
-    FUN_8001e560(0x1e, 8);
+    SfxPlay2(0x1e, 8);
     p = PLAYER_EXT;
     v = (GRABBED_OBJECT->box1 << 8) / 0x18;
     if (o->animFrame & 1)
@@ -110,7 +110,7 @@ void func_8010BAF4(TObj *o)
         PLAYER_EXT->w10 = GRABBED_OBJECT->h->p.whole + o->wb8;
         PLAYER_EXT->w12 = GRABBED_OBJECT->y.p.whole + o->wba;
         o->anim = (void *)PLAYER_CROUCH_ANIM;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->timer = 10;
         o->state++;
     case 1:
@@ -164,7 +164,7 @@ void func_8010BAF4(TObj *o)
         if (!chk(o)) playerTryAttack(o, 2);
         break;
     case 3:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         SETPOS(o);
         o->wb8 += (PLAYER_EXT->w10 * tbl[o->d88 % 12]) >> 8;
         if (++o->d88 < 12) return;
@@ -177,7 +177,7 @@ void func_8010BAF4(TObj *o)
             SETPOS(o);
         }
         o->anim = (void *)PLAYER_CROUCH_ANIM;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->velY = 0;
         o->d84 = 0;
         o->d88 = 0;
@@ -213,9 +213,9 @@ extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short PAD_PRESSED;
 extern void PLAYER_CROUCH_ANIM();
 extern void FUN_80010dac();
-extern void FUN_8001fe94(TObj *, int);
-extern int FUN_8001fec0(TObj *);
-extern void FUN_8001e560(int, int);
+extern void AnimJump(TObj *, int);
+extern int AnimAdvance(TObj *);
+extern void SfxPlay2(int, int);
 extern void playerReleaseClingObject(TObj *);
 extern void playerTryAttack(TObj *, int);
 
@@ -251,10 +251,10 @@ static __inline__ void turn(TObj *o)
     G330 *p;
     short v;
     o->anim = (void *)FUN_80010dac;
-    FUN_8001fe94(o, 0);
+    AnimJump(o, 0);
     PLAYER_EXT->b4 = 1;
     GRABBED_OBJECT->b69 = 4;
-    FUN_8001e560(0x1e, 8);
+    SfxPlay2(0x1e, 8);
     p = PLAYER_EXT;
     v = (GRABBED_OBJECT->box1 << 8) / 0x18;
     if (o->animFrame & 1)
@@ -298,7 +298,7 @@ void playerStepClingToObject(TObj *o)
         PLAYER_EXT->w10 = GRABBED_OBJECT->h->p.whole + o->wb8;
         PLAYER_EXT->w12 = GRABBED_OBJECT->y.p.whole + o->wba;
         o->anim = (void *)PLAYER_CROUCH_ANIM;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->timer = 10;
         o->state++;
     case 1:
@@ -344,7 +344,7 @@ void playerStepClingToObject(TObj *o)
             o->y.p.whole = GRABBED_OBJECT->y.p.whole + o->wba;
             break;
         }
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (o->animFrame & 1) u = *(unsigned short *)0x1F8001FC & 0x80;
         else u = *(unsigned short *)0x1F8001FC & 0x20;
         if (u) {
@@ -354,7 +354,7 @@ void playerStepClingToObject(TObj *o)
         if (!chk(o)) playerTryAttack(o, 2);
         break;
     case 3:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         SETPOS(o);
         o->wb8 += (PLAYER_EXT->w10 * tbl[o->d88 % 12]) >> 8;
         if (++o->d88 < 12) return;
@@ -367,7 +367,7 @@ void playerStepClingToObject(TObj *o)
             SETPOS(o);
         }
         o->anim = (void *)PLAYER_CROUCH_ANIM;
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         o->velY = 0;
         o->d84 = 0;
         o->d88 = 0;

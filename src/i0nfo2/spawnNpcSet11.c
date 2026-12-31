@@ -8,8 +8,8 @@ typedef struct {
 typedef struct {
     short type, w2, w4, w6, x, y, sub, bc;
 } SpawnB;
-extern TObj *func_800183B8(); /* allocObjectLayer2 */
-extern TObj *func_80018448(); /* ObjAlloc */
+extern TObj *allocObjectLayer2();
+extern TObj *ObjAlloc();
 extern unsigned char D_8009CE56[];
 extern unsigned char D_8009CFCA;
 extern TObj *SCRIPT_OBJECTS[];
@@ -59,7 +59,7 @@ void spawnNpcSet11(TObj *parent0)
         if (k == 7 && (ce[0] == ff || ce[0x179] == 0)) continue;
         if (k == 8 && D_8009CE56[0] == ff) continue;
         if (k == 9 && (ce[0] == ff || ce[0x179] == 0)) continue;
-        n = func_800183B8();
+        n = allocObjectLayer2();
         if (n != 0) {
             n->active = 1;
             t = p->w2;
@@ -141,7 +141,7 @@ void spawnNpcSet11(TObj *parent0)
     }
     }
     for (i = 0; (e = &NPC_SET_11_EXTRA_RECORDS[i])->type != 0xFF; i++) {
-        o = func_80018448();
+        o = ObjAlloc();
         if (o != 0) {
             o->active = 1;
             o->type = 0x1D;

@@ -5,7 +5,7 @@
 #include "TOBJ.H"
 
 extern short probeCollisionAtDepthA(TObj *, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 
 /* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
@@ -14,7 +14,7 @@ static __inline__ int land(TObj *o)
         o->b69 = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         return 1;
     }
@@ -45,7 +45,7 @@ int func_8012C6F0(TObj *o)
 #include "TOBJ.H"
 
 extern short probeCollisionAtDepthA(TObj *, short, short);
-extern short FUN_80040278(TObj *, short, short);
+extern short TileCollideAt(TObj *, short, short);
 
 /* Handles the landing on the ground. */
 static __inline__ int land(TObj *o)
@@ -54,7 +54,7 @@ static __inline__ int land(TObj *o)
         o->b69 = 0;
         return 1;
     }
-    if (FUN_80040278(o, o->h->p.whole, o->y.p.whole + 0x10)) {
+    if (TileCollideAt(o, o->h->p.whole, o->y.p.whole + 0x10)) {
         o->b69 = 0;
         return 1;
     }

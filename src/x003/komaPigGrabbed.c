@@ -14,7 +14,7 @@ extern unsigned short COLLISION_HIT_FLAGS;
 extern void spawnItemNotification(int, int);
 extern void applyFrameVelocityY(TObj *);
 extern void applyFrameVelocityX(TObj *);
-extern TObj *FUN_80018448(void); /* ObjAlloc */
+extern TObj *ObjAlloc(void);
 extern short probeWallAt(TObj *, short, short, short);
 extern int komaPigCheckLanded(TObj *);
 
@@ -72,7 +72,7 @@ void komaPigGrabbed(TObj *o)
             o->wac = 0x1d;
             o->state++;
             SETANIM(0x1d);
-            n = FUN_80018448();
+            n = ObjAlloc();
             if (n) {
                 n->active = 1;
                 n->type = 0x10;

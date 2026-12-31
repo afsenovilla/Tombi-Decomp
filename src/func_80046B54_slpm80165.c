@@ -1,6 +1,6 @@
 // VERSION SLPM_80165 slpm80165 80046B54 280
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80057368 (FUN_80057368.c): rotation from the object's own matrix at +0x48 (MulMatrix0),
+// Demo version of PAL main0 80057368 (drawObjectModelNoRot.c): rotation from the object's own matrix at +0x48 (MulMatrix0),
 // then func_8003F160.
 #include "raw7.h"
 typedef struct { short m[3][3]; int t[3]; } MATRIX;
@@ -14,7 +14,7 @@ extern void MulMatrix0(void *, void *, void *);
 extern void func_8003F160(char *, int);
 
 /* Psy-Q libgte: multiplies two matrices into a third one. */
-void FUN_80057368(char *o)
+void drawObjectModelNoRot(char *o)
 {
     SV[0] = U16(o, 0x12);
     SV[1] = U16(o, 0x16);

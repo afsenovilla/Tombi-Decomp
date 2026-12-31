@@ -11,8 +11,8 @@ extern unsigned short DAT_800a6066s;
 extern Fix16 *PLAYER_H;
 extern Fix16 *PLAYER_D;
 extern unsigned short PLAYER_Y[];
-extern void FUN_8001fe6c(TObj *);
-extern void FUN_8001fec0(TObj *);
+extern void AnimLoadDuration(TObj *);
+extern void AnimAdvance(TObj *);
 
 /* Keeps a trail object at the weapon. */
 void weaponTrailFollowStep(TObj *o)
@@ -25,7 +25,7 @@ void weaponTrailFollowStep(TObj *o)
     switch (o->state) {
     case 0:
         o->anim = *WEAPON_TRAIL_DEFS_ANIMS[o->subtype].p;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->visible = PLAYER_VISIBLE[0];
         o->b0f = PLAYER_DRAW_DEPTH - 1;
         o->state++;
@@ -50,7 +50,7 @@ void weaponTrailFollowStep(TObj *o)
             dy = 6;
             break;
         }
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         w = PLAYER_H->p.whole;
         hp = o->h;
         if (PLAYER_ANIM_FRAME[0] & 1) hp->p.whole = w - (dx << 16 >> 16); else hp->p.whole = w + (dx << 16 >> 16);

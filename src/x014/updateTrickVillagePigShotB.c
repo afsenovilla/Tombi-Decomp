@@ -11,11 +11,11 @@
 
 extern void *D_80129FF0;
 extern short NEG_SIN_TABLE[], COS_TABLE[];
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void AnimAdvance(TObj *);
 extern void spawnRisingEffect(TObj *, int);
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern short probeCollisionAtDepthB(TObj *, int, int);
 extern void freeObjectLayer2(TObj *);
 
@@ -25,7 +25,7 @@ static __inline__ void setup(TObj *p)
     p->d3c = ((int*)&SPAD.i2dc)[0];
     p->wac = 0;
     p->anim = D_80129FF0;
-    FUN_8001fe6c(p);
+    AnimLoadDuration(p);
 }
 
 /* Checks if the object is outside the room. */
@@ -77,8 +77,8 @@ void updateTrickVillagePigShotB(TObj *o)
             break;
         case 1:
             if (--o->timer == -1) {
-                o->timer = (FUN_8001f9e0() & 3) + 6;
-                r = FUN_8001f9e0() & 3;
+                o->timer = (Rand() & 3) + 6;
+                r = Rand() & 3;
                 k = r;
                 if (r == 0) k = 2;
                 if (GAME.selectedSection != 7) spawnRisingEffect(o, k);
@@ -123,11 +123,11 @@ void updateTrickVillagePigShotB(TObj *o)
 
 extern void *D_80129FF0;
 extern short NEG_SIN_TABLE[], COS_TABLE[];
-extern void FUN_8001fe6c(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void AnimAdvance(TObj *);
 extern void spawnRisingEffect(TObj *, int);
-extern int FUN_8001f9e0(void);
+extern int Rand(void);
 extern short probeCollisionAtDepthB(TObj *, int, int);
 extern void freeObjectLayer2(TObj *);
 
@@ -137,7 +137,7 @@ static __inline__ void setup(TObj *p)
     p->d3c = ((int*)&SPAD.i2dc)[0];
     p->wac = 0;
     p->anim = D_80129FF0;
-    FUN_8001fe6c(p);
+    AnimLoadDuration(p);
 }
 
 /* Checks if the object is outside the room. */
@@ -189,8 +189,8 @@ void updateTrickVillagePigShotB(TObj *o)
             break;
         case 1:
             if (--o->timer == -1) {
-                o->timer = (FUN_8001f9e0() & 3) + 6;
-                r = FUN_8001f9e0() & 3;
+                o->timer = (Rand() & 3) + 6;
+                r = Rand() & 3;
                 k = r;
                 if (r == 0) k = 2;
                 if (GAME.selectedSection != 7) spawnRisingEffect(o, k);

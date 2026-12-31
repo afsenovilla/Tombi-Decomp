@@ -9,7 +9,7 @@ extern unsigned char D_1F8001CC, D_1F8001CD;
 extern char D_800A2A18[];
 extern void SetDispMask(int);
 extern void func_80015914_slpm80165(int, int, int);
-extern void func_80018254(char *);
+extern void clearMenuState(char *);
 extern void ThreadCreate(int, void (*)(void));
 extern void func_8001D1D8(void);
 
@@ -22,7 +22,7 @@ void func_80018EC8(void)
     case 0:
         SetDispMask(0);
         func_80015914_slpm80165(0, 0, 0);
-        func_80018254(D_800A2A18);
+        clearMenuState(D_800A2A18);
         D_1F8001CC = 1;
         D_1F8001CD = 0;
         D_1F8001D4[0x4a / 2]++;

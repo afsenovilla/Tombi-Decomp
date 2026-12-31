@@ -2,7 +2,7 @@
 // MATCHING 8011f9e0 148
 // VERSION SLPS_01144 x04 8011E4E8 148
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x004 8011F9E0 (x004/func_8011F9E0.c): 228 -> 212.
+// Japanese version of PAL x004 8011F9E0 (x004/countedCollectibleContact.c): 228 -> 212.
 #include "spad.h"
 #include "TOBJ.H"
 typedef struct {
@@ -14,7 +14,7 @@ typedef struct {
 extern short playerPushOutOfObjectBox(PL *, TObj *);
 
 /* The player lands on a counted collectible, which is then picked up. */
-void func_8011F9E0(PL *o, TObj *p)
+void countedCollectibleContact(PL *o, TObj *p)
 {
     short r;
     if (p->b0c != 0) return;

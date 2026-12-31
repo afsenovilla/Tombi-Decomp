@@ -1,8 +1,8 @@
 // FUNC 80136090 340 X000
 // MATCHING 80136090 340
-extern void FUN_800202b4(unsigned char *), FUN_8001fe6c(unsigned char *), freeObjectLayer2(unsigned char *), a00RoamingFlyerBob(unsigned char *);
+extern void ObjCullRegister(unsigned char *), AnimLoadDuration(unsigned char *), freeObjectLayer2(unsigned char *), a00RoamingFlyerBob(unsigned char *);
 extern void a00RoamingFlyerSteer(unsigned char *);
-extern int FUN_8001fec0(unsigned char *); /* AnimAdvance */
+extern int AnimAdvance(unsigned char *);
 extern unsigned char DAT_8009cdac;
 extern int DAT_1f8002d4;
 extern unsigned char *PTR_8013b15c, *A00_ROAMING_FLYER_BOB_ANIMS;
@@ -38,13 +38,13 @@ void updateA00RoamingFlyer(unsigned char *o)
                 *(int *)(o + 0x34) = t;
                 *(unsigned char **)(o + 0x24) = u;
             }
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
         }
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o[3] == 0) {
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             a00RoamingFlyerSteer(o);
         } else
             a00RoamingFlyerBob(o);

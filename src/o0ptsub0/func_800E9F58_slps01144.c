@@ -6,9 +6,9 @@ asm(".set TC_,0x1f8001d4");
 asm(".set JS_,0x1f8001fc");
 extern S *TC_;
 extern unsigned short JS_;
-extern short D_800A0F6C; /* button config index */
-extern void func_80021DF4(void); /* loadButtonConfig */
-extern void func_8001E2D4(int id); /* playSFX */
+extern short BUTTON_CONFIG_INDEX; /* button config index */
+extern void loadButtonConfig(void);
+extern void playSFX(int id);
 extern void func_8001E910(int a, int b); /* playSFXAndSetNote */
 extern void func_8001DAF0(void); /* updateSound */
 extern void buttonConfigMenuDraw(void);
@@ -28,9 +28,9 @@ int func_800E9F58(void)
             TC_->w4e = 0;
             TC_->w4c--;
         } else if (b & 0x20) {
-            func_8001E2D4(8);
-            if (++D_800A0F6C >= 6) D_800A0F6C = 0;
-            func_80021DF4();
+            playSFX(8);
+            if (++BUTTON_CONFIG_INDEX >= 6) BUTTON_CONFIG_INDEX = 0;
+            loadButtonConfig();
         }
         func_8001DAF0();
         break;

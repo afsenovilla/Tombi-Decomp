@@ -10,10 +10,10 @@ typedef struct { void **anims; int a; int b; } AT;
 extern AT WATERFALL_HINT_NPC_DEFS_ANIMS[];
 extern unsigned char D_8009D13F;
 extern short DRAW_FROZEN;
-extern void FUN_8001fe94(TObj *, int); /* AnimJump */
-extern void FUN_8001fec0(TObj *); /* AnimAdvance */
+extern void AnimJump(TObj *, int);
+extern void AnimAdvance(TObj *);
 extern int showMessageBoxDirect(int, int, V12 *);
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void addItemToInventory(int, int, int);
 
 /* Conversation about the 10000 Year Old Man above the waterfall, who has the key of the old pond. */
 void waterfallElderHintTalk(TObj *o)
@@ -32,7 +32,7 @@ void waterfallElderHintTalk(TObj *o)
             ((unsigned char*)&PLAYER.obj.step)[0] = 0;
             ((unsigned char*)&PLAYER.obj.state)[0] = 0;
             o->anim = WATERFALL_HINT_NPC_DEFS_ANIMS[o->subtype].anims[2];
-            FUN_8001fe94(o, 0);
+            AnimJump(o, 0);
             o->wbc = o->animFrame;
             o->animFrame = o->b68 & 1;
             if (((unsigned char*)&GCD.bce1a)[0] == 1) {
@@ -45,7 +45,7 @@ void waterfallElderHintTalk(TObj *o)
         }
         break;
     case 1:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;
@@ -55,16 +55,16 @@ void waterfallElderHintTalk(TObj *o)
             ((short*)&PLAYER.obj.wb2)[0] = 0;
             o->timer = 4;
             o->anim = WATERFALL_HINT_NPC_DEFS_ANIMS[o->subtype].anims[0];
-            FUN_8001fe94(o, 0);
+            AnimJump(o, 0);
             o->state = 2;
         }
         break;
     case 2:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         if (--o->timer) o->state = 9;
         break;
     case 3:
-        FUN_8001fec0(o);
+        AnimAdvance(o);
         p = (TObj *)o->d90;
         if (p->b04 == 2) {
             p->b04 = 3;
@@ -74,9 +74,9 @@ void waterfallElderHintTalk(TObj *o)
             ((short*)&PLAYER.obj.wb2)[0] = 0;
             o->timer = 4;
             o->anim = WATERFALL_HINT_NPC_DEFS_ANIMS[o->subtype].anims[0];
-            FUN_8001fe94(o, 0);
+            AnimJump(o, 0);
             if (!D_8009D13F) {
-                FUN_80026c50(0x9b, 1, 1);
+                addItemToInventory(0x9b, 1, 1);
                 o->timer = 200;
             }
             o->state = 2;
@@ -89,7 +89,7 @@ void waterfallElderHintTalk(TObj *o)
         DRAW_FROZEN = 0;
         o->animFrame = o->wbc;
         o->anim = WATERFALL_HINT_NPC_DEFS_ANIMS[o->subtype].anims[0];
-        FUN_8001fe94(o, 0);
+        AnimJump(o, 0);
         ((unsigned char*)&PLAYER.obj.b04)[0] = 1;
         ((unsigned char*)&PLAYER.obj.step)[0] = 0;
         ((unsigned char*)&PLAYER.obj.state)[0] = 0;

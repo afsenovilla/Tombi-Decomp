@@ -2,7 +2,7 @@
 // MATCHING 8004c1ec 556
 // VERSION SLPM_80165 slpm80165 8004EAEC 532
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 8004C1EC (func_8004C1EC.c): no purified-area test.
+// Demo version of PAL main0 8004C1EC (updateSectionSpawnManager.c): no purified-area test.
 #include "spad.h"
 #include "gcd.h"
 #include "gamestate.h"
@@ -17,15 +17,15 @@ typedef struct {
 extern unsigned short GAME_SELECTED_SECTION;
 extern unsigned short D_80078792;
 extern int APD_DATA[];
-extern void FUN_8004c570(S *);
-extern void FUN_8004c6c8(S *);
-extern void FUN_8004c418(S *);
-extern void FUN_8004c848(S *);
+extern void spawnSectionObjects(S *);
+extern void spawnScrollBackObjects(S *);
+extern void despawnOtherSectionObjects(S *);
+extern void spawnSectionObjectsWithPrevious(S *);
 extern void PoolFree_1F800210(S *);
 
 /* Section controller that creates the objects of the section on entry and swaps them when the player walks
  * into the next one. */
-void func_8004C1EC(S *o)
+void updateSectionSpawnManager(S *o)
 {
     unsigned char t = o->b4;
 
@@ -40,8 +40,8 @@ void func_8004C1EC(S *o)
             SPAD.i35c = SPAD.i374;
             APD_DATA[D_80078792] = SPAD.i378;
         }
-        FUN_8004c570(o);
-        FUN_8004c6c8(o);
+        spawnSectionObjects(o);
+        spawnScrollBackObjects(o);
         break;
     case 1:
         switch (o->b5) {
@@ -52,15 +52,15 @@ void func_8004C1EC(S *o)
             o->b0e = ((unsigned short*)&GAME.selectedSection)[0];
             o->w08 = 2;
             o->b5++;
-            FUN_8004c418(o);
+            despawnOtherSectionObjects(o);
             break;
         case 1:
             if (--o->w08 == 0) {
                 o->b5--;
                 if (o->b0f == 0) {
-                    FUN_8004c570(o);
+                    spawnSectionObjects(o);
                 } else {
-                    FUN_8004c848(o);
+                    spawnSectionObjectsWithPrevious(o);
                 }
             }
             break;

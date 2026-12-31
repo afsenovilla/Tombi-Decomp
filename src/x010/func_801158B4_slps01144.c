@@ -9,7 +9,7 @@ extern Fn D_8007582C[];
 extern unsigned char D_800A7B78[];
 extern unsigned char D_800A7C1A, D_8009EC20, D_8009EE6B, D_8009E94A, D_8009E4E2, D_8009E4E6;
 extern unsigned short GAME_SELECTED_SECTION;
-extern Fix16 *D_800A7BB8;
+extern Fix16 *PLAYER_H;
 #define S16A (*(short *)0x1F80016A)
 #define U16A (*(unsigned short *)0x1F80016A)
 #define S16E (*(short *)0x1F80016E)
@@ -83,7 +83,7 @@ void func_801158B4_slps01144(TObj *o)
                 func_80027EA8_slps01144(o, 1, 2);
             } else {
                 if (S16A < 1101) break;
-                D_800A7BB8->p.whole = 1100;
+                PLAYER_H->p.whole = 1100;
             }
             break;
         case 2:

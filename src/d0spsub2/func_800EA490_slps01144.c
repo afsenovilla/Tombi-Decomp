@@ -22,13 +22,13 @@ extern unsigned short D_800F2FC0[]; /* save header (field a) */
 extern unsigned short D_800F2FC2[];
 extern int D_800F2FC8[], D_800F2FCC[];
 extern unsigned char D_800F2FD3[], D_800F2FE0[];
-extern char *func_80058874(char *d, char *s); /* strcpy */
-extern char *func_800587CC(char *d, char *s); /* strcat */
-extern char *func_800588E8(char *d, char *s, int n); /* strncat */
-extern char *func_8005895C(char *d, char *s, int n); /* strncpy */
-extern char *func_800589D4(char *s, char *f); /* strstr */
-extern struct DIRENTRY *func_8005854C(char *name, struct DIRENTRY *d); /* firstfile */
-extern struct DIRENTRY *func_8005855C(struct DIRENTRY *d); /* nextfile */
+extern char *strcpy(char *d, char *s);
+extern char *strcat(char *d, char *s);
+extern char *strncat(char *d, char *s, int n);
+extern char *strncpy(char *d, char *s, int n);
+extern char *strstr(char *s, char *f);
+extern struct DIRENTRY *firstfile(char *name, struct DIRENTRY *d);
+extern struct DIRENTRY *nextfile(struct DIRENTRY *d);
 extern void memCardReadFile(char *name, void *buf, int ofs, int len);
 
 /* Reads the list of the game's saves and the free blocks of a memory card. */
@@ -46,15 +46,15 @@ int func_800EA490(Card *c, int card)
         D_800F3388[i].icon = -1;
         used[i] = 0;
     }
-    func_80058874(D_800F2FA0, D_800EE2A8[card]);
-    func_800587CC(D_800F2FA0, D_800E9B8C);
-    if (func_8005854C(D_800F2FA0, &d) == &d) {
+    strcpy(D_800F2FA0, D_800EE2A8[card]);
+    strcat(D_800F2FA0, D_800E9B8C);
+    if (firstfile(D_800F2FA0, &d) == &d) {
         do {
-            if (func_800589D4(d.name, D_800E9B90) || func_800589D4(d.name, D_800E9BA0)) {
-                func_80058874(D_800F2FA0, D_800EE2A8[card]);
-                func_800588E8(D_800F2FA0, d.name, 20);
+            if (strstr(d.name, D_800E9B90) || strstr(d.name, D_800E9BA0)) {
+                strcpy(D_800F2FA0, D_800EE2A8[card]);
+                strncat(D_800F2FA0, d.name, 20);
                 c->slot[n] = 1;
-                func_8005895C(c->names[n], d.name, 20);
+                strncpy(c->names[n], d.name, 20);
                 memCardReadFile(D_800F2FA0, D_800F2FC0, 0x200, 0x80);
                 f = &D_800F3388[n];
                 f->a = D_800F2FC0[0];
@@ -64,7 +64,7 @@ int func_800EA490(Card *c, int card)
                 f->c = D_800F2FD3[0];
                 f->e = D_800F2FC8[0];
                 for (i = 0; i < 15; i++) {
-                    if (func_800589D4(D_800F2FA0, D_800EE268[i])) {
+                    if (strstr(D_800F2FA0, D_800EE268[i])) {
                         c->slot[n] = i;
                         f->icon = i;
                         used[i] = 1;
@@ -80,7 +80,7 @@ int func_800EA490(Card *c, int card)
             }
             total += d.size;
             n += d.size / 8192;
-        } while (func_8005855C(&d) == &d);
+        } while (nextfile(&d) == &d);
     }
     c->blocks = total / 8192;
     if (c->blocks < 15) for (i = c->blocks; i < 15; i++) {

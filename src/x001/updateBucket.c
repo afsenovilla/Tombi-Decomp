@@ -9,10 +9,10 @@ typedef struct {
 } Ent;
 extern Ent BUCKET_DEFS[];
 extern int SPR_DATA[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
-extern int FUN_8001fec0(TObj *); /* AnimAdvance */
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_80018838(TObj *); /* ObjFreeDup */
+extern void AnimLoadDuration(TObj *);
+extern int AnimAdvance(TObj *);
+extern int ObjCullRegister(TObj *);
+extern void ObjFreeDup(TObj *);
 extern void bucketFillWithWater(TObj *);
 extern void bucketThrowWater(TObj *);
 
@@ -32,11 +32,11 @@ void updateBucket(TObj *o)
         o->b0d = 0;
         o->category |= 0x80;
         o->b0a = 2;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->b04 = 1;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->visible) {
             switch (o->step) {
             case 0:
@@ -51,13 +51,13 @@ void updateBucket(TObj *o)
         }
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         switch (o->step) {
         case 0:
             o->step = 1;
             break;
         case 1:
-            FUN_8001fec0(o);
+            AnimAdvance(o);
             break;
         case 2:
             o->step = 5;
@@ -70,7 +70,7 @@ void updateBucket(TObj *o)
         break;
     case 3:
         GCD.bcef7 = 0;
-        FUN_80018838(o);
+        ObjFreeDup(o);
         break;
     }
 }

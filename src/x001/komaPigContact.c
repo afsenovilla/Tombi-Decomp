@@ -2,7 +2,7 @@
 // MATCHING 801240a8 536
 // VERSION SLPM_80165 slpm80165 8004B50C 508
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x001 801240A8 (func_801240A8.c):attached object at +0xd0 (PAL +0xe4), no damage on touch,
+// Demo version of PAL x001 801240A8 (komaPigContact.c):attached object at +0xd0 (PAL +0xe4), no damage on touch,
 // carried hit only knocks the enemy (no AP).
 #include "spad.h"
 #include "TOBJ.H"
@@ -10,11 +10,11 @@
 typedef struct { TObj o; char pad[0x24]; TObj *e4; } TObjX;
 extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void awardAPByArea(int, int, int, int);
 
 /* Contact of the player with a Koma pig: the player lands on it or gets hurt. */
-void func_801240A8(TObj *o, TObj *e)
+void komaPigContact(TObj *o, TObj *e)
 {
     short r;
 
@@ -79,7 +79,7 @@ void func_801240A8(TObj *o, TObj *e)
 typedef struct { TObj o; char pad[0x24]; TObj *e4; } TObjX;
 extern short objectBoxOverlapSideFacing(TObj *, TObj *);
 extern void decreaseObjectTimer(TObj *, int);
-extern void FUN_8001e4f0(int);
+extern void playSFX(int);
 extern void awardAPByArea(int, int, int, int);
 
 /* Contact of the player with a Koma pig: the player lands on it or gets hurt. */
@@ -131,7 +131,7 @@ void komaPigContact(TObj *o, TObj *e)
         decreaseObjectTimer(o, 1);
         break;
     case 2:
-        FUN_8001e4f0(7);
+        playSFX(7);
         awardAPByArea(0x1f4, e->a.p.whole, e->y.p.whole, e->b.p.whole);
         r = o->h->p.whole > e->h->p.whole;
         e->active = 2;

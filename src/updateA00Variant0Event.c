@@ -4,7 +4,7 @@
 extern short *PLAYER_H;
 extern void a00Variant0EventScene(unsigned char *);
 extern void a00Variant0EventSpawn(unsigned char *);
-extern void FUN_80018980(void); /* PoolFree_1F800210 */
+extern void PoolFree_1F800210(void);
 
 /* Checks if the player has gone past the point of the scene. */
 static __inline__ int chk(void)
@@ -27,7 +27,7 @@ void updateA00Variant0Event(unsigned char *o)
         o[4] = 3;
         break;
     case 3:
-        FUN_80018980();
+        PoolFree_1F800210();
         break;
     }
 }

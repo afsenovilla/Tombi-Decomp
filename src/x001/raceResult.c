@@ -20,7 +20,7 @@ extern unsigned short PLAYER_Y;
 extern unsigned char D_800A60D6, D_800A60E2, D_800A60DA, D_800A60F8;
 extern TObj *PLAYER_MESSAGE_BOX;
 extern TObj *showMessageBox(int, int, int, int);
-extern void FUN_80026c50(int, int, int);
+extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 
 /* Race event: conversation at the goal, with the prize if the player won or a new offer if they lost. */
@@ -117,7 +117,7 @@ void func_80138FD8(O *o)
             p->animFrame = 0;
             p->step = 3;
             p->state = 0;
-            FUN_80026c50(0x66, 1, 1);
+            addItemToInventory(0x66, 1, 1);
             setEventComplete(0xb5, 0);
             o->w08 = 0xb4;
             o->step = 5;
@@ -175,7 +175,7 @@ extern unsigned short PLAYER_Y;
 extern unsigned char D_800A60D6, D_800A60E2, D_800A60DA, D_800A60F8;
 extern TObj *PLAYER_MESSAGE_BOX;
 extern TObj *showMessageBox(int, int, int, int);
-extern void FUN_80026c50(int, int, int);
+extern void addItemToInventory(int, int, int);
 extern void setEventComplete(int, int);
 
 /* Race event: conversation at the goal, with the prize if the player won or a new offer if they lost. */
@@ -272,7 +272,7 @@ void raceResult(O *o)
             p->animFrame = 0;
             p->step = 3;
             p->state = 0;
-            FUN_80026c50(0x66, 1, 1);
+            addItemToInventory(0x66, 1, 1);
             setEventComplete(0xb5, 0);
             o->w08 = 0xb4;
             o->step = 5;

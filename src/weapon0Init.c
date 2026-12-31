@@ -6,7 +6,7 @@
 // PAL Rev 0 version of PAL main0 80031664 (weapon0Init.c): the Rev 1 C without the GetGraphType() checks (Rev 1 added them for the
 // 24-bit display modes; GetGraphType() is 0 here)
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80031664 (FUN_80031664.c):  Inline GetClut, CLUT rows 0x1e8/0x1e9 (PAL 0x1ef/0x1f0).
+// Demo version of PAL main0 80031664 (weapon0Init.c):  Inline GetClut, CLUT rows 0x1e8/0x1e9 (PAL 0x1ef/0x1f0).
 #include "TOBJ.H"
 extern short *WEAPON_STATE;
 extern short WEAPON_BEND_PARAMS[], DAT_8009d602[], DAT_8009d604[];
@@ -17,7 +17,7 @@ extern int GetGraphType(void);
 extern unsigned short GetClut(int, int);
 
 /* Sets up weapon type 0 (chain with a head): palettes, bend and position at the player. */
-void FUN_80031664(TObj *o)
+void weapon0Init(TObj *o)
 {
     short *p;
     int v;
@@ -87,7 +87,7 @@ void weapon0Init(TObj *o)
 #endif
 #else
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL main0 80031664 (FUN_80031664.c):  Inline GetClut, CLUT rows 0x1e8/0x1e9 (PAL 0x1ef/0x1f0).
+// Demo version of PAL main0 80031664 (weapon0Init.c):  Inline GetClut, CLUT rows 0x1e8/0x1e9 (PAL 0x1ef/0x1f0).
 #include "TOBJ.H"
 extern short *WEAPON_STATE;
 extern short WEAPON_BEND_PARAMS[], DAT_8009d602[], DAT_8009d604[];
@@ -98,7 +98,7 @@ extern int GetGraphType(void);
 extern unsigned short GetClut(int, int);
 
 /* Sets up weapon type 0 (chain with a head): palettes, bend and position at the player. */
-void FUN_80031664(TObj *o)
+void weapon0Init(TObj *o)
 {
     short *p;
     int v;

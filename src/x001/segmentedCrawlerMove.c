@@ -2,15 +2,15 @@
 // MATCHING 80132b64 2424
 // VERSION SLPS_01144 x01 80131440 2424
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x001 80132B64 (x001/func_80132B64.c): 110 -> 60.
+// Japanese version of PAL x001 80132B64 (x001/segmentedCrawlerMove.c): 110 -> 60.
 #include "TOBJ.H"
 
 extern short COS_TABLE[], NEG_SIN_TABLE[];
 extern void *SEGMENTED_CRAWLER_ANIMS[];
 extern void *D_8013F064[];
 extern void AnimLoadDuration(TObj *);
-extern void func_80132A3C(TObj *);
-extern int func_80132964(TObj *);
+extern void segmentedCrawlerWiggle(TObj *);
+extern int segmentedCrawlerCheckWall(TObj *);
 
 #define MOVE() \
     o->h->raw += (COS_TABLE[*(unsigned char *)&o->d88] * o->velH) >> 4; \
@@ -63,7 +63,7 @@ extern int func_80132964(TObj *);
     MOVE();
 
 /* The segmented crawler moves along the ground, turning at the walls. */
-void func_80132B64(TObj *o)
+void segmentedCrawlerMove(TObj *o)
 {
     TObj *p;
     int r;
@@ -90,7 +90,7 @@ void func_80132B64(TObj *o)
         }
         break;
     case 1:
-        func_80132A3C(o);
+        segmentedCrawlerWiggle(o);
         MOVE();
         break;
     case 2:
@@ -103,14 +103,14 @@ void func_80132B64(TObj *o)
         o->timer = -0x1000;
         o->state++;
     case 5:
-        func_80132A3C(o);
+        segmentedCrawlerWiggle(o);
         MOVE();
         if (o->h->p.whole >= 0x551) {
             if (o->y.p.whole < -0x140) o->state = 0x15;
             else o->state = 0x1b;
             o->substep = 0;
         }
-        r = func_80132964(o);
+        r = segmentedCrawlerCheckWall(o);
         if (r == 1) {
             o->state = 6;
             o->substep = 0;
@@ -130,7 +130,7 @@ void func_80132B64(TObj *o)
         o->timer = -0x1000;
         o->state++;
     case 9:
-        func_80132A3C(o);
+        segmentedCrawlerWiggle(o);
         MOVE();
         if (o->y.p.whole < -0x140) {
             o->state = 0x12;
@@ -147,7 +147,7 @@ void func_80132B64(TObj *o)
         o->timer = -0x1000;
         o->state++;
     case 13:
-        func_80132A3C(o);
+        segmentedCrawlerWiggle(o);
         MOVE();
         if (o->y.p.whole < -0x140) {
             o->state++;
@@ -164,14 +164,14 @@ void func_80132B64(TObj *o)
         o->timer = -0x1000;
         o->state++;
     case 17:
-        func_80132A3C(o);
+        segmentedCrawlerWiggle(o);
         MOVE();
         if (o->h->p.whole < 0x118) {
             if (o->y.p.whole < -0x140) o->state = 0x18;
             else o->state = 0x12;
             o->substep = 0;
         }
-        r = func_80132964(o);
+        r = segmentedCrawlerCheckWall(o);
         if (r == 1) {
             o->state = 0xa;
             o->substep = 0;

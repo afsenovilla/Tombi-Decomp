@@ -1,7 +1,7 @@
 // FUNC 800f809c 148 X017
 // MATCHING 800f809c 148
-extern void FUN_8001e5f4(int, int); /* SfxPlay3 */
-extern void FUN_8001fe94(void *, int); /* AnimJump */
+extern void SfxPlay3(int, int);
+extern void AnimJump(void *, int);
 static char DAT_801152e8[36] = {
     0, 0, 0, -2, -4, -6, -8, -0xc, -0x10, -0x14, -0x18, -0x1c, -0x20, -0x24, -0x28, -0x2c,
     -0x30, 0, 0, 0, 0x60, 0x58, 0x50, 0x48, 0x40, 0x38, 0x30, 0x28, 0x20, 0x18, 0x10, 0xc,
@@ -15,11 +15,11 @@ void playerStepEntryAnim1ShiftY(char *o)
     unsigned char b;
     short *h;
     short d; int c; int p;
-    FUN_8001e5f4(0x1c, 0x7f);
+    SfxPlay3(0x1c, 0x7f);
     o[0x9c] = 0;
     o[0xaa] = 0;
     *(char **)(o + 0x24) = PLAYER_HURT_ANIM;
-    FUN_8001fe94(o, 1);
+    AnimJump(o, 1);
     c = *(unsigned short *)(o + 0x2e) & 1;
     h = *(short **)(o + 0x40);
     p = h[1];

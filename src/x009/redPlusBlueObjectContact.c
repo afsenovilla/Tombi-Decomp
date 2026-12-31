@@ -2,7 +2,7 @@
 // MATCHING 80121180 212
 // VERSION SLPS_01144 x09 801203EC 212
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x009 80121180 (x009/func_80121180.c): 228 -> 212.
+// Japanese version of PAL x009 80121180 (x009/redPlusBlueObjectContact.c): 228 -> 212.
 #include "spad.h"
 #include "TOBJ.H"
 typedef struct {
@@ -15,7 +15,7 @@ typedef struct {
 extern short playerPushOutOfObjectBox(PL *, TObj *);
 
 /* Contact of the player with the object that appears when blue powder is used on a red flower. */
-void func_80121180(PL *p, TObj *o)
+void redPlusBlueObjectContact(PL *p, TObj *o)
 {
     short r = playerPushOutOfObjectBox(p, o);
     if (r == 0)

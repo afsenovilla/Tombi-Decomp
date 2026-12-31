@@ -10,12 +10,12 @@ extern TObj PLAYER;
 extern void *D_8013E704[], *D_8013E70C;
 extern char D_8013C728[];
 extern unsigned char D_8009CE55A[];
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern void AnimLoadDuration(TObj *);
 extern TObj *allocObjectLayer2(void);
 extern void applyItemEffect(char *, FV *, int, int, int);
 extern void printInfoMessage(int, int);
-extern void FUN_80026e0c(int, int); /* removeItemFromInventory */
-extern void FUN_80026c50(int, int, int); /* addItemToInventory */
+extern void removeItemFromInventory(int, int);
+extern void addItemToInventory(int, int, int);
 
 /* Divides two numbers. */
 static __inline__ int vdiv(int a, int b)
@@ -94,7 +94,7 @@ void bucketThrowWater(TObj *o)
         if (--o->timer > 0)
             break;
         o->anim = D_8013E70C;
-        FUN_8001fe6c(o);
+        AnimLoadDuration(o);
         o->timer = 0x50;
         n = allocObjectLayer2();
         if (n != 0) {
@@ -116,8 +116,8 @@ void bucketThrowWater(TObj *o)
         v.b.p.whole = o->b.p.whole;
         applyItemEffect(D_8013C728, &v, 0, 0, 1);
         printInfoMessage(0xf, 2);
-        FUN_80026e0c(0x12, 1);
-        FUN_80026c50(0xa, 1, 0);
+        removeItemFromInventory(0x12, 1);
+        addItemToInventory(0xa, 1, 0);
         GCD.bcead = 1;
         GVARS.b3f = 0;
         GVARS.b42 = 0;

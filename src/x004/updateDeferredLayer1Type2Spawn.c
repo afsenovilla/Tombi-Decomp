@@ -5,8 +5,8 @@ typedef struct { int x, y, z; } V3;
 
 extern int DAT_1f8002d4[];
 extern void *D_8013B104[];
-extern int FUN_800202b4(TObj *); /* ObjCullRegister */
-extern void FUN_8001fe6c(TObj *); /* AnimLoadDuration */
+extern int ObjCullRegister(TObj *);
+extern void AnimLoadDuration(TObj *);
 extern TObj *allocObjectLayer1(void);
 extern void freeObjectLayer2(TObj *);
 
@@ -29,16 +29,16 @@ void updateDeferredLayer1Type2Spawn(TObj *o)
         o->b04++;
         break;
     case 1:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         break;
     case 2:
-        FUN_800202b4(o);
+        ObjCullRegister(o);
         if (o->visible == 0)
             break;
         switch (o->step) {
         case 0:
             o->anim = D_8013B104[0];
-            FUN_8001fe6c(o);
+            AnimLoadDuration(o);
             o->step++;
             break;
         case 1:

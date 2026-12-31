@@ -2,14 +2,14 @@
 // MATCHING 801040d0 804
 // VERSION SLPS_01144 x00 80103E18 804
 #if defined(VERSION_SLPS_01144)
-// Japanese version of PAL x000 801040D0 (func_801040D0.c): 128 -> 32768, 32 -> 8192.
+// Japanese version of PAL x000 801040D0 (playerBiteHoldType04.c): 128 -> 32768, 32 -> 8192.
 #include "gv6.h"
 #include "TOBJ.H"
 #define B(o, n) (((unsigned char *)(o))[n])
 extern TObj *BITTEN_OBJECT;
 extern unsigned short BUTTON_MASK_B;
 extern unsigned short JOYPAD_STATE;
-extern void func_8010EAF8(TObj *);
+extern void playerAirAccelerateX(TObj *);
 extern void ObjAddVelY7E(TObj *);
 extern void PlayerSetAnimIfChanged(TObj *, int);
 extern void spawnImpactEffect(int, int, int, int);
@@ -29,14 +29,14 @@ extern void spawnImpactEffect(int, int, int, int);
     } while (0)
 
 /* The player holds on to a bitten object of types 4 or 0x29. */
-void func_801040D0(TObj *o)
+void playerBiteHoldType04(TObj *o)
 {
     short hit;
 
     switch (o->state) {
     case 1:
         o->timer++;
-        func_8010EAF8(o);
+        playerAirAccelerateX(o);
         o->h->raw += o->velX << 8;
         o->velY += 8;
         if (o->velY > 0x680)

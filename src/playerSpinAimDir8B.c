@@ -3,7 +3,7 @@
 // VERSION SLPM_80165 x00 800ECE50 1244
 // VERSION SLPS_01144 x00 8010A00C 1244
 #if defined(VERSION_SLPM_80165)
-// Demo version of PAL x000 8010A518 (FUN_8010a518.c): D-pad bits 0x1000-0x8000 (PAL 0x10-0x80).
+// Demo version of PAL x000 8010A518 (playerSpinAimDir8B.c): D-pad bits 0x1000-0x8000 (PAL 0x10-0x80).
 #include "gv6.h"
 #include "TOBJ.H"
 typedef struct { short v[9]; } T9;
@@ -11,7 +11,7 @@ extern T9 PLAYER_SPIN_AIM_ANGLES_B0, PLAYER_SPIN_AIM_ANGLES_B1, PLAYER_SPIN_AIM_
 extern unsigned char *PLAYER_EXT;
 
 /* Reads the direction held while spinning on an object (second table of angles). */
-void FUN_8010a518(TObj *o)
+void playerSpinAimDir8B(TObj *o)
 {
     T9 t1 = PLAYER_SPIN_AIM_ANGLES_B0;
     T9 t2 = PLAYER_SPIN_AIM_ANGLES_B1;

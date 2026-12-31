@@ -5,7 +5,7 @@ typedef struct { unsigned char state, sub, b2, b3; short timer; short x6; char p
 typedef struct { char p0[0x140]; short status, prev, p144, type; char p148[0x12]; } Card;
 asm(".set JS_,0x1f8001fc");
 extern unsigned short JS_;
-extern Menu D_800A6120;
+extern Menu MENU_STATE;
 /* the menu fields, as retail names them */
 extern unsigned char D_800A6121, D_800A6122;
 extern short D_800A6124, D_800A6126, D_800A6138, D_800A613A;
@@ -21,7 +21,7 @@ extern int func_800EB728(Menu *m, Card *c); /* memCardFormatStep */
  * question. */
 int func_800EB8E8(void)
 {
-    Menu *m = &D_800A6120;
+    Menu *m = &MENU_STATE;
     Card *c;
     int r;
     switch (D_800A6121) {

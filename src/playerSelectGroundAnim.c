@@ -9,7 +9,7 @@ extern Cam2c *PLAYER_EXT;
 extern int GAME_AREA00_EVENT_CONTROL;
 extern unsigned short PAD_PRESSED;
 extern unsigned short BUTTON_MASK_A;
-extern void FUN_800ef760(TObj *o, int v);
+extern void playerGroundAnimTransition(TObj *o, int v);
 
 /* Chooses the animation of standing, walking or running by the player's speed. */
 void playerSelectGroundAnim(TObj *o)
@@ -37,7 +37,7 @@ void playerSelectGroundAnim(TObj *o)
         }
     }
     if (PLAYER_EXT->prev != PLAYER_EXT->cur) {
-        FUN_800ef760(o, PLAYER_EXT->cur);
+        playerGroundAnimTransition(o, PLAYER_EXT->cur);
         PLAYER_EXT->prev = PLAYER_EXT->cur;
     }
 }

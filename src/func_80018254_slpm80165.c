@@ -16,7 +16,7 @@ typedef struct {
     unsigned short h;
 } Grid;
 
-void func_80018254(Grid *g)
+void clearMenuState(Grid *g)
 {
     char *c = g->cells;
     int x, y;
