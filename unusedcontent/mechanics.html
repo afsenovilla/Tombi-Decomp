@@ -20,42 +20,42 @@
 <section id="s-game-logic"><h2>Game logic</h2>
 <article id="koma-wall" data-sure="verified">
 <h3><a href="#koma-wall">Koma pigs that test walls in the first forest</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p><code>komaPigCheckWall</code> lets a koma pig notice a wall. In AREA03 and AREA04 it is used; in AREA01 nobody calls it, so its pigs never test walls.</p>
 <dl>
 <dt>Code</dt><dd>X001 0x8012BC84</dd>
 <dt>Why it is unused</dt><dd>No reference in X001; the copies in X003 and X004 are alive.</dd></dl></article>
 <article id="golden-flower-code" data-sure="verified">
 <h3><a href="#golden-flower-code">One-shot creators and triggers</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>About 25 functions named <code>check...Trigger</code> and <code>spawn...</code> that start an event or create an object once: the wind's end, the big key pieces, the lost dwarf child, the puppy rumour, broken pig bags.</p>
 <dl>
 <dt>Overlays</dt><dd>X000 to X018; see the function list</dd>
 <dt>Why it is unused</dt><dd>They have no caller because the compiler copied them into the function that used them. The events themselves are in the game.</dd></dl></article>
 <article id="step-copies" data-sure="verified">
 <h3><a href="#step-copies">Stand-alone copies of object steps</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>About 60 <code>step...</code> functions, mostly conversations. Each has a living twin inside the object's main function.</p>
 <dl>
 <dt>Overlays</dt><dd>X001 to X018; see the function list</dd>
 <dt>Why it is unused</dt><dd>Same reason: inlined by the compiler, and the original was left in the file. Twelve were read side by side and match.</dd></dl></article>
 <article id="player-helpers" data-sure="verified">
 <h3><a href="#player-helpers">Player helpers</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>Tilting towards a slope, timed air control, aiming with the pad, starting bites and spins. The player's code is linked into every area, so each unused helper is on the disc 17 times.</p>
 <dl>
 <dt>Overlays</dt><dd>every X0nn; see the function list</dd>
 <dt>Why it is unused</dt><dd>Unused in every copy.</dd></dl></article>
 <article id="area-dispatch" data-sure="verified">
 <h3><a href="#area-dispatch">Per-area dispatchers</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>A family of functions that would call the loaded area's version of an actor, NPC or collision routine (<code>dispatchArea...</code>), and object attach and overlap helpers.</p>
 <dl>
 <dt>Code</dt><dd>MAIN0; see the function list</dd>
 <dt>Why it is unused</dt><dd>No caller: the main loop calls the tables directly.</dd></dl></article>
 <article id="clock-gears" data-sure="verified">
 <h3><a href="#clock-gears">Mending the Clock Tower's gears</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>Examining the broken stone gears works. Using the Iron Wheel on them would mend them and complete event 97.</p>
 <dl>
 <dt>Code</dt><dd>X016 <code>brokenStoneGearsTalk</code> 0x801175E0, <code>brokenStoneGearsRepair</code> 0x80117710</dd>
@@ -71,14 +71,14 @@
 <section id="s-script-engine"><h2>Script engine</h2>
 <article id="script-old-runner" data-sure="verified">
 <h3><a href="#script-old-runner">An older runner of the scene scripts</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p><code>runScript</code>, <code>runScriptContext</code>, <code>scriptRunOpcode</code> and <code>scriptLoadHeader</code>, with 49 opcodes written as separate functions.</p>
 <dl>
 <dt>Code</dt><dd>MAIN0 0x80038184..0x8003B000</dd>
 <dt>Why it is unused</dt><dd>The live runner has the same opcodes built in and never calls these.</dd></dl></article>
 <article id="wss-orphans" data-sure="verified">
 <h3><a href="#wss-orphans">Scene script routines nobody calls</a></h3>
-<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag build">PAL retail (SCES-01331)</span></p>
 <p>Small routines inside the scene files: turn and walk helpers for a character, and a fade-in.</p>
 <dl>
 <dt>0130.WSS</dt><dd>entry 4 (empty)</dd>
