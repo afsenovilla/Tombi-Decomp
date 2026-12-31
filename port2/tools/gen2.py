@@ -319,6 +319,9 @@ def rewrite_tree(d, res, relroot):
 
 
 BU_RE = re.compile(r"(?<![\w.>])(open|close|read|write|lseek|erase|format|firstfile|nextfile|undelete|rename)(\s*\()")
+# the Japanese card screens call the BIOS file functions by their retail addresses: without this they were stubs, and the
+# port could not list, load or replace a save of the Japanese game
+JP_BU = {"func_8005853C": "format", "func_8005854C": "firstfile", "func_8005855C": "nextfile", "func_8005856C": "erase"}
 ASMNAME_RE = re.compile(r"(?<=[\w)\]])\s+(?:__asm__|asm)\s*\(\s*\"(?!(?:[atvsk]\d|zero|at|gp|sp|fp|ra)\")([A-Za-z_]\w*)\"\s*\)")
 # a declaration aliased to a symbol expression (`extern volatile unsigned short D_800A1386 asm("D_800A1384+2");`, the
 # JP vblank handler and two more JP files): gas evaluates the expression, clang (wasm32, the NDK) takes it as a symbol
@@ -452,6 +455,8 @@ def sources(outdir, progs):
         for f in files:
             pth = os.path.join(root, f); txt = open(pth, errors="replace").read()
             new = BU_RE.sub(r"port_bu_\1\2", txt)
+            if "_slps01144" in f and "func_800585" in new:
+                new = re.sub(r"\b(%s)\b" % "|".join(JP_BU), lambda m: "port_bu_" + JP_BU[m.group(1)], new)
             # a declaration aliased by name (`extern u8 V asm("DAT_8009c971");`, a handful of game files) names the
             # C symbol: on Win32 it needs the "_" prefix too (PORT2_ASM of port2_syms.h adds the target's)
             new = ASMEXPR_RE.sub(asm_expr, new)

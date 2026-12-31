@@ -4,6 +4,15 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Japanese disc: the save and load screens work (2026-12-31, found while reading the Japanese place names); on master, not released.**
+  In every JP build of the port the blocks of the save list were drawn out of place, and the list was always empty: nothing could be loaded.
+  Two names the C uses had no address and became stubs: `ROWS_` (a top-level `.set NAME, D_800F2A82-2`; now `filter_src` of
+  `port/tools/gen_port.py`) and the BIOS file calls format / firstfile / nextfile / erase, which the JP card screens call by address
+  (`JP_BU` in `port2/tools/gen2.py`).  Run: JP, i386 and the arm64 code on the PC: save, overwrite, LOAD from the title; i386: a save in the 121
+  rooms.  PAL and USA are not touched (both changes only match JP files).  Not run: a device, 3DS, Switch, Windows itself.
+- **Place names of the save screen (2026-12-31, the user); page <https://afsenovilla.github.io/Tombi-Decomp/unusedsaves/>**, made by
+  `tools/save_names_page.py`, not linked from the site.  Findings: docs/CUT_CONTENT.md "Place names of the save list".
+
 - **Index of all the unused content (2026-12-31, the user: "Tienes que indexar todo el contenido sin uso en algún tipo de wiki o HTML
   en el repo que se pueda abrir y consultar"); on master.**  `docs/unused/index.html`, static pages that open from disk, by type, with search.
   Text: `tools/unused_wiki_data.py` (one `E(...)` per entry), pages: `python3 tools/unused_wiki.py` (never edit the HTML by hand); functions:

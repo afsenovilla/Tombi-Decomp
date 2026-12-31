@@ -204,6 +204,10 @@ def filter_src(text, dropped=None, retail=()):
         if re.match(r'(__asm__|asm)\s*\(\s*"', line):
             if line.rstrip().endswith(");"):
                 if dropped is not None: dropped += re.findall(r"\.globl\s+(\w+)", line)
+                # `.set NAME, D_800F2A82-2`: a name for another address.  Without it NAME had no address and became a
+                # stub (ROWS_, the rows of the Japanese save list: drawn at positions read from the stub's code)
+                for a, h, sign, k in re.findall(r"\.set\s+(\w+)\s*,\s*D_([0-9A-F]{8})\s*([+-])\s*(\w+)", line):
+                    ASM_ALIASES[a] = "D_%08X" % (int(h, 16) + int(sign + k, 0))
             else:
                 toplevel = line
             out.append(";/* PORT: top-level MIPS asm removed */")
