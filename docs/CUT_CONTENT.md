@@ -311,7 +311,7 @@ binaries, **[I]** inferred. Nothing here is restored in the port.
   `S_END`). The `AREA13_PIGISLAND` name in the sources comes from the psx_tomba constants, and the disc agrees: the
   save list's place table (D0SPSUB2, `MEMCARD_LOCATION_STRINGS[13][0]`) calls s0 "Outer Walls of Pig Island" [V].
   A second name list of the same overlay has plain "Pig Island". The USA disc and the 1998-02-03 beta have both names too; the
-  JP disc calls the same slot ミリオンの塔 ("The Million Tower"), so "Pig Island" first shows up in the English script [V].
+  JP save screen says ブタ島外壁 ("Pig Island, Outer Wall") too, so the name is the Japanese one; ミリオンの塔 ("The Million Tower") is only in the title of its card file [V].
   Nothing else of it was found: the area's load list has two rooms (s0 = the top of the tower, a giant flower in the sky; s1 = the
   wise men's hut of the ending), so "Pig Island Cave" / "Cave end" (s1 / s2 in the headers) are not disc names and s2 has no data [V];
   no English dialogue mentions an island [V]. s0 has no save sign, so the name should never show in normal play [I]. In the data the area is
@@ -346,10 +346,34 @@ Names in the list that no save can show:
 - The lists of areas 7, 12 and 19 (sections 0 and 1): `resolveAreaVariant` turns them into 1, 4 and 2 first. Area 12's has the
   mansion's four sides in another order (South, East, West, North).
 
-Japanese disc (SLPS-01144), **read in the table only**: a forced save does not show its row in the JP build, so none of this was seen
-on screen. 13:0 is ミリオンの塔 and 9:1 is 屋敷, as in English. Area 2 has one more 森の地下迷宮, so 2:5 (Strange Small Room) gets
-"Underground Maze"; area 4 has one more 泣きの部屋 at index 11, so 4:11 to 4:19 each get the name of the room before (4:11 "Crying Room").
-Area 3 has an extra かくれ里; 6:1 is モトクロスコース (English "The Mermaid's Singing Rock"); 2:1 is ドワーフの広場 (English "Dwarf Elder's Hut").
+Japanese disc (SLPS-01144), checked on screen in the same 121 rooms [V]. The save list (table at 0x800F2F44, strings of font glyphs)
+follows the English one room by room, and the same three names are odd: 13:0 ブタ島外壁 ("Pig Island, Outer Wall"), 13:1 魔ブタエリア１,
+9:1 屋敷 ("Mansion"). So "Pig Island" is the Japanese name, not something the translation added. The cut towns are 木人の町, 石人の町 and
+鉄人の町 (Towns of the Wood, Stone and Iron People). Where the English says something else:
+
+| Room | Japanese | Meaning | English |
+|---|---|---|---|
+| 0:4 | 納屋の裏 | Behind the Barn | Behind the Hut |
+| 1:4 | 恵みの広場 | Plaza of Blessings | Charity Square |
+| 2:1 | ドワーフの広場 | Dwarf Plaza | Dwarf Elder's Hut |
+| 2:3 | 地下迷宮内部 | Inside the Underground Maze | Underground Maze |
+| 2:4 | 億年老人の部屋 | Room of the 100 Million Year Old Man | Million Year Old Man's Room |
+| 2:5 | あやしい小部屋 | Suspicious Small Room | The Strange Small Room |
+| 3:0, 3:1, 3:4, 3:5 | 風の谷 | Valley of Wind | Stormy Mountain |
+| 3:2 | マグマの洞くつ | Magma Cave | Lava Caves |
+| 3:3 | 大トリの巣 | Nest of the Great Bird | Phoenix's Nest |
+| 4:8 | 潜りの部屋 | Diving Room | Hiding Room |
+| 4:12 | 塞ぎの部屋 | Blocking Room | Trap Room |
+| 10:1 | 泳ぎの川 | Swimming River | Masakari River |
+| 11:1 | 木人の加工場 | Workshop of the Wood People | Lumberjack Factory |
+| 18:0 | 文明の町 | Town of Civilization | Village of Civilization |
+
+The page has the full list with a translation of every name.
+
+**A second Japanese list, not the save screen's** (0x800F2860, Shift-JIS): `func_800EBD14` puts its name in the title of the memory card
+file, the one the console's own card manager shows. That is the one with ミリオンの塔 ("The Million Tower") for 13:0, one 森の地下迷宮 too many
+(2:5) and one 泣きの部屋 too many (4:11 to 4:19 one name off). Read in the disc and the code, not seen in the console's card manager.
+An earlier version of this section took it for the save screen's list.
 
 ### Builds: code present in one build only
 - **USA (SCUS-94236) vs PAL** [V]: `tools/xmatch.py` + `tools/fn_vs_pal.py` over the USA exe and all 17 `SYSTEM/Xnn.BIN`

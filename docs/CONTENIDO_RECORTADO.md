@@ -316,7 +316,7 @@ Solo analisis estatico: escaneres desechables y desensamblado (capstone), sin co
   El nombre `AREA13_PIGISLAND` de las fuentes viene de las constantes de psx_tomba, y el disco coincide: la
   tabla de lugares de la lista de partidas (D0SPSUB2, `MEMCARD_LOCATION_STRINGS[13][0]`) llama a s0 "Outer Walls of Pig Island" [V].
   Una segunda lista del mismo overlay pone solo "Pig Island". El disco USA y la beta del 1998-02-03 tienen los dos nombres; el
-  japones llama a ese hueco ミリオンの塔 ("La torre del millon"), asi que "Pig Island" aparece por primera vez en el texto ingles [V].
+  japones pone lo mismo en su pantalla de guardado, ブタ島外壁 ("Isla de los Cerdos, muralla exterior"); ミリオンの塔 ("La torre del millon") solo sale en el titulo del archivo de la tarjeta [V].
   No hay nada mas: la lista de carga del area tiene dos salas (s0 = lo alto de la torre, una flor gigante en el cielo; s1 = la cabana
   de los sabios del final), asi que "Pig Island Cave" / "Cave end" no son nombres del disco y s2 no tiene datos [V]; ningun dialogo
   ingles habla de una isla [V]. En s0 no hay cartel de guardar, asi que el nombre no deberia salir nunca jugando [I]. En los datos, el area es "cima de la Torre de flores + final".
@@ -350,10 +350,16 @@ Nombres de la lista que ninguna partida puede mostrar:
 - Las listas de las areas 7, 12 y 19 (secciones 0 y 1): `resolveAreaVariant` las cambia antes por 1, 4 y 2. La del area 12 tiene los
   cuatro lados de la mansion en otro orden (sur, este, oeste, norte).
 
-Disco japones (SLPS-01144), **leido solo en la tabla**: el guardado forzado no muestra su fila en la version JP, asi que nada de esto se ha
-visto en pantalla. 13:0 es ミリオンの塔 y 9:1 es 屋敷, como en ingles. El area 2 tiene un 森の地下迷宮 de mas, asi que 2:5 lleva "Laberinto
-subterraneo"; el area 4 tiene un 泣きの部屋 de mas en el indice 11, asi que de 4:11 a 4:19 cada una lleva el nombre de la anterior. El area 3
-tiene un かくれ里 de mas; 6:1 es モトクロスコース (ingles "The Mermaid's Singing Rock"); 2:1 es ドワーフの広場 (ingles "Dwarf Elder's Hut").
+Disco japones (SLPS-01144), comprobado en pantalla en las mismas 121 salas [V]. La lista de guardado (tabla en 0x800F2F44, cadenas de glifos
+de la fuente) sigue a la inglesa sala por sala, y los mismos tres nombres son raros: 13:0 ブタ島外壁 ("Isla de los Cerdos, muralla exterior"),
+13:1 魔ブタエリア１ y 9:1 屋敷 ("Mansion"). "Pig Island" es, por tanto, el nombre japones, no algo que anadiera la traduccion. Los pueblos
+recortados son 木人の町, 石人の町 y 鉄人の町 (pueblos de la gente de madera, de piedra y de hierro). La lista completa, con la traduccion de cada nombre,
+esta en la pagina; la tabla de los que difieren del ingles, en CUT_CONTENT.md.
+
+**Hay una segunda lista japonesa que no es la de la pantalla de guardado** (0x800F2860, Shift-JIS): `func_800EBD14` pone su nombre en el titulo
+del archivo de la tarjeta de memoria, el que ensena el gestor de tarjetas de la consola. Esa es la que tiene ミリオンの塔 ("La torre del millon")
+para 13:0, un 森の地下迷宮 de mas (2:5) y un 泣きの部屋 de mas (de 4:11 a 4:19, un nombre corrido). Leido en el disco y el codigo, no visto en el
+gestor de la consola. Una version anterior de este apartado la tomo por la lista de guardado.
 
 ### Versiones: codigo presente en una sola
 - **USA (SCUS-94236) frente a PAL** [V]: pasamos `tools/xmatch.py` + `tools/fn_vs_pal.py` por el exe USA y los 17 `SYSTEM/Xnn.BIN` (base

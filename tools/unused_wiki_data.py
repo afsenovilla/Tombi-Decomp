@@ -270,7 +270,7 @@ E("name-towns", "rooms", P, "Save-list names of rooms that cannot be played", "v
   "The save list looks names up by area and section. These sections cannot be entered; checked by forcing a save in every room that loads.", [("Table", "SYSTEM/D0SPSUB2.BIN `MEMCARD_LOCATION_STRINGS`")],
   docs=("Place names of the save list", CUT))
 E("pig-island", "rooms", P, "Pig Island", "verified", "Outer Walls of Pig Island is the save-list name of the top of the Flower Tower, and the same file has a plain Pig Island too.",
-  "The tower's top has no save sign, so the name cannot show in normal play. No dialogue mentions an island. The Japanese version calls the same place The Million Tower, so Pig Island first appears in the English text.",
+  "The tower's top has no save sign, so the name cannot show in normal play. No dialogue mentions an island. The Japanese save screen says Pig Island too.",
   [("Room", "AREA13 section 0"), ("Table", "SYSTEM/D0SPSUB2.BIN")], docs=("The Flower Tower area", CUT))
 E("name-mismatch", "rooms", P, "Names that do not match their room", "verified", "The ending's hut would show Evil Pig Area One, and the beach with the cave (AREA09 section 1) shows Mansion.",
   "Checked on screen by forcing a save there. The first happens because area 13 has a single name and the index runs into area 14's list.", [("Rooms", "13:1 and 9:1")], docs=("Place names of the save list", CUT))
