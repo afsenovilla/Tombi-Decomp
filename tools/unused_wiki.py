@@ -232,6 +232,42 @@ def functions_page(fns):
     return "\n".join(o)
 
 
+def memory_page():
+    """The map of the video memory: docs/VRAM.md (tools/vram_map.py) as a page."""
+    def inline(t):
+        """Bold, code and links of one line."""
+        t = esc(t)
+        t = re.sub(r"`([^`]*)`", r"<code>\1</code>", t)
+        t = re.sub(r"\*\*([^*]*)\*\*", r"<b>\1</b>", t)
+        t = re.sub(r"\[([^\]]*)\]\(unused/([^)]*)\)", r'<a href="\2">\1</a>', t)
+        return re.sub(r"\[([^\]]*)\]\(CUT_CONTENT.md\)", '<a href="sprites.html">Sprites and textures</a>', t)
+    text = open(os.path.join(OUT, "..", "VRAM.md"), encoding="utf-8").read()
+    text = re.sub(r" Written by `tools.*?by hand\.", "", text, flags=re.S).replace(', "Finds in the video memory", and, with pictures, in the [index of unused content](unused/index.html)', "")
+    text = text.replace("are in the table of [", "are in [")
+    o, toc, opened = [], [], False
+    for b in text.split("\n\n")[1:]:
+        ls = [x for x in b.strip("\n").split("\n") if x]
+        if not ls:
+            continue
+        if ls[0].startswith("#"):
+            h, t = ls[0].split(" ", 1)
+            if h == "##":
+                o.append("</section>" * opened + '<section id="%s"><h2>%s</h2>' % (slug(t), inline(t)))
+                toc.append('<a href="#%s">%s</a>' % (slug(t), inline(t)))
+                opened = True
+            else:
+                o.append('<h3 id="%s">%s</h3>' % (slug(t), inline(t)))
+            ls = ls[1:]
+        if ls and ls[0].startswith("|"):
+            rows = [[inline(c.strip()) for c in x.strip("|").split("|")] for x in ls if not x.startswith("|--")]
+            o.append('<div class="scroll"><table class="mem"><tr>%s</tr>%s</table></div>' % ("".join("<th>%s</th>" % c for c in rows[0]), "".join("<tr>%s</tr>" % "".join("<td%s>%s</td>" % (' class="nw"' if re.match(r"\(\d|\d+ x|<code>|same$|<b>differs", c) else "", c) for c in r) for r in rows[1:])))
+        elif ls and ls[0].startswith("- "):
+            o.append("<ul>%s</ul>" % "".join("<li>%s</li>" % inline(x) for x in re.split(r" - (?=\*\*)", " ".join(x.strip() for x in ls)[2:])))
+        elif ls:
+            o.append("<p>%s</p>" % inline(" ".join(ls)))
+    return o[0] + '<p class="toc">%s</p>' % "".join(toc) + "\n".join(o[1:]) + "</section>" * opened
+
+
 def section_page(page, gfx):
     """The entries of one page, grouped."""
     es = [e for e in D.ENTRIES if e["page"] == page]
@@ -261,6 +297,7 @@ def index_body(fns):
     """The overview."""
     n = {p: sum(e["page"] == p for e in D.ENTRIES) for p, _, _ in D.PAGES}
     n["functions"], n["discs"] = len(fns), len(D.DISCS)
+    n["memory"] = "%s files" % len(set(re.findall(r"`((?:SYSTEM|AREA\d\d)/[^`]*)` \| \(", open(os.path.join(OUT, "..", "VRAM.md"), encoding="utf-8").read())))
     o = ['<div class="cards">']
     for p, t, what in D.PAGES:
         o.append('<a class="card" href="%s.html"><b>%s</b><span class="n">%s</span><span>%s</span></a>' % (p, esc(t), n[p], esc(what)))
@@ -373,7 +410,7 @@ def main(argv):
         return 0
     pages = {"index": shell("index", "Tomba! unused content", "Everything found on the discs of Tombi! / Tomba! that the finished game never uses: what it is, where it is and how we know.", index_body(fns))}
     for p, t, lead in D.PAGES:
-        pages[p] = shell(p, t, lead, functions_page(fns) if p == "functions" else discs_page(fns) if p == "discs" else section_page(p, gfx))
+        pages[p] = shell(p, t, lead, functions_page(fns) if p == "functions" else memory_page() if p == "memory" else discs_page(fns) if p == "discs" else section_page(p, gfx))
     out = OUT
     if "--site" in argv:
         out = argv[argv.index("--site") + 1]

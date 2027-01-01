@@ -27,6 +27,7 @@ PAGES = [
     ("mechanics", "Code: mechanics and leftovers", "Pieces of game logic that survive without a caller, explained."),
     ("functions", "Code: every unused function", "The full list from a static scan of the disc: name, address, size and what it does."),
     ("files", "Files and data", "Files the game never loads, and tables with entries nothing reads."),
+    ("memory", "Video memory map", "Every file that goes to video memory, room by room: place, size and whether the other discs have the same one."),
     ("debug", "Debug leftovers", "Test menus, flags and the debug font."),
     ("discs", "By disc", "Every entry again, sorted by the disc it was taken from."),
     ("demos", "Only in the demos", "Art, moves and objects that the 1997-1998 demo discs have and the final game dropped."),
@@ -205,6 +206,50 @@ E("spare-pitchfork", "sprites", S, "Upright pitchfork", "verified",
   "A pig's pitchfork standing straight up, next to the pigs of the Village of All Beginnings.",
   "No sprite table of the rooms that load the page uses it. It was not drawn in the recorded run.",
   [("Texture", "AREA00/B000.GAM (the same in B100 and B200)"), ("Position", "x 1008, y 120")], ["spare-pitchfork"], docs=("Finds in the video memory", CUT))
+MI = "Menu and interface"
+E("menu-body-words", "sprites", MI, "Status words: Thin, Fat, Chick, Frog, Banana...", "verified",
+  "Seven words drawn for the Status page of the pause menu: Thin, Fat, Chick, Frog, Banana, Missing Child and Dwarf Language. The first two describe Tomba's body, the next ones what he carries, "
+  "and the last one a language he has learned.",
+  "They have their frames in the menu's sprite table and their places in the menu's list of pieces, but the Status page only ever picks the four kinds of mood icon, and no slot, script or code reads the seven places. "
+  "The notes that the page does show are written with the font.",
+  [("Texture", "SYSTEM/A10301.000"), ("Sprite table", "SPR 0x39, frames 34, 35, 26-30"), ("List of pieces", "D0SPSUB 0x800FE8E4, positions 19, 20 and 11-15")], ["menu-body-words"], docs=("Finds in the video memory", CUT))
+E("menu-body-icon", "sprites", MI, "Body icon of the Status page", "verified",
+  "A small picture of Tomba's belly and green shorts, in the same frame as the mood icons. It is the normal body of a set of three: the Japanese disc still has the fat and the thin one.",
+  "The code of the Status page picks one of four mood icons (normal, laughing, crying, normal). Frame 4, this one, is in the same table and nothing asks for it; it has no script either.",
+  [("Texture", "SYSTEM/A10301.000 (32,8) 24x24"), ("Sprite table", "SPR 0x39, frame 4"), ("Code that picks the icon", "D0SPSUB 0x80109208 and 0x80109228")], ["menu-body-icon"], docs=("Finds in the video memory", CUT))
+E("jp-menu-icons", "sprites", MI, "The full set of body icons", "verified",
+  "The Japanese menu page has six icons in a row: normal face, normal body, crying face, laughing face, fat body and thin body. The Western page kept one body and gave the places of the other two to something else. "
+  "Next to them are the same words in Japanese (thin, fat, chick, frog, banana, missing child, dwarf language levels 1 to 3) and one more: tornado.",
+  "The place of each icon was compared on both discs. The European game's code picks faces only; the Japanese program was not disassembled for this page, but no table of its disc adds more pieces.",
+  [("Texture", "SYSTEM/A00014.000 (8,8) to (152,32)")], ["jp-menu-icons"], build="Japan (SLPS-01144)", docs=("Finds in the video memory", CUT))
+E("umbrella", "sprites", MI, "Umbrella", "verified",
+  "A small open umbrella among the icons and effects that are always in memory.",
+  "No frame of any sprite table covers it, and no code draws that place of the page. In the PrePre 8 demo a monkey in the village holds the same kind of umbrella.",
+  [("Texture", "SYSTEM/A10003.GAM (81,160) 25x24")], ["umbrella"], docs=("Finds in the video memory", CUT),
+  purpose="Nothing says which palette it used. It is shown with the one of the pages in memory that fits it best.")
+E("get-label", "sprites", MI, "\"GET!!\" label", "verified",
+  "The word GET!! in slanted letters, on the page with the numbers and effects that are always in memory.",
+  "No frame of any sprite table covers it. The PrePre 8 demo already has it on its own page.",
+  [("Texture", "SYSTEM/A10003.GAM (57,132) 38x12")], ["get-label"], docs=("Finds in the video memory", CUT),
+  purpose="Nothing says which palette it used. It is shown with the one of the pages in memory that fits it best.")
+E("signboard", "sprites", MI, "Signboard with writing", "verified",
+  "A second picture of the wooden sign, with lines of writing on it.",
+  "It is frame 51 of the shared effect table and has its own script, entry 1 of a list of two. The two tables that say which sign each place uses always ask for entry 0, the other one.",
+  [("Texture", "SYSTEM/A00000.GAM (200,184)"), ("Sprite table", "SPR 0x34, frame 51"), ("Script list", "MAIN0 0x8001219C, entry 1"), ("Tables that choose", "0x800EED84 and 0x800FED58")], ["signboard"], docs=("Finds in the video memory", CUT))
+E("turning-feather", "sprites", MI, "Turning feather", "verified",
+  "The white feather turning round: nine drawings in two sizes, with finished scripts. The game only shows the still feather (the first picture).",
+  "The item that uses this feather reads frame 159 alone. Frames 160 to 168 are only in three scripts that nothing points at.",
+  [("Texture", "SYSTEM/A10003.GAM"), ("Sprite table", "SPR 0x34, frames 160-168"), ("Scripts", "MAIN0 0x8001283C, 0x8001285C, 0x80012864")], ["turning-feather"], docs=("Finds in the video memory", CUT))
+E("tomba-moves", "sprites", C, "Tomba: moves he never makes", "verified",
+  "Of Tomba's 358 drawings in the finished game, eleven are never shown: getting up after lying on his back, looking up while he climbs seen from behind, reaching up with one arm in the air, sitting back to spring up, and turning round in the water.",
+  "Each script was looked up in every program of the disc. Those of these drawings have no pointer and no address in the code, and a recording of the game in every room never showed the drawings.",
+  [("Frames", "AREA00/A004.000: 50, 51, 100, 106-108, 196 and 320-323"), ("Scripts", "MAIN0 0x80010A0C, 0x80010A3C, 0x80010CC8, 0x800110BC, 0x800115E0")], ["tomba-moves"], docs=("Finds in the video memory", CUT),
+  purpose="Two more of the 358 (52 and 116) are exact copies of used drawings, and the last two are empty fillers.")
+E("pal-dwarf-sheet", "sprites", C, "An older sheet of the forest dwarfs", "verified",
+  "A whole page of dwarf drawings, different from the one the game uses. About half of it is the sheet of the PrePre 9 demo, moved to other places.",
+  "Two files of the disc hold it, byte for byte the same. They belong to the lists that bring back the characters of the Dwarf Village and of the Dwarf Elder's Hut after the pause menu. The rest of each list is the same as the room's own pages, but this page goes to a place that both rooms leave empty: nothing of theirs is there to bring back, and no sprite table looks there.",
+  [("Texture", "SYSTEM/A01800.000, and the first 256 columns of SYSTEM/A01900.000")], ["pal-dwarf-sheet"], docs=("Finds in the video memory", CUT),
+  purpose="No table gives a palette for this page. It is shown with the three palettes of the forest dwarfs.")
 E("loose-textures", "sprites", S, "Loose drawings in the scenery textures", "uncertain",
   "Small pieces that sit alone among the textures of two areas: a log post and a block of tall grass (Phoenix Mountain), and a stone ring and a twig (Haunted Mansion).",
   "No room model and no sprite table that we can read touches them, and none was drawn in the recorded run. Nothing on the disc says which CLUT they had, so the colours are the closest match "
@@ -552,6 +597,21 @@ E("pp8-samples", "demos", PP8, "Fifteen sound samples", "dropped", "Samples that
 E("pp8-events", "demos", PP8, "Event titles that never came back", "dropped", "The demo's table has 169 titles. Among those the final game lacks: The Riddle of the Graffiti Floor, a great blackout, saving the king of the mermaids.",
   "Read from the title table of the demo's program.", [("Table", "TOMBA.EXE, string bank near 0x800AB038")], build=PP8, docs=("PrePre 8 events", "../PREPRE8_EVENTS.md"))
 E("pp8-rooms", "demos", PP8, "Two early rooms", "dropped", "A group of thatched houses with a watch tower and a river, and a house with a pig sign.", "Reachable by the demo's code; the models are not in later discs.", [("Files", "AREA00/DATA003.GAM and DATA004.GAM")], build=PP8, docs=("PrePre 8 code findings", CUT))
+E("pp8-monkey", "demos", PP8, "Hungry Monkey with an umbrella", "dropped", "A monkey with a red cap who stands in the village with a closed umbrella and opens it. He asks for a banana and teaches Tomba to dash.",
+  "He works in the demo. No later disc has these drawings; only the small umbrella stayed in the final game's memory.",
+  [("Texture", "AREA00/TIM001.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frames 16 and 17"), ("Scripts", "TOMBA.EXE 0x80014210, 0x80014218"), ("Code", "TOMBA.EXE 0x80080B98")], ["pp8-monkey"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
+E("pp8-yan", "demos", PP8, "Yan of the Hidden Village", "dropped", "A wild-haired boy in a blue scarf who introduces himself as Yan, of the Hidden Village.",
+  "He works in the demo. No later disc has his drawings.",
+  [("Texture", "AREA00/TIM001.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frames 18-20"), ("Scripts", "TOMBA.EXE 0x80014220, 0x80014228, 0x80014238"), ("Code", "TOMBA.EXE 0x800809CC")], ["pp8-yan"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
+E("pp8-man", "demos", PP8, "Big man with a bundle", "dropped", "A heavy man who carries a bundle, in the house with the pig sign.",
+  "He is in the demo only. His first drawing has a script that the demo's code reads; the second has none.",
+  [("Texture", "AREA00/TIM010.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frames 193 and 194"), ("Script", "TOMBA.EXE 0x80014890")], ["pp8-man"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
+E("pp8-old-man", "demos", PP8, "An early old man", "verified", "An old man drawn on the page of the elder's house.",
+  "The demo's table has his frame and a script, but nothing points at the script. He is not on any later disc.",
+  [("Texture", "AREA00/TIM007.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frame 203"), ("Script", "TOMBA.EXE 0x800148D8")], ["pp8-old-man"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
+E("pp8-countdown", "demos", PP8, "Countdown dial from 8 to 1", "dropped", "A dial of eight slices that empties from green to red, with the number in the middle.",
+  "The drawings are on the demo's page of numbers and gauges. The Hyper PlayStation Re-mix No. 12 demo (SLPM-80167) has them too; no later disc does.",
+  [("Texture", "SYSTEM/SYS000.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x5F00, frames 2-9")], ["pp8-countdown"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
 
 # ================================================================== theories
 THEORY = {}
@@ -577,6 +637,20 @@ GEAR = ("item-61", "item-62", "event-97", "event-98", "event-99", "clock-gears")
 TOWNS = ("town-11", "town-16", "town-17", "town-18")
 
 # the Funga chief
+BODY = ("menu-body-words", "menu-body-icon", "jp-menu-icons")
+TH("menu-body-words menu-body-icon jp-menu-icons", "disc", "The Status page was meant to show Tomba's state with two icons, a face for his mood and a belly for his body (normal, fat or thin), and with words for what he carried or had learned. "
+   "Only the face was kept.", BODY)
+TH("umbrella", "guess", "A leftover of the PrePre 8 demo's monkey, or an item to float with. The monkey's is the only umbrella on any disc.", ("umbrella", "pp8-monkey"))
+TH("get-label", "guess", "To pop up when Tomba picked something up, like the numbers of the points.")
+TH("signboard", "guess", "For a sign that could be read, next to the plain one of the direction signs.")
+TH("turning-feather", "guess", "For a feather that fell or floated while turning, instead of the still one.")
+TH("tomba-moves", "guess", "Steps between two used moves, left out so that Tomba answers the buttons faster. The drawings in the water are a slow turn that the game skips.")
+TH("pal-dwarf-sheet", "guess", "The dwarfs of an earlier version of the village. When their sheet was replaced, the page was taken out of the room but not out of the two files that bring the characters back after the menu.", ("pal-dwarf-sheet", "pp9-dwarfs"))
+TH("pp8-monkey", "disc", "He gives the dash in exchange for a banana: his lines in the demo say so.", ("umbrella", "pp8-monkey"))
+TH("pp8-yan", "guess", "A guide to the Hidden Village. The name is our reading of his first line.")
+TH("pp8-man", "guess", "The owner of the house with the pig sign.", ("pp8-man", "pp8-rooms"))
+TH("pp8-old-man", "guess", "Perhaps the first drawing of the 100 Year Old Man: he shares the page with the elder's house.", ("pp8-old-man", "pp8-house"))
+TH("pp8-countdown", "guess", "A timer, perhaps for the breath under water or for a trial against the clock.")
 TH("item-pickups", "guess", "All three belong to the cut story of the civilization towns. That their objects were drawn suggests that Tomba was to find or receive them in the world, not only in the menu.", ("item-59", "item-61", "item-62"))
 TH("stone-plants", "guess", "Ground plants that would have moved in the pig's jungle room, like the swaying plants of Masakari Jungle. The empty CLUT places suggest that they were dropped before the room was coloured.")
 TH("evil-pig-weapons", "guess", "The weapons look drawn as a full turn, one picture per angle, and each pig's attacks then used only some of the angles.")

@@ -68,7 +68,7 @@ discs, by frame/sample comparison, or by eye.
    instead of the forest wall, a bare slope, a different house by the river and the same small red castle. DATA003
    (thatched houses, a watch tower, a river) and DATA004 (a house with a pig sign) are other early rooms.
 7. **Menu and HUD art** (TIM001): a 10x10 kana font plus about 125 kanji, `ステータス アイテム EXIT`,
-   `イベントマップ PAUSE`, `GET!!`, `Thank You!! Bye-Bye..`, a Tomba-with-umbrella sprite, early clouds and trees.
+   `イベントマップ PAUSE`, `GET!!`, `Thank You!! Bye-Bye..`, a small umbrella (the "Tomba with umbrella" of earlier notes is the Hungry Monkey, below), early clouds and trees.
    **Solved 2026-10-30**: the script is in TOMBA.EXE as u16 glyph indices (no WFM, no Shift-JIS); decoder
    `tools/prepre8_text.py`. See "Text (event titles and dialogue)" below.
 8. **Movies**: `OPING.STR` is a short opening, 626 frames (about 42 s) against 1395 frames for PAL `OP_INST` and
@@ -505,3 +505,15 @@ engine, and its actors (pigs, chicks, eggs, chest, rolling barrel, zipline, boat
 set. What is new is the wave spawner, the `TO BE CONTINUED...` card, the debug read-outs and the test tree. Open:
 trace what sets 0x800DE4A3 = 2 (TO BE CONTINUED). The area-1 wave enemy is the Koma Pig (type 2 subtype 8), and the exe also
 holds the Wobbly Wharf caterpillar (class 2 type 0x13), unplaced and without graphics: see "The segmented caterpillar".
+
+## Characters of the village that no later disc has (2027-01-01)
+
+Sprite table `AREA00/DATA000.GAM` +0x4388 (206 frames) and, for the gauges, +0x5F00 (88 frames). Pictures: the unused content index.
+
+| Who | Frames | Page | CLUT | Code |
+|---|---|---|---|---|
+| Hungry Monkey, red cap, umbrella closed / open; asks for a banana, teaches the dash | 16 / 17 | AREA00/TIM001 | 0x78DC and 0x791C | 0x80080B98, 0x80084FA4-0x80085388; scripts 0x80014210, 0x80014218 |
+| Yan of the Hidden Village (「オイラ、隠れ里のヤンって言うんだ」) | 18-20 | AREA00/TIM001 | 0x795C | 0x800809CC; scripts 0x80014220, 28, 38 |
+| Big man with a bundle, room with the pig sign | 193, 194 | AREA00/TIM010 | in the table | script 0x80014890, read at 0x80035350; 194 has no script |
+| Early old man | 203 | AREA00/TIM007 | in the table | script 0x800148D8, without pointer |
+| Countdown dial, 8 to 1 | 2-9 of +0x5F00 | SYSTEM/SYS000 | in the table | also in Hyper PlayStation Re-mix No. 12 |
