@@ -215,13 +215,16 @@ E("menu-body-words", "sprites", MI, "Status words: Thin, Fat, Chick, Frog, Banan
   [("Texture", "SYSTEM/A10301.000"), ("Sprite table", "SPR 0x39, frames 34, 35, 26-30"), ("List of pieces", "D0SPSUB 0x800FE8E4, positions 19, 20 and 11-15")], ["menu-body-words"], docs=("Finds in the video memory", CUT))
 E("menu-body-icon", "sprites", MI, "Body icon of the Status page", "verified",
   "A small picture of Tomba's belly and green shorts, in the same frame as the mood icons. It is the normal body of a set of three: the Japanese disc still has the fat and the thin one.",
-  "The code of the Status page picks one of four mood icons (normal, laughing, crying, normal). Frame 4, this one, is in the same table and nothing asks for it; it has no script either.",
-  [("Texture", "SYSTEM/A10301.000 (32,8) 24x24"), ("Sprite table", "SPR 0x39, frame 4"), ("Code that picks the icon", "D0SPSUB 0x80109208 and 0x80109228")], ["menu-body-icon"], docs=("Finds in the video memory", CUT))
+  "The code of the Status page picks one of four mood icons (normal, laughing, crying, normal). This one is in the same sprite table, but it has no script and nothing asks for it: the list of bodies that the Japanese menu still has is gone. Frames 5 and 6 are still there too: they point at the places where the Japanese page keeps the fat and the thin body, but on the European page a grey box was drawn over them.",
+  [("Texture", "SYSTEM/A10301.000 (32,8) 24x24"), ("Sprite table", "SPR 0x39, frame 4 (frames 5 and 6 for the fat and thin one)"), ("Code that picks the icon", "D0SPSUB 0x80109208 and 0x80109228")], ["menu-body-icon"], docs=("Finds in the video memory", CUT),
+  purpose="The palette is the one that the Hyper PlayStation Re-mix No. 12 demo asks for (0x7852). The Japanese disc still has those colours; the European one put the browns of the wooden boards in their place, so the icon is shown with the Japanese ones.")
 E("jp-menu-icons", "sprites", MI, "The full set of body icons", "verified",
-  "The Japanese menu page has six icons in a row: normal face, normal body, crying face, laughing face, fat body and thin body. The Western page kept one body and gave the places of the other two to something else. "
+  "The Japanese menu page has six icons in a row: normal face, normal body, crying face, laughing face, fat body and thin body. The Western page kept the normal body and has a grey box over the other two. "
   "Next to them are the same words in Japanese (thin, fat, chick, frog, banana, missing child, dwarf language levels 1 to 3) and one more: tornado.",
-  "The place of each icon was compared on both discs. The European game's code picks faces only; the Japanese program was not disassembled for this page, but no table of its disc adds more pieces.",
-  [("Texture", "SYSTEM/A00014.000 (8,8) to (152,32)")], ["jp-menu-icons"], build="Japan (SLPS-01144)", docs=("Finds in the video memory", CUT))
+  "The Japanese Status page draws one icon, and its table of four only holds faces, like the European one. The three bodies are in a list of their own, in this order: normal, thin, fat. "
+  "The menu sets that list up and never reads it. Next to the places of the mood words there are also three places for the words normal, fat and thin, one line below the mood; nothing reads those either. "
+  "In the older demo of Hyper PlayStation Re-mix No. 12 (SLPM-80167) the code of the Status page does draw the body icon and its word, but always the normal one.",
+  [("Texture", "SYSTEM/A00014.000 (8,8) to (152,32)"), ("List of bodies", "DSPSUB 0x80104308"), ("Places of the words", "DSPSUB 0x80109494: normal, fat, thin at (104,208)"), ("Code that picks the face", "DSPSUB 0x800F1080, table 0x801094CC")], ["jp-menu-icons"], build="Japan (SLPS-01144)", docs=("Finds in the video memory", CUT))
 E("umbrella", "sprites", MI, "Umbrella", "verified",
   "A small open umbrella among the icons and effects that are always in memory.",
   "No frame of any sprite table covers it, and no code draws that place of the page. In the PrePre 8 demo a monkey in the village holds the same kind of umbrella.",
@@ -639,7 +642,7 @@ TOWNS = ("town-11", "town-16", "town-17", "town-18")
 # the Funga chief
 BODY = ("menu-body-words", "menu-body-icon", "jp-menu-icons")
 TH("menu-body-words menu-body-icon jp-menu-icons", "disc", "The Status page was meant to show Tomba's state with two icons, a face for his mood and a belly for his body (normal, fat or thin), and with words for what he carried or had learned. "
-   "Only the face was kept.", BODY)
+   "The code of an early demo draws both icons, with the body always normal. Only the face was kept.", BODY)
 TH("umbrella", "guess", "A leftover of the PrePre 8 demo's monkey, or an item to float with. The monkey's is the only umbrella on any disc.", ("umbrella", "pp8-monkey"))
 TH("get-label", "guess", "To pop up when Tomba picked something up, like the numbers of the points.")
 TH("signboard", "guess", "For a sign that could be read, next to the plain one of the direction signs.")

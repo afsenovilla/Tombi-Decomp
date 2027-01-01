@@ -504,9 +504,9 @@ def berries():
 berries.disc = "pal"
 
 
-def menu(frames, clut, paper=None):
+def menu(frames, clut, paper=None, colours=None):
     """Pieces of the pause menu: its own sprite table (kind 0x39) over the page of the item and event lists, which no area loads.  paper: a plain
-    background for the dark letters."""
+    background for the dark letters.  colours: the disc whose SYSTEM/DSPCLUT.TIM gives the palette, when the European one no longer has it."""
     def draw():
         """Draws the entry."""
         pic, v = Pic(), vram.resident(vram.Vram())
@@ -517,6 +517,9 @@ def menu(frames, clut, paper=None):
         table = next(vram.parse_spr(d) for r, d in A.list_blocks("AR00", 0) if r["kind"] == 0x39 and d)
         x, y = clut_xy(clut)
         ws = v.words(x, y, 16)
+        if colours:
+            d = open(os.path.join(disc(colours), "SYSTEM/DSPCLUT.TIM"), "rb").read()
+            ws = struct.unpack_from("<16H", d, ((y - 480) * 48 + x - 288) * 2)
         P = [rgba(w) for w in ws]
         for f, label in frames:
             ps = [p for p in table[f] if p[8]]
@@ -534,7 +537,7 @@ def menu(frames, clut, paper=None):
                 back.alpha_composite(out, (3, 2))
                 out = back
             pic.add(label, out)
-        pic.pal(clut, ws, "CLUT (%d, %d)" % (x, y), "code")
+        pic.pal(clut, ws, "SYSTEM/DSPCLUT.TIM of the Japanese disc" if colours else "CLUT (%d, %d)" % (x, y), "code")
         return pic
     draw.disc = "pal"
     return draw
@@ -779,8 +782,8 @@ PICS = {
     "pp9-dwarf-walk": dwarf_walks,
     "pp8-bird": bird,
     "menu-body-words": menu([(34, "Thin"), (35, "Fat"), (26, "Chick"), (27, "Frog"), (28, "Banana"), (29, "Missing Child"), (30, "Dwarf Language")], 0x7C15, (226, 212, 176, 255)),
-    "menu-body-icon": menu([(4, "body icon")], 0x7892),
-    "jp-menu-icons": flat("jp", "SYSTEM/A00014.000", None, [(n, 8 + 24 * k, 8, 24, 24, 0x7892) for k, n in enumerate(
+    "menu-body-icon": menu([(4, "body icon")], 0x7852, None, "jp"),
+    "jp-menu-icons": flat("jp", "SYSTEM/A00014.000", None, [(n, 8 + 24 * k, 8, 24, 24, 0x7852 if "body" in n else 0x7892) for k, n in enumerate(
         ("normal face", "normal body", "crying", "laughing", "fat body", "thin body"))], "SYSTEM/DSPCLUT.TIM", 48, (288, 480), (0, 0), "code"),
     "umbrella": crop(("AR00", 1), [("umbrella", 20, 81, 160, 25, 24, 0x7BD6)], "guess"),
     "get-label": crop(("AR00", 1), [("GET!!", 20, 57, 132, 38, 12, 0x7BD4)], "guess"),

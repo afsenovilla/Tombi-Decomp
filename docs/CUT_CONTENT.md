@@ -1438,8 +1438,8 @@ the sprite tables placed on the page offset that the recording shows. What none 
 | What | File and position | CLUT and evidence |
 |---|---|---|
 | Status words Thin, Fat, Chick, Frog, Banana, Missing Child, Dwarf Language | SYSTEM/A10301.000, SPR 0x39 f34, 35, 26-30 | 0x7C15. Positions 19, 20, 11-15 of the list at D0SPSUB 0x800FE8E4, which no slot table or code uses |
-| Body icon of the Status page | SYSTEM/A10301.000 (32,8) 24x24, SPR 0x39 f4 | 0x7892. The page picks kinds 0-3 only (0x80109208, 0x80109228) |
-| Japan: normal face, normal body, crying, laughing, fat body, thin body; words for the same states and "tornado" | SYSTEM/A00014.000 (8,8)-(152,32) | 0x7892 |
+| Body icon of the Status page | SYSTEM/A10301.000 (32,8) 24x24, SPR 0x39 f4 | 0x7852 with the Japanese DSPCLUT.TIM (PAL reuses that row). The page picks kinds 0-3 only (0x80109208, 0x80109228); f5 (104,8) and f6 (128,8) point at the places of the Japanese fat and thin bodies, where the PAL page has a grey box |
+| Japan: normal face, normal body, crying, laughing, fat body, thin body; words for the same states and "tornado" | SYSTEM/A00014.000 (8,8)-(152,32) | faces 0x7892, bodies 0x7852. Icon list DSPSUB 0x80104308 (menu field p50: frames 4, 6, 5) set up and never read; word places normal / fat / thin at 0x80109494 (104,208) without reference. Hyper No. 12 draws p50[0] and the first word, always normal (DSPSUB.BIN +0x31F4) |
 | Older dwarf sheet; about half of it is the PrePre 9 sheet rearranged | SYSTEM/A01800.000 = first 64 words of A01900.000 | 0x7C13 / 0x7C53 / 0x7C93 fit. Reload pages of AREA02 s0 and s1; those rooms load nothing at (64,0) |
 | Umbrella; "GET!!" | SYSTEM/A10003.GAM (81,160) 25x24; (57,132) 38x12 | no frame, no code; 0x7BD6 and 0x7BD4 fit best (our choice) |
 | Signboard with writing | SYSTEM/A00000.GAM (200,184), SPR 0x34 f51 | 0x7B97. Entry 1 of 0x8001219C; the tables 0x800EED84 and 0x800FED58 always say 0 |
