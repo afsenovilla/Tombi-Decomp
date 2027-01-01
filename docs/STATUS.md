@@ -30,7 +30,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   The Japanese i386 port too, old against new: same frames for 4150 (title, new game, opening).  Two definitions had got another
   function's name in their Japanese branch (`updateL5Type09Item`, `playerStepRopeSwing`): a `func_` definition there has the
   version's own address, so it takes the name of its file.  Not run: the port of Rev 0
-- **dimx's four points on 0.9.17 (Steam forum, 2026-12-26; done 2026-12-31); on master, not released.**
+- **dimx's four points on 0.9.17 (Steam forum, 2026-12-26; done 2026-12-31); on master, released in v0.9.20.**
   Scenery that vanished at a section change in wide / zoomed-out frames (`runtime/ws_scenery.c`, docs/PORT.md "Scenery across a section
   change"); the HD movies fill the height and keep their shape at 1:1; the 224-line picture's 4:3 is 4:3 (was 10:7, the same as 1:1); a
   VSync setting (`--vsync off`, PC launcher and Steam patcher, on by default; Android has none: its compositor always waits).
@@ -40,7 +40,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   zoom 4 and square pixels gives the same frames on both; PAL at 4:3 the same as before; 22 rooms of the USA game at 16:9; HD movies soft and
   OpenGL, full screen and window; the Steam hook under wine; launcher and patcher tests.  Japanese, i386: the crossing at 16:9 and zoom 4.  Not run: a device, the
   APK (its launcher rendered on the PC), Windows itself, real Steam, the arm64 code of Rev 0.
-- **Japanese disc: the save and load screens work (2026-12-31, found while reading the Japanese place names); on master, not released.**
+- **Japanese disc: the save and load screens work (2026-12-31, found while reading the Japanese place names); on master, released in v0.9.20.**
   In every JP build of the port the blocks of the save list were drawn out of place, and the list was always empty: nothing could be loaded.
   Two names the C uses had no address and became stubs: `ROWS_` (a top-level `.set NAME, D_800F2A82-2`; now `filter_src` of
   `port/tools/gen_port.py`) and the BIOS file calls format / firstfile / nextfile / erase, which the JP card screens call by address
@@ -1355,6 +1355,8 @@ rejected and the user said to leave it for now. Nothing changed in the generator
 docs/CIVILIZATION.md "Iron Town: findings of 2026-11-17". Do not restart without the user asking.
 
 ## Last release
+
+v0.9.20 (2027-01-01, on the user's order, built from master 99ab3aaf; see notes/releases/0.9.20.md): dimx's picture points (scenery across sections, 4:3 and wide shape of the 224-line picture, HD movies), VSync and square pixels settings, the Japanese save and load screens. Run before publishing: CI's Linux programs of PAL, USA, JP and Rev 0 against v0.9.19's (same frames at 4:3), a Japanese save loaded from the title, the arm64 code on the PC of PAL and USA (same frames as i386). Not run: a device, a Switch, Windows itself, real Steam, the arm64 code of JP and Rev 0.
 
 v0.9.19 (2026-12-28, on the user's order, built from master ee09714; see notes/releases/0.9.19.md): the stats after the ending in the game's language, the text patches on an original PAL Rev 0 disc, the Small Strange Room without its bars on a 4:3 screen on Auto. Windows / Linux exe, Android APK and Switch runs of ee09714 green. Run headless on efe79a5 (the same code; only VERSION and the notes changed after), a dumped frame every 40: CI's Linux programs, PAL and USA in six rooms (0:1, 3:4, 4:1, 6:0, 9:1, 10:2) = v0.9.18c's; PAL's = the arm64 code on the PC in the same rooms, the Small Strange Room and the Spanish stats; Rev 0 in 0:1 from Steam's image = from the rebuilt original disc. 3DS zip is 0.9.5's build. Website 0.9.19 (gh-pages 3ae9d01). Not run: a device, a Switch console, Windows itself, real Steam; in this check also OpenGL, JP, the USA / Rev 0 arm64 code.
 
