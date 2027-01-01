@@ -213,6 +213,8 @@ Files ending in `.GAM` are packed on the disc (`tools/gam_unpack.py`), the `.000
 What those differences are, from comparing the drawings with `tools/vram_diff.py` (it lists what a disc's pages have and the reference discs have nowhere):
 
 - **USA**: the Tomba! title logo, the "TM" and some letters of the options page. No other drawing changes.
+- **French, German, Italian and Dutch disc (SCES-01330)**: all 660 files are the same as on the European English and Spanish disc.
+- **First European revision, as sold on Steam**: the button letters of five font pages, and one colour in the palettes that draw buttons. Those are changes of the Steam edition.
 - **Beta of 1998-02-03**: older sparks and puffs, grass bushes of the jungle and of Phoenix Mountain, the skirt of a statue (AREA02/B501), a rock (AREA19/B002) and the title. All of them are earlier versions of drawings in use.
 - **Japan**: the West redrew or retouched many drawings: darker outlines on characters (Evil Pigs, villagers, cherubs), palms, trees, grass, caterpillars, fires, the fish page. The poses are the same. The menu pages have Japanese
   words, and the fat and thin body icons that the Western page lost.

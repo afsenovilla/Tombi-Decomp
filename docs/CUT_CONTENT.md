@@ -1447,7 +1447,7 @@ the sprite tables placed on the page offset that the recording shows. What none 
 | Tomba: 11 of his 358 drawings | AREA00/A004.000 f50, 51, 100, 106-108, 196, 320-323 | Scripts 0x80010A0C, 0x80010A3C, 0x80010CC8, 0x800110BC, 0x800115E0 without pointer. f52 = copy of 97, f116 = copy of 117, f356-357 fillers |
 | PrePre 8: monkey with umbrella, Yan, big man, early old man, countdown dial | AREA00/TIM001, TIM010, TIM007, SYSTEM/SYS000; tables DATA000 +0x4388 and +0x5F00 | see [PREPRE8.md](PREPRE8.md) |
 
-Checked and not unused art: the differences of the USA disc (title logo, "TM", option letters), of the beta of 1998-02-03 (earlier versions of effects, grass, a statue and a rock) and of the Japanese game (the West retouched its drawings;
+Checked and not unused art: the SCES-01330 disc (its 660 video memory files equal the SCES-01331 ones), the Rev 0 of Steam (button letters only), the differences of the USA disc (title logo, "TM", option letters), of the beta of 1998-02-03 (earlier versions of effects, grass, a statue and a rock) and of the Japanese game (the West retouched its drawings;
 same poses). Dengeki D5 and Yoi Ko 2 add nothing to the Japanese demo; Hyper No. 12 has PrePre 8's dial. `SYSTEM/A00900` (Now Loading and its two pigs) is in use.
 
 Ruled out: the smoke columns of AREA03/B202 (SPR 0x33 f41-52) are drawn by `updateL3Type3EObject`; the front mask at AREA10/B000 290,200 and the puddles of AREA04/A003 are copies of drawings in use;
