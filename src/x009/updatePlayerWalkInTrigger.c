@@ -19,7 +19,7 @@ static __inline__ short Cond(void)
     return 1;
 }
 
-/* Controller of the scene in which the player walks in by themselves. */
+/* Starts the scene in which the player goes into the stone building of room 9:0, when they stand at its doorway. */
 void updatePlayerWalkInTrigger(TObj *o)
 {
     switch (o->b04) {

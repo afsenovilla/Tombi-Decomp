@@ -186,7 +186,7 @@ address,name,size,source
 8009d600,WEAPON_BEND_PARAMS,0x6,usage: short a b c passed to weaponCalcBentOffset by weapon0Swing / weapon8to9Swing (= GV6.s00..s04) refs=15
 8009cda3,GAME_INVENTORY_SCREEN,0x1,usage: GAME.inventoryScreen reached by its own symbol (updatePauseMenu: 0..3 open a sub screen 4..7 of MENU_STATE.unk16, 4 = close; US alias D_8009C10B) refs=16
 8009c340,DEBUG_SCREEN_CURSOR_ROW,0x1,usage: displayDebugScreen cursor row 0/1 (game.h comment SELECTED ROW; US alias D_8009B6A8) refs=6
-800e3e28,MODEL_PRIM_BUFFERS,,usage: model primitive work buffers of 0x1600 bytes per slot (copyModelPrimGroups in l4Type1BDeformModel / villagerNpcWalkPath / villagerNpcSpringMotion) refs=11
+800e3e28,MODEL_PRIM_BUFFERS,,usage: model primitive work buffers of 0x1600 bytes per slot (copyModelPrimGroups in l4Type1BDeformModel / pumpRockSquash / pumpRockHitWobble) refs=11
 8009bd70,TILE_COL_COUNT,0x2,usage: tileCollideColumnAt scratch: entries left in the column list refs=5
 8009bd74,TILE_COL_TOP,0x2,usage: tileCollideColumnAt scratch: entry top y refs=6
 8009bd78,TILE_COL_HEIGHT,0x2,usage: tileCollideColumnAt scratch: entry height (0 = plain) refs=6

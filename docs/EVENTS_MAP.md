@@ -28,7 +28,7 @@ Coverage: 42 with room and position, 89 with the area only, 1 never set, 60 unkn
 | 12 (0x0C) | AREA00 section 3 (x 120, y -56) | scene | objects: AREA00:3 3248 |
 | 13 (0x0D) | AREA01 (section unknown) | scene | script: AREA15/SCR0100.WSS (start), run in that room by initAreaScripts |
 | 14 (0x0E) | AREA02 section 0 | scene | script: AREA15/0200.WSS (start), run in that room by initAreaScripts |
-| 15 (0x0F) | AREA254 (section unknown) | scene | owner: D0SPSUB func_800E89F8: using item 0x3F from the pause menu completes it, anywhere |
+| 15 (0x0F) | AREA254 (section unknown) | scene | owner: D0SPSUB subScreenUseItem: using item 0x3F from the pause menu completes it, anywhere |
 | 16 (0x10) | AREA00 section 2 (x 2725, y -1208) | scene | objects: AREA00:2 492 |
 | 17 (0x11) | AREA02 section 1 | scene | script: AREA15/0210.WSS (start), run in that room by initAreaScripts |
 | 18 (0x12) | unknown | - | - |
@@ -76,7 +76,7 @@ Coverage: 42 with room and position, 89 with the area only, 1 never set, 60 unkn
 | 60 (0x3C) | unknown | - | - |
 | 61 (0x3D) | unknown | - | - |
 | 62 (0x3E) | AREA10 (section unknown) | scene | decomp: src/x010/nobleTreeGoldenItemsAsk.c, src/x010/nobleTreeRestoredTalk.c |
-| 63 (0x3F) | AREA00 (section unknown) / also AREA01, AREA02, AREA03, AREA04, AREA05, AREA06, AREA08, AREA09, AREA10, AREA11, AREA13, AREA14, AREA16, AREA17, AREA18, AREA19 | scene | decomp: X000.BIN (call site), src/x001/villagerNpcWalkPath.c, src/x002/villagerNpcWalkPath.c, src/x003/villagerNpcWalkPath.c, sr |
+| 63 (0x3F) | AREA00 (section unknown) / also AREA01, AREA02, AREA03, AREA04, AREA05, AREA06, AREA08, AREA09, AREA10, AREA11, AREA13, AREA14, AREA16, AREA17, AREA18, AREA19 | scene | decomp: X000.BIN (call site), src/x001/pumpRockSquash.c, src/x002/pumpRockSquash.c, src/x003/pumpRockSquash.c, sr |
 | 64 (0x40) | AREA10 (section unknown) | scene | decomp: src/x010/swimTeacherIntroTalk.c, src/x010/swimTeacherJumpInTalk.c |
 | 65 (0x41) | AREA11 (section unknown) | scene | decomp: src/x011/bonsugeeResearcherTalk.c |
 | 66 (0x42) | unknown | - | - |

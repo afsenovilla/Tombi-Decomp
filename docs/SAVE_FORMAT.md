@@ -1,6 +1,6 @@
 # Tombi! save format (memory card)
 
-Derived from the matched D0SPSUB2 overlay (the save/load screen): `func_800E999C` (src/wip/d0spsub2_func_800E999C.c)
+Derived from the matched D0SPSUB2 overlay (the save/load screen): `memCardFillSaveData` (src/wip/d0spsub2_func_800E999C.c)
 builds the save, `memCardFileListStep` (src/d0spsub2/memCardFileListStep.c) writes it with
 `memCardWriteFile(path, SAVE_DATA_BUFFER, 0xC00, 1)` and loads it back, `memCardStoreChecksum` /
 `memCardVerifyChecksum` are the checksum, `memCardReadDirectory` reads the list. Field names: `include/gamestate.h`

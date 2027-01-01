@@ -2,7 +2,8 @@
 // MATCHING 800f18c0 16
 extern unsigned char D_8009D0E6;
 
-/* Item condition: a counter of the save data is below 5. Its meaning is not certain. */
+/* Item condition: the player has fewer than 5 Bunk Flowers (item 0x42, the only one that uses it), the number
+ * that event 0xAB "The Phoenix's Favorite" needs. */
 int subScreenCondVarD0E6Under5(void)
 {
     return D_8009D0E6 < 5;

@@ -6,7 +6,8 @@ extern void AnimLoadDuration(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void freeObjectLayer2(TObj *);
 
-/* Handler of an object of area 3 that only stays in its place. What it is is not certain. */
+/* Handler of layer 2 type 0x20: an object that only stays in its place. No room places it and no code that
+ * creates it has been found, so what it is is not known. */
 void updateL2Type20Object(TObj *o)
 {
     switch (o->b04) {

@@ -10,8 +10,8 @@ extern int ObjCullRegister(TObj *);
 extern int AnimAdvance(TObj *);
 extern void ObjFree(TObj *);
 
-/* Handler of an animated sprite that exists only before Phoenix Mountain is purified. The condition is not
- * certain. */
+/* Handler of the three animated sprites among the flames of the Lava Caves (room 3:2), which are gone once the
+ * fire is out. */
 void updateL3Type39Object(TObj *o)
 {
     switch (o->b04) {

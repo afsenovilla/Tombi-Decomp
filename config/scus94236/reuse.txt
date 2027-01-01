@@ -1191,8 +1191,8 @@ x00 80126810 x000 801274CC  # enemyProbeGround
 x00 800EA5FC x000 800EB29C  # eventObjAnimStep800EB29C
 x00 801322C4 x000 80132F80  # frogHop
 x00 80132598 x000 80133254  # frogStep0
-x00 80131EFC x000 80132BB8  # func_80131EFC_scus94236
-x00 80132114 x000 80132DD0  # func_80132114_scus94236
+x00 80131EFC x000 80132BB8  # woodenBranchBendMiddle
+x00 80132114 x000 80132DD0  # woodenBranchBendEnd
 x00 800FE764 x000 800FF404  # getHazardDamage
 x00 800FE3D4 x000 800FF074  # getHudExpBarMode
 x00 800E9580 x000 800EA220  # initPoolType04Sprite
@@ -1506,7 +1506,7 @@ x00 80120DAC x000 80121A5C  # spawnDigitSprite
 x00 800EA86C x000 800EB50C  # spawnFlashEffect
 x00 80133408 x000 801340C4  # spawnFrog
 x00 800EA16C x000 800EAE0C  # spawnGroundDebris
-x00 80113CB8 x000 80114968  # spawnGroundDebrisPiece
+x00 80113CB8 x000 80114968  # spawnLeafButterfly
 x00 80110E90 x000 80111B40  # spawnItemDropsFromTable
 x00 80119D80 x000 8011AA30  # spawnLeafShakeLeaves
 x00 801180DC x000 80118D8C  # spawnMushroomClusterDebris
@@ -1546,7 +1546,7 @@ x00 80122688 x000 80123344  # updateA00ItemObj
 x00 8011998C x000 8011A63C  # updateA00KomaPigSpawner
 x00 8012DC08 x000 8012E8C4  # updateA00L2Type06
 x00 80127BFC x000 801288B8  # updateA00L2Type2C
-x00 8011AC10 x000 8011B8C0  # updateA00L4Type01
+x00 8011AC10 x000 8011B8C0  # updateStackedRocks
 x00 8011C360 x000 8011D010  # updateA00L4Type06
 x00 8011DB88 x000 8011E838  # updateA00L4Type09
 x00 8011DFB8 x000 8011EC68  # updateA00L4Type0A
@@ -1588,7 +1588,7 @@ x00 800E99DC x000 800EA67C  # updateGroundDebris
 x00 801341A0 x000 80134E5C  # updateHoodedOldMan
 x00 8012C03C x000 8012CCF8  # updateKomaPig
 x00 800EA428 x000 800EB0C8  # updateKomaPigDustPuff
-x00 800EC384 x000 800ED024  # updateL4Type00Object
+x00 800EC384 x000 800ED024  # updatePumpRock
 x00 800ED2F4 x000 800EDF94  # updateL4Type03Object
 x00 80110E30 x000 80111AE0  # updateL4Type1BObject
 x00 800ED604 x000 800EE2A4  # updateL4Type3EObject
@@ -1611,8 +1611,8 @@ x00 800EB780 x000 800EC420  # updateWeaponTrailObject
 x00 800EB6D8 x000 800EC378  # updateWeaponTrailObjectAlt
 x00 801186AC x000 8011935C  # updateYellowChick
 x00 8012FA34 x000 801306F0  # uploadThrownObjectFrame
-x00 800ECAB0 x000 800ED750  # villagerNpcSpringMotion
-x00 800EC5B8 x000 800ED258  # villagerNpcWalkPath
+x00 800ECAB0 x000 800ED750  # pumpRockHitWobble
+x00 800EC5B8 x000 800ED258  # pumpRockSquash
 x00 80124DF0 x000 80125AAC  # weaponHitCat2Type01
 x00 801250E8 x000 80125DA4  # weaponHitCat2Type06
 x00 80124FC8 x000 80125C84  # weaponHitCat2Type08
@@ -1801,7 +1801,7 @@ x01 80124CCC x001 80125994  # swingingRopeObjectCollision
 x01 80123F58 x001 80124C20  # swingingRopeOverlapTest
 x01 801243DC x001 801250A4  # swingingRopePlayerCollision
 x01 8011923C x001 80119EEC  # updateAmbientCritter
-x01 80130C3C x001 80131904  # updateAnimProp
+x01 80130C3C x001 80131904  # updateRopeStake
 x01 80117E10 x001 80118AC0  # updateAnimScenerySprite
 x01 80115910 x001 801165C0  # updateAreaCameraHeight
 x01 8011B0D4 x001 8011BD84  # updateAreaMechanisms
@@ -1814,7 +1814,7 @@ x01 8011F0CC x001 8011FD7C  # updateBreakableBlock
 x01 8011EE60 x001 8011FB10  # updateBucket
 x01 80130914 x001 801315DC  # updateBurningFire
 x01 80138084 x001 80138D4C  # updateCeilingDrip
-x01 8012E780 x001 8012F448  # updateChainSegmentEnemy
+x01 8012E780 x001 8012F448  # updateStalkHanger
 x01 8011E4F8 x001 8011F1A8  # updateClimbPole
 x01 8011F43C x001 801200EC  # updateEventHitSwitch
 x01 8011FD7C x001 80120A2C  # updateEvilPigBagPortal
@@ -2034,7 +2034,7 @@ x03 8011A5C0 x003 8011B270  # updateHitWobbleObject
 x03 8011A318 x003 8011AFC8  # updateKnockDownObject
 x03 80130900 x003 801315B0  # updateKomaPigSpawner
 x03 80124514 x003 801251C4  # updateL2Type20Object
-x03 80127B48 x003 801287F8  # updateL3Type2FObject
+x03 80127B48 x003 801287F8  # updateSpikyLizardShell
 x03 80118B88 x003 80119838  # updateL3Type39Object
 x03 80118C7C x003 8011992C  # updateL3Type3EObject
 x03 8012F400 x003 801300B0  # updateLostBossItemNpc
@@ -2098,10 +2098,10 @@ x04 80128444 x004 80129194  # a04ItemTriggerCheck
 x04 80117F4C x004 80118BFC  # area4ScriptOp
 x04 80117C40 x004 801188F0  # area4ScriptOpPointInside
 x04 80117A70 x004 80118720  # area4ScriptOpSetQuad
-x04 80123560 x004 801242B0  # area4Type07StepA
-x04 80123C04 x004 80124954  # area4Type07StepB
-x04 80123DFC x004 80124B4C  # area4Type07StepC
-x04 80124138 x004 80124E88  # area4Type07StepD
+x04 80123560 x004 801242B0  # bitingPlantLungeHead
+x04 80123C04 x004 80124954  # bitingPlantLungeStemB
+x04 80123DFC x004 80124B4C  # bitingPlantHitWobbleStep
+x04 80124138 x004 80124E88  # bitingPlantBiteCarry
 x04 8011E170 x004 8011EEC0  # areaInitAPlayerCollision
 x04 8012E0C4 x004 8012EE14  # bigKeyPaintingCheckPiece
 x04 801234D8 x000 8012F36C  # bitingPlantCopyParentAngle
@@ -2321,7 +2321,7 @@ x06 80117654 x006 80118304  # spawnRaceMessage
 x06 8011590C x006 801165BC  # updateAreaScroll
 x06 801167B8 x006 80117468  # updateBackdropSprite
 x06 8011AD80 x006 8011BA3C  # updateItemPickup
-x06 80116498 x006 80117148  # updateL3Type3BObject
+x06 80116498 x006 80117148  # updateMotocrossRider
 x06 80119BCC x006 8011A87C  # updateMotocrossBike
 x06 80116A00 x006 801176B0  # updateMotocrossRaceStarter
 x06 80115D0C x000 80117CAC  # updatePointsBalloon
@@ -2443,7 +2443,7 @@ x09 80118C2C x009 801198DC  # updateBackdropSprite
 x09 80118EFC x009 80119BAC  # updateBackdropSpriteB
 x09 80119B30 x009 8011A7E0  # updateBluePowderSprinkle
 x09 801288A4 x009 8012955C  # updateBoatman
-x09 8011AE5C x009 8011BB0C  # updateBobbingPlatform
+x09 8011AE5C x009 8011BB0C  # updateCrossingBoat
 x09 80123A14 x009 801246D0  # updateDeathFruit
 x09 80127C00 x009 801288B8  # updateDriftingPetal
 x09 8011C0D4 x009 8011CD84  # updateEvilPigBagPortal
@@ -2461,7 +2461,7 @@ x09 80123C18 x009 801248D4  # updateRedPlusBlueObject
 x09 801168EC x009 8011759C  # updateRotatingPlane
 x09 80118500 x009 801191B0  # updateRotatingPlaneSprite
 x09 80118ABC x009 8011976C  # updateScenerySprite
-x09 8011AC30 x009 8011B8E0  # updateSwingingPendulum
+x09 8011AC30 x009 8011B8E0  # updateSwingingChandelier
 x09 8011AA0C x009 8011B6BC  # updateTearJar
 x09 801197F8 x009 8011A4A8  # updateWaypointRide
 x09 8011907C x009 80119D2C  # waypointRideAdvanceSegment
@@ -2475,7 +2475,7 @@ x10 8012DBE8 x010 8012E8C8  # a10SetPlatformY
 x10 80115E58 x010 80116B08  # animateArea10Palettes
 x10 80121418 x010 801220F8  # area10Type07NearSfx
 x10 80121ED4 x010 80122BB4  # area10Type07StepDPart
-x10 80121B98 x004 80124B4C  # area4Type07StepC
+x10 80121B98 x004 80124B4C  # bitingPlantHitWobbleStep
 x10 80121390 x000 8012F36C  # bitingPlantCopyParentAngle
 x10 80121E4C x000 8012F36C  # bitingPlantHitCopyParent
 x10 80121B24 x000 8012F1B4  # bitingPlantHitWobble
@@ -2605,7 +2605,7 @@ x10 8012BBC0 x010 8012C8A0  # updateParrot
 x10 8012CB78 x010 8012D858  # updatePlayerFallExitTrigger
 x10 80116C78 x000 80117CAC  # updatePointsBalloon
 x10 8011840C x010 801190BC  # updateRaft
-x10 8012C520 x010 8012D200  # updateRandomEnemySpawner
+x10 8012C520 x010 8012D200  # updateLeafButterflySpawner
 x10 80118830 x010 801194E0  # updateRotatingWheel
 x10 8011A270 x010 8011AF20  # updateSceneryModel
 x10 801174D8 x010 80118188  # updateScreenDecorSprite
@@ -2641,7 +2641,7 @@ x11 80115C74 x011 80116924  # foodForFuelModelStepB
 x11 801168B0 x011 80117560  # goGoCarFuelTalk
 x11 801163DC x011 8011708C  # goGoCarMechanicTalk
 x11 80116B2C x011 801177DC  # goGoCarWineReceivedTalk
-x11 801184E8 x011 8011921C  # gratefulHelperTalk
+x11 801184E8 x011 8011921C  # sevenFriendsFactoryTalk
 x11 80118A48 x011 8011977C  # initFactoryNpc
 x11 80118300 x011 80119034  # powerPlantElevatorHintTalk
 x11 80118094 x011 80118DC8  # powerPlantThanksTalk
@@ -2869,7 +2869,7 @@ x18 801178DC x018 8011858C  # witchMizunoMagicMirrorTalk
 x18 80118264 x018 80118F14  # witchMizunoSneezeTalk
 x19 801151F8 x019 80115EA8  # updateAreaScroll
 # SYSTEM overlays (tools/jpdemo_reuse.py --version scus94236, only these lines taken)
-dspsub 800E7D58 d0spsub 800E89F8  # func_800E7D58_scus94236
+dspsub 800E7D58 d0spsub 800E89F8  # subScreenUseItem
 dspsub 800E7B1C d0spsub 800E87BC  # subScreenApplyPendingEquip
 dspsub 800E7C34 d0spsub 800E88D4  # subScreenApplyPendingGauges
 dspsub 800EB72C d0spsub 800EC474  # subScreenClampTabCursor
@@ -2929,7 +2929,7 @@ dspsub2 800E9C94 d0spsub2 800EA118  # memCardVerifyChecksum
 dspsub2 800E7C6C d0spsub2 800ECE68  # memCardWaitHwEvent
 dspsub2 800E7CF0 d0spsub2 800ECEEC  # memCardWaitSwEvent
 dspsub2 800E7B98 d0spsub2 800ECD94  # memCardWriteFile
-dspsub3 800E7CB0 d0spsub 800E89F8  # func_800E7CB0_scus94236
+dspsub3 800E7CB0 d0spsub 800E89F8  # subScreenUseItem
 dspsub3 800E7A74 d0spsub3 800E8714  # subScreenApplyPendingEquip
 dspsub3 800E7B8C d0spsub3 800E882C  # subScreenApplyPendingGauges
 dspsub3 800EB674 d0spsub3 800EC3BC  # subScreenClampTabCursor

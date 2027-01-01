@@ -41,7 +41,7 @@ extern volatile unsigned char GAME_PLAYER_MODE, PLAYER, PLAYER_STATE, PLAYER_SUB
 extern int subScreenMoveTabCursor(Menu *m);
 extern int subScreenMoveGridCursor(Menu *m);
 extern int subScreenMoveGridCursorN(Menu *m, int n);
-extern int func_800E7CB0(int id);
+extern int subScreenUseItem(int id);
 extern void subScreenOpenMessage(int kind, int add, int bank);
 extern void subScreenMessageStep(void *o, int a);
 extern Obj *allocObjectLayer2(void);
@@ -191,7 +191,7 @@ int subScreenItemListStep(Menu *m)
                     m->sub = 0;
                     m->state++;
                 } else {
-                    switch (func_800E7CB0(D_800FFE5C)) {
+                    switch (subScreenUseItem(D_800FFE5C)) {
                     case 1:
                         printInfoMessage(D_800FFE5C, 1);
                         return 1;

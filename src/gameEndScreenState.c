@@ -14,8 +14,8 @@ extern void drawDebugText(int, int, int, char *);
 extern void func_80018A6C_slps01144(void);
 extern void setTask(void (*)(void));
 
-/* Game state 2: loads the final screen, shows it for 240 frames (it can be skipped), stops the music and
- * restarts. Its exact use is not certain. */
+/* Game state 2: loads the G0OVER overlay and runs its final screen for 240 frames (it can be skipped), stops the
+ * music and restarts. No code of the game that selects this state has been found. */
 void func_8001C054(void)
 {
     Tsk *t = TASK_C;
@@ -55,8 +55,8 @@ void func_8001C054(void)
 #include "common.h"
 #include "game.h"
 
-/* Game state 2: loads the final screen, shows it for 240 frames (it can be skipped), stops the music and
- * restarts. Its exact use is not certain. */
+/* Game state 2: loads the G0OVER overlay and runs its final screen for 240 frames (it can be skipped), stops the
+ * music and restarts. No code of the game that selects this state has been found. */
 void gameEndScreenState(void)
 {
     Task* task = TASK_C;

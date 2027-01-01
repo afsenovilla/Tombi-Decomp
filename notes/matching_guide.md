@@ -336,7 +336,7 @@ Functions that match only thanks to a compiler hint rather than plain C; keep th
   nothing else is ready. Every store before it that is IN-STRUCT (struct field / `X[0]`) is a predecessor of a later
   in-struct load with a varying address (`T[GAME.b30].a`), so those stores stay unready until the load is placed; a
   scalar store never conflicts with such a load and would fill the gap. So when the game shows `lhu v0; sh v0` with
-  nothing between, declare the earlier byte stores as fields of a struct (func_800E89F8 case 0x84: D_8009CD98..9E).
+  nothing between, declare the earlier byte stores as fields of a struct (subScreenUseItem case 0x84: D_8009CD98..9E).
 - **"Birthing" constants**: a pseudo set exactly once (`li 3`, a load of a scalar) gets LAUNCH_PRIORITY when it
   becomes ready (sched.c adjust_priority) and lands right before its consumer; a pseudo with two sets keeps priority 1
   and sinks to the earliest free cycle (func_800ED0C4: `i1 = 3` moves `li 3` to the game's spot). The position of a
@@ -348,11 +348,11 @@ Functions that match only thanks to a compiler hint rather than plain C; keep th
 - **Related-value base register**: `lui s2; addiu s2,&X.attr` + `sw v0,0xe(s2)` for another field of the same struct
   is cse's related-value rewrite: the later field must be a member of the SAME extern struct as the one whose
   address is in the register; fields the game stores with absolute `lui at; sh` are separate externs, otherwise gcc
-  keeps the struct base in an extra s-reg across the loop (func_800EFD6C: the Text struct keeps x/attr/font only;
+  keeps the struct base in an extra s-reg across the loop (subScreenDraw: the Text struct keeps x/attr/font only;
   that fixed the frame 0x98/s5 -> 0x90/s0-s4).
 - **One pointer per loop**: a function-scope `Slot *s` reused by eight loops is one pseudo with a huge live length
   (lowest priority, last s-reg); the game's s0/s1/s2 per loop means a block-scoped pointer per loop. Same for the
-  `unsigned char *q; int i` of digit loops (func_800E999C 359 -> 182; the index form `dg[i]` gives i -> t1).
+  `unsigned char *q; int i` of digit loops (memCardFillSaveData 359 -> 182; the index form `dg[i]` gives i -> t1).
 - **gcc 2.8.1 sched.c** (same algorithm as 2.7.2) is readable at
   `raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-2.8.1/gcc/sched.c`; true_dependence canonicalizes a
   register address with its known constant (reg_known_value), so a `(mem (reg))` whose reg was set once to a
@@ -367,7 +367,7 @@ Functions that match only thanks to a compiler hint rather than plain C; keep th
   means the base pseudo was unknown to cse: a function-scope pointer set once (unknown after a jump table, but its
   `la` then lives in the prologue and it gets a1/s-reg), or two sets meeting at a join (x014
   hauntedMansionPigShotPickPoint: `p = A; if (c) p = B; p += i`). An in-block `Pal *t = D_X` is always known.
-  func_800E89F8 (D0SPSUB, score 6) has `la v1; lhu a0,0(v1); addu v1,v1,v0` in one straight block, which no
+  subScreenUseItem (D0SPSUB, score 6) has `la v1; lhu a0,0(v1); addu v1,v1,v0` in one straight block, which no
   tested C shape gives (its header lists them); the plain array form gives `lhu a0,sym; lhu v0,sym+2(v0)`.
 - **A constant that must share a register with a dying pointer**: write it as a second assignment of that pointer
   (`t = (unsigned char *)3; D_X = (int)t;`). A 2-set pseudo is not a "birthing" insn (sched.c birthing_insn_p needs

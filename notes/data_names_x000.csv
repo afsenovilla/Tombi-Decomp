@@ -4,8 +4,8 @@ address,name,size,source
 80114ae4,FLASH_EFFECT_DEFS_BY_AREA,,usage: {u16 w1e; short spriteIdx; void **anims; pad} per area (GAME[0]) read by spawnFlashEffect refs=3
 80114bdc,BREAK_PIECE_DEFS,,usage: 4 u16 per subtype (w22 timer / anim set index / vertical speed) read by updateBreakPiece refs=3
 80114c20,WEAPON_TRAIL_DEFS,,usage: {short spriteIdx; pad; void **anims; pad} per subtype (initWeaponTrailSprite / updateWeaponTrailObject / follow / orbit steps) refs=5
-80114c58,VILLAGER_NPC_STEP_TABLE,0x24,usage: step handlers of updateL4Type00Object (the villager NPC; its steps villagerNpcWalkPath / villagerNpcSpringMotion say so) indexed by o->step refs=3
-80114c64,VILLAGER_NPC_WALK_PATHS,,usage: per-subtype walk path pointer the villager step villagerNpcWalkPath follows (p = tab[b0c]) refs=4
+80114c58,PUMP_ROCK_STEP_TABLE,0x24,usage: step handlers of updatePumpRock (pumpRockSquash / pumpRockHitWobble) indexed by o->step refs=3
+80114c64,PUMP_ROCK_SQUASH_SHAPES,,usage: model shape of the squashed pump rock, by b0c (pumpRockSquash blends towards it) refs=4
 801151e0,PLAYER_FOOT_OFFSET_BY_DIR,0x20,usage: {short dx; short dy}[8] by facing direction (D_1f8001f8 & 7) for the player's foot position (footstep effect / jump / walk / fall) refs=4
 801152e8,SLOPE_TILT_TABLE,0x24,usage: u8 tilt value per slope index (+0xb0) stored at the player's +0x8c by playerSetSlopeTilt (flag 0) and the step entries refs=74
 80115220,PLAYER_PERCH_ANIM_PAIRS,,usage: u8 pairs per wb2 count loaded into PLAYER_EXT +0xe/+2 by playerSetAnimPairA / playerStepFlipOntoPerch refs=3
@@ -51,7 +51,7 @@ address,name,size,source
 80114ab8,KOMA_PIG_DUST_PUFF_VARIANT_BY_AREA,0x8,usage: u8 variant b0c per area GAME (updateKomaPigDustPuff) refs=1
 80114ac0,KOMA_PIG_DUST_PUFF_VARIANT_B_BY_AREA,0x8,usage: the second u8 variant per area (updateKomaPigDustPuff) refs=1
 80114ac8,KOMA_PIG_DUST_PUFF_ANIMS_BY_AREA,,usage: void **[area] anim list indexed by the variant (updateKomaPigDustPuff) refs=1
-80114c70,VILLAGER_NPC_SPRING_PARAMS,,usage: int ** per variant b0c read by the villager step villagerNpcSpringMotion (spring motion / item effect) refs=3
+80114c70,PUMP_ROCK_WOBBLE_PARAMS,,usage: int ** per variant b0c read by pumpRockHitWobble refs=3
 80115248,PLAYER_ROPE_JUMP_OFF_SPEEDS,,usage: short {velX; velY} pairs by direction i (playerStepRopeJumpOff) refs=2
 80134cf4,EGG_SHELL_PIECE_ANIMS,,usage: anim pointer per subtype (updateEggShellPiece) refs=2
 80138664,MUSHROOM_CLUSTER_DEBRIS_PARAMS,,usage: entries per b3 read by updateMushroomClusterDebris refs=1

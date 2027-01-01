@@ -2,7 +2,8 @@
 // MATCHING 8011da88 212
 #include "TOBJ.H"
 
-/* Sets up a wide object by its subtype: box and movement. What the object is is not certain. */
+/* Sets up a seesaw plank by its subtype: box and movement. A copy of the first step of updateSeesawPlank that
+ * nothing calls. */
 void initBySubtypeBox76(TObj *o)
 {
 

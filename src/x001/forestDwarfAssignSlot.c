@@ -5,7 +5,8 @@
 
 extern int Rand(void);
 
-/* Gives a caught dwarf a free place to stay later. The exact meaning of the numbers is not certain. */
+/* Gives a caught dwarf (event 0x11 "Save the Dwarves") one of the seven places of the village that is free, or
+ * one of two others at random when all are taken. */
 void forestDwarfAssignSlot(TObj *o)
 {
     short i;

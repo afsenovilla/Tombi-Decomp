@@ -1,6 +1,6 @@
 /* X000 functions the decomp has no C for, translated by hand for the port (as main0_handwritten.c does for MAIN0).
  *
- * func_80132BB8 / func_80132DD0 (0x218 / 0x1B0 bytes, read from the X000.BIN disassembly): the subtype 1 and 2
+ * woodenBranchBendMiddle / woodenBranchBendEnd (0x218 / 0x1B0 bytes, read from the X000.BIN disassembly): the subtype 1 and 2
  * handlers of A00_WOODEN_BRANCH_HANDLERS (0x801392E0), called by updateA00WoodenBranch (FUN_801328b4) through
  * the table.  Ghidra never listed them (they are reached only through the table), so notes/functions_x000.csv had
  * a 0x3C8-byte gap at 0x80132BB8 and the relocator made the two table words plain data pointers: the first
@@ -29,7 +29,7 @@ typedef unsigned int u32;
 #define B69  0x69      /* bend request (2 / 3) */
 #define B6B  0x6B      /* bend direction being undone */
 #define D90  0x90      /* linked object */
-#define D94  0x94      /* second linked object (func_80132BB8 only) */
+#define D94  0x94      /* second linked object (woodenBranchBendMiddle only) */
 
 /* moves the edge pairs of the branch and its linked objects by step (direction 2: wb6/wc6, 3: wbe/wce) */
 static void bend(u8 *o, u8 *link, u8 *link2, int dir, int bend_step)
@@ -95,13 +95,13 @@ static void wooden_branch_step(u8 *o, int two_links)
 }
 
 /* Wooden branch that bends two linked objects. */
-void func_80132BB8(void *o)
+void woodenBranchBendMiddle(void *o)
 {
     wooden_branch_step(o, 1);
 }
 
 /* Wooden branch that bends one linked object. */
-void func_80132DD0(void *o)
+void woodenBranchBendEnd(void *o)
 {
     wooden_branch_step(o, 0);
 }

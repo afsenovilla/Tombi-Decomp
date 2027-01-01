@@ -163,8 +163,8 @@ for _e in (38, 43, 47, 53):
 OWNER[82] = (19, 255, "I0NFO2 stepNpcSet11 (the AREA19 actor: notes/names.md)")
 OWNER[50] = (8, 0, "I0NFO2 npcSet0CMessageScene (NPC set 0C = AREA08: tools/dialogue_refs.py NPCSET_AREA)")
 OWNER[44] = (5, 0, "I0NFO2 topdownActorTalkStep: its dialogues (2, 0x22 / 0x23) exist only in AREA05's bank (the fortune teller)")
-# area 254: no room; x = the item whose use from the pause menu completes it (D0SPSUB func_800E89F8 case 0x3F)
-OWNER[15] = (254, 255, "D0SPSUB func_800E89F8: using item 0x3F from the pause menu completes it, anywhere")
+# area 254: no room; x = the item whose use from the pause menu completes it (D0SPSUB subScreenUseItem case 0x3F)
+OWNER[15] = (254, 255, "D0SPSUB subScreenUseItem: using item 0x3F from the pause menu completes it, anywhere")
 USE_ITEM = {15: 0x3F}
 # titled events nothing in PAL starts or completes: no setEventStarted / setEventComplete with the id in any overlay or EXE,
 # no op 0x9a in the AREA15 scripts, no table entry of the data-driven setters (topdown actors +0xAC, hooded old man and

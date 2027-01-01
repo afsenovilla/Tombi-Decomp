@@ -6,8 +6,8 @@
 #include "game.h"
 
 
-/* Returns 1 when the player's current step is one of a fixed list. What the list stands for is not
- * certain. */
+/* Returns 1 when the player is in one of the steps in which they are not free to move: climbing, clinging, on a
+ * slope, using an item, held and the like. Nothing calls it. */
 s16 isPlayerStateRestricted(void)
 {
     s16 r = 0;

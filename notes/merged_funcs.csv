@@ -1554,8 +1554,8 @@ X000,800ec84c,372,FUN_800ec84c,FUN_800ec84c
 X000,800ec9c0,968,FUN_800ec9c0,FUN_800ec9c0
 X000,800ecd88,668,FUN_800ecd88,FUN_800ecd88
 X000,800ed024,564,FUN_800ed024,FUN_800ed024
-X000,800ed258,1272,villagerNpcWalkPath,villagerNpcWalkPath
-X000,800ed750,1212,villagerNpcSpringMotion,villagerNpcSpringMotion
+X000,800ed258,1272,pumpRockSquash,pumpRockSquash
+X000,800ed750,1212,pumpRockHitWobble,pumpRockHitWobble
 X000,800edc14,488,FUN_800edc14,FUN_800edc14
 X000,800eddfc,408,FUN_800eddfc,FUN_800eddfc
 X000,800edf94,504,FUN_800edf94,FUN_800edf94

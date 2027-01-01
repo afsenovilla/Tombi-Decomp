@@ -27,9 +27,9 @@ address,name,confidence,comment
 800ec84c,spawnColorBurst,alta,names batch (see notes/names.md)
 800ec9c0,updateColorBurstParticle,alta,names batch (see notes/names.md)
 800ecd88,drawObjectModelKind19,alta,names batch (see notes/names.md)
-800ed024,updateL4Type00Object,alta,names batch (see notes/names.md)
-800ed258,villagerNpcWalkPath,media,updateVillagerNpc step 1: walk along the per-subtype path
-800ed750,villagerNpcSpringMotion,media,updateVillagerNpc step 2: two-axis spring motion with per-subtype item effect
+800ed024,updatePumpRock,alta,names batch (see notes/names.md)
+800ed258,pumpRockSquash,media,updatePumpRock step 1: squashed under the player
+800ed750,pumpRockHitWobble,media,updatePumpRock step 2: wobble after a hit; drops its item
 800edc0c,stubNop800EDC0C,alta,names batch (see notes/names.md)
 800edc14,l4Type03Step,alta,names batch (see notes/names.md)
 800eddfc,l4Type03StepB,alta,names batch (see notes/names.md)
@@ -303,7 +303,7 @@ address,name,confidence,comment
 8011468c,updateScriptActor,alta,names batch (see notes/names.md)
 80114890,updateLeafButterflyByArea,alta,names batch (see notes/names.md)
 801148d0,spawnDebrisObjectB,alta,names batch (see notes/names.md)
-80114968,spawnGroundDebrisPiece,alta,names batch (see notes/names.md)
+80114968,spawnLeafButterfly,alta,names batch (see notes/names.md)
 80114a08,updateVillagerNpc,alta,names batch (see notes/names.md)
 80116758,a00SectionScrollAdjust,alta,names batch (see notes/names.md)
 80116818,a00IntroEventScroll,alta,names batch (see notes/names.md)
@@ -344,7 +344,7 @@ address,name,confidence,comment
 8011b5dc,a00TutorialHintJumpMessage,alta,names batch (see notes/names.md)
 8011b6e0,updateA00TutorialHint,alta,names batch (see notes/names.md)
 8011b7f0,updateA00FlagGatedSprite,alta,names batch (see notes/names.md)
-8011b8c0,updateA00L4Type01,alta,names batch (see notes/names.md)
+8011b8c0,updateStackedRocks,alta,names batch (see notes/names.md)
 8011bf68,updateA00SporeBranch,alta,names batch (see notes/names.md)
 8011c804,a00BuildPlacedObjectList,media,dispatchAreaInitA area 0: links the section's placed-object records into a list
 8011d010,updateA00L4Type06,alta,names batch (see notes/names.md)
@@ -498,6 +498,8 @@ address,name,confidence,comment
 80132174,updateRedBird,alta,names batch (see notes/names.md)
 801328b4,updateA00WoodenBranch,alta,names batch (see notes/names.md)
 80132bb0,stubNop80132BB0,media,empty function (table 801392E0)
+80132bb8,woodenBranchBendMiddle,alta,names batch (see notes/names.md)
+80132dd0,woodenBranchBendEnd,alta,names batch (see notes/names.md)
 80132f80,frogHop,alta,names batch (see notes/names.md)
 80133254,frogStep0,alta,names batch (see notes/names.md)
 80133474,updateFrog,alta,names batch (see notes/names.md)

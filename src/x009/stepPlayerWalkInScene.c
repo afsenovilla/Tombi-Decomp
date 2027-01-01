@@ -6,7 +6,7 @@
 extern TObj PLAYER;
 extern void playerSetAnimIfChangedAt(TObj *, int, int);
 
-/* Scene in which the player walks into the background by themselves. The exact place is not certain. */
+/* Scene of room 9:0: the player walks to the dark doorway of the stone building and goes in. */
 void stepPlayerWalkInScene(TObj *o)
 {
     switch (o->step) {

@@ -81,7 +81,7 @@ extern int rsin(int a);
 extern void subScreenMapDrawRoutes(void);
 
 /* Draws the main page of the inventory menu: vitality, item gauges, points, lives and status notes. */
-void func_800EEE84_scus94236(void)
+void subScreenDraw(void)
 {
     Menu *m = &D_800A3940;
     Slot *s;

@@ -16,7 +16,8 @@ static __inline__ int near(TObj *o)
     return (unsigned short)(o->h->p.whole - (*(unsigned short*)((char*)&SPAD.i168 + 2)) + 0x10) < 0x21;
 }
 
-/* Handler of a plant that sways and hops when the player is below it. Its exact kind is not certain. */
+/* Handler of the small white flowers of the mountain of area 3: a closed bud that sways, and that opens and
+ * jumps up when the player is over it. */
 void updateSwayingHopPlant(TObj *o)
 {
     switch (o->b04) {

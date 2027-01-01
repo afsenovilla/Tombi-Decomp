@@ -14,7 +14,8 @@ extern void decreaseObjectTimer(void *, int);
 #define setBox(o, i) { unsigned char *b = (unsigned char *)(o)->d90; b += (i) * 4; \
     (o)->box0 = *b++; (o)->box1 = *b++; (o)->box2 = b[0]; (o)->box3 = b[1]; (o)->wac = (i); }
 
-/* The Evil Pig is bitten or thrown: spins, loses strength and gets up. The exact case is not certain. */
+/* The Evil Pig is held by the player's bite. If the player does not throw it in time, shakes them off, hurts
+ * them and goes back to the fight. */
 void evilPigBossStunned(TObj *o)
 {
     unsigned char *q;

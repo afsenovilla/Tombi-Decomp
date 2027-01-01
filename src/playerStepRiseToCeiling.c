@@ -27,8 +27,8 @@ extern void SfxPlay2(int, int);
 extern int probeFlaggedSegmentA(short, short, short);
 extern unsigned short TICK_COUNT;
 
-/* Step 0x15 of the player: rises until it finds a ceiling that can be crossed. When it is used is not
- * certain. */
+/* Step 0x15 of the player: starts when a lane shift ends against a surface flagged 1 (playerStepLaneShiftFall).
+ * Rises until there is a ceiling that can be crossed, and then goes on to step 0x16. */
 void playerStepRiseToCeiling(TObj *o)
 {
     short v;
@@ -102,8 +102,8 @@ extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
 
-/* Step 0x15 of the player: rises until it finds a ceiling that can be crossed. When it is used is not
- * certain. */
+/* Step 0x15 of the player: starts when a lane shift ends against a surface flagged 1 (playerStepLaneShiftFall).
+ * Rises until there is a ceiling that can be crossed, and then goes on to step 0x16. */
 void func_80109948(TObj *o)
 {
     short v;
@@ -176,8 +176,8 @@ extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
 
-/* Step 0x15 of the player: rises until it finds a ceiling that can be crossed. When it is used is not
- * certain. */
+/* Step 0x15 of the player: starts when a lane shift ends against a surface flagged 1 (playerStepLaneShiftFall).
+ * Rises until there is a ceiling that can be crossed, and then goes on to step 0x16. */
 void playerStepRiseToCeiling(TObj *o)
 {
     short v;

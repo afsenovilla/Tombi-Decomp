@@ -7,7 +7,8 @@ extern int *D_1F800338[];
 extern TObj *allocObjectLayer8(void);
 extern void spawnDebrisObjectB(TObj *, char, int, int, short);
 
-/* Creates the group of leaf butterflies while their event is open. */
+/* Creates the scene of event 0xB2 "Leaf Butterflies" while it is open: its two scenery models and up to 30 of
+ * the butterflies collected. */
 void spawnLeafButterflySwarm(TObj *o)
 {
     TObj *e, *f;

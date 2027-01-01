@@ -51,7 +51,7 @@ static __inline__ void setup(TObj *q, int y, int d)
     q->d38 = d;
 }
 
-/* Handler of a rope that swings like a pendulum. */
+/* Handler of the green ringed stalk that the player can hold and that swings like a pendulum (room 1:1). */
 void updateSwingingRope(TObj *o)
 {
     short *p;

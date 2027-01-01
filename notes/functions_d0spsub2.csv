@@ -3,7 +3,7 @@ address,size,name,twin
 800e90d4,564,memCardFormatStep,
 800e9308,1408,memCardScreenStep,
 800e9888,276,memCardScreenUpdate,
-800e999c,1852,func_800E999C,
+800e999c,1852,memCardFillSaveData,
 800ea0d8,64,memCardStoreChecksum,
 800ea118,72,memCardVerifyChecksum,
 800ea160,540,memCardDrawBackground,

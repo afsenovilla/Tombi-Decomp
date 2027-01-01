@@ -964,7 +964,7 @@ void port_tomba3d_draw(void *obj, int sx, int sy, int z)
          *(const unsigned short *)(o + 0x08), *(const unsigned short *)(o + 0xc4));     /* the sprite's palettes: src/drawPlayerSpriteDefault.c */
 }
 
-/* drawObjectSpriteRotScaled: is it Tomba on the bike of the motocross (area 6, src/x006/updateL3Type3BObject.c)?  Then he is drawn
+/* drawObjectSpriteRotScaled: is it Tomba on the bike of the motocross (area 6, src/x006/updateMotocrossRider.c)?  Then he is drawn
    here, size / 4096 as big, and 1 is returned.  He has 20 drawings of his own, 25 to 44 of that area's table: RIDER + those
    in the poses */
 int port_tomba3d_rider(void *obj, int xy, int z, int size)

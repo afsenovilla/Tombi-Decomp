@@ -1,6 +1,6 @@
 subScreenApplyPendingEquip = 0x800E8214; // type:func size:0x118  PAL d0spsub3 0x800E8714
 subScreenApplyPendingGauges = 0x800E832C; // type:func size:0x124  PAL d0spsub3 0x800E882C
-func_800E8450_sces01331r0 = 0x800E8450; // type:func size:0x10B8  PAL d0spsub3 0x800E8950
+subScreenUseItem = 0x800E8450; // type:func size:0x10B8  PAL d0spsub3 0x800E8950
 subScreenDrawStatusNotes = 0x800E9508; // type:func size:0x204  PAL d0spsub3 0x800E9A08
 subScreenDrawDigitsSprite = 0x800E970C; // type:func size:0x1EC  PAL d0spsub3 0x800E9C0C
 subScreenDrawTabs = 0x800E98F8; // type:func size:0x2C8  PAL d0spsub3 0x800E9DF8

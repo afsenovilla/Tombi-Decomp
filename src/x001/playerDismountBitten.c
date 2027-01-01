@@ -28,8 +28,8 @@ extern unsigned char SLOPE_TILT_TABLE[];
 extern U *PLAYER_EXT;
 extern T *BITTEN_OBJECT;
 
-/* Lets the player get off the bitten object, and rolls the barrel if it was one. The exact case of kind
- * 0x1C is not certain. */
+/* Makes the player let go of the bitten object and stand, or start one of the two reactions (steps 0x2A / 0x2B)
+ * if it was the object made from a red flower and the blue powder (type 0x1C). */
 void playerDismountBitten(S *o)
 {
     o->d8c = SLOPE_TILT_TABLE[o->wb0];

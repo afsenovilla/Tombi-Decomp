@@ -355,7 +355,7 @@ program `tomba` = TOMBA.EXE, game dir `game_prepre8/`, git-ignored). It is set u
   511 unmatched functions with candidates (`demo_sweep --dry-run --show` with each cc1): no new match, and the best
   candidate's diff is larger with 2.6.0 for 182 functions (smaller for 17) and with the 3.6 CC1PSX for 193 (smaller
   for 47). The near misses with 2.7.2 are source changes, not codegen: a struct field at another offset
-  (`updateChainedPartsObj` 0xA5 -> 0xA1, `pushObjectOutOfObjectX` 0x9D -> 0x69, `updateAnimProp` scratchpad 0x2D4 ->
+  (`updateChainedPartsObj` 0xA5 -> 0xA1, `pushObjectOutOfObjectX` 0x9D -> 0x69, `updateRopeStake` scratchpad 0x2D4 ->
   0x15C), a byte field that is a halfword here (`spawnMushroomClusterDebris` +10), an unsigned char compare
   (`testCollisionSegment`). The low score is the early source, not the toolchain. The 1998-02-03 beta answers the same:
   2.7.2 69.56 % (1602 functions), 2.6.0 28.98 %, 3.6 CC1PSX 17.25 %, 4.1 CC1PSX 5.25 %.

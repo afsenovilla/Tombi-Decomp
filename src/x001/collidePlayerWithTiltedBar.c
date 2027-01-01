@@ -2,7 +2,7 @@
 // MATCHING 801244a0 1800
 /* Matched (opusAC): in the else arm of the a->wb0 block the wb0 value is a separate var u, and the SPAD.b1d2 w temp v
    is kept live across that arm with `asm("" : "=r"(v));` after the shift and `asm("" :: "r"(v));` after `u = -u` (no code;
-   it raises v's global-alloc priority so v gets a1 in the b1d2 block while u stays v1). Same source as x010/func_8011E000.c. */
+   it raises v's global-alloc priority so v gets a1 in the b1d2 block while u stays v1). Same source as x010/collidePlayerWithTiltedBar.c. */
 #include "spad.h"
 /* opusU (still 14): split wb0 var u (fn-scope) + w=v gives 26 (v then gets v0). Game's w must be live across the
    wb0 `else` arm (conflict with u=v1 and v0): fake `v = cx;` before `if (u > 8)` in that arm plus `asm("" :: "r"(v));`
@@ -32,7 +32,7 @@
    (3*9/178=.152, between dx .159 and cx .148; game order dy>dx>ang>cx). Still left: r in a1 (game a3; r's hard conflicts are
    only v0/sp, nobody prefers a1/a2 - mode's a2 copy dies at the switch; int/short mode, rcos() decl, mode copy: worse),
    sabs result v0/v1 (8 inline/compare forms: no change), +0x4e8 lh a0/v1 swap, SPAD.b1d2 block regs.
-   Previous: score 98 (size now 1800 = game): same source as x010/func_8011E000.c (which has the D_8009D2C3 & 0x40 tests).
+   Previous: score 98 (size now 1800 = game): same source as x010/collidePlayerWithTiltedBar.c (which has the D_8009D2C3 & 0x40 tests).
    Fixed this round: the dead `ay = q;` at the end keeps q alive past the r = q copy (cse rewrites to the reg with the
    later last use, n48), which restores the game's `move a3,v1` copy; in the SPAD.b1d2 block, block-local
    `short t; unsigned short w;` per branch (w = t - a->h + 2; if ((unsigned short)v >= 8)) removes the extra copy of the sum

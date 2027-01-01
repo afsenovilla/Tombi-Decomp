@@ -13,9 +13,10 @@ extern unsigned char DAT_8009cf0a;
 extern unsigned char DAT_8009c959;
 extern TObj *ObjAlloc(void);
 extern unsigned short Rand(void);
-extern void spawnGroundDebrisPiece(TObj *, int, int, int, int);
+extern void spawnLeafButterfly(TObj *, int, int, int, int);
 
-/* Creates dust on the ground at a position, and sometimes an item in area 1. */
+/* Creates the dust of the ground in some areas and, in the first two rooms of area 1, now and then a leaf
+ * butterfly while fewer than 30 have been caught. */
 void func_800EC4DC(short x, short y, short z, unsigned char f)
 {
     TObj *o;
@@ -41,7 +42,7 @@ void func_800EC4DC(short x, short y, short z, unsigned char f)
             if (DAT_8009d0b4 + t >= 0x1e) return;
             t = 0x19 - DAT_8009cf0a;
             if (t > 0 && DAT_8009c959 < t && (Rand() & 0xf) == 0)
-                spawnGroundDebrisPiece(o, 0, x, y, z);
+                spawnLeafButterfly(o, 0, x, y, z);
         }
     }
 }
@@ -57,9 +58,10 @@ extern unsigned char DAT_8009cf0a;
 extern unsigned char DAT_8009c959;
 extern TObj *ObjAlloc(void);
 extern unsigned short Rand(void);
-extern void spawnGroundDebrisPiece(TObj *, int, int, int, int);
+extern void spawnLeafButterfly(TObj *, int, int, int, int);
 
-/* Creates dust on the ground at a position, and sometimes an item in area 1. */
+/* Creates the dust of the ground in some areas and, in the first two rooms of area 1, now and then a leaf
+ * butterfly while fewer than 30 have been caught. */
 void spawnGroundDebris(short x, short y, short z, unsigned char f)
 {
     TObj *o;
@@ -85,7 +87,7 @@ void spawnGroundDebris(short x, short y, short z, unsigned char f)
             if (DAT_8009d0b4 + t >= 0x1e) return;
             t = 0x19 - DAT_8009cf0a;
             if (t > 0 && DAT_8009c959 < t && (Rand() & 0xf) == 0)
-                spawnGroundDebrisPiece(o, 0, x, y, z);
+                spawnLeafButterfly(o, 0, x, y, z);
         }
     }
 }

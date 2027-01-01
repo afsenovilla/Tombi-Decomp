@@ -75,7 +75,7 @@ void port_ach_card_write(unsigned char *s) {
     s[0xBFF] = x;
 }
 
-/* D0SPSUB3 func_800E8950 (port/fixes.txt): an item used from the menu (or the panel's item tab) */
+/* D0SPSUB3 subScreenUseItem (port/fixes.txt): an item used from the menu (or the panel's item tab) */
 /* the menu's item handler (both overlays, port/fixes.txt), every item chosen: the boomerangs, the Grapple, the
    GrappleJack and the Dashing / Flash / Jumping Pants are equipped there (the Blackjack 0x1B and the Normal Pants 0x20
    are what a game starts with) */

@@ -950,7 +950,7 @@ the disc data (not seen in-game yet).
   are gone from USA/PAL (JP `AREA00/D003.GAM` model table 0x2F6DC: 85 entries, USA 79 at 0x2D914). They are
   grass/hay-topped blocks. A sixth JP-only model is not accounted for yet.
 - **AREA00 section 2: a fourth swaying stone tower.** JP places a layer 4 type 0x01 chain, subtype 3, at
-  (2792,-298), 8 stone-block parts (models 3..10 like subtypes 0/1). PAL `updateA00L4Type01` still handles subtype 3
+  (2792,-298), 8 stone-block parts (models 3..10 like subtypes 0/1). PAL `updateStackedRocks` still handles subtype 3
   (child layer 2 type 2 subtype 7) and X000 `D_80138814[3]` = (2792,-377) is that tower's child spawn point, but PAL
   places only subtypes 0-2: dead code and data in PAL.
 - **AREA04 sections 0/1: a PAL-only placement edit** (not cut content). USA and JP are identical; PAL (`D002`/`D102`

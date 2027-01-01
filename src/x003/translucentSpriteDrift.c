@@ -12,7 +12,7 @@ extern short TRANSLUCENT_SPRITE_DRIFT_QUAD[];
 extern short SCREEN_ORIGIN_X[];
 extern int Rand(void);
 
-/* A translucent sprite drifts across the screen and fades. What it shows is not certain. */
+/* The purple mist of the mountain of area 3 drifts with the wind and fades. */
 void translucentSpriteDrift(TObj *o)
 {
     E *e = (E *)o;

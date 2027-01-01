@@ -4,7 +4,8 @@
 // ASPSX.PCPX_96084 2.34
 extern char *ObjAlloc();
 
-/* Creates a type 8 object at a position. What it shows is not certain. */
+/* Creates one of the drops (pool type 8, updateBubbleDroplet) that the heap of purple balls of area 0
+ * (updateA00L2Type06) gives off when it is hit. */
 void a00L2Type06SpawnChild(int a, int x, int y, int z)
 {
     char *p = ObjAlloc();

@@ -4,7 +4,8 @@
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
 
-/* Starts a slide, with a limited speed. */
+/* First state of playerStepSlopeSlideB, the slide down a slope: limits the starting speed to 0x144 in either
+ * direction. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;

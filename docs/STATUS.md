@@ -4,11 +4,24 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The functions of the common game that had no name or an unclear purpose (2027-01-01, the user chose "Solo las del juego común": the
+  functions every version shares); on master.**  The 7 unnamed ones have a name and the 50 whose comment said that a part was not certain
+  (46 counted before, one by mistake, and 5 more whose comment broke the line there) say what they are, in every copy.  Found by reading the code and the
+  room tables and by looking at the objects in the PAL port.  20 more function names (and 3 tables) were wrong or said nothing and are changed: the "villager NPC
+  walk path / spring motion" are the **pump rocks** (`updatePumpRock`, event 63), the "ground debris piece" a **leaf butterfly**
+  (`spawnLeafButterfly`), `updateStackedRocks`, `updateSwingingChandelier`, `updateCrossingBoat`, the area 4 biting plant (same names as its
+  area 0 twin)...  Old and new names: end of `notes/names.md`.
+  Still unknown, and their comments say so: `updatePoolType66Object` and `updateL2Type20Object` (nothing creates them).
+  Not looked at: the about 1,330 functions without a name that only exist in other versions (JP, demos, betas); the user has not asked for them.
+  Run: the PAL, USA and JP matching builds (every sha1 OK); old against new, same frames: PAL i386 in 18 rooms and arm64 (wasm2c) in 6, USA i386
+  in 14 and arm64 in 6, the Japanese i386 port up to frame 3000; an item used from the second-screen panel on PAL and USA, i386 and arm64
+  (`panel_items.inc` named the item handler by address: a stub after the rename, seen by comparing `gen/stubs.c`).  Not run: a device, the
+  port of Rev 0, the JP demos and betas as whole builds.
 - **Address names replaced by the real ones wherever the name is known (2026-12-31, the user: "Ok" to "Cambiar las direcciones por
   su nombre donde ya se conoce"); on master.**  About 9,500 names in 3,680 files of `src/` (functions and data), with
   `port/fixes.txt` and the shims that quote them.  Convention and traps: docs/DECOMP.md "Comments".  Left by address: in the PAL code
-  7 functions without a name of their own (4 of the memory-card and Select sub-screens, `func_80132BB8`, `func_80132DD0`,
-  `src/x010/func_8011E000.c`); 46 PAL functions whose comment says that part of the purpose is not certain; and about 4,000 data addresses.
+  7 functions without a name of their own and 46 whose comment said that part of the purpose was not certain (both done since, see above); and
+  about 4,000 data addresses.
   Run: the PAL, USA and JP matching builds (every sha1 OK); the i386 and arm64 (wasm2c) ports of PAL and USA, headless,
   old against new: same frames in 12 areas from the debug select (area 11 crashes there before and after), same `--movie`
   frames and `-v -v -v` trace; the tools' tests. Not run: a device, the JP demos and betas as whole builds. Found on the way:
@@ -2507,7 +2520,7 @@ Stop after about 90 minutes on one function: write what was tried under "tried" 
   retail orphan entries are movement/fade helpers only; 0200.WSS stages the woodcutter line (2,54) for villager 16,
   whose talk case is missing (every build); JP/beta 0201 give 2 Torches for event 177 and no Baron after 113 (PAL
   fixed); PrePre 9 keeps the 14 / 20 / 177 triggers as dead code, the 177 branch rewarding Charity Wings.
-- PAL X000 at 100 % (2026-11-08): the A00_WOODEN_BRANCH_HANDLERS subtype 1/2 handlers func_80132BB8 / func_80132DD0
+- PAL X000 at 100 % (2026-11-08): the A00_WOODEN_BRANCH_HANDLERS subtype 1/2 handlers woodenBranchBendMiddle / woodenBranchBendEnd
   (only port2/runtime/x000_handwritten.c had C for them), matched with the JP-round tricks (a `static __inline__`
   for the bend body moved the last register). Checked with tools/ncheck.py (no dosbox for matchcheck here). The
   port's hand-written copies may now be redundant: not touched. Then D0SPSUB 800E89F8 (4280 B) matched with a
@@ -2549,8 +2562,8 @@ Stop after about 90 minutes on one function: write what was tried under "tried" 
   whose use you don't know (not in retail). `bash tools/disc_fetch.sh DENGEKI_D5` puts the disc in game_dengeki_d5/.
 - Dengeki D5 vs PAL, code and objects (2026-11-04, disc in game_dengeki_d5/ via disc_fetch.sh, scripts kept out of the repo):
   xmatch finds 735 PAL functions in TOMBA.EXE (31 % of its code, 111 identical) and 151 in AREA00/X00.BIN (overlay
-  base 0x800F4A48, from its jal targets). fn_vs_pal: the village NPC walkers are the retail ones (villagerNpcWalkPath
-  81 %, villagerNpcSpringMotion 78 %), so no other patrol system; the hooded old man handler (layer 3 type 0x15 in
+  base 0x800F4A48, from its jal targets). fn_vs_pal: the pump rocks are the retail ones (pumpRockSquash
+  81 %, pumpRockHitWobble 78 %; taken for village NPC walkers until 2027-01-01); the hooded old man handler (layer 3 type 0x15 in
   this build, 2704 B) is only 48 % similar to updateHoodedOldMan. Load lists are the PrePre 8 layout (20-byte
   records after the file table at exe 0x5D31C), no APD kinds: the object placement lists live inside D003.GAM
   (= D103 = D203) at +0x481CC/+0x488DC/+0x490DC (rooms 0-2) and +0x4962C (area list), D302 +0x5CC, D503 +0x11784,
@@ -2596,7 +2609,7 @@ Stop after about 90 minutes on one function: write what was tried under "tried" 
   0x8001B904, reached through a table, no direct caller). Not a lost location. Dengeki hint 166 names the monkey
   サンタ, confirming Santa = Charles. Event 5
   / 166 are completed in the same scenes as retail (a00DarkCloakedFigureScene, Charles talk) but by register there.
-  Patrols: villagerNpcWalkPath / SpringMotion in the Dengeki are a different revision (word-aligned diff useless),
+  pumpRockSquash / pumpRockHitWobble (the pump rocks, taken for patrols then) in the Dengeki are a different revision (word-aligned diff useless),
   not a constant tweak; no other movement code without a PAL counterpart was found. Map tables: none in any 1997 demo.
 - Game-file downloads (2026-11-04): every workflow and the bootstrap go through `tools/ci_download.sh`, which takes
   direct / Dropbox / Drive / public MEGA links (megadl). Drive hit its quota on the PAL, JP and Dengeki files that

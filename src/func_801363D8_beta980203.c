@@ -25,7 +25,7 @@ typedef struct O {
 
 /* The first part of a chain bends little by little to the side that the player pushes, together with its
  * neighbours. */
-void func_801363D8_beta980203(O *o)
+void woodenBranchBendMiddle(O *o)
 {
     O *q, *r, *q2;
     unsigned char m;

@@ -36,7 +36,7 @@ table not read yet; **C** = a guess to confirm.
 | 16 | 5 Golden Items | event 127 "The 5 Golden Items" completed | `x010/powerFishCollectorTalk.c` | B |
 | 17 | Shred Threads | items 24, 28, 29 owned (Dashing, Flash, Jumping Pants; Normal Pants 32 is the fourth) | item table | B |
 | 18 | Math Lessons | items 67..76 all owned, or event 126 "The 10 Math Beads" completed (the beads are handed over) | `x010/tenThousandYearElderBeadsTalk.c` | B |
-| 19 | Green Thumb | event 63 "The Pump Rocks" completed | `villagerNpcWalkPath.c` | B |
+| 19 | Green Thumb | event 63 "The Pump Rocks" completed | `pumpRockSquash.c` | B |
 | 20 | Fire Fighter | red exp level >= 9 (shown as 10) | `rewardJewel.c` | B |
 | 21 | Wind Walker | green exp level >= 9 | `rewardJewel.c` | B |
 | 22 | Water Dancer | blue exp level >= 9 | `rewardJewel.c` | B |
@@ -335,7 +335,7 @@ scene with `TOMBI_ACH_SCENES_ACH=1` (a test aid: one `TOMBI_ACH_SCENES` scene pl
 the achievements as asked, e.g. for videos). Not checked: the device.
 
 **For Whom the Bell Tolls** (the user's idea, name picked 2026-12-17; record bit 17). The menu's use handler (D0SPSUB
-`func_800E89F8` and D0SPSUB3 `func_800E8950`, USA `func_800E89F8` in both; port/fixes.txt) calls `port_ach_item_used`
+`subScreenUseItem` and D0SPSUB3 `subScreenUseItem`, USA `subScreenUseItem` in both; port/fixes.txt) calls `port_ach_item_used`
 where it sets `GVARS_USE_ITEM_ID`: record byte 7 keeps one bit per bell, and the fourth one earns it. A save made
 before it has no bells marked. The icon is the four bells' own item icons, two by two, without their box
 (`SRC_ITEMCELL`: rows 2..13, columns 3..13 of the cell, the box's fill colour taken out; the bells' dark outlines are
@@ -347,8 +347,8 @@ past; event 160 turning 0xFF without it earns it. Its icon is a scene of the Dwa
 (`ach_scenes.c` 53). Not checked: a game played to the end.
 
 **Just As I Started** (the user's idea "como empecé", name picked 2026-12-18; record bit 19; description "Beat the game
-without changing your equipment."). Record flag 32 is set when the menu's item handler (both `func_800E89F8` and
-`func_800E8950`, hook `port_ach_item_chosen` before the handler acts) is given a weapon (0x15-0x17 boomerangs, 0x21
+without changing your equipment."). Record flag 32 is set when the menu's item handler (both `subScreenUseItem` and
+`subScreenUseItem`, hook `port_ach_item_chosen` before the handler acts) is given a weapon (0x15-0x17 boomerangs, 0x21
 Grapple, 0x22 GrappleJack), pants (0x18 Dashing, 0x1C Flash, 0x1D Jumping) or the umbrella (0x14; the user: not needed
 to finish); the Blackjack (0x1B) and the Normal Pants (0x20) are what a game starts with and do not count; the Sacred
 Fish lends pants for a while and is not equipment. A save of unknown past has the flag set. Icon: the Normal Pants and
@@ -375,7 +375,7 @@ icons (the characters' faces) two by two (`SRC_FRIENDS`). Checked (PAL headless,
 four events poked to 0xFF unlock it, the pop-up in a GL window, the screen; the icon byte-identical on both. Not
 played.
 
-The Sacred Fish (D0SPSUB `func_800E89F8` case 0x84) sets the three exp to 10 and the animal dash bit while it is
+The Sacred Fish (D0SPSUB `subScreenUseItem` case 0x84) sets the three exp to 10 and the animal dash bit while it is
 used and puts the real values back after: the Steam ones (exp_red/green/blue, animal_dash) now ignore those values.
 
 The record: 12 bytes at save + 0xB88 ("TPA" 1, flags hit / fish used / bead order broken, next bead, game overs,

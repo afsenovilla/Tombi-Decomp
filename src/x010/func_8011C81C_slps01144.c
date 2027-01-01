@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0 -fno-strength-reduce
 #if defined(VERSION_SLPS_01144)
 #include "spad.h"
-/* Matched. Near-twin of PAL collidePlayerWithTiltedBar (x010/func_8011E000.c): JP drops the subtype==3 case, the b04 ride
+/* Matched. Near-twin of PAL collidePlayerWithTiltedBar (x010/collidePlayerWithTiltedBar.c): JP drops the subtype==3 case, the b04 ride
    block and the velX/b69 stores of the lower-surface path, uses a constant 12 instead of s2 in the side arms and tests
    D_8009EE6B & 0x40 first in the last arm. What fixed the last 26 lines:
    - the `asm("" :: "r"(dx)); asm("" :: "r"(ang));` keep-alives go before `ax = cx;`, not before `switch (kind)`: reorg

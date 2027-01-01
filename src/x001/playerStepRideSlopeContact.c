@@ -21,7 +21,8 @@ static __inline__ short inc(unsigned char x)
     return x;
 }
 
-/* Player step: moves along with the slope they are touching. The exact case is not certain. */
+/* Step 0x21 of the player: slides along the surfaces whose contact flag is 0x40 (kind 5 of
+ * playerGetWallContactKind), until they end or the player lands. */
 void func_80120698(TObj *o)
 {
     int a_;
@@ -116,7 +117,8 @@ static __inline__ short inc(unsigned char x)
     return x;
 }
 
-/* Player step: moves along with the slope they are touching. The exact case is not certain. */
+/* Step 0x21 of the player: slides along the surfaces whose contact flag is 0x40 (kind 5 of
+ * playerGetWallContactKind), until they end or the player lands. */
 void playerStepRideSlopeContact(TObj *o)
 {
     switch (o->state) {

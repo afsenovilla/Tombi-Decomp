@@ -105,7 +105,7 @@ memCardDrawNumber2(f->icon,     x + 0xA, y + 6, 1);   /* Rev 1 */
 ```
 
 The save list numbered the saves 01..15 in Rev 0. The save's own name, the one the console's memory card manager
-shows, uses the slot number without +1 (`TOMBA-%02d` and the title digits, `func_800E999C`, 00..14; docs/SAVE_FORMAT.md),
+shows, uses the slot number without +1 (`TOMBA-%02d` and the title digits, `memCardFillSaveData`, 00..14; docs/SAVE_FORMAT.md),
 so Rev 1 shows the same number in both places. Most likely a Sony Europe QA report about the mismatch.
 
 ## 4. Dutch item pop-up (`printInfoMessage`, MAIN4 only)

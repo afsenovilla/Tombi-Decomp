@@ -4,7 +4,7 @@
 
 
 Retail item names are PAL English (D0SPSUB) and JP retail; JP descriptions are `DSPSUB.BIN` block 0 entry id + 4.
-Use effects are the item-use switch, `src/d0spsub/func_800E89F8.c` (PAL) and `func_800EA2BC_slps01144.c` (JP, the same
+Use effects are the item-use switch, `src/d0spsub/subScreenUseItem.c` (PAL) and `func_800EA2BC_slps01144.c` (JP, the same
 cases). "Given" means an `addItemToInventory` with that id exists (CUT_CONTENT.md: 110-114 are never given).
 
 | Id | JP name | English | Obtainable | Use effect / purpose | JP description |

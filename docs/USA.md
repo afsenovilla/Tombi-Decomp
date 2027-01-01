@@ -125,7 +125,7 @@ Bugs the link found (all invisible to objdiff with `functionRelocDiffs: none`; e
   that ends past the file when those bytes are zeros (report_data pads the target the same way);
 - static tables of PAL C with PAL pointers or values, USA reads the retail table instead (extern at the USA address):
   `initWeaponTrailSprite`, `spawnA00TornadoOrbiters`, `updateCharlesTalkScene` (other contents), x01
-  `updateChainSegmentEnemy`, x03 `phoenixSpiritHintWalkC`, x10 `updateSwimTeacher`, x14 `evilPigPlayAttackSfx` (sound
+  `updateStalkHanger`, x03 `phoenixSpiritHintWalkC`, x10 `updateSwimTeacher`, x14 `evilPigPlayAttackSfx` (sound
   ids one higher in USA);
 - cross-area twins in `reuse.txt` that set another area's event flag (`evilPigBagPortalOpen` of x01 for x02/x03/x04/
   x09/x10/x16: `GCD.bcf0b` instead of the area's own byte; `spawnNpcSet20` / `stepHidingSonTalk` / `updateHidingSon`
@@ -217,7 +217,7 @@ with PAL addresses (animlog, lang); the launchers (U2).
   `tools/wfm_charmap_usa.py`: each USA bank against its PAL English twin, dialogue by dialogue), merged into
   `runtime/panel_charmap.h` after the PAL ones. Same glyph counts as PAL English (76 / 73 / 60);
 - item tab: the 18 condition ops and the use handler are the USA natives (some built from another op's template:
-  `subScreenCondPlayerH__800ED4F0` is CondPlayerD, `func_800E89F8` the handler); English only (`--lang` is PAL-only),
+  `subScreenCondPlayerH__800ED4F0` is CondPlayerD, `subScreenUseItem` the handler); English only (`--lang` is PAL-only),
   the chrome says "Tomba".
 Checked headless (i386): every tab (Status, Events, Map, Items) in AREA00 s0 and AREA01 s0, the NOW LOADING mirror
 (identical to PAL), item use through the panel (Blackjack, Normal Pants: handler result 1), `--hud-bottom`. Against

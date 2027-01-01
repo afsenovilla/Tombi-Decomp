@@ -12,13 +12,13 @@
  *     box 0..3 of the sub-screen's bank (keys: "No need using this", weapons / pants: "already equipped", the Bunk
  *     flower: "Not enough" while D_8009D0E6 < 5, the rest: "Can't use this here").  Items 7 and 14 (Baron, Wings) ask
  *     for a destination among the revealed regions (D_8009D2C4) and start the flight; every other item goes through
- *     the use handler func_800E8950 (equip a weapon, change pants, toggle the umbrella / fish / jewels, eat, ring a
+ *     the use handler subScreenUseItem (equip a weapon, change pants, toggle the umbrella / fish / jewels, eat, ring a
  *     bell, set GVARS.useItemPending for the room's objects: the chicks, the tornado...) and its result picks the item
  *     popup.
  *     The menu then closes.
  * Here: the same checks are evaluated live to grey an item with the reason, and a confirmed item is queued; the game
  * loop runs it between two frames (port/fixes.txt gameMainTask -> port_panel_tick, where the debug menu's actions run),
- * re-checking everything first, through the game's own native functions (D0SPSUB3_func_800E8950, the D0SPSUB3_*Cond
+ * re-checking everything first, through the game's own native functions (D0SPSUB3_subScreenUseItem, the D0SPSUB3_*Cond
  * ops, printInfoMessage, allocObjectLayer2): exactly the menu's confirm path, minus opening and closing the menu.
  * The tables (sort order, categories, condition scripts, flight destinations, item flags) are read from the user's
  * SYSTEM/D0SPSUB3.BIN, the messages from DnSPSUB3's own WFM3 bank, the icons / names as the other tabs do.
@@ -145,7 +145,6 @@ static const char *it_open_reason(void) {
 #define D0SPSUB3_subScreenCondArea D0SPSUB3_subScreenCondPlayerY__800ED5F8
 #define D0SPSUB3_subScreenCondSection D0SPSUB3_subScreenCondPlayerY__800ED6FC
 #define D0SPSUB3_subScreenCondFlag544 D0SPSUB3_subScreenCondEventFlag__800ED8F8
-#define D0SPSUB3_func_800E8950 D0SPSUB3_func_800E89F8   /* the item use handler (USA DSPSUB3 0x800E7CB0) */
 #elif PORT_VERSION_REV0   /* the same templates at the Rev 0 addresses (syms.ld names them as thunks otherwise) */
 #define D0SPSUB3_subScreenCondPlayerD D0SPSUB3_subScreenCondPlayerH__800EDE48
 #define D0SPSUB3_subScreenCondArea D0SPSUB3_subScreenCondPlayerY__800EDF50
@@ -345,7 +344,7 @@ static int dest_of(int r, int b, int *area, int *sec) {
     return 1;
 }
 
-extern int D0SPSUB3_func_800E8950(int item);
+extern int D0SPSUB3_subScreenUseItem(int item);
 extern void *printInfoMessage(int, int);
 extern int allocObjectLayer2(void);
 extern int SfxPlay2(int, int);
@@ -427,7 +426,7 @@ void port_panel_tick(void) {
         return;
     }
     if (item == 7 || item == 14) return;   /* they ask for a destination first */
-    int r = D0SPSUB3_func_800E8950(item);
+    int r = D0SPSUB3_subScreenUseItem(item);
     switch (r) {   /* subScreenItemListStep's result switch */
     case 1: {
         int n = 4,

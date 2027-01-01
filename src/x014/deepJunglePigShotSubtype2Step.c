@@ -11,8 +11,8 @@ extern B D_80126728[];
 extern void playSFX(int);
 extern int AnimAdvance(TObj *o);
 
-/* Another kind of shot of the Evil Pig of the jungle, which stays in its place and grows. Its exact look
- * is not certain. */
+/* Last stage of a shot of the Evil Pig of the jungle: two pieces that appear where it ended, one still and one
+ * that rises and grows, and go away after a moment. */
 void deepJunglePigShotSubtype2Step(TObj *o)
 {
     unsigned int v;

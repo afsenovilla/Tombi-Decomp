@@ -12,7 +12,8 @@ extern int probeFlaggedSegmentA(short, short, short);
 extern TObj *PLAYER_EXT;
 extern unsigned short TICK_COUNT;
 
-/* Player step: rises until there is a ledge above, or falls back. */
+/* Step 0x15 of the player: starts when a lane shift ends against a surface flagged 1 (playerStepLaneShiftFall).
+ * Rises until there is a ceiling that can be crossed, and then goes on to step 0x16. */
 void playerStepRiseToCeiling(TObj *o)
 {
     short v;
