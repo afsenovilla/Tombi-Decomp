@@ -55,7 +55,7 @@ ELSEWHERE = {
     "creatures": ["pp8-bird", "hyper-kokka", "koma-wall"],
     "scenery": ["pp9-rock", "item-pickups", "jp-logs", "jp-blocks", "golden-flower-code"],
     "interface": ["jpdemo-items", "jpdemo-eventicons", "pp8-eventicons", "jpdemo-tomba", "pp8-countdown", "pp8-title", "jpdemo-notice"],
-    "rooms": ["pp8-rooms", "pp8-house", "early-village", "mov-bunmei"],
+    "rooms": ["pp8-rooms", "early-village", "mov-bunmei"],
     "items": ["jpdemo-items", "jpdemo-appraisal", "berries", "clock-gears"],
     "events": ["event-icons", "pp8-events", "beta-titles", "pp9-switched-off"],
     "text": ["pp8-script", "jpdemo-appraisal", "yoiko2-lines", "beta-script"],
@@ -352,7 +352,7 @@ E("item-placeholders", "items", "Placeholders", "Empty item slots", "verified", 
 # ================================================================== events
 EVENTS = [
     # id, title, icon frame, group, state, note
-    (6, "A Big Puddle?", 107, "Jungle", "dead", "A jungle event about a rumour: the Japanese demo's hint says Tomba heard about a big puddle. The demos Hyper 12 and PrePre 8 still have the title."),
+    (6, "A Big Puddle?", 107, "Jungle", "dead", "Hearing the rumour of a big puddle at Ol' Pond. Yan tells it in PrePre 8. The place and the man who teaches Tomba to swim there are in the finished game: only this event is gone. The title is in PrePre 8 and Hyper 12, and the hint in the Japanese demo."),
     (18, "The Dwarves' Help", 115, "Dwarf Village", "dead", "The Japanese hint tells the player to have the lumberjack dwarf cut a tree. His lines survive too (see Text), and so does an item called Wood."),
     (32, "Miniature Making Trumpets", 172, "Other", "dead", "The title and its reward (1,000 or 2,000 AP) are set in the retail tables, but nothing ever starts it."),
     (45, "AP Slot Machine", 139, "Other", "dead", "The Japanese hint describes a slot machine where more AP means a better prize."),
@@ -455,6 +455,21 @@ P = "Place names"
 E("name-towns", "rooms", P, "Save-list names of rooms that cannot be played", "verified", "Lumberjack Town, Stonestown, Iron Town and, for area 15, Village of All Beginnings (question marks in the Japanese version).",
   "The save list looks names up by area and section. These sections cannot be entered; checked by forcing a save in every room that loads.", [("Table", "SYSTEM/D0SPSUB2.BIN `MEMCARD_LOCATION_STRINGS`")],
   docs=("Place names of the save list", CUT))
+E("lost-places", "rooms", P, "The places of the game planned in September 1997", "dropped", "The menus of five demos carry a list of 104 places, written before the game was finished. Many are in the finished game. Others were lost: a laboratory, a frozen village, an island with places named after the parts of a face.",
+  "Read from the glyph text of the menu programs of Hyper Re-mix No. 12, the Japanese demo, Taikenban Vol. 2, Dengeki D5 and PrePre Vol. 9. The finished Japanese game kept the three towns, the workshop, the Clock Tower, the Iron Castle, the Deep Jungle, the Witch's Hut and the Land of Civilization. The other names of the table are in none of its lists, and no room of them is known. Two places only changed their name: Baccus Village was Baby Village, and Trick Village was Trick Fort.",
+  [("Hyper Re-mix No. 12", "SYSTEM/DSPSUB.BIN +0x4444"), ("PrePre Vol. 9", "DSPSUB.BIN +0x7094"), ("Japanese demo, Taikenban Vol. 2, Dengeki D5", "SYSTEM/DSPSUB.BIN +0x7C78")], build="Hyper PlayStation Re-mix No. 12 (SLPM-80167)",
+  table=(["Region", "Japanese", "Places of it"], [
+      ["Land of the Craftsmen", "職人の国", "Town of the Wood People (木人の町) and their workshop (木人の加工場), Town of the Stone People (石人の町), Clock Tower (時計台), Town of the Iron People (鉄人の町), Laboratory (研究所), Iron Castle (鉄の城)"],
+      ["Land of Civilization", "文明の国", "City of Civilization (文明の街), Civilization 2, Civilization 3, Castle (城)"],
+      ["Land without Light", "光のない国", "Frozen Village (凍り付いた村), Without Light 2"],
+      ["Land of the Pigs", "ブタの国", "Pig Town (ブタの町)"],
+      ["Remote Island", "離れ島", "Ear Shrine (耳のほこら), Head Forest (頭の森), Great Tree of Courage (勇気の大樹), Nose Tower (鼻の塔), Mouth Cave (口の洞窟), Undersea Passage (海底通路)"],
+      ["Library", "図書館", "Inside the Library"],
+      ["The Golden Land", "黄金郷", "Inside the Golden Land"],
+      ["Deep Jungle", "ジャングル奥地", "Poison Cave (毒々洞窟), Forgotten Village (忘れられた村)"],
+      ["Witch's Hut", "魔女の小屋", "Witch's Basement (魔女の地下室)"],
+      ["Land of Eternal Spring", "常春の国", "none"]]),
+  purpose="Which place belongs to which region is our reading: the discs give two separate lists, one of places and one of regions, in the same order.")
 E("pig-island", "rooms", P, "Pig Island", "verified", "Outer Walls of Pig Island is the save-list name of the top of the Flower Tower, and the same file has a plain Pig Island too.",
   "The tower's top has no save sign, so the name cannot show in normal play. No dialogue mentions an island. The Japanese save screen says Pig Island too.",
   [("Room", "AREA13 section 0"), ("Table", "SYSTEM/D0SPSUB2.BIN")], docs=("The Flower Tower area", CUT))
@@ -501,20 +516,21 @@ L("graffiti-lines", "Cut scenes", "Hints about the graffiti rocks", "MFNT160 gro
   "No reference in X016. The digger's code shows lines 15 and 17 and skips 16 in every version.", docs=("Tunnel glyph sheet", CUT))
 L("woodcutter-lines", "Cut scenes", "The lumberjack dwarf's offer", "MFNT020 group 2, lines 54-56", "Japanese only: dwarves are good at cutting trees; do you want one cut?; stand back. PAL has rows of exclamation marks.",
   "Line 54 is prepared for a villager whose talk code is missing; nothing reaches 55 and 56.", docs=("The village woodcutter", CUT))
-L("thief-wire", "Cut scenes", "The thief's wire", "MFNT020 group 8, lines 0-2", "\"The thief's wire broke!\" and \"It sounds like something moved...\"", NC)
+L("thief-wire", "Cut scenes", "The thief's wire", "MFNT020 group 8, lines 0-2", "\"The thief's wire broke!\" and \"It sounds like something moved...\", written as boxes of dialogue.",
+  NC + " The finished game does say that the wire broke, but with a notice of its own, not with these lines.")
 L("digger-lines", "Cut scenes", "The digger dwarf finishes the tunnel", "MFNT020 group 6, lines 11, 18, 19", "He asks about an invincible wire, announces that the path is clear and says he deserves a pat on the back.",
   "`tunnelActorOpenDialogue` opens lines 0-10, 12, 15 and 17 only.")
 L("friends-lines", "Cut scenes", "Being pushed back", "MFNT020 groups 3, 4 and 6 (AREA02)", "Short shouts such as \"We're being pushed back!\" and \"Big brother... hurry!\"", "X002 calls only groups 2, 3 (lines 0-4), 7 and 9.")
-L("lunch-lines", "Cut scenes", "The food basket", "MFNT190 group 3, lines 7-8", "A resident of the Hidden Village recognises their father's basket, and then notices that Tomba ate the lunch.",
-  "The two functions that talk for AREA19 use lines 4, 6 and 10-13.")
+L("lunch-lines", "Cut scenes", "Yan's lunch in the Hidden Village", "MFNT190 group 3, lines 7-8", "Yan recognises his father's basket, or notices that Tomba ate the lunch, in the Hidden Village.",
+  "The finished game has this same talk in two other places where Yan hides, the forest of the dwarfs and the Haunted Mansion. The two functions that talk for AREA19 use lines 4, 6 and 10-13.")
 L("iron-found", "Cut scenes", "\"Found me again, eh?\"", "MFNT170 group 4, line 0", "Somebody in the cut iron town who hides from Tomba.", NC)
 L("boatman", "Cut scenes", "The boatman's three extra lines", "MFNT000 lines 162-164", "He goes on talking about the Mushroom Forest beach.",
   "`a00Variant0EventScene` moves on without opening the box; the Japanese version does the same.", docs=("Study of the cut content", CUT))
 W = "Signs and boards"
 L("motocross", W, "Dirt motocross race sign", "MFNT000 line 165", "\"DIRT MOTOCROSS RACE  Let's challenge it!!\"", "No sign of the table maps to it. Motocross Course is also an event title in PrePre 8.", docs=("Possible", CUT))
 L("baccus-letter", W, "Letter in Baccus Village", "MFNT030 line 208", "A letter meant to be read like a sign.", "The sign table has it as kind 27, and no room places that kind.", docs=("Study of the cut content", CUT))
-L("baccus-board", W, "Baccus notice board", "MFNT050 group 1, lines 5-7", "Missing mouse, congratulations and adventurer wanted.",
-  "The board is created by code but out of Tomba's reach, so reading it, which should start events 46 and 49, never happens. The congratulations line is in no table at all.", docs=("Study of the cut content", CUT))
+L("baccus-board", W, "The mouse is found (notice board of Baccus Village)", "MFNT050 group 1, line 6", "\"CONGRATULATIONS! Thanks to everyone's help, the baby mouse has been found. Thank you all. Baccus Village, Town Hall\"",
+  "The notice board of Central Park shows two notices, the missing mouse and the adventurer wanted. This third one is in no entry of the sign table.", docs=("Study of the cut content", CUT))
 L("save-names", W, "Save signs that no room has", "MFNT010 line (1,4), MFNT020 (1,2), MFNT060 (1,0), MFNT190 (1,0..2)", "Mushroom Forest, Dwarf Elder's Hut, The Mermaid's Singing Rock, Hidden Village and Dwarf Village.",
   "No sign object with those texts is placed.")
 L("leaf-slider", W, "Leaf Slider sign", "MFNT010 line (1,5)", "The name of a place.", "Only in entries of the sign table that no room places.")
@@ -619,26 +635,25 @@ E("pp8-bird", "demos", PP8, "The first Kokka bird, in purple", "dropped", "The r
   purpose="When Tomba throws it, the demo holds frame 14 and turns the whole drawing, about 28 degrees per screen refresh. Frames 15-17 were drawn for the same spin and are never seen.")
 E("pp8-eventicons", "demos", PP8, "Earliest event icons", "dropped", "Puddle, axe and green-hat dwarf.", "Their pictures are not on the final disc.", [("Texture", "SYSTEM/SYS008.000")], ["event-icons-prepre8"], build=PP8, docs=("Event icons", CUT))
 E("pp8-menus", "demos", PP8, "Test menus", "verified", "Sound output, music player, memory card and CD loading tests, and an enemy counter.", "Code without a caller in the demo.", [("Code", "TOMBA.EXE 0x800854B4, 0x80083D88")], build=PP8, docs=("PrePre 8 code findings", CUT))
-E("pp8-house", "demos", PP8, "The elder's house as a painted picture", "dropped", "A hut with a cone roof, shelves of books, candles, a cauldron over the fire, scales and a stump, all in one painted background.", "The final game has no room of that kind for this house.", [("Files", "AREA00/TIM007.GAM (8 bpp), DATA002.GAM (collision)")], ["pp8-interior"], build=PP8, docs=("Possible", CUT))
-E("pp8-script", "demos", PP8, "An earlier dialogue script", "dropped", "The first talks of the village and a forest scene: a lost dwarf child, a dwarf nurse who gives Baron his name, a trapped thief.", "Decoded from the demo's program (`tools/prepre8_text.py`). The characters for the forest part are missing from the disc.", [("File", "TOMBA.EXE")], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
+E("pp8-script", "demos", PP8, "The first wording of the dialogue", "dropped", "The first talks of the village, and the scenes of the dwarfs' forest: the lost dwarf child, the hurt puppy and the thief in the trap. All three scenes are in the finished game with other words. In this version it is the dwarf nurse who gives Baron his name.", "Decoded from the demo's program (`tools/prepre8_text.py`). The drawings of the people of the forest are missing from the disc.", [("File", "TOMBA.EXE")], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
 E("pp8-samples", "demos", PP8, "22 sound samples", "dropped", "Samples that the finished game does not have. The Japanese demo still has eleven of them: JOCHU 31 to 35, and the ones of S_AREA01 and ME.", "Every sample was compared with all the sound banks of the European, Japanese and American games.", [("JOCHU", "2, 6, 12, 13, 20-22, 24-26, 28, 31-35"), ("S_AREA01", "1, 26, 29, 30"), ("ME", "3, 4")], build=PP8, docs=("Possible", CUT))
 ENTRIES[-1]["sounds"] = ["pp8/SYSTEM/JOCHU:%d" % k for k in (2, 6, 12, 13, 20, 21, 22, 24, 25, 26, 28, 31, 32, 33, 34, 35)] + ["pp8/AREA00/S_AREA01:%d" % k for k in (1, 26, 29, 30)] + ["pp8/AREA00/ME:%d" % k for k in (3, 4)]
 E("pp8-village", "demos", PP8, "The first Village of All Beginnings", "dropped", "The village with loose round trees instead of the wall of forest, a bare slope, another house by the river, and the same small red castle.",
   "1,839 of its 3,192 polygons are not in the village of the Japanese demo. Drawn flat from the front, without sky.", [("File", "AREA00/DATA001.GAM")], ["room-pp8-village"], build=PP8)
-E("pp8-events", "demos", PP8, "Event titles that never came back", "dropped", "The demo's table has 169 titles. Among those the final game lacks: The Riddle of the Graffiti Floor, a great blackout, saving the king of the mermaids.",
+E("pp8-events", "demos", PP8, "Event titles that never came back", "dropped", "The demo's table has 169 titles. Among those the final game lacks: The Riddle of the Graffiti Floor, and Save the Mermaid King.",
   "Read from the title table of the demo's program.", [("Table", "TOMBA.EXE, string bank near 0x800AB038")], build=PP8, docs=("PrePre 8 events", "../PREPRE8_EVENTS.md"))
-E("pp8-rooms", "demos", PP8, "Two early rooms", "dropped", "The Old Pond, with a house with a pig sign that the finished game does not have, and a street of thatched houses with a watch tower and a river, which has no name.", "The demo's code can go to both from the village. Hyper Re-mix No. 12 has both again, without the pig sign; later discs have neither model. Drawn flat from the front, without sky.", [("Files", "AREA00/DATA003.GAM and DATA004.GAM")], ["room-pond", "room-street"], build=PP8, docs=("PrePre 8 code findings", CUT))
-E("pp8-monkey", "demos", PP8, "Hungry Monkey with an umbrella", "dropped", "A monkey with a red cap who stands in the village with a closed umbrella and opens it. He asks for a banana and teaches Tomba to dash.",
-  "He works in the demo. No later disc has these drawings. In the finished game the umbrella is an item that Tomba uses himself.",
+E("pp8-rooms", "demos", PP8, "First models of two rooms", "dropped", "Ol' Pond as it was first built, with a pig sign on the house, and a street of thatched houses with a watch tower and a river, which has no name. Ol' Pond is in the finished game with the same scene, but its model was made again.", "The demo's code can go to both from the village. Hyper Re-mix No. 12 has both again, without the pig sign; later discs have neither model. Drawn flat from the front, without sky.", [("Files", "AREA00/DATA003.GAM and DATA004.GAM")], ["room-pond", "room-street"], build=PP8, docs=("PrePre 8 code findings", CUT))
+E("pp8-monkey", "demos", PP8, "First drawing of the Hungry Monkey, with an umbrella", "dropped", "The monkey that Tomba feeds with bananas, standing in the village with a closed umbrella that he opens. He is in the finished game, drawn again and without it.",
+  "He works in the demo: he asks for a banana and teaches Tomba to dash. No later disc has these two drawings. In the finished game he also has to do with an umbrella, but later: on Phoenix Mountain he gives Tomba the Funky Parasol.",
   [("Texture", "AREA00/TIM001.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frames 16 and 17"), ("Scripts", "TOMBA.EXE 0x80014210, 0x80014218"), ("Code", "TOMBA.EXE 0x80080B98")], ["pp8-monkey"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
-E("pp8-yan", "demos", PP8, "Yan of the Hidden Village", "dropped", "A wild-haired boy in a blue scarf who introduces himself as Yan, of the Hidden Village.",
-  "He works in the demo. No later disc has his drawings.",
+E("pp8-yan", "demos", PP8, "First drawing of Yan, and his rumour", "dropped", "The wild-haired boy who hides around the world. He is in the finished game, drawn again. In this demo he hides twice in the village, and when he is found he tells the rumour of a big puddle.",
+  "He works in the demo. No later disc has these three drawings, and the finished game does not have the rumour.",
   [("Texture", "AREA00/TIM001.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frames 18-20"), ("Scripts", "TOMBA.EXE 0x80014220, 0x80014228, 0x80014238"), ("Code", "TOMBA.EXE 0x800809CC")], ["pp8-yan"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
-E("pp8-man", "demos", PP8, "Big man with a bundle", "dropped", "A heavy man who carries a bundle, in the house with the pig sign.",
-  "He is in the demo only. His first drawing has a script that the demo's code reads; the second has none.",
+E("pp8-man", "demos", PP8, "First drawing of the man at Ol' Pond", "dropped", "The big man who teaches Tomba to swim, in purple and blue. He is in the finished game, in the same place and with the same scene, drawn again and dressed in pink.",
+  "The demo's scene was played next to the American game's. Only one line changes: in the demo he says that Tomba cannot go to the big puddle ahead without swimming, and in the finished game that he cannot go past the door. The second drawing, with a raised arm, has no script and is never seen.",
   [("Texture", "AREA00/TIM010.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frames 193 and 194"), ("Script", "TOMBA.EXE 0x80014890")], ["pp8-man"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
-E("pp8-old-man", "demos", PP8, "An early old man", "verified", "An old man drawn on the page of the elder's house.",
-  "The demo's table has his frame and a script, but nothing points at the script. He is not on any later disc.",
+E("pp8-old-man", "demos", PP8, "An early old man", "verified", "An old man drawn on the page of the 100 Year Old Man's Hut.",
+  "The demo's table has his frame and a script, but nothing points at the script. No later disc has this drawing.",
   [("Texture", "AREA00/TIM007.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frame 203"), ("Script", "TOMBA.EXE 0x800148D8")], ["pp8-old-man"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
 E("pp8-countdown", "demos", PP8, "The first vitality meter", "dropped", "A dial of eight slices that empties from green to red, with the number in the middle.",
   "It is Tomba's vitality in this demo, at the top left of the screen. The Hyper PlayStation Re-mix No. 12 demo (SLPM-80167) has the drawings too; no later disc does.",
@@ -708,21 +723,80 @@ E("pp9-switched-off", "demos", PP9, "Quests switched off inside the demo", "drop
 HY, YO, D5 = "Hyper PlayStation Re-mix No. 12 (SLPM-80167)", "Yoi Ko to Yoi Otona no PlayStation Taikenban Vol. 2 (PAPX-90023)", "Dengeki PlayStation D5 (SLPM-80186)"
 E("hyper-kokka", "demos", HY, "Kokka bird: sixteen drawings that were replaced", "dropped", "The first red Kokka bird. Sixteen of its 82 drawings, looking round on its perch and one of its flights, were drawn again for the finished game.",
   "The other 66 are the same, pixel by pixel, in the European game.", [("File", "AREA00/COCKA.WPP, entries 22-29 and 34-41")], ["hyper-kokka"], build=HY)
-E("hyper-monkey", "demos", HY, "The monkey called Santa", "dropped", "The Hungry Monkey introduces himself as Santa. In the finished game his name is Charles.",
-  "Read from the demo's dialogue. The event hints of Dengeki D5 also mention Santa's stylish parasol.", [("Text", "AREA00/DATA000.GAM")], build=HY)
 E("yoiko2-lines", "demos", YO, "Two lines that only this disc has", "dropped", "The 100 Year Old Man ends the demo with \"...is what I would like to say, but this version ends here\", and the hint of the Motocross Course reads \"it seems you have to be able to swim\".",
-  "Compared with the text of the other demos and of the Japanese game. Everything else on the disc is the same as in the Japanese demo.", [("Text", "AREA00/A006.GAM, dialogue 56; event hint 4")], build=YO)
-E("d5-hints", "demos", D5, "Hints for events that do not exist", "dropped", "Its list of event hints describes things that the finished game does not have: a power that stops you moving, words that make something move, winning a prize, \"a forgotten thing is a memory?\", Santa's parasol.",
-  "Read from the demo's list of hints. The same numbers have other hints, or none, in the finished game.", [("Text", "SYSTEM, list of event hints")], build=D5)
+  "Compared with the text of the other demos and of the Japanese game. Dengeki D5 also ends with a line of this kind, in other words.", [("Text", "AREA00/A006.GAM, dialogue 56; event hint 4")], build=YO)
+E("d5-hints", "demos", D5, "Event hints that were written again", "dropped", "A dozen hints of its list say something that no other disc says. The numbers belong to events that the finished game does have or has dropped, with another hint or with none.",
+  "Read from the demo's list of hints and compared with the Japanese demo and the finished Japanese game. The English is ours.", [("Text", "SYSTEM, list of event hints")], build=D5,
+  table=(["Event", "Hint on this disc"], [["19", "There is something inside the crystal of the mysterious forest"], ["26", "Be taught a secret spell"], ["28", "The door is closed: there is no way out"], ["81", "Careful, it bites"], ["83", "A banquet"],
+                                          ["87", "Melt it, and a path appears"], ["88", "Become a snowball and roll down"], ["112", "A hidden power that stops things from moving"], ["114", "What the medicine needs"],
+                                          ["115", "Words that make something move"], ["120", "Win, and get something good"], ["121", "Is a forgotten thing a memory?"], ["173", "What's that!? A banana"]]))
 
 # ================================================================== the prototype of February 1998
 E("beta-script", "beta", "Text", "The first English script", "dropped", "About half of the lines are worded differently from the American game. Some names changed too.",
   "5,270 of the 10,581 lines differ from the American disc, without counting line breaks.", [("Text", "inside the area files of the prototype")], build=BT,
-  table=(["In the prototype", "In the finished American game"], [["Potencial MAX !", "Experience MAX!"], ["Giant Bird", "Phoenix"], ["Treasured Fish", "Sacred Fish"], ["Grandpa's Keepsake", "Grandpa's Bracelet"],
+  table=(["In the prototype", "In the finished American game"], [["Potencial MAX !", "Experience MAX!, or with the kind of experience: Wind experience MAX!"], ["Giant Bird", "Phoenix"], ["Treasured Fish", "Sacred Fish"], ["Grandpa's Keepsake", "Grandpa's Bracelet"],
                                                                  ["Energy Bar", "Fuel Bar"], ["100,000,000 Year Old Bell / Key", "Million Year Old Bell / Key"], ["Invisible Mirror", "Dirty Mirror"], ["Bonsugi", "Bonsugee"],
                                                                  ["KOMABUTA", "Evil Pig"], ["One dwarf rescued!", "Six dwarves remaining!"]]))
-E("beta-titles", "beta", "Text", "Event titles that were changed", "dropped", "Camp Memories became Something's Cookin'?, and The Million Tower became The Flower Tower. Other titles of the prototype: The Legendary Leaf Butterfly, The Lost Dwarf, Fire's Worst Enemy, Just Wanna Be Myself Again, The Thief's Wish, "
-  "The Witch Who Caught A Cold, Dream? Illusion? Find the Treasures, Where are you, my son..., A Real Magic Pig.", "Compared with the American list of titles.", [("Text", "list of event titles")], build=BT)
+E("beta-titles", "beta", "Text", "Event titles that were changed", "dropped", "About sixty event titles have another name in the finished American game. These are the ones that say something different.", "Compared with the American list of titles, one by one.", [("Text", "list of event titles")], build=BT,
+  table=(["In the prototype", "In the finished American game"], [
+      ["Camp Memories", "Something's Cookin'?"],
+      ["The Legendary Leaf Butterfly", "Leaf Butterflies"],
+      ["Lost of fire", "Where'd the Lights Go?"],
+      ["The Lost Dwarf", "A Lost Child"],
+      ["The Forest's Evil Pig Bag", "The Evil Pig Bag"],
+      ["To Giant Bird Mountain...", "To Phoenix Mountain..."],
+      ["Underground Robber", "The Great Escape"],
+      ["The Spirit of Stormy Mountain", "A Stormy Pig Bag"],
+      ["Fire's Worst Enemy", "The Fire Pig Bag"],
+      ["Tears, please", "Tears from a Flower"],
+      ["Gather and Come Back...", "Some Cheese Please"],
+      ["Friends of the 100 Year Old Man", "The 1,000 Year Old Man?"],
+      ["Door with the Small Key", "A Small Key Hole!"],
+      ["Just Wanna Be Myself Again", "The Mouse Pig Bag"],
+      ["The Thief's Wish", "The Haunted Pig Bag"],
+      ["The Suspicious-Looking Door", "A Large Key Hole!"],
+      ["The Deep Jungle", "The Jungle Pig Bag"],
+      ["Banana Juice", "A Refreshing Drink"],
+      ["How to Make a Bomb", "I Need a Bomb"],
+      ["Cutie? Mizuno the Witch...", "The Cute Witch"],
+      ["The Village Undersea", "The Underwater Pig Bag"],
+      ["The Mermaid's Memories", "The Mermaid's Necklace"],
+      ["BB 'D Almighty Fish", "Mighty Fish Food"],
+      ["Magic's Energy Source?", "Source of Evil Magic"],
+      ["The Witch Who Caught A Cold", "Take Two of These"],
+      ["The 100,000,000 Year Old Man's Wish", "Million Year Old Wish"],
+      ["Dream? Illusion? Find the Treasures", "Underground Treasure"],
+      ["Hungry?", "I'm So Hungry"],
+      ["Where are you, my son...", "Take Out"],
+      ["A Real Magic Pig", "The Real Evil Pig"],
+      ["The Million Tower", "The Flower Tower"]]))
+SHOT = "Both games played in an emulator, at the same moment."
+E("beta-title-screen", "beta", "Screens and menus", "Title screen", "dropped", "The menu says NEW START and LOAD START in plain white. The finished game says NEW GAME and LOAD GAME in colours, and adds the trademark sign and the year 1997.",
+  SHOT, [("Build", "3 February 1998, 4:12")], ["beta-shot-title"], build=BT)
+E("beta-options", "beta", "Screens and menus", "Options without the screen adjustment", "dropped", "The option screen has the speed of the text, the sound and the buttons. The finished American game adds ADJUST SCREEN.",
+  "Seen in an emulator, and compared with the text of the American disc.", [("Code", "SYSTEM/OPTSUB00.BIN")], ["beta-shot-options"], build=BT)
+E("beta-dialogue", "beta", "Screens and menus", "Slower text and another box", "dropped", "The letters come out more slowly than in the finished game, and the box of this talk is larger. In the first scene Tomba does not jump with fright when the old man calls him.",
+  SHOT, [("Scene", "start of a new game")], ["beta-shot-dialogue"], build=BT)
+E("beta-status", "beta", "Screens and menus", "The Status page counts down from 100", "dropped", "Experience reads \"Last 100\", and the finished game reads \"Next 10\". The names of the places are in a smaller type and two words run together, \"Village ofAll Beginnings\". The list of events has no total.",
+  SHOT, [("Page", "Status")], ["beta-shot-status"], build=BT)
+E("beta-map", "beta", "Screens and menus", "All the roads of the map from the start", "dropped", "A new game already shows every road and every place of the map. The finished game shows only a few of them at first. The place name is in small black letters, hard to read over the picture.",
+  SHOT, [("Page", "Map")], ["beta-shot-map"], build=BT)
+E("beta-wings", "beta", "Play", "A new game starts with the Charity Wings", "dropped", "Tomba has one Charity Wings from the first moment, next to the Blackjack and the Normal Pants. The American game starts without it.",
+  "The item page of a new game was opened in both.", [("Page", "Item")], build=BT)
+E("beta-debug", "beta", "Play", "Debug help left on", "verified", "The prototype starts with infinite lives. The second controller works as a debug pad: Start turns invincibility on and off, and Select turns infinite lives on and off.",
+  "Pressed in an emulator while playing. In the American game the same buttons do nothing.", [("Infinite lives", "0x1F8001BB"), ("Invincibility", "0x1F8001A4"), ("Second controller allowed", "0x1F8001C4")], build=BT)
+E("beta-rooms", "beta", "Rooms", "Things that were not in the rooms yet", "dropped", "96 rooms were opened in the prototype and in the American game. Most are the same. In some, something is missing or in another place.",
+  "Every room was opened with the area select that both discs keep, and the pictures were compared.", [("Method", "debug area select")], ["beta-shot-rooms"], build=BT,
+  table=(["Room", "In the prototype"], [["The beach of the cave", "No save sign"], ["North side of the mansion", "No signpost next to the door. The camera is a little nearer on the four sides of the mansion"], ["Charity Square", "Fewer balloons"],
+                                        ["Mushroom Forest", "No dark smoke on the wall at the right"], ["Masakari Jungle, river, hill and Trick Village", "Brighter plants"], ["Trick Village, purified", "One bush missing"],
+                                        ["Seven of the eight Evil Pig rooms", "Tomba stands still; in the finished game he is frightened"], ["Clock Tower and Iron Castle entrances", "Tomba is seen from behind when he arrives"],
+                                        ["Y Crossing", "No clouds"], ["Dried Wishing Well", "A wider box for the picture of the lift"]]))
+E("beta-places", "beta", "Text", "Place names of the map that were changed", "dropped", "The map page calls these places something else. Giant Bird is the Phoenix, and Country of Civilization is the region around the Village of Civilization.",
+  "Read from the map page's list of names in both games.", [("Text", "map page")], build=BT,
+  table=(["In the prototype", "In the finished American game"], [
+      ["Old Man's Hut", "100 Year Old Man's Hut"], ["Behind the Barn", "Behind the Hut"], ["Ol' Lake", "Ol' Pond"], ["Dwarf Village Square", "Dwarf Elder's Hut"], ["100 Mil Year Old Man's Room", "Million Year Old Man's Room"],
+      ["Windy Valley", "Stormy Mountain"], ["Giant Bird's Nest", "Phoenix's Nest"], ["Giant Bird's Mountain", "Phoenix Mountain"], ["Thief's Room 1, 2, 3", "Thief's Room One, Two, Three"], ["Masakari Colony's Jungle", "Masakari Jungle"],
+      ["Swim River", "Masakari River"], ["Evil Pig Area 1 to 8", "Evil Pig Area One to Eight"], ["Civilization Town", "Village of Civilization"], ["Mermaid's Sea", "Mermaid's Landing"]]))
 E("beta-voices", "beta", "Sound", "Everybody has the same voice", "dropped", "The little sound that goes with the text is the same for every character. In the finished American game each kind of character has its own.",
   "All the 2,068 voice marks of the text carry the same number, 11. The American game uses 6, 12, 13, 15 and others.", [("Text", "voice marks of the dialogue")], build=BT)
 E("beta-palettes", "beta", "Data", "Two small palettes of its own", "uncertain", "Two palette files that no finished disc has. We have not found which drawing they belong to.", "The prototype loads them in the same step as the palettes of its interface.", [("Files", "SYSTEM/A000132.000 (320 bytes) and A000133.000 (32 bytes)")], build=BT)
@@ -758,10 +832,10 @@ TH("signboard", "guess", "For a sign that could be read, next to the plain one o
 TH("turning-feather", "guess", "For a feather that fell or floated while turning, instead of the still one. The Japanese demo keeps a pose of Tomba gliding, seen from above, perhaps with the Charity Wings: these drawings may have been made for it.", ("wings-glide",))
 TH("tomba-moves", "guess", "Steps between two used moves, left out so that Tomba answers the buttons faster. The drawings in the water are a slow turn that the game skips.")
 TH("pal-dwarf-sheet", "guess", "The dwarfs of an earlier version of the village. When their sheet was replaced, the page was taken out of the room but not out of the two files that bring the characters back after the menu.", ("pal-dwarf-sheet", "pp9-dwarfs"))
-TH("pp8-monkey", "disc", "He gives the dash in exchange for a banana: his lines in the demo say so.", ("pp8-monkey",))
-TH("pp8-yan", "guess", "A guide to the Hidden Village. The name is our reading of his first line.")
-TH("pp8-man", "guess", "The owner of the house with the pig sign.", ("pp8-man", "pp8-rooms"))
-TH("pp8-old-man", "guess", "Perhaps the first drawing of the 100 Year Old Man: he shares the page with the elder's house.", ("pp8-old-man", "pp8-house"))
+TH("pp8-monkey", "guess", "The umbrella is probably the first Funky Parasol.")
+TH("pp8-yan", "disc", "The start of event 6, A Big Puddle?.", ("event-6",))
+TH("pp8-man", "disc", "The same character as in the finished game. The puddle he speaks of is the one of event 6.", ("event-6", "pp8-rooms"))
+TH("pp8-old-man", "guess", "Perhaps the first drawing of the 100 Year Old Man: he shares the page with the picture of the 100 Year Old Man's Hut.")
 
 TH("item-pickups", "guess", "All three belong to the cut story of the civilization towns. That their objects were drawn suggests that Tomba was to find or receive them in the world, not only in the menu.", ("item-59", "item-61", "item-62"))
 TH("stone-plants", "guess", "Ground plants that would have moved in the pig's jungle room, like the swaying plants of Masakari Jungle. The empty CLUT places suggest that they were dropped before the room was coloured.")
@@ -776,8 +850,8 @@ TH("chief-speech", "disc", "The trial of a cut jungle story, probably event 184,
 TH("event-184", "guess", "The chief's trial: its Japanese hint says that friends are important, and his speech judges whether Tomba hurt his friends.", CHIEF)
 TH("event-59 item-140", "disc", "The spear is the goal of event 59: its hint reads \"Find the Masakari Chief's spear\". What the chief gave in return is not known.", CHIEF, None)
 TH("event-60 event-61 event-186", "disc", "Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.", ("event-60", "event-61", "event-186") + CHIEF[:3])
-TH("event-6", "guess", "In the Japanese jungle's title list it stands next to The Old Man in the Puddle, so the rumour is probably about the big pool above the waterfall, where the 10,000 Year Old Man lives. "
-   "In the Japanese text the iron town's people call that pool \"the big puddle\".", ("event-77",))
+TH("event-6", "disc", "The big puddle is the pool above the waterfall, the one that Tomba reaches by swimming from Ol' Pond: in PrePre 8 Yan tells the rumour, and the man at the pond says that Tomba cannot go on to the big puddle because he cannot swim. "
+   "The hint says that Tomba \"heard the story of the big puddle\", so hearing it was probably enough to start the event.", ("pp8-man", "pp8-yan", "pp8-rooms"))
 # the drum
 TH("item-119 item-122 item-123", "disc", "One of the three materials of the great Funga drum. The Japanese descriptions call them drum materials: leather that sounds good, hard wood, and glue that joins the two. A Civilization "
    "craftsman offers to build the drum if Tomba brings them, and the chief says he would dance if he had one.", DRUM, None)
@@ -841,6 +915,8 @@ TH("gokart-cacti", "guess", "Roadside scenery for the go-kart race.")
 TH("jungle-decor", "guess", "Moving scenery for the jungle.")
 TH("event-45", "disc", "A slot machine whose prizes get better the more AP Tomba has. The Japanese lists of Baccus Village and of the Dwarf Village both have the title, so it may have stood in either.", ("jpdemo-eventicons",))
 TH("event-32", "guess", "Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.", ("wind-villagers",))
+TH("lost-places", "guess", "The three towns of wood, stone and iron were first a land of their own, apart from Civilization, and were joined to it later. Pig Island may be what was left of the Land of the Pigs or of the Remote Island, whose places (ear, head, nose and mouth) "
+   "suggest an island with the shape of a face.", ("name-towns", "pig-island", "event-91", "event-109", "town-11", "town-16", "town-17"))
 TH("pig-island", "guess", "An island of the Evil Pigs that would have been a place of its own. Only the name is left, given to the walls at the top of the tower.")
 TH("caterpillar-route flower-seeker-walk seven-friends-fly water-level", "guess", "An earlier version, or the end of a scene, that was replaced by the behaviour the game has now.")
 TH("pp8-tombi", "guess", "He carried something large in his arms: he leans back and takes short steps. What it was is not on the disc: no object, text or code of the demos goes with it, and the move was already unused in June 1997. A box or a rock would fit the pose.", ("pp9-tombi",))
@@ -850,8 +926,7 @@ TH("blue-bird-moves", "guess", "A bird that could land, walk and take off again,
 TH("red-bird-moves", "guess", "More variety for a bird that waits on its perch. The blue bird has the same look down, also unused.", ("blue-bird-moves", "pp8-bird"))
 TH("mov-bunmei", "disc", "The end of the story of the three towns: Tomba brings them together. The scene that is left plays another movie, without the towns.", TOWNS + ("event-77",))
 TH("jp-logs", "guess", "Logs to walk on, perhaps related to the floor puzzle of the same maze.", ("tunnel-glyphs",))
-TH("yoiko2-lines", "guess", "The hint about swimming stands in the place of the Motocross Course. It was probably written for A Big Puddle? and put in the wrong line.", ("event-6",))
-TH("hyper-monkey", "disc", "The same monkey as in PrePre Vol. 8, where he has an umbrella: the hints of Dengeki D5 speak of Santa's parasol.", ("pp8-monkey",))
+TH("yoiko2-lines", "guess", "The course was perhaps behind water, out of reach until Tomba learned to swim. The two events about the water itself, A Big Puddle? and I Can't Swim, have hints of their own on this disc.", ("motocross",))
 TH("mov-100us", "guess", "A first try at the American version: subtitles on the Japanese recording, before a longer one was made.")
 for n, old, en, jp, fr, level, text, see in UNTITLED:
     TH("event-%d" % n, level, text, see)
@@ -862,8 +937,9 @@ STORIES = [
     ("civilization", "The three towns of the Village of Civilization", "video:bunmei", "Three peoples who had fallen out, three towns, and a machine that would bring them together.",
      ["The biggest cut of the game. Behind the Village of Civilization there were three towns seen from above: one of wood, one of stone and one of iron. Their peoples had quarrelled, and a wall kept them apart. Tomba would do favours for all three, "
       "wake up the Civilization Machine and make them live together in one town.",
-      "The people, their lines, their walks and the program of the towns are still on the disc. What is missing are the maps: no disc has them. The movie BUNMEI.STR, never played, is the only place where the towns can be seen."],
-     [("The towns", "town-11 town-16 town-17 town-18 mov-bunmei name-towns"), ("The people", "civ-residents old-lumberjack town-patrols civ-lines iron-found"),
+      "The people, their lines, their walks and the program of the towns are still on the disc. What is missing are the maps: no disc has them. The movie BUNMEI.STR, never played, is the only place where the towns can be seen.",
+      "The idea can be followed from disc to disc. In June 1997, PrePre Vol. 8 has only titles of events. In September, Hyper Re-mix No. 12 names the three towns, in a Land of the Craftsmen of their own. In October, Dengeki D5 has the first hints, and one of them already tells the end: when the spell breaks, the three towns become one. The pictures, the program, the people and their lines first appear in the finished Japanese game of December, already without the maps."],
+     [("The towns", "town-11 town-16 town-17 town-18 mov-bunmei name-towns lost-places"), ("The people", "civ-residents old-lumberjack town-patrols civ-lines iron-found"),
       ("The quests", "event-94 event-77 event-83 event-89 event-95 event-96 event-100 event-143"), ("Things to carry", "item-61 item-62 item-109 item-147 item-pickups"), ("The program", "file-infocopies")]),
     ("clock-tower", "Mending the Clock Tower", "icons:items-unused/61 item-iron-wheel/62", "The stone gears break, and somebody has to make one of iron.",
      ["The great clock of the Village of Civilization had stopped. Tomba would find its stone gears broken, take iron to the smith of the iron town, get an iron wheel from him and set the clock going again.",
@@ -892,8 +968,8 @@ STORIES = [
      ["Three events in a row belonged to three sisters: a chase, a game of hide and seek, and a letter addressed to them whose content \"is strange\". Nothing but the titles, the hints and the letter is left."],
      [("The quests", "event-138 event-139 event-140"), ("Things to carry", "item-90")]),
     ("pigs", "Pig Town, Pig Island and the clouds", "", "Places of the Evil Pigs that are only names.",
-     ["Hints without a title speak of a Pig Town and of glasses to see it with. The save screen has the name of a Pig Island with an outer wall and a tower, and two more hints talk about the earth, the sky and the inside of a cloud. There are no rooms, no people and no lines for any of them."],
-     [("The names", "pig-island"), ("The quests", "event-91 event-109 event-136 event-137")]),
+     ["Hints without a title speak of a Pig Town and of glasses to see it with. The save screen has the name of a Pig Island with an outer wall and a tower, and two more hints talk about the earth, the sky and the inside of a cloud. In the autumn of 1997 the menus of the demos still listed a Land of the Pigs with its town, and a Remote Island. There are no rooms, no people and no lines for any of them."],
+     [("The names", "pig-island lost-places"), ("The quests", "event-91 event-109 event-136 event-137")]),
     ("trick-village", "More life in the flooded Trick Village", "whelk", "Three kinds of sea creature that were never let out.",
      ["Before it is purified, Trick Village is under water and has two kinds of fish. Three more were drawn and animated for it: a whelk that hides in its shell, a puffer fish and a shoal of small fish in four colours."],
      [("The creatures", "whelk puffer-fish small-fish")]),
@@ -911,10 +987,10 @@ STORIES = [
     ("status", "Thin, fat, chick or frog", "menu-body-words", "A status page that told how Tomba was feeling.",
      ["The Status page was going to show Tomba's mood with a face and his body with a belly, and to say with a word if he was thin, fat, full of chicks or frogs. The Japanese disc has the full set of icons, the European one the words."],
      [("What is left", "menu-body-words menu-body-icon jp-menu-icons pp8-countdown")]),
-    ("village", "The first Village of All Beginnings", "room-pp8-village", "Another village, a painted hut and three people who were sent away.",
-     ["In the oldest demo the village has other houses, loose round trees and a bare slope. Two rooms hang from it that later disappeared or were built again: a street of thatched houses with a watch tower, and the Old Pond with a house with a pig sign. The elder's house was a painted picture.",
-      "Three of its people are in no later version as they were: a monkey with an umbrella, a wild-haired boy called Yan and a big man with a bundle."],
-     [("The places", "pp8-village pp8-rooms pp8-house early-village jp-blocks jp-tower"), ("The people", "pp8-monkey pp8-yan pp8-man pp8-old-man hyper-monkey"), ("The story", "pp8-script pp8-events event-6 mov-opening-pp8 pp8-title")]),
+    ("village", "The first Village of All Beginnings", "room-pp8-village", "Another village, other rooms, and the first drawings of people who were drawn again.",
+     ["In the oldest demo the village has other houses, loose round trees and a bare slope. Two rooms hang from it: a street of thatched houses with a watch tower, which disappeared, and Ol' Pond, which was built again for the finished game.",
+      "Three of its people stayed in the game with a new drawing: the Hungry Monkey, who still carries an umbrella here, Yan, and the man who teaches Tomba to swim. What was lost is the rumour that Yan tells, the one of event 6, A Big Puddle?."],
+     [("The places", "pp8-village pp8-rooms early-village jp-blocks jp-tower"), ("The people", "pp8-monkey pp8-yan pp8-man pp8-old-man"), ("The story", "pp8-script pp8-events event-6 mov-opening-pp8 pp8-title")]),
 ]
 
 # what each known version is worth to this site: serial -> (entry ids to link, note)

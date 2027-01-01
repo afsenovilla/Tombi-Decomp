@@ -4,6 +4,13 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Full review of the unused content site (2027-01-01, the user: "Folkin dijo que algunas cosas de la web de contenido recortado están mal.
+  Revisa todo bien").**  Removed: the painted hut, the monkey "Santa" (both are in the finished games).  Rewritten: A Big Puddle?, the man of Ol' Pond, Yan,
+  the Hungry Monkey, the early rooms, the PrePre 8 script and titles, the notice board (it can be read: only CONGRATULATIONS is cut), the thief's wire, Yan's lunch,
+  the D5 hints, the Taikenban lines and the prototype's texts.  New: the prototype page with screenshots of both games (`tools/unused_shots.py`, pictures in
+  build/unused_shots, never committed), the places planned in September 1997 (`lost-places`) and the disc-by-disc history of the three towns.
+  Lists and lessons: docs/CUT_CONTENT.md, the last two sections; docs/BETA_980203.md "Played next to the USA game".
+  Open: `--cut-content` still moves the notice board's sign, which is not needed; nobody asked to change it.
 - **The functions of the common game that had no name or an unclear purpose (2027-01-01, the user chose "Solo las del juego común": the
   functions every version shares); on master.**  The 7 unnamed ones have a name and the 50 whose comment said that a part was not certain
   (46 counted before, one by mistake, and 5 more whose comment broke the line there) say what they are, in every copy.  Found by reading the code and the

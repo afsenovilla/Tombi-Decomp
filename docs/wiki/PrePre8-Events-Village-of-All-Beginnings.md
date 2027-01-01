@@ -160,7 +160,7 @@ In list order: previous: [5. Motocross Course](PrePre8-Events-Village-of-All-Beg
 | Id reused for | - |
 | Area | [Village of All Beginnings (AREA00)](PrePre8-Events-Village-of-All-Beginnings.md) |
 | Evidence level | **evidence** |
-| Argument | PrePre 8's area-0 dialogue: a big puddle behind the hut, 'can you swim?'; area-0 title blocks of Hyper 12, JP demo, Dengeki (JP retail later lists it in the jungle X10) |
+| Argument | Ol' Pond: PrePre 8's Yan tells the rumour of a big puddle behind the hut, and the man at the pond says that it cannot be reached without swimming (the pool above the waterfall); area-0 title blocks of Hyper 12, JP demo, Dengeki (JP retail later lists it in the jungle X10). The man and the swim lesson are in retail, only the event is gone |
 | Tomba! 2 | - |
 
 Descriptions (source):
@@ -203,12 +203,12 @@ In list order: previous: [7. A Big Puddle?](PrePre8-Events-Village-of-All-Beginn
 | Id reused for | - |
 | Area | [Village of All Beginnings (AREA00)](PrePre8-Events-Village-of-All-Beginnings.md) |
 | Evidence level | **evidence** |
-| Argument | PrePre 8 starts it in code; its area-0 kid asks 'can you swim?'; area-0 title blocks of the demos |
+| Argument | PrePre 8 starts it in code; the big man at Ol' Pond asks 'can you swim?' (the same man and scene as retail, drawn again); area-0 title blocks of the demos |
 | Tomba! 2 | - |
 
 Descriptions (source):
 
-- **Pure 8 dialogue**: A kid: "Can you swim? ...That's no good. If you can't swim, you can't go to the big puddle ahead."
+- **Pure 8 dialogue**: The man at Ol' Pond: "Can you swim? ...That's no good. If you can't swim, you can't go to the big puddle ahead."
 - **retail EN**: Need to learn how to swim.
 
 In list order: previous: [8. Yan of the Hidden Village](PrePre8-Events-Village-of-All-Beginnings.md#8-yan-of-the-hidden-village) · next: [10. Inside the Kokka Eggs](PrePre8-Events-Village-of-All-Beginnings.md#10-inside-the-kokka-eggs) · [all events](PrePre8-Events.md#all-169-events)

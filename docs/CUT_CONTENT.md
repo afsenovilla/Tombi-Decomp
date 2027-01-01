@@ -25,7 +25,7 @@ What the game data says and what is our choice are kept apart in every entry ("O
 |---|---|---|---|
 | Boatman's three extra lines (AREA00) | MFNT000 #162-164 = (7,3..5); `a00Variant0EventScene` (X000 0x801363E4) moves state 2->3 without opening a box; JP X00 0x80134AD8 does the same. JP text in Ore! Tomba. | fixes.txt `a00Variant0EventScene` (commit 43855ca) | none (they follow his last line) |
 | Baccus Village letter (AREA03) | MFNT030 #208 = sign (1,1) = `D_80079EBC[27]`; no subtype-27 sign is placed in AREA03 (PAL and JP). | fixes.txt `updateL4Type1AObject` spawns a subtype-27 sign 40 px left of the save sign (43855ca) | placement |
-| Baccus notice board (AREA05 s1) | `spawnNpcSet09` (X005, table `D_80117AC8[GCD.bceed]`) does spawn the board sign: subtype 19 = MFNT050 (1,5) MISSING MOUSE (reading it starts event 46 "Where's the Baby Mouse?"), 20 = (1,7) ADVENTURER WANTED once the mouse is back (`bceed` 2; starts event 49 "A Drink for Grownups"), 35 after event 50. But it stands at (28,-144) depth 90 beside the townsfolk who mentions it, and nothing Tombi can stand on is within its hit depth (ledge above the wall at depth 144, \|dz\| 54 > 45; the ground 88 px too low): never readable, so events 46/49 never started from it. (1,6) CONGRATULATIONS has no sign-table row at all. `tools/dialogue_refs.py` missed the code-spawned sign (it reads only room lists). | fixes.txt `updateL4Type1AObject` + runtime/main.c `port_cc_sign`: the sign is moved to depth 117 (28,-144), in reach of the ledge the board stands on: read standing by the board with Up + Square (until 2026-11-17 it was on the ground under the board). `port_cc_sign_text` / `port_cc_sign_next`: when the mouse is back and event 49 has not started, (1,6) is shown first and (1,7) follows in the same read (then event 49 starts as in the code). | the sign's depth; (1,6) before the first (1,7) |
+| Baccus notice board (AREA05 s1) | **Only the line (1,6) "CONGRATULATIONS!..." is cut** (corrected 2027-01-01). `spawnNpcSet09` (X005, table `D_80117AC8[GCD.bceed]`) spawns the board sign: subtype 19 = MFNT050 (1,5) MISSING MOUSE (reading it starts event 46 "Where's the Baby Mouse?"), 20 = (1,7) ADVENTURER WANTED once the mouse is back (`bceed` 2; starts event 49 "A Drink for Grownups"), 35 after event 50. It **can be read in the normal game**: played in the PAL port without cut content, Tombi climbs the stones of the wall, stands by the board and Up + Square opens (1,5). The earlier "out of reach" came from depth arithmetic alone and was wrong. (1,6) has no sign-table row. | `--cut-content`: fixes.txt `updateL4Type1AObject` + runtime/main.c `port_cc_sign` move the sign (not needed for reading it); `port_cc_sign_text` / `port_cc_sign_next`: when the mouse is back and event 49 has not started, (1,6) is shown first and (1,7) follows in the same read. | the sign's depth; (1,6) before the first (1,7) |
 | Mermaid's Singing Rock save (AREA06 s1) | MFNT060 (1,0) "The Mermaid's Singing Rock / Save DATA?" in no table row nor room; the race man (1,1): "the finish line ... is near the Mermaid's Singing Rock". AREA06 s1 (finish beach) has the record board (subtype 36) only. | `port_cc_sign` spawns a port sign (subtype 0x40+i, text from `port_cc_saves`) 48 px left of the record board; it saves like any save sign (block named "La roca de la sirena"). | placement |
 | Silver / golden berries | `initItemObject` CLUT rows 503/504; `rewardHeart` pays 2 HP when `b0c & 0x7f != 0`; no drop table uses b0c 2/3. | fixes.txt `spawnItemFromEntry` + `initItemObject` (dafdbcf) | rates 1/8 silver, 1/32 gold |
 | Big "?" bubble | `D_80079D34[1]` (SPR 0x34 f48); `spawnItemPickupObject` is only called with 0. Original user: the graffiti rock of PrePre Vol. 9 (examine -> "?" over Tombi, section "PrePre Vol. 9: the "2" rock can be examined"). | fixes.txt `topdownActorOpenDialogue` (dafdbcf); and over Tomba at the "2" plaque, read again with its close-up (`runtime/leftovers.c`, the Leftovers achievement, 2026-12-17) | when it shows |
@@ -47,7 +47,7 @@ logo.
 | Event titles left 0xFF in PAL | JP per-area tables (`tools/event_titles.py`, notes/secrets.md) title 25 of them: 76 = PAL #90 "The Black Water", 83 = PAL #126 "The Rusty Steel Car" (the two unreferenced PAL strings), cut-town 0x61 動かない時計台 "The clock tower that won't move", 0x63 材料はどこだ！？ "Where's the material?!", 0x62 "Unbreakable gear?", plus 6, 18, 45, 52, 59-61, 67, 74, 89, 94-96, 98, 100, 138-140, 184, 186. Beta 980203 = PAL table. | Table patch: 76/83 reuse existing strings (cheap); others need new English strings. |
 | Port: titles for the 0xFF events | Done in the port with `--cut-content`: 76->#90, 83->#126 and 22 titles translated from JP (list in notes/secrets.md; tools/port_event_titles.py). USA and beta 980203 have the PAL table. | Sub-screen event list not changed. |
 | PrePre8 event titles 少年旅立ち / あれま大きな水たまり | TIM000 16x16 glyph strip (x 0..224, y 104..232). | Text only: a WFM3 event-title string (the encoder exists). Needs an event to carry it (see event 6). In TOMBA.EXE only the first 25 titles have a pointer (list slots 0..23); the rest (島のヒミツ, 大停電, 人魚の王を救え, 大団円...) are bare strings with no area/icon/AP/flag data (PREPRE8.md "Event data behind the titles"). |
-| PrePre8 elder's-house 2D interior | `TIM007` 8 bpp + CLUT00 row 20, `DATA002` (collision only). | A 2D-room path PAL does not have for that house; best as a gallery. Medium-hard. |
+| ~~PrePre8 elder's-house 2D interior~~ | `TIM007` 8 bpp + CLUT00 row 20, `DATA002` (collision only). | **Not cut (corrected 2027-01-01):** retail's 100 Year Old Man's Hut (AREA00 s3) uses the same painted picture. |
 | PrePre8 bird enemy (purple-pink, yellow beak: 19 poses with their palette, CLUT 0x7C1E in `DATA000.GAM`, 2026-12-31; called "grey" while it had only been seen without it) | TIM000; candidate type 15, `func_8003D40C` in TOMBA.EXE. | No PAL AI matched; decoration or gallery only. Hard for gameplay. |
 | PrePre8 15 sound samples | JOCHU 1, 5, 11, 12, 19-21, 23-25, 27; S_AREA01 0, 25, 28, 29. | Easy to bank; no evidence of where they played. |
 | PrePre8 OPTION MODE / enemy viewer | 0x800854B4 (`OPTION MODE`, music/sound/CD/memory-card tests), 0x80083D88 (`enemy=%01d`), dead code in that build. | Port-only re-implementation; PAL has no such code. |
@@ -243,7 +243,7 @@ Nothing to add to "Events with no PAL title (0xFF)" and "Unused events": the 19 
 
 | New unused lines (PAL; ES / EN) | Evidence | Suggests |
 |---|---|---|
-| MFNT050 (1,5) "RATÓN DESAPARECIDO..." / "MISSING MOUSE...", (1,6) "¡ENHORABUENA! ..." / "CONGRATULATIONS!...", (1,7) "¡SE NECESITA AVENTURERO!..." / "ADVENTURER WANTED! The pump at the lake is broken..." | `D_80079EBC` has entries for (1,5) (subtypes 14, 19) and (1,7) (20) but no room places those subtypes; (1,6) is overridden by the button-config hint table | **restored (port, --cut-content)**: the board sign is spawned by code (`spawnNpcSet09`, subtypes 19/20) but out of reach; moved to the ground, (1,6) added before (1,7) (see Restored) |
+| MFNT050 (1,5) "RATÓN DESAPARECIDO..." / "MISSING MOUSE...", (1,6) "¡ENHORABUENA! ..." / "CONGRATULATIONS!...", (1,7) "¡SE NECESITA AVENTURERO!..." / "ADVENTURER WANTED! The pump at the lake is broken..." | (1,5) and (1,7) are in use: the board can be read, see the Baccus notice board row above. `D_80079EBC` has entries for (1,5) (subtypes 14, 19) and (1,7) (20) but no room places those subtypes; (1,6) is overridden by the button-config hint table | **restored (port, --cut-content)**: the board sign is spawned by code (`spawnNpcSet09`, subtypes 19/20) but out of reach; moved to the ground, (1,6) added before (1,7) (see Restored) |
 | MFNT010 (1,4) "Bosque de setas ¿Guardar DATOS?" / "Mushroom Forest Save DATA?", (1,5) "Tobogán de hoja" / "Leaf Slider" | (1,4) is in no table entry; (1,5) only in unplaced entries; AREA01 s1 has no save sign | not restored: AREA01's five rooms each already have their own named save sign (Forest of 100 Flowers s0/s1, Wobbly Wharf, Watch Tower, Charity Square); Mushroom Forest / Leaf Slider name places with no room here (the Mushroom Forest beach of the boatman's cut lines; AREA07, which shares MFNT010/X001, is not on the disc) |
 | MFNT060 (1,0) "La roca de la sirena" / "The Mermaid's Singing Rock Save DATA?"; MFNT020 (1,2) and MFNT190 (1,0..2) "Ciudad oculta / Ciudad de Enanos / Cabaña Enano Mayor" / "Hidden Village / Dwarf Village / Dwarf Elder's Hut" | AREA06 places one sign (subtype 36), AREA19 none; the (1,2) of AREA02 is placed nowhere | AREA06 rock **restored** (port, --cut-content; see Restored). Dwarf saves not restored: no room of AREA02 s0-s4 or AREA19 has any sign object to hook a spawn on (AREA02's only sign is s5's (1,3)), the elder's hut has no side-view room of its own, and AREA19 (the purified village, running AREA02's X002) does not load from the debug select in the port (fault in `queueLoadList`), so a placement could not be checked |
 | MFNT020 (6,11) "¿Qué? ¿Querías preguntarme algo? ¿Un cable?..." / "What? Did you wanna ask me about something? A wire? ..not just an ordinary but an invincible wire?", (6,18) "¡Eh, hola! ¡Echa un vistazo! ¡El camino está despejado!" / "Hi, there! Take a look! The path is cleared!", (6,19) "¡Lo he acabado!! ¡Me merezco una buena palmada!" / "I finally finished it!! I deserve a big ol' pat on the back!" | `tunnelActorOpenDialogue` (I0NFO3) opens (6,0..10,12,15,17) only | digger-dwarf lines of a cut "tunnel finished" beat and a cut wire question (cf. the unbending cable chain) |
@@ -1467,3 +1467,38 @@ the bucket of AREA02/B503 is the one that AREA03, 08, 10 and 11 draw as an objec
 - **`BUNMEI.STR`** (movie 11; PAL, USA, JP and beta): never played. `waterfallElderHintScene` starts movie 12 (X017 0x80119204); a leftover `cdSeekStream(0xB)` at 0x801191A0.
 - PrePre 8's painted interior (TIM007) goes together from three pieces of the page: (128,0) 360x256, and below it (640,0) 256x136 and (488,0) 104x136.
 - Pictures, movies and samples: `tools/unused_media.py`, shown in the index of unused content.
+
+## Places planned in September 1997 (menu lists of the demos, read 2027-01-01)
+
+The sub-screen name bank of Hyper 12 (`SYSTEM/DSPSUB.BIN` +0x4444, font `SYS012.000` at x 768 of the page), PrePre 9 (`DSPSUB.BIN` +0x7094,
+font `A00012.000`) and the JP demo / Taikenban 2 / Dengeki D5 (`SYSTEM/DSPSUB.BIN` +0x7C78, font `A00012.000` of the JP demo at x 256; the
+three programs hold the table at the same offset) ends with the places of the game: first the rooms, then the regions, in the same order.
+Read by drawing the strings with the font page (glyph index 1 = ink); Hyper 12, PrePre 9 and the JP demo were drawn.
+
+| Region | Rooms (by order) |
+|---|---|
+| 職人の国 Land of the Craftsmen | 木人の町, 木人の加工場, 石人の町, 時計台, 鉄人の町, 研究所 (Laboratory), 鉄の城 |
+| 文明の国 Land of Civilization | 文明の街, 文明2, 文明3, 城 (Castle) |
+| 光のない国 Land without Light | 凍り付いた村 (Frozen Village), 光のない2 |
+| ブタの国 Land of the Pigs | ブタの町 (Pig Town) |
+| 離れ島 Remote Island | 耳のほこら (Ear Shrine), 頭の森 (Head Forest), 勇気の大樹 (Great Tree of Courage; 男気の大樹 in Hyper 12 and PrePre 9), 鼻の塔 (Nose Tower), 口の洞窟 (Mouth Cave), 海底通路 (Undersea Passage) |
+| 図書館 Library, 黄金郷 Golden Land | their insides |
+| ジャングル奥地 Deep Jungle | 密林, 毒々洞窟 (Poison Cave), 忘れられた村 (Forgotten Village), からくり砦 (Trick Fort = Trick Village) |
+| 魔女の小屋 Witch's Hut | 魔女の小屋内部, 魔女の地下室 (Basement) |
+| 常春の国 Land of Eternal Spring | none; after the purified regions |
+
+赤ちゃん村 (Baby Village) is Baccus Village: 中央公園 follows it. JP retail's lists (`DSPSUB.BIN` +0x1BD14, drawn too) have none of the lost names;
+they say 文明の国 for the towns and ブタ島 / 魔ブタエリア1-8 for the pigs. The pairing of rooms and regions is a reading of the order.
+
+Village of Civilization, disc by disc: PrePre 8 titles only; Hyper 12 these names; Dengeki D5 the first hints (94 "don't quarrel, get along", 95, 97-100, 143
+"the spell fades and the three towns become one"); JP retail the six pages (byte-identical to PAL's A06100 / A07600 / A07601 / A08000 / A08600, and A08601's
+128 columns inside a wider A00176), `INFO2.BIN` with the same NPC records (sets 0D-10: every word equal but the pointers) and the full dialogue. None of
+the demos holds a 32-byte run of those pages or the code of I0NFO2.
+
+## Corrections of 2027-01-01 (full review of the unused content site)
+
+- **Play it before writing "out of reach", and search the JP and USA texts and the retail rooms before writing "cut".**
+- In retail, so not cut: the painted hut, the man of Ol' Pond and the swim lesson, Yan, the Hungry Monkey (サンタ in JP retail too; the Funky
+  Parasol comes from him), the lost child / Baron / trapped thief scenes, the notice board. Early versions of them stay on the site as first drawings.
+- The thief's broken wire: retail says so with the notice text 191; MFNT020 group 8 is a second copy for a talk box.
+- Yan's lunch lines of MFNT190 (3,7) / (3,8) are spoken in retail in the dwarfs' forest and the mansion; only the Hidden Village copy is unused.

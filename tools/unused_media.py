@@ -119,26 +119,9 @@ def demo_village(pic):
 demo_village.disc = "jpdemo"
 
 
-def interior(pic):
-    """The painted interior of the elder's house in PrePre 8 (TIM007, 256 colours)."""
-    import unused_gfx as G
-    fs = G.disc("pp8")
-    pal = [G.rgba(w)[:3] + (255,) for w in struct.unpack_from("<256H", G.load(fs, "AREA00/CLUT00.GAM"), 20 * 640 * 2)]
-    d = G.load(fs, "AREA00/TIM007.GAM")
-    w = len(d) // 256
-    im = Image.new("RGBA", (w, 256))
-    im.putdata([pal[b] for b in d])
-    whole = Image.new("RGBA", (360, 392))       # the page holds the room in three pieces
-    for box, at in (((128, 0, 488, 256), (0, 0)), ((640, 0, 896, 136), (0, 256)), ((488, 0, 592, 136), (256, 256))):
-        whole.paste(im.crop(box), at)
-    pic.add("TIM007, its three pieces put together", whole)
-    pic.files = ["AREA00/TIM007.GAM", "AREA00/CLUT00.GAM"]
-
-
-interior.disc = "pp8"
 PHOTOS = {k: still(k) for k in STILLS}
 PHOTOS.update({"room-pond": pp8_room("house", "AREA00/DATA004.GAM"), "room-street": pp8_room("street", "AREA00/DATA003.GAM"),
-               "room-pp8-village": pp8_room("village", "AREA00/DATA001.GAM"), "room-demo-village": demo_village, "pp8-interior": interior})
+               "room-pp8-village": pp8_room("village", "AREA00/DATA001.GAM"), "room-demo-village": demo_village})
 
 # samples of the demos that no sound bank of the European, Japanese or American game holds: (disc, file, numbers of the samples, from 1)
 SAMPLES = [("pp8", "SYSTEM/JOCHU", [2, 6, 12, 13, 20, 21, 22, 24, 25, 26, 28, 31, 32, 33, 34, 35]), ("pp8", "AREA00/S_AREA01", [1, 26, 29, 30]), ("pp8", "AREA00/ME", [3, 4]),
@@ -190,3 +173,29 @@ def hyper_kokka(pic):
 
 hyper_kokka.disc = "hyper12"
 PHOTOS["hyper-kokka"] = hyper_kokka
+
+# the February 1998 prototype next to the American game: name -> [(picture of tools/unused_shots.py, what it is)]
+PAIRS = {"beta-shot-title": [("title", "title")], "beta-shot-options": [("options", "options")], "beta-shot-dialogue": [("dialogue", "first talk")],
+         "beta-shot-status": [("status", "Status page")], "beta-shot-map": [("map", "map at the start of a game")],
+         "beta-shot-rooms": [("room_09_1", "the beach of the cave"), ("room_04_0", "North side of the mansion"), ("room_01_4", "Charity Square"), ("room_14_0", "first Evil Pig room"),
+                             ("room_17_1", "Iron Castle entrance")]}
+
+
+def pair(name):
+    """The drawing function of an entry of PAIRS."""
+    def draw(pic):
+        """Adds the prototype's picture and, where there is one, the American game's."""
+        import unused_shots
+        for shot, label in PAIRS[name]:
+            for build, who in (("beta", "Prototype"), ("usa", "American game")):
+                if not os.path.exists(unused_shots.path(build, shot)) and not (build == "usa" and shot == "options"):
+                    sys.exit("run tools/unused_shots.py first")
+                if os.path.exists(unused_shots.path(build, shot)):
+                    im = Image.open(unused_shots.path(build, shot)).convert("RGBA")
+                    pic.add("%s: %s" % (who, label), im.resize((im.width * 3 // 2, im.height * 3 // 2), Image.LANCZOS))
+        pic.files = ["screenshots"]
+    draw.disc = "beta"
+    return draw
+
+
+PHOTOS.update({k: pair(k) for k in PAIRS})

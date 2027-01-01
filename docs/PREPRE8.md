@@ -51,7 +51,7 @@ differ too much for masked matching.
 Ranked by interest. "New" means not found in PAL or SLPM-80165, by an 8-row block hash over every GAM page of both
 discs, by frame/sample comparison, or by eye.
 
-1. **Pre-rendered interior** (`TIM007`, 8bpp, CLUT00 row 20): the elder's house drawn as a 2D backdrop (cone roof,
+1. **Pre-rendered interior** (`TIM007`, 8bpp, CLUT00 row 20; retail's 100 Year Old Man's Hut, AREA00 s3, uses the same picture, so it is not cut): the elder's house drawn as a 2D backdrop (cone roof,
    bookshelves, candles, cauldron over a fire, scales, stump). DATA002 is its collision. Later builds do not
    have this backdrop.
 2. **Different Tomba**: all 313 player frames differ from PAL (358) and SLPM-80165 (379). It is an earlier render with
@@ -176,8 +176,8 @@ later events, most of them with no retail area (PREPRE8_EVENTS.md rates each pla
 
 Dialogue (summary): tutorial signs (jump into the background with ↑+×, swing on branches, charge attack, AP, save
 point), place names (始まりの村, 始まりの森, 100年老人の小屋, ふるいけ), a hungry monkey who takes a banana and teaches a
-dash, **Yan of the Hidden Village** (隠れ里のヤン) who is found repeatedly and gives hints, a kid asking 「キミ、泳げる
-のかい?」 (swimming needed for the big puddle), the 100-year-old man asking Tomba to collect the Kokka eggs and then
+dash, **Yan of the Hidden Village** (隠れ里のヤン) who is found repeatedly and gives hints, the big man at Ol' Pond asking 「キミ、泳げる
+のかい?」 (swimming needed for the big puddle; the same man and scene are in retail, where the line speaks of the door), the 100-year-old man asking Tomba to collect the Kokka eggs and then
 sending him to the dwarf elder. The forest script: lost dwarf child, wilted flowers, dwarves who talk about the AP
 "point gate", the dwarf elder, two quarrelling dwarves, a broken pot, a trapped thief (「…コマブタ…のすきを見て逃げ
 出そうとしたら…」), a dwarf nurse who treats an injured dog and names it **Baron** (バロン).
