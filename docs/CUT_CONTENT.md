@@ -1430,6 +1430,8 @@ the sprite tables placed on the page offset that the recording shows. What none 
 | 15 angles of the T-shaped stick of the old man in red (AREA19 s2) | AREA19/B201.000, x 257-436 y 224-254 and x 499-511 | 0x790A |
 | Three-quarter view of the jungle people's mask | AREA10/B000.GAM 491,56 | 0x784B |
 | Upright pitchfork | AREA00/B000.GAM 1008,120 | 0x7C13 |
-| Log post, tall grass, stone ring, twig, bucket, broken block, garland, small animal | AREA03/A002, AREA04/A003, AREA02/B503 | not known |
+| Objects of Rubber Gloves (59), Iron (61) and Iron Wheel (62) | AREA02/B503.000 (= B103, AREA19/B103) 156,129; 120,153; 153,116 | none on the disc; drawn with 0x784A (our choice) |
+| Log post, tall grass, stone ring, twig | AREA03/A002, AREA04/A003 | not known |
 
-Ruled out: the smoke columns of AREA03/B202 (SPR 0x33 f41-52) are drawn by `updateL3Type3EObject`; the front mask at AREA10/B000 290,200 and the puddles of AREA04/A003 are copies of drawings in use.
+Ruled out: the smoke columns of AREA03/B202 (SPR 0x33 f41-52) are drawn by `updateL3Type3EObject`; the front mask at AREA10/B000 290,200 and the puddles of AREA04/A003 are copies of drawings in use;
+the bucket of AREA02/B503 is the one that AREA03, 08, 10 and 11 draw as an object (frame 3, CLUT 0x79D3).

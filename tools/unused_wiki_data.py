@@ -206,12 +206,10 @@ E("spare-pitchfork", "sprites", S, "Upright pitchfork", "verified",
   "No sprite table of the rooms that load the page uses it. It was not drawn in the recorded run.",
   [("Texture", "AREA00/B000.GAM (the same in B100 and B200)"), ("Position", "x 1008, y 120")], ["spare-pitchfork"], docs=("Finds in the video memory", CUT))
 E("loose-textures", "sprites", S, "Loose drawings in the scenery textures", "uncertain",
-  "Small pieces that sit alone among the textures of three areas: a log post and a block of tall grass (Phoenix Mountain), a stone ring and a twig (Haunted Mansion), and a bucket, a broken block, a "
-  "garland and a small animal (Dwarf Village).",
+  "Small pieces that sit alone among the textures of two areas: a log post and a block of tall grass (Phoenix Mountain), and a stone ring and a twig (Haunted Mansion).",
   "No room model and no sprite table that we can read touches them, and none was drawn in the recorded run. Nothing on the disc says which CLUT they had, so the colours are the closest match "
   "among those the room loads.",
-  [("Phoenix Mountain", "AREA03/A002.GAM, x 499, y 1 (the log is also on pages of AREA04, 10 and 12) and x 416, y 140"), ("Haunted Mansion", "AREA04/A003.GAM, x 262, y 169 and x 603, y 237 (the same in AREA12/A003.GAM)"),
-   ("Dwarf Village", "AREA02/B503.000 (the same in B103.000), x 217, y 83; x 120, y 153; x 153, y 116; x 156, y 129")],
+  [("Phoenix Mountain", "AREA03/A002.GAM, x 499, y 1 (the log is also on pages of AREA04, 10 and 12) and x 416, y 140"), ("Haunted Mansion", "AREA04/A003.GAM, x 262, y 169 and x 603, y 237 (the same in AREA12/A003.GAM)")],
   ["loose-textures"], docs=("Finds in the video memory", CUT))
 E("other-scripts", "sprites", S, "Other animation scripts without a reference", "verified",
   "Scripts whose pictures cannot be shown, because no room that owns them loads the texture they ask for: the block of the Pipe item (AREA08), the rest of the decor scripts of the Evil Pig rooms (AREA14) "
@@ -266,6 +264,13 @@ for n, name, g, what, purpose, sure in (
 E("item-62", "items", "Civilization towns", "Iron Wheel", "verified", "Mends the stone gears of the Clock Tower (AREA16). The code that uses it is complete.",
   "The only code that gives it is the smith of the cut iron town (`npcSet0FSceneStep4`, I0NFO2), so it can never be obtained.", [("Item number", "62 (0x3E)"), ("Icon", "SYSTEM/A00300.000, cell 62"),
   ("Used by", "X016 `brokenStoneGearsRepair` 0x80117710")], icon="item-iron-wheel/62", docs=("Events with no PAL title", CUT))
+E("item-pickups", "items", "Civilization towns", "Rubber Gloves, Iron and Iron Wheel as objects in the world", "verified",
+  "The small drawings these three items would have shown when lying in the world: a pair of work gloves, a steel beam and a cog seen from above. They are on the sheet of chests and item objects that the Dwarf Village "
+  "loads, beside the valve wheel of the Pipe and the coin.",
+  "The beam and the cog have the same shape as the menu icons of items 61 and 62, and the gloves match item 59. The sprite tables that go with this sheet have frames for its chests and for other objects, "
+  "but none for these three, and none was drawn in the recorded run. With no frame there is no CLUT for them on the disc: they are painted here with a grey one loaded in the same room, `0x784A`, like their menu icons.",
+  [("Texture", "AREA02/B503.000 (the same in AREA02/B103.000 and AREA19/B103.000)"), ("Position", "gloves x 156, y 129; beam x 120, y 153; cog x 153, y 116"), ("Items", "59, 61 and 62")],
+  ["item-pickups"], docs=("Finds in the video memory", CUT))
 E("item-placeholders", "items", "Placeholders", "Empty item slots", "verified", "Ids 77-86 were math beads above 10 and number balls (in Japanese their use text is an error message), 107 is a letter from the 10,000 Year Old Man in Japanese, 131 is an underground maze map in Japanese, "
   "and 133 / 134 are two Chick slots whose Japanese texts say 1UP and maximum gauge +1.", "Named ITEM (133 and 134: Chick) in the PAL table, with no giver and no use.", [("Item numbers", "77-86, 107, 131, 133, 134")], docs=("Jungle (AREA10)", CUT))
 
@@ -572,6 +577,7 @@ GEAR = ("item-61", "item-62", "event-97", "event-98", "event-99", "clock-gears")
 TOWNS = ("town-11", "town-16", "town-17", "town-18")
 
 # the Funga chief
+TH("item-pickups", "guess", "All three belong to the cut story of the civilization towns. That their objects were drawn suggests that Tomba was to find or receive them in the world, not only in the menu.", ("item-59", "item-61", "item-62"))
 TH("stone-plants", "guess", "Ground plants that would have moved in the pig's jungle room, like the swaying plants of Masakari Jungle. The empty CLUT places suggest that they were dropped before the room was coloured.")
 TH("evil-pig-weapons", "guess", "The weapons look drawn as a full turn, one picture per angle, and each pig's attacks then used only some of the angles.")
 TH("old-men-sticks", "guess", "The sticks were probably drawn in many angles so that they could move with the hand. In the end the old men keep them almost still.")
