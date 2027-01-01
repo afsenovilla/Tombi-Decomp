@@ -1024,11 +1024,11 @@ the shape of retail's multi-stage actions.
 | 0x80011FAC | 138/10 139/8 140/10 139/8 | hold | hangs from a ledge by both hands, seen from behind |
 | 0x80012530 | 298/10 299/10 300/10 299/10 | hold | hangs by one hand: 298-300 are byte copies of 282-284 |
 | 0x80012550 | 304/20 305/8 306/14 305/8 | hold | back to us, pressed against a wall, edging along |
-| 0x800125C8 | 317/3 318/4 319/5 320/6 | hold | end of the crawling hop, badly cut (boxes of the sheet); 334-337 are the same drawings cut properly |
+| 0x800125C8 | 317/3 318/4 319/5 320/6 | hold | **not a cut move** (the user, 2027-01-01): a badly cut copy (boxes of the sheet) of 334-337, part of the ordinary crawl, id 33, 331-338, used here and in retail (226, 227...). Left out of the index |
 | 0x800125E8 | 321/14 322/10 323/9 324/14 325/10 326/8 | loop | slow walk, leaning forward |
 | 0x80011B80 | 339/32 340/60 | hold | squats with both hands on the ground (to lift something?) |
 
-The 84 frames these scripts use are exactly the new frames no table reaches; the demo cannot play them.
+So 18 different moves and 77 drawings (without 317-320 and the copies 298-300).  The 84 frames the 20 scripts use are exactly the new frames no table reaches; the demo cannot play them.
 
 Names corrected 2027-01-01 by drawing each frame from its sprite parts. The same moves are in PrePre 8 (`AREA00/PLAYER.WPP`, scripts
 0x800110AC..0x80011720, no reference in the program either): unused already in June 1997. There 307-309 is the squat and it ends in a small jump.

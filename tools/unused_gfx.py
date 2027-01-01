@@ -306,9 +306,9 @@ def flat(name, rel, stride, boxes, clut_rel, clut_w, clut_org, page_xy, sure, no
     return draw
 
 
-def wpp_frames(name, wpp_rel, wpp_off, spr_rel, spr_off, clut_rel, frames, anims=(), rows=None, instead=None):
+def wpp_frames(name, wpp_rel, wpp_off, spr_rel, spr_off, clut_rel, frames, anims=(), rows=None):
     """Tomba's own frames: a WPP table (compressed 4 bpp pictures) with an SPR table that cuts each picture into parts, says where each part goes and
-    which CLUT row colours it.  rows: {frame: {part: row}} where the disc names a wrong row.  instead: {frame: finished drawing to show in the animations}."""
+    which CLUT row colours it.  rows: {frame: {part: row}} where the disc names a wrong row."""
     def draw():
         """Draws the entry."""
         import wpp
@@ -344,9 +344,7 @@ def wpp_frames(name, wpp_rel, wpp_off, spr_rel, spr_off, clut_rel, frames, anims
                                  clut_src="%s rows %s column 0" % (clut_rel, " and ".join(map(str, rr)))))
             for r, x in zip(rr, words):
                 pic.pal(x, struct.unpack_from("<16H", clut, r * 512), "%s row %d column 0" % (clut_rel, r), "table")
-        for i in set((instead or {}).values()):
-            pic.extra.append((str(i),) + frame(i)[:2])
-        pic.anims = [(ad, note, [((instead or {}).get(f, f), t) for f, t in fr], lo) for ad, note, fr, lo in (script(*a) for a in anims)]
+        pic.anims = [script(*a) for a in anims]
         return pic
     draw.disc = name
     return draw
@@ -697,7 +695,6 @@ ORPHANS = [
     ("pp9", 0x80012468, "loses his balance, on one foot"),
     ("pp9", 0x800124A8, "hangs from the ceiling or a rope by one hand"),
     ("pp9", 0x800124C8, "moves along the ceiling hand over hand"),
-    ("pp9", 0x80012530, "hangs by one hand (same drawings as 282-284)"),
     ("pp9", 0x80012550, "back to us, pressed against a wall, edging along"),
     ("pp9", 0x80012328, "brings something up (the Kokka chicks?)"),
     ("pp9", 0x80012178, "swings a weapon in the air: forwards"),
@@ -706,7 +703,6 @@ ORPHANS = [
     ("pp9", 0x800123B8, "straight punch from a wide stance"),
     ("pp9", 0x80012400, "falls on his back and rolls over"),
     ("pp9", 0x80012308, "lying face down on his arms"),
-    ("pp9", 0x800125C8, "end of the crawling hop, shown with the finished drawings 334-337"),
     ("pp9", 0x800125E8, "slow walk, leaning forward")]
 DWARF = [(480 + r) << 6 | 0x13 for r in (17, 18, 19)]
 EV = "table"
@@ -845,7 +841,7 @@ PICS = {
     "civ-boy": resident(16, 1, civ_anim.BOY, 60, [(0x80108ED4, "walks sideways"), (0x80108F08, "walks towards us")], civ_anim.BOY_COMPS),
     "civ-man": resident(16, 2, [1, 2, 3], 90, [], [29, 32, 34]),
     "civ-iron": resident(17, 0, civ_anim.IRON, 0, WALK_TALK(0x801084E8, 0x8010851C, 0x80108550, 0x80108584, 0x801085B8, 0x801085EC), "rows"),
-    "pp9-tombi": wpp_frames(*PP9, None, ORPHANS, rows={285: {1: 1}}, instead={317: 334, 318: 335, 319: 336, 320: 337}),
+    "pp9-tombi": wpp_frames(*PP9, None, ORPHANS, rows={285: {1: 1}}),
     "jpdemo-topdown": wpp_frames("jpdemo", "AREA08/D002.000", 0x3FA28, "AREA08/D003.GAM", 0, "AREA08/CLUT01.GAM",
                                  R(25, 36) + R(77, 85) + [88, 89, 95, 96, 97], [("jpdemo", a, t) for a, t in (
                                      (0x80011848, "pushes, from behind"), (0x80011858, "pushes, sideways"), (0x80011868, "pushes, facing us"),
