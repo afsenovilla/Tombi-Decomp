@@ -306,6 +306,38 @@ def flat(name, rel, stride, boxes, clut_rel, clut_w, clut_org, page_xy, sure, no
     return draw
 
 
+def painted(name, rel, size, regions, marks=None):
+    """One sheet drawn as it is on the disc, each region with the palette of what it shows.  regions: (x, y, w, h, what, CLUT word, CLUT file), later ones on top;
+    the CLUT file is 256 words wide and sits at (128, 480).  marks: place of one of the crossed 8x8 boxes that fill the artists' empty cells, left out."""
+    def draw():
+        """Draws the entry."""
+        fs, pic, (W, H) = disc(name), Pic(), size
+        d = load(fs, rel)
+        step = len(d) // 256
+        px = [[d[y * step + x // 2] >> 4 * (x & 1) & 15 for x in range(W)] for y in range(H)]
+        if marks:
+            mark = [px[marks[1] + y][marks[0]:marks[0] + 8] for y in range(8)]
+            for y0 in range(0, H - 7, 8):
+                for x0 in range(0, W, 8):
+                    if [px[y0 + y][x0:x0 + 8] for y in range(8)] == mark:
+                        for y in range(8):
+                            px[y0 + y][x0:x0 + 8] = [0] * 8
+        out = Image.new("RGBA", size)
+        for x0, y0, w, h, what, cl, f in regions:
+            cx, cy = clut_xy(cl)
+            ws = struct.unpack_from("<16H", load(fs, f), ((cy - 480) * 256 + cx - 128) * 2)
+            P, im = [rgba(k) for k in ws], Image.new("RGBA", (w, h))
+            im.putdata([P[px[y][x]] for y in range(y0, y0 + h) for x in range(x0, x0 + w)])
+            out.paste(im, (x0, y0))
+            src = "%s row %d column %d" % (f, cy - 480, (cx - 128) // 16)
+            pic.meta.append(dict(frame=what, file=rel, page=None, uv=[x0, y0], size=[w, h], bpp=4, clut="0x%04X" % cl, clut_xy=[cx, cy], clut_src=src))
+            pic.pal(cl, ws, src, "match")
+        pic.add("", out)
+        return pic
+    draw.disc = name
+    return draw
+
+
 def wpp_frames(name, wpp_rel, wpp_off, spr_rel, spr_off, clut_rel, frames, anims=(), rows=None):
     """Tomba's own frames: a WPP table (compressed 4 bpp pictures) with an SPR table that cuts each picture into parts, says where each part goes and
     which CLUT row colours it.  rows: {frame: {part: row}} where the disc names a wrong row."""
@@ -508,7 +540,7 @@ PP8_MOVES = [
     ("pp8", 0x800111A4, "hangs from a ledge by both hands, seen from behind"),
     ("pp8", 0x80011634, "walks with his arms out, keeping his balance"),
     ("pp8", 0x80011674, "loses his balance, on one foot"),
-    ("pp8", 0x8001154C, "brings something up (the Kokka chicks?)"),
+    ("pp8", 0x8001154C, "vomits (the Kokka chicks?)"),
     ("pp8", 0x8001138C, "swings a weapon in the air: forwards"),
     ("pp8", 0x800113AC, "swings a weapon in the air: diagonally up"),
     ("pp8", 0x800113CC, "swings a weapon in the air: straight up"),
@@ -696,7 +728,7 @@ ORPHANS = [
     ("pp9", 0x800124A8, "hangs from the ceiling or a rope by one hand"),
     ("pp9", 0x800124C8, "moves along the ceiling hand over hand"),
     ("pp9", 0x80012550, "back to us, pressed against a wall, edging along"),
-    ("pp9", 0x80012328, "brings something up (the Kokka chicks?)"),
+    ("pp9", 0x80012328, "vomits (the Kokka chicks?)"),
     ("pp9", 0x80012178, "swings a weapon in the air: forwards"),
     ("pp9", 0x80012198, "swings a weapon in the air: diagonally up"),
     ("pp9", 0x800121B8, "swings a weapon in the air: straight up"),
@@ -704,16 +736,19 @@ ORPHANS = [
     ("pp9", 0x80012400, "falls on his back and rolls over"),
     ("pp9", 0x80012308, "lying face down on his arms"),
     ("pp9", 0x800125E8, "slow walk, leaning forward")]
-DWARF = [(480 + r) << 6 | 0x13 for r in (17, 18, 19)]
+FOREST, ELDER, SMALL, AXE, MOUSE = 0x7C53, 0x7813, 0x7CD3, 0x7D12, 0x7A49       # palettes of the dwarfs, their axes and the small white figures
 EV = "table"
 
 
 def dwarf_walks():
     """The walks of the two dwarfs of PrePre 9's sheet, cut out of its 32-pixel cells.  The demo has no table for them: order and timing are ours."""
-    fs, pic, word = disc("pp9"), Pic(), DWARF[2]
-    d, ws = load(fs, "AREA02/B000.GAM"), struct.unpack_from("<16H", load(fs, "AREA01/CLUT01.GAM"), (19 * 256 + 176) * 2)
-    P = [rgba(w) for w in ws]
-    for who, x0, rows in (("big", 0, ((0, 37), (39, 39))), ("small", 256, ((0, 30), (32, 30)))):
+    fs, pic = disc("pp9"), Pic()
+    d, clut = load(fs, "AREA02/B000.GAM"), load(fs, "AREA01/CLUT01.GAM")
+    for who, x0, rows, word in (("big", 0, ((0, 37), (39, 39)), FOREST), ("small", 256, ((0, 30), (32, 30)), SMALL)):
+        row = (word >> 6 & 511) - 480
+        ws = struct.unpack_from("<16H", clut, (row * 256 + 176) * 2)
+        P = [rgba(w) for w in ws]
+        pic.pal(word, ws, "AREA01/CLUT01.GAM row %d column 11" % row, "match")
         for way, cells in (("away", (3, 4, 5, 6)), ("side", (7, 8, 9, 10)), ("front", (11, 12, 13, 14))):
             for n, c in enumerate(cells):
                 (y, h), x = rows[c // 8], x0 + 32 * (c % 8)
@@ -722,10 +757,9 @@ def dwarf_walks():
                 bb = im.getbbox()
                 pic.add("%s %s %d" % (who, way, n + 1), im.crop((0, bb[1], 32, bb[3])), (0, bb[1] - bb[3]))
                 pic.meta.append(dict(frame="%s %s %d" % (who, way, n + 1), file="AREA02/B000.GAM", page=[0, 0], uv=[x, y + bb[1]], size=[32, bb[3] - bb[1]], bpp=4,
-                                     clut="0x%04X" % word, clut_xy=list(clut_xy(word)), clut_src="AREA01/CLUT01.GAM row 19 column 11"))
+                                     clut="0x%04X" % word, clut_xy=list(clut_xy(word)), clut_src="AREA01/CLUT01.GAM row %d column 11" % row))
             pic.anims.append(script(None, [("%s %s %d" % (who, way, n), 8) for n in (1, 2, 3, 4)],
                                     who + " dwarf " + {"away": "walks away", "side": "walks sideways", "front": "walks towards us"}[way]))
-    pic.pal(word, ws, "AREA01/CLUT01.GAM row 19 column 11", "match")
     return pic
 
 
@@ -849,7 +883,9 @@ PICS = {
                                      (0x80011A20, "reaches down, from behind"), (0x80011A30, "reaches down, sideways"), (0x80011A40, "reaches down, facing us"),
                                      (0x80011A68, "nod"), (0x80011AC0, "looks around"))]),
     "wings-glide": glide,
-    "pp9-dwarf-sheet": flat("pp9", "AREA02/B000.GAM", None, [("CLUT 0x%04X" % c, 0, 0, 512, 160, c) for c in DWARF], "AREA01/CLUT01.GAM", 256, (128, 480), (0, 0), "match"),
+    "pp9-dwarf-sheet": painted("pp9", "AREA02/B000.GAM", (512, 160), [
+        (0, 0, 256, 120, "forest dwarf", FOREST, "AREA01/CLUT01.GAM"), (256, 0, 256, 64, "small dwarf", SMALL, "AREA01/CLUT01.GAM"), (256, 64, 256, 56, "elder", ELDER, "AREA02/CLUT02.GAM"),
+        (0, 120, 139, 40, "axes", AXE, "AREA02/CLUT02.GAM"), (139, 120, 373, 40, "small white figures", MOUSE, "AREA02/CLUT01.GAM")], (496, 40)),
     "jpdemo-small-tomba": flat("jpdemo", "SYSTEM/A00012.000", 768, [("small Tomba", 10, 67, 28, 36, (489 << 6) | 0x12)], "SYSTEM/DSPCLUT.TIM", 48, (288, 480), (0, 0), "table"),
     "jpdemo-notice": disclaimer,
     "pp8-title": early_title,
@@ -865,14 +901,14 @@ PICS = {
     "menu-body-icon": menu([(4, "body icon")], 0x7852, None, "jp"),
     "jp-menu-icons": flat("jp", "SYSTEM/A00014.000", None, [(n, 8 + 24 * k, 8, 24, 24, 0x7852 if "body" in n else 0x7892) for k, n in enumerate(
         ("normal face", "normal body", "crying", "laughing", "fat body", "thin body"))], "SYSTEM/DSPCLUT.TIM", 48, (288, 480), (0, 0), "code"),
-    "umbrella": crop(("AR00", 1), [("umbrella", 20, 81, 160, 25, 24, 0x7BD6)], "guess"),
-    "get-label": crop(("AR00", 1), [("GET!!", 20, 57, 132, 38, 12, 0x7BD4)], "guess"),
     "signboard": spr(("AR00", 0, 0x34), ("AR00", 1), 0x15, [51]),
-    "turning-feather": spr(("AR00", 0, 0x34), ("AR00", 1), 0x14, R(159, 168), [("main0", 0x8001283C, "turning"), ("main0", 0x8001285C, "second script"),
-                                                                                ("main0", 0x80012864, "third script")]),
+    "turning-feather": spr(("AR00", 0, 0x34), ("AR00", 1), 0x14, R(159, 168), [("main0", 0x8001283C, "turning, large"), ("main0", 0x8001285C, "small, still"),
+                                                                                ("main0", 0x80012864, "turning, small")]),
     "tomba-moves": wpp_frames("pal", "AREA00/A004.000", 0, "AREA00/A005.GAM", 0x18C8, "AREA00/CLUT01.GAM", [48, 49, 50, 51, 100, 106, 107, 108, 196, 197, 198, 199, 200, 320, 321, 322, 323], [
         ("main0", 0x80010A0C, "gets up"), ("main0", 0x80010CC8, "reaches up"), ("main0", 0x800110BC, "sits back, then springs up"), ("main0", 0x800115E0, "turns in the water")]),
-    "pal-dwarf-sheet": flat("pal", "SYSTEM/A01800.000", None, [("CLUT 0x%04X" % c, 0, 0, 256, 224, c) for c in DWARF], "AREA01/CLUT01.GAM", 256, (128, 480), (0, 0), "match"),
+    "pal-dwarf-sheet": painted("pal", "SYSTEM/A01800.000", (256, 224), [
+        (0, 0, 256, 224, "forest dwarf", FOREST, "AREA01/CLUT01.GAM"), (130, 80, 126, 18, "axes", AXE, "AREA02/CLUT02.GAM"), (130, 98, 98, 22, "axes", AXE, "AREA02/CLUT02.GAM"),
+        (228, 98, 28, 22, "small white figures", MOUSE, "AREA02/CLUT01.GAM")], (248, 40)),
     "pp8-monkey": early_table(0x4388, ("AREA00/TIM001.GAM", 0), [(16, "umbrella closed"), (17, "umbrella open")]),
     "pp8-yan": early_table(0x4388, ("AREA00/TIM001.GAM", 0), [(18, "18"), (19, "19"), (20, "20")],
                            [("0x80014228", "eyes, first script", [(18, 7), (19, 7)], False), ("0x80014238", "eyes, second script", [(18, 5), (20, 4)], False)]),
@@ -935,7 +971,29 @@ def sheet(pic, path):
     return [W, H]
 
 
-def gif(pic, an, path, hz):
+# Animations that the game plays once and then holds on the last drawing: their GIF waits there for a second before it starts again.
+ONCE = {("funga-chief", "0x8013241C"), ("puffer-fish", "0x80132C0C"), ("electric-eel", "0x80131F1C"), ("hop-plant-tuft", "0x80139130"), ("stone-slab", "0x80134E7C"),
+        ("stone-slab", "0x80134E9C"), ("jpdemo-topdown", "0x80011A68"), ("jpdemo-topdown", "0x80011AC0"), ("tomba-moves", "0x80010A0C"), ("tomba-moves", "0x80010CC8"), ("tomba-moves", "0x800110BC"),
+        ("tomba-moves", "0x800115E0"), ("pp8-yan", "0x80014228"), ("pp8-yan", "0x80014238")}
+ONCE |= {(k, a) for k, v in (("jellyfish", "8012F144 8012F164 8012F17C"), ("octopus", "8011C6E4 8011C704 8011C71C"),
+                             ("pp9-tombi", "80011A50 80011B80 80011EFC 80012328 80012178 80012198 800121B8 800123B8 80012400"),
+                             ("pp8-tombi", "800110AC 80011720 800110F4 8001154C 8001138C 800113AC 800113CC 800115C8 8001160C")) for a in ("0x" + x for x in v.split())}
+# What the game does around a short loop: PrePre 8 keeps the hit bird shaking for 120 ticks and then it flies on (seen in the emulator).
+PLAYED = {("pp8-bird", "0x80013E58"): ([(10, 3), (11, 3)] * 20 + [(f, 6) for f in range(2, 10)] * 2, ": shakes for two seconds, then flies on")}
+SLOW = 4        # animations whose drawings last 4 ticks or less on average also get a copy this many times slower
+
+
+def copies(key, an):
+    """The GIFs of one animation: (file suffix, text added to its name, how many times slower).  One drawing per tick cannot be followed: only a copy twice as slow as the others."""
+    mean = sum(t for _, t in an[2]) / len(an[2])
+    if len(an[2]) < 2 or mean > 4 or " turned " in str(an[2][0][0]) or len(an[2]) > 40 or an[0] == "ours":
+        return [("", "", 1)]
+    n = SLOW * 2 if mean <= 1 else SLOW
+    slow = ("s", " (%d times slower, to see the drawings)" % n, n)
+    return [slow] if mean <= 1 else [("", "", 1), slow]
+
+
+def gif(pic, an, path, hz, hold=False, slower=1):
     """One animation script with its own timing, at hz ticks per second.  GIF times are hundredths of a second: the rounding never adds up."""
     by = {la: (im, off) for la, im, off in pic.frames + pic.extra}
     fr = [(by[str(n)], t) for n, t in an[2]]
@@ -948,8 +1006,10 @@ def gif(pic, an, path, hz):
         seq.append(c.resize((c.width * ZOOM, c.height * ZOOM), Image.NEAREST).convert("RGB").quantize(128))
     ends, n = [0], 0
     for _, t in fr:
-        n += min(t, 2 * hz)         # a pose held for longer than 2 s is cut to that
+        n += min(t * slower, 2 * hz)         # a pose held for longer than 2 s is cut to that
         ends.append(round(100 * n / hz))
+    if hold:
+        ends[-1] = max(ends[-1], ends[-2] + 100)
     seq[0].save(path, save_all=True, append_images=seq[1:], duration=[10 * max(b - a, 2) for a, b in zip(ends, ends[1:])], loop=0, optimize=False)
     return list(seq[0].size)
 
@@ -1005,8 +1065,13 @@ def main(argv):
                 tile.resize((tile.width * ZOOM, tile.height * ZOOM), Image.NEAREST).convert("RGB").save(os.path.join(OUT, fn))
                 e["icons"][la.split()[-1]] = fn
         for i, an in enumerate(pic.anims):
-            fn = "%s_%02d.gif" % (k, i)
-            e["anims"].append(dict(src=fn, size=gif(pic, an, os.path.join(OUT, fn), HZ.get(f.disc, 60)), name=an[0], note=an[1]))
+            for suffix, text, slower in copies(k, an):
+                if slower == 1 and (k, an[0]) in PLAYED:
+                    fn, (seq, text) = "%s_%02d.gif" % (k, i), PLAYED[k, an[0]]
+                    e["anims"].append(dict(src=fn, size=gif(pic, an[:2] + (seq, True), os.path.join(OUT, fn), HZ.get(f.disc, 60)), name=an[0], note=an[1] + text))
+                    continue
+                fn = "%s_%02d%s.gif" % (k, i, suffix)
+                e["anims"].append(dict(src=fn, size=gif(pic, an, os.path.join(OUT, fn), HZ.get(f.disc, 60), (k, an[0]) in ONCE, slower), name=an[0], note=an[1] + text))
         e["pals"] = [dict(clut="0x%04X" % w, colours=["#%02x%02x%02x" % rgba(c)[:3] if c else "" for c in cols]) for w, (cols, _, _) in pic.pals.items()]
         man[k] = e
         meta[k] = dict(parts=pic.meta, pals=[dict(clut="0x%04X" % w, xy=clut_xy(w), src=s, sure=q) for w, (_, s, q) in pic.pals.items()], **(dict(files=pic.files) if pic.files else {}),

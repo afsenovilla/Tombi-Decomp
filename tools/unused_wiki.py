@@ -388,7 +388,7 @@ on one of the discs says so; <span class="tag guess">Our guess</span> means that
 <section><h2>Reading a palette</h2>
 <p>A CLUT is the row of 16 colours a sprite is drawn with. <code>0x780A</code> means VRAM x = (value &amp; 0x3F) x 16 and y = value &gt;&gt; 6, here 160, 480. Each area loads its own rows, so the same drawing takes other colours in another room.
 Every entry says which file the row comes from and how we know it is the right one. When the disc points at a wrong one, the picture is shown with the right palette and the entry says so.</p></section>
-<section><h2>Animations and sounds</h2><p>The animations run at the speed of the game: 50 steps per second on the European disc and 60 on the Japanese ones. The sounds are played at 22,050 Hz, because the disc does not say at which note each sample was recorded.</p></section>
+<section><h2>Animations and sounds</h2><p>The animations run at the speed of the game: 50 steps per second on the European disc and 60 on the Japanese ones. The moves that the game plays once stop for a second on the last drawing before they start again. The fastest ones also have a slower copy, and its name says how much. The sounds are played at 22,050 Hz, because the disc does not say at which note each sample was recorded.</p></section>
 <section><h2>What was searched</h2>
 <p>The European disc (SCES-01331): every program file, the room placement records, the scene scripts, the dialogue banks, the sprite tables of the 20 areas, the whole video memory and the sound banks. A thing is listed when no code, table or script reaches it.
 References built at run time are the limit of the method, which is why some entries stay uncertain. The other discs were used to compare, and for what only they have.</p></section>""")

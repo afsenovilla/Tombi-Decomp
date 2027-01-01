@@ -875,7 +875,7 @@ The demo discs have fewer files and other names, so they were compared drawing b
 
 | File | What |
 |---|---|
-| `SYSTEM/A10003.GAM` | umbrella; GET!! label; frames 160-168 of the feather |
+| `SYSTEM/A10003.GAM` | frames 160-168 of the feather |
 | `SYSTEM/A00000.GAM` | signboard with writing; letters of the debug font |
 | `SYSTEM/A10301.000` | seven status words; body icon |
 | `SYSTEM/A01800.000` | older dwarf sheet |

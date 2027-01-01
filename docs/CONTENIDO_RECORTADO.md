@@ -740,5 +740,5 @@ Dibujos del disco PAL que ninguna sala, tabla de sprites ni modelo usa: bulbos y
 los objetos de los Guantes de goma, el Hierro y la Rueda de hierro, y cuatro texturas sueltas. Posiciones, CLUT y descartes:
 `docs/CUT_CONTENT.md`, "Finds in the video memory".
 
-Segunda pasada (2027-01-01): palabras de estado e icono de barriga del menú, hoja antigua de enanos (`SYSTEM/A01800`), paraguas, "GET!!", cartel escrito, pluma que gira, 11 dibujos de Tombi y los personajes de
+Segunda pasada (2027-01-01): palabras de estado e icono de barriga del menú, hoja antigua de enanos (`SYSTEM/A01800`), cartel escrito, pluma que gira, 11 dibujos de Tombi y los personajes de
 PrePre 8 (mono del paraguas, Yan, hombre del fardo, anciano, cuenta atrás). Toda la memoria de vídeo, fichero a fichero: `docs/VRAM.md`.

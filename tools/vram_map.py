@@ -32,7 +32,7 @@ FILES = {
     "A00600": "Font and item icons", "A10601": "Menu boards (as A10301)", "A00700": "Font", "A00701": "World map, with the cloud that hides its parts", "A00702": "Palette of the map",
     "A10703": "Menu boards (as A10301)", "A00800": "Font", "A00801": "Wallpaper of Tomba and pigs, small font, buttons", "A00802": "Palette of the wallpaper", "A00803": "Palettes of the options",
     "A00804": "Fonts and button pictures", "A00805": "Palettes of the options", "A09400": "\"Sony Computer Entertainment Europe Presents\"", "A09401": "Palette of A09400"}
-FINDS = [("SYSTEM/A10003.GAM", "umbrella; GET!! label; frames 160-168 of the feather"), ("SYSTEM/A00000.GAM", "signboard with writing; letters of the debug font"),
+FINDS = [("SYSTEM/A10003.GAM", "frames 160-168 of the feather"), ("SYSTEM/A00000.GAM", "signboard with writing; letters of the debug font"),
          ("SYSTEM/A10301.000", "seven status words; body icon"), ("SYSTEM/A01800.000", "older dwarf sheet"), ("SYSTEM/A01900.000", "older dwarf sheet (first 256 columns)"),
          ("SYSTEM/A00014.000 (Japan)", "fat and thin body icons, tornado")]
 

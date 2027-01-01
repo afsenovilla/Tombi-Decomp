@@ -1020,7 +1020,7 @@ the shape of retail's multi-stage actions.
 | 0x800124A8 | 282/10 283/10 284/10 283/10 | hold | hangs from the ceiling or a rope by one hand |
 | 0x800124C8 | 285-292, 5-8 ticks | hold | moves along the ceiling hand over hand (285: wrong CLUT row on the disc, pink shorts) |
 | 0x80012308 | 238/32 239/8 240/24 239/10 | hold | lying face down on his arms |
-| 0x80012328 | 241/6 242/1 243/2 244/3 245/4 244/1 243/1 242/1 | hold | brings something up; stored right before the used script of the Kokka chicks (246-248), perhaps its first version |
+| 0x80012328 | 241/6 242/1 243/2 244/3 245/4 244/1 243/1 242/1 | hold | vomits; stored right before the used script of the Kokka chicks (246-248), perhaps its first version |
 | 0x80011FAC | 138/10 139/8 140/10 139/8 | hold | hangs from a ledge by both hands, seen from behind |
 | 0x80012530 | 298/10 299/10 300/10 299/10 | hold | hangs by one hand: 298-300 are byte copies of 282-284 |
 | 0x80012550 | 304/20 305/8 306/14 305/8 | hold | back to us, pressed against a wall, edging along |
@@ -1443,10 +1443,9 @@ the sprite tables placed on the page offset that the recording shows. What none 
 | Status words Thin, Fat, Chick, Frog, Banana, Missing Child, Dwarf Language | SYSTEM/A10301.000, SPR 0x39 f34, 35, 26-30 | 0x7C15. Positions 19, 20, 11-15 of the list at D0SPSUB 0x800FE8E4, which no slot table or code uses |
 | Body icon of the Status page | SYSTEM/A10301.000 (32,8) 24x24, SPR 0x39 f4 | 0x7852 with the Japanese DSPCLUT.TIM (PAL reuses that row). The page picks kinds 0-3 only (0x80109208, 0x80109228); f5 (104,8) and f6 (128,8) point at the places of the Japanese fat and thin bodies, where the PAL page has a grey box |
 | Japan: normal face, normal body, crying, laughing, fat body, thin body; words for the same states and "tornado" | SYSTEM/A00014.000 (8,8)-(152,32) | faces 0x7892, bodies 0x7852. Icon list DSPSUB 0x80104308 (menu field p50: frames 4, 6, 5) set up and never read; word places normal / fat / thin at 0x80109494 (104,208) without reference. Hyper No. 12 draws p50[0] and the first word, always normal (DSPSUB.BIN +0x31F4) |
-| Older dwarf sheet; about half of it is the PrePre 9 sheet rearranged | SYSTEM/A01800.000 = first 64 words of A01900.000 | 0x7C13 / 0x7C53 / 0x7C93 fit. Reload pages of AREA02 s0 and s1; those rooms load nothing at (64,0) |
-| Umbrella; "GET!!" | SYSTEM/A10003.GAM (81,160) 25x24; (57,132) 38x12 | no frame, no code; 0x7BD6 and 0x7BD4 fit best (our choice) |
+| Older dwarf sheet; about half of it is the PrePre 9 sheet rearranged | SYSTEM/A01800.000 = first 64 words of A01900.000 | 0x7C53 fits the dwarfs (0x7CD3 only the small bearded ones, which are on the PrePre 9 sheet with the elders, 0x7813 of AREA02/CLUT02); axes 0x7D12, white figures 0x7A49. Reload pages of AREA02 s0 and s1; those rooms load nothing at (64,0) |
 | Signboard with writing | SYSTEM/A00000.GAM (200,184), SPR 0x34 f51 | 0x7B97. Entry 1 of 0x8001219C; the tables 0x800EED84 and 0x800FED58 always say 0 |
-| Turning feather | SYSTEM/A10003.GAM, SPR 0x34 f160-168 | 0x7AD6. Scripts 0x8001283C / 5C / 64 without pointer; item descriptor 7 uses f159 only |
+| Turning feather | SYSTEM/A10003.GAM, SPR 0x34 f160-168 | 0x7AD6. Scripts 0x8001283C / 5C / 64 = entries 1-3 of the item's list 0x80012214; `initItemObject` always takes entry 0 (f159) |
 | Tomba: 11 of his 358 drawings | AREA00/A004.000 f50, 51, 100, 106-108, 196, 320-323 | Scripts 0x80010A0C, 0x80010A3C, 0x80010CC8, 0x800110BC, 0x800115E0 without pointer. f52 = copy of 97, f116 = copy of 117, f356-357 fillers |
 | PrePre 8: monkey with umbrella, Yan, big man, early old man, first vitality meter (dial from 8 to 1) | AREA00/TIM001, TIM010, TIM007, SYSTEM/SYS000; tables DATA000 +0x4388 and +0x5F00 | see [PREPRE8.md](PREPRE8.md) |
 
@@ -1454,6 +1453,7 @@ Checked and not unused art: the SCES-01330 disc (its 660 video memory files equa
 same poses). Dengeki D5 and Yoi Ko 2 add nothing to the Japanese demo; Hyper No. 12 has PrePre 8's dial. `SYSTEM/A00900` (Now Loading and its two pigs) is in use.
 
 Ruled out: the smoke columns of AREA03/B202 (SPR 0x33 f41-52) are drawn by `updateL3Type3EObject`; the front mask at AREA10/B000 290,200 and the puddles of AREA04/A003 are copies of drawings in use;
+the umbrella of SYSTEM/A10003 is SPR 0x34 f175, script 0x80012794, the picture of item 0x14 (CLUT 0x7BD6); `GET!!` is drawn by the Japanese game's item box;
 the bucket of AREA02/B503 is the one that AREA03, 08, 10 and 11 draw as an object (frame 3, CLUT 0x79D3).
 
 ## Kokka birds, movies and early rooms (2027-01-01)
@@ -1463,7 +1463,7 @@ the bucket of AREA02/B503 is the one that AREA03, 08, 10 and 11 draw as an objec
 - **Red Kokka bird** (AREA00): frames 30-33 (table entries X000 `0x8013AD54` / `58`) and 74-81 (no script) are never shown.
 - **The bird over time**: purple in PrePre 8 (18 frames); red in Hyper 12 (`COCKA.WPP`, 82 frames, 66 of them identical to PAL; 22-29 and 34-41 were drawn again); purple at the mansion in the trailer
   `TOMBA.STR` of SLPM-80165 (47 to 54 s), where the sky is plain purple.
-- **`GET!!` label**: the same trailer shows it at 1:22, in a box with the item's name (カエル GET!!).
+- **`GET!!` label**: the same trailer shows it at 1:22, in a box with the item's name (カエル GET!!). Not cut: the finished Japanese game shows the same box for every item; the Western discs keep the texture.
 - **`BUNMEI.STR`** (movie 11; PAL, USA, JP and beta): never played. `waterfallElderHintScene` starts movie 12 (X017 0x80119204); a leftover `cdSeekStream(0xB)` at 0x801191A0.
 - PrePre 8's painted interior (TIM007) goes together from three pieces of the page: (128,0) 360x256, and below it (640,0) 256x136 and (488,0) 104x136.
 - Pictures, movies and samples: `tools/unused_media.py`, shown in the index of unused content.
