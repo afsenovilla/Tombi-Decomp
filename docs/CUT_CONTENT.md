@@ -195,7 +195,7 @@ These are the rest, checked only where it was cheap. **Unverified** means we did
 | Growing flower sprites, cursed and uncursed | **partly** | AREA02 SPR 0x3B frames 27-32 exist, but the VRAM they point at is empty on PAL (see Lost). |
 | Iron door in the Iron Castle | **partly** | Event 100 "Iron Keyhole" has an icon (frame 209), is not in the menu order, and nothing starts it. No door sprite checked. |
 | Weird plant in the Masakari Jungle VRAM | **not found** | AREA10 4 bpp pages of all 10 load lists rendered (tools/vram.py + find_unused_gfx.py): the unsampled regions are palms, reeds, flowers and wall textures used by backdrops/models, plus the known withdrawn B002 page. No isolated plant sprite. No palette, so a small plant could be missed. |
-| "Thin" / "Fat" status text | **not found** | No such word in the PAL English/Spanish WFM text of AREA03/11/16/17/18 or CFNT999. The sub-screen graphics were not searched. |
+| "Thin" / "Fat" status text | **confirmed** | 2027-01-01: they are drawings, not text: `SYSTEM/A10301.000`, frames 34 and 35 of the menu's SPR 0x39, next to Chick, Frog, Banana, Missing Child and Dwarf Language. Nothing picks them. The Japanese page also has a fat and a thin body icon. See "Finds in the video memory". |
 | Mansion clock opening and gem | unverified | |
 | Final Evil Pig door | unverified | |
 | An older Pipe item drawn as a Valve | **not old art** | **2026-12-31: the item is a valve in Japanese (バルブ, "a handy valve that does not leak", DSPSUB#0 #68), so the drawing is right and the English name is the odd one.** Item 64 is "Pipe" (MFNT #67). Its icon (A00300 words 64..127, cell 64: x 72, y 72) is a round handwheel, i.e. a valve. Whether this is "older" art is not provable. Its inventory icon is grey because `ITEM_ICON_CLUTS[64]` = 1, the all-grey sub-screen row, on retail PAL and JP alike (an original quirk, not a port bug); the pickup in AREA08 is SPR_DATA[3] frame 2, a brown wooden wheel (area CLUT (304,482)). No row of the sub-screen block colours it as the tarnished brass it is, so the port draws it with a **custom palette, not an original one**: row 0 with the wheel's indices (13, 7, 12, 5, 14, light to shadow) turned into a rusted ochre ramp, rounded to 15 bits and uploaded to (304,511) (`port_valve_clut` in `port2/runtime/main.c`; `port/fixes.txt`, subScreenDrawItemIcon). The icon's frame stays exactly like every other item's: index 15 is kept white, and the frame corners / inner bevel, which share indices 13 / 12 / 5 with the wheel, are re-indexed in a corrected copy of the cell (uploaded over it) to free indices holding row 0's greys. |
@@ -1432,6 +1432,23 @@ the sprite tables placed on the page offset that the recording shows. What none 
 | Upright pitchfork | AREA00/B000.GAM 1008,120 | 0x7C13 |
 | Objects of Rubber Gloves (59), Iron (61) and Iron Wheel (62) | AREA02/B503.000 (= B103, AREA19/B103) 156,129; 120,153; 153,116 | none on the disc; drawn with 0x784A (our choice) |
 | Log post, tall grass, stone ring, twig | AREA03/A002, AREA04/A003 | not known |
+
+**Second pass (2027-01-01): SYSTEM, menus, Tomba and the other discs.** The whole video memory is listed file by file in [VRAM.md](VRAM.md) (`tools/vram_map.py`); drawings that one disc has and others lack: `tools/vram_diff.py`.
+
+| What | File and position | CLUT and evidence |
+|---|---|---|
+| Status words Thin, Fat, Chick, Frog, Banana, Missing Child, Dwarf Language | SYSTEM/A10301.000, SPR 0x39 f34, 35, 26-30 | 0x7C15. Positions 19, 20, 11-15 of the list at D0SPSUB 0x800FE8E4, which no slot table or code uses |
+| Body icon of the Status page | SYSTEM/A10301.000 (32,8) 24x24, SPR 0x39 f4 | 0x7852 with the Japanese DSPCLUT.TIM (PAL reuses that row). The page picks kinds 0-3 only (0x80109208, 0x80109228); f5 (104,8) and f6 (128,8) point at the places of the Japanese fat and thin bodies, where the PAL page has a grey box |
+| Japan: normal face, normal body, crying, laughing, fat body, thin body; words for the same states and "tornado" | SYSTEM/A00014.000 (8,8)-(152,32) | faces 0x7892, bodies 0x7852. Icon list DSPSUB 0x80104308 (menu field p50: frames 4, 6, 5) set up and never read; word places normal / fat / thin at 0x80109494 (104,208) without reference. Hyper No. 12 draws p50[0] and the first word, always normal (DSPSUB.BIN +0x31F4) |
+| Older dwarf sheet; about half of it is the PrePre 9 sheet rearranged | SYSTEM/A01800.000 = first 64 words of A01900.000 | 0x7C13 / 0x7C53 / 0x7C93 fit. Reload pages of AREA02 s0 and s1; those rooms load nothing at (64,0) |
+| Umbrella; "GET!!" | SYSTEM/A10003.GAM (81,160) 25x24; (57,132) 38x12 | no frame, no code; 0x7BD6 and 0x7BD4 fit best (our choice) |
+| Signboard with writing | SYSTEM/A00000.GAM (200,184), SPR 0x34 f51 | 0x7B97. Entry 1 of 0x8001219C; the tables 0x800EED84 and 0x800FED58 always say 0 |
+| Turning feather | SYSTEM/A10003.GAM, SPR 0x34 f160-168 | 0x7AD6. Scripts 0x8001283C / 5C / 64 without pointer; item descriptor 7 uses f159 only |
+| Tomba: 11 of his 358 drawings | AREA00/A004.000 f50, 51, 100, 106-108, 196, 320-323 | Scripts 0x80010A0C, 0x80010A3C, 0x80010CC8, 0x800110BC, 0x800115E0 without pointer. f52 = copy of 97, f116 = copy of 117, f356-357 fillers |
+| PrePre 8: monkey with umbrella, Yan, big man, early old man, countdown dial | AREA00/TIM001, TIM010, TIM007, SYSTEM/SYS000; tables DATA000 +0x4388 and +0x5F00 | see [PREPRE8.md](PREPRE8.md) |
+
+Checked and not unused art: the SCES-01330 disc (its 660 video memory files equal the SCES-01331 ones), the Rev 0 of Steam (button letters only), the differences of the USA disc (title logo, "TM", option letters), of the beta of 1998-02-03 (earlier versions of effects, grass, a statue and a rock) and of the Japanese game (the West retouched its drawings;
+same poses). Dengeki D5 and Yoi Ko 2 add nothing to the Japanese demo; Hyper No. 12 has PrePre 8's dial. `SYSTEM/A00900` (Now Loading and its two pigs) is in use.
 
 Ruled out: the smoke columns of AREA03/B202 (SPR 0x33 f41-52) are drawn by `updateL3Type3EObject`; the front mask at AREA10/B000 290,200 and the puddles of AREA04/A003 are copies of drawings in use;
 the bucket of AREA02/B503 is the one that AREA03, 08, 10 and 11 draw as an object (frame 3, CLUT 0x79D3).

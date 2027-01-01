@@ -52,7 +52,7 @@ class Pic:
 # ------------------------------------------------------------------ helpers
 def disc(name):
     """Root folder of a disc (the folder that holds AREAnn and SYSTEM), or None when it is not there."""
-    p = {"pal": "game/disc/fs", "pp9": "game_prepre9/fs/TOMBA", "pp8": "game_prepre8/fs/TOMBA", "jpdemo": "game_jp_demo/fs"}[name]
+    p = {"pal": "game/disc/fs", "pp9": "game_prepre9/fs/TOMBA", "pp8": "game_prepre8/fs/TOMBA", "jpdemo": "game_jp_demo/fs", "jp": "game_jp/fs"}[name]
     p = os.path.join(ROOT, p)
     return p if os.path.isdir(p) else None
 
@@ -386,6 +386,7 @@ def disclaimer():
 disclaimer.disc = "jpdemo"
 
 
+MENU_PAGE = 1       # texture page of the menu lists: (64, 0)
 KNOWN_RESIDENTS = ((16, 2), (17, 0))      # palette proven (tools/civ_sheets.py PERS_SPRITES); the others are chosen by likeness
 
 
@@ -503,12 +504,80 @@ def berries():
 berries.disc = "pal"
 
 
+def menu(frames, clut, paper=None, colours=None):
+    """Pieces of the pause menu: its own sprite table (kind 0x39) over the page of the item and event lists, which no area loads.  paper: a plain
+    background for the dark letters.  colours: the disc whose SYSTEM/DSPCLUT.TIM gives the palette, when the European one no longer has it."""
+    def draw():
+        """Draws the entry."""
+        pic, v = Pic(), vram.resident(vram.Vram())
+        v.ld = "AR00"
+        vram.place(v, vram.first_area_clut("AR00"))
+        for r in (A.load_lists()["SYS"][4], A.load_lists()["SYS"][3]):       # the first one only for the menu's palettes
+            vram.load_list(v, r)
+        table = next(vram.parse_spr(d) for r, d in A.list_blocks("AR00", 0) if r["kind"] == 0x39 and d)
+        x, y = clut_xy(clut)
+        ws = v.words(x, y, 16)
+        if colours:
+            d = open(os.path.join(disc(colours), "SYSTEM/DSPCLUT.TIM"), "rb").read()
+            ws = struct.unpack_from("<16H", d, ((y - 480) * 48 + x - 288) * 2)
+        P = [rgba(w) for w in ws]
+        for f, label in frames:
+            ps = [p for p in table[f] if p[8]]
+            x0, y0 = min(p[12] for p in ps), min(p[13] for p in ps)
+            out = Image.new("RGBA", (max(p[12] + p[8] for p in ps) - x0, max(p[13] + p[9] for p in ps) - y0))
+            for p in reversed(ps):
+                u, t = min(p[0], p[3]), min(p[1], p[7])
+                im = Image.new("RGBA", (p[8], p[9]))
+                im.putdata([P[v.nib[(256 * (MENU_PAGE >> 4) + t + b) * 4096 + 256 * (MENU_PAGE & 15) + u + a]] for b in range(p[9]) for a in range(p[8])])
+                out.alpha_composite(im, (p[12] - x0, p[13] - y0))
+                pic.meta.append(dict(frame=label, file="SYSTEM/A10301.000", page=[64, 0], uv=[u, t], size=[p[8], p[9]], bpp=4, clut="0x%04X" % clut,
+                                     clut_xy=[x, y], clut_src="the menu's code"))
+            if paper:
+                back = Image.new("RGBA", (out.width + 6, out.height + 4), paper)
+                back.alpha_composite(out, (3, 2))
+                out = back
+            pic.add(label, out)
+        pic.pal(clut, ws, "SYSTEM/DSPCLUT.TIM of the Japanese disc" if colours else "CLUT (%d, %d)" % (x, y), "code")
+        return pic
+    draw.disc = "pal"
+    return draw
+
+
+def early_table(table, page, cells, anims=()):
+    """Frames of a sprite table of PrePre 8 (at `table` of AREA00/DATA000.GAM) cut from `page` = (file, first texel); cells = [(frame, label)]."""
+    def draw():
+        """Draws the entry."""
+        fs, pic, (rel, org) = disc("pp8"), Pic(), page
+        bank, tex, clut = load(fs, "AREA00/DATA000.GAM")[table:], load(fs, rel), load(fs, "AREA00/CLUT00.GAM")
+        row = len(tex) // 256
+        for f, label in cells:
+            ps = [p for p in vram.parse_spr(bank)[f] if p[8]]
+            x0, y0 = min(p[12] for p in ps), min(p[13] for p in ps)
+            out = Image.new("RGBA", (max(p[12] + p[8] for p in ps) - x0, max(p[13] + p[9] for p in ps) - y0))
+            for p in reversed(ps):
+                word, (u, v) = p[2] & 0x7FFF, (min(p[0], p[3]), min(p[1], p[7]))
+                cx, cy = clut_xy(word)
+                ws = struct.unpack_from("<16H", clut, ((cy - 480) * 640 + cx - 384) * 2)
+                P = [rgba(w) for w in ws]
+                im = Image.new("RGBA", (p[8], p[9]))
+                im.putdata([P[tex[b * row + (org + a) // 2] >> 4 * (a & 1) & 15] for b in range(v, v + p[9]) for a in range(u, u + p[8])])
+                out.alpha_composite(im, (p[12] - x0, p[13] - y0))
+                src = "AREA00/CLUT00.GAM row %d column %d" % (cy - 480, (cx - 384) // 16)
+                pic.meta.append(dict(frame=label, file=rel, page=None, uv=[org + u, v], size=[p[8], p[9]], bpp=4, clut="0x%04X" % word, clut_xy=[cx, cy], clut_src=src))
+                pic.pal(word, ws, src, "table")
+            pic.add(label, out, (x0, y0))
+        pic.anims = [(a, note, [(dict(cells)[f], t) for f, t in seq], loop) for a, note, seq, loop in anims]
+        return pic
+    draw.disc = "pp8"
+    return draw
+
+
 def R(a, b):
     """The numbers a..b, both included."""
     return list(range(a, b + 1))
 
 
-PROGRAMS = {"pp9": ("pp9", "TOMBA.EXE", None), "pp8": ("pp8", "TOMBA.EXE", None), "jpdemo": ("jpdemo", "SLPM_801.65", None),
+PROGRAMS = {"pp9": ("pp9", "TOMBA.EXE", None), "pp8": ("pp8", "TOMBA.EXE", None), "jpdemo": ("jpdemo", "SLPM_801.65", None), "main0": ("pal", "EXE/MAIN0.EXE", None),
             "i0nfo2": ("pal", "SYSTEM/I0NFO2.BIN", 0x800E8028), "i0nfo3": ("pal", "SYSTEM/I0NFO3.BIN", 0x800E8028)}     # disc, file, load address (None: in the PS-X EXE header)
 
 
@@ -712,6 +781,25 @@ PICS = {
     "pp8-title": early_title,
     "pp9-dwarf-walk": dwarf_walks,
     "pp8-bird": bird,
+    "menu-body-words": menu([(34, "Thin"), (35, "Fat"), (26, "Chick"), (27, "Frog"), (28, "Banana"), (29, "Missing Child"), (30, "Dwarf Language")], 0x7C15, (226, 212, 176, 255)),
+    "menu-body-icon": menu([(4, "body icon")], 0x7852, None, "jp"),
+    "jp-menu-icons": flat("jp", "SYSTEM/A00014.000", None, [(n, 8 + 24 * k, 8, 24, 24, 0x7852 if "body" in n else 0x7892) for k, n in enumerate(
+        ("normal face", "normal body", "crying", "laughing", "fat body", "thin body"))], "SYSTEM/DSPCLUT.TIM", 48, (288, 480), (0, 0), "code"),
+    "umbrella": crop(("AR00", 1), [("umbrella", 20, 81, 160, 25, 24, 0x7BD6)], "guess"),
+    "get-label": crop(("AR00", 1), [("GET!!", 20, 57, 132, 38, 12, 0x7BD4)], "guess"),
+    "signboard": spr(("AR00", 0, 0x34), ("AR00", 1), 0x15, [51]),
+    "turning-feather": spr(("AR00", 0, 0x34), ("AR00", 1), 0x14, R(159, 168), [("main0", 0x8001283C, "turning"), ("main0", 0x8001285C, "second script"),
+                                                                                ("main0", 0x80012864, "third script")]),
+    "tomba-moves": wpp_frames("pal", "AREA00/A004.000", 0, "AREA00/A005.GAM", 0x18C8, "AREA00/CLUT01.GAM", [48, 49, 50, 51, 100, 106, 107, 108, 196, 197, 198, 199, 200, 320, 321, 322, 323], [
+        ("main0", 0x80010A0C, "gets up"), ("main0", 0x80010CC8, "reaches up"), ("main0", 0x800110BC, "sits back, then springs up"), ("main0", 0x800115E0, "turns in the water")]),
+    "pal-dwarf-sheet": flat("pal", "SYSTEM/A01800.000", None, [("CLUT 0x%04X" % c, 0, 0, 256, 224, c) for c in DWARF], "AREA01/CLUT01.GAM", 256, (128, 480), (0, 0), "match"),
+    "pp8-monkey": early_table(0x4388, ("AREA00/TIM001.GAM", 0), [(16, "umbrella closed"), (17, "umbrella open")]),
+    "pp8-yan": early_table(0x4388, ("AREA00/TIM001.GAM", 0), [(18, "18"), (19, "19"), (20, "20")],
+                           [("0x80014228", "eyes, first script", [(18, 7), (19, 7)], False), ("0x80014238", "eyes, second script", [(18, 5), (20, 4)], False)]),
+    "pp8-man": early_table(0x4388, ("AREA00/TIM010.GAM", 0), [(193, "193"), (194, "194")]),
+    "pp8-old-man": early_table(0x4388, ("AREA00/TIM007.GAM", 0), [(203, "203")]),
+    "pp8-countdown": early_table(0x5F00, ("SYSTEM/SYS000.GAM", 0), [(k, str(10 - k)) for k in range(2, 10)],
+                                 [("ours", "the eight dials in order (timing is ours)", [(k, 25) for k in range(2, 10)], True)]),
 }
 
 
