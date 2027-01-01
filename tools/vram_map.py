@@ -223,11 +223,11 @@ The demo discs have fewer files and other names, so they were compared drawing b
 
 | Disc | What its pages have that no finished game has |
 |---|---|
-| PrePre Vol. 8 (PCPX-96084) | monkey with an umbrella, Yan, big man with a bundle, early old man, flying enemy, countdown dial, first title landscape, earliest event icons |
+| PrePre Vol. 8 (PCPX-96084) | monkey with an umbrella, Yan, big man with a bundle, early old man, flying enemy, first vitality meter (dial from 8 to 1), first title landscape, earliest event icons |
 | PrePre Vol. 9 (PCPX-96093) | dwarf sheet, axes, "AP" door, carved symbols, 84 drawings of Tomba |
-| Japanese demo (SLPM-80165) and Dengeki PlayStation D5 (SLPM-80186) | start-up notice, small Tomba of the menu, older item and event icons. Both discs have the same drawings |
+| Japanese demo (SLPM-80165) and Dengeki PlayStation D5 (SLPM-80186) | start-up notice, earlier "you are here" marker of the map, older item and event icons. Both discs have the same drawings |
 | Yoi Ko to Yoi Otona no PlayStation Taikenban Vol. 2 (PAPX-90023) | nearly the same as the Japanese demo |
-| Hyper PlayStation Re-mix No. 12 (SLPM-80167) | countdown dial and early icons, 96 % the same page as PrePre 8; older pieces of scenery |
+| Hyper PlayStation Re-mix No. 12 (SLPM-80167) | first vitality meter and early icons, 96 % the same page as PrePre 8; older pieces of scenery |
 
 ## Unused drawings in the files above
 """)

@@ -58,7 +58,7 @@ discs, by frame/sample comparison, or by eye.
    different shading and hair, a pig-carrying pose, and no swimming set.
 3. **Early title screen** (`SYS005`): a landscape with a rock spire and a river, plus a "オレっ！トンパ" logo with a
    different layout from retail. There is also a WhoopeeCamp logo page (`SYS003`).
-4. **Grey bird/dragon enemy** (TIM000, about 16 poses: flying, swooping, perched). It is not in any later page.
+4. **Flying enemy** (purple; older notes: grey bird/dragon) (TIM000, about 16 poses: flying, swooping, perched). It is not in any later page.
 5. **Event-title strip** (TIM000): pre-rendered 16x16 glyphs for the event names, which retail renders from WFM
    text. Titles that can be rebuilt from it: ポンプ岩の謎 (retail ポンプ岩のナゾ), ジィちゃんの形見, １００年老人と出会い,
    霧を吹き飛ばせ！, モトクロスコース, キミ、だあれ？, 卵の中身 (retail コッカタマゴの中身), ドワーフの長老. Two exist only here:
@@ -110,9 +110,9 @@ No TIM/CLUT page holds a top-down or isometric map: the pages are the village, i
   `func_80034C34` (object type in the table at 0x800A2760), which hard-codes area 0, room 2, entry 1. That is the
   elder's-house exit back to the village (from the code only; not checked in an emulator).
 - **Dialogue text**: found in TOMBA.EXE (not in the GAMs), see "Text (event titles and dialogue)".
-- **Grey bird**: not identified. The object type table is `D_800A7364` (31 entries, 0x80036FA4 = empty). The only
-  handler that reads the 0x39/0x41 sprite slot (0x1F8001BC) is type 15, `func_8003D40C` (uses sine motion and
-  `isObjectInView`), so it is the best candidate, but this is unconfirmed.
+- **Flying enemy** ("grey bird" in older notes; solved 2027-01-01): handler 0x8007C58C (pointer at 0x800A1ACC), one placed in the village at
+  (1024,-200,87). Scripts at 0x80013DE4: flying 6 ticks a frame, hit 10/11 at 3 ticks for 120 ticks, held 12/13. Thrown, it keeps frame 14 and
+  the whole drawing turns 20/256 of a turn per tick (measured in the emulator); 15-17 are never shown.
 - **Old event titles**: the TIM000 strip is a runtime glyph cache, filled from the event-title font (see below); the
   draw code itself is still not traced.
 
@@ -516,4 +516,4 @@ Sprite table `AREA00/DATA000.GAM` +0x4388 (206 frames) and, for the gauges, +0x5
 | Yan of the Hidden Village (「オイラ、隠れ里のヤンって言うんだ」) | 18-20 | AREA00/TIM001 | 0x795C | 0x800809CC; scripts 0x80014220, 28, 38 |
 | Big man with a bundle, room with the pig sign | 193, 194 | AREA00/TIM010 | in the table | script 0x80014890, read at 0x80035350; 194 has no script |
 | Early old man | 203 | AREA00/TIM007 | in the table | script 0x800148D8, without pointer |
-| Countdown dial, 8 to 1 | 2-9 of +0x5F00 | SYSTEM/SYS000 | in the table | also in Hyper PlayStation Re-mix No. 12 |
+| Vitality meter of the HUD, 8 to 1 | 2-9 of +0x5F00 | SYSTEM/SYS000 | in the table | also in Hyper PlayStation Re-mix No. 12 |

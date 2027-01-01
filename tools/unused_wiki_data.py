@@ -567,10 +567,10 @@ E("jp-collision", "debug", "Text", "Collision readout", "verified", "Prints whet
 
 # ================================================================== demos
 PP9, PP8, JD = "PrePre Vol. 9 (PCPX-96093)", "PrePre Vol. 8 (PCPX-96084)", "Japanese demo (SLPM-80165)"
-E("pp9-tombi", "demos", PP9, "Tomba: 20 moves nobody can perform", "verified", "Lift, raise and put down a heavy object, pull with both hands, three punches, a flip with kicks, a heavy walk, a guard, a scream. 84 frames that the final game does not have.",
-  "The scripts sit between the used ones of the demo's program and nothing points at them. No object they could act on is left. The Japanese demo has the same frames and scripts.",
+E("pp9-tombi", "demos", PP9, "Tomba: 20 moves nobody can perform", "verified", "He lifts and carries something heavy, keeps his balance on an edge, hangs from a ledge and from the ceiling, edges along a wall, and brings something up. 84 frames that the final game does not have.",
+  "The scripts sit between the used ones of the demo's program and nothing points at them. The Japanese demo has the same frames and scripts, and most of the moves were already drawn, and already unused, in PrePre Vol. 8.",
   [("Frames", "TOMBA/AREA01/A007.000 (379 frames)"), ("Scripts", "TOMBA.EXE 0x80011A50..0x800125E8")], ["pp9-tombi"], build=PP9, docs=("Tombi animations", CUT),
-  purpose="What each move is for is read from the pose. Frames 317-320 carry placeholder boxes, so that move was never finished. Frame 285 has pink shorts because its lower half uses the upper body's palette, as on the disc.")
+  purpose="Two things are wrong on the disc. Frame 285 (hand over hand): the sprite table points the lower half at the palette of the upper body, 0x7808, which gives Tomba pink shorts; it is shown here with the right one, 0x7848. Frames 317-320 (end of the crawling hop) were cut badly out of the artists' sheet: they carry the sheet's empty-cell boxes, and in 317 and 318 the boxes cover his chest and face. The sheet shows them as they are on the disc; the animation uses frames 334-337 of the same demo, the same drawings cut properly.")
 E("pp9-dwarfs", "demos", PP9, "Dwarf sprite sheet", "verified", "About forty poses of the forest dwarfs, six robed elders, five axes and two small figures.", "No sprite part and no polygon of the demo samples the page. The final game keeps the dwarfs as another set of drawings.",
   [("Texture", "TOMBA/AREA02/B000.GAM (0,0) to (512,160); copies in A00061, A00064, A00067, A00069")], ["pp9-dwarf-sheet", "pp9-dwarf-walk"], build=PP9, docs=("VRAM sweep", CUT),
   purpose="Shown with the three palettes of the final game's forest dwarfs, which fit the dwarfs exactly. Both dwarfs have a full four-step walk in three directions; the demo has no script for them, so the order and timing of the animations are ours. The elders' own palette is not known.")
@@ -584,14 +584,14 @@ E("jpdemo-topdown", "demos", JD, "Overhead Tomba: 22 frames that were redrawn or
 E("jpdemo-items", "demos", JD, "Item icons that were replaced", "dropped", "A corkscrew, a curly key, a bottle, a powder and rocks, a leaf, and one generic pig bag.", "The final game has other icons in those slots. Except the bag, their descriptions are placeholders in the demo.",
   [("Texture", "SYSTEM/A00012.000, slots 24, 34, 36, 44, 45, 52, 61")], ["items-jpdemo"], build=JD, docs=("Items of the JP demo", CUT), purpose="Slot 24 is described as the precious bag that seals an Evil Pig: a single bag, before there were seven.")
 E("jpdemo-eventicons", "demos", JD, "Earlier event icons", "dropped", "Puddle, axe, red-hat dwarf, slot machine, a bowl with a II, pig, coin and jar.", "Their pictures are not on the final disc, which has other icons for the same event numbers.", [("Texture", "SYSTEM/A00012.000")], ["event-icons-jpdemo"], build=JD, docs=("Event icons", CUT))
-E("jpdemo-tomba", "demos", JD, "Small Tomba of the menu", "inferred", "A little standing Tomba next to the map label.", "Not on any other disc. The menu's table of sprites has no piece for it, and no program of the demo has its place in the texture as a fixed number.", [("Texture", "SYSTEM/A00012.000 (10,67) 28x36")], ["jpdemo-small-tomba"], build=JD, docs=("VRAM sweep", CUT),
-  purpose="Probably the extra-life icon.")
+E("jpdemo-tomba", "demos", JD, "Earlier \"you are here\" marker of the map", "dropped", "A little standing Tomba that marks on the map where you are.", "The map screen of the demo places it over the current area. The final game does the same with the same palette, but with a new drawing.",
+  [("Texture", "SYSTEM/A00012.000 (10,67) 28x36"), ("Code", "SYSTEM/DSPSUB.BIN +0x4278")], ["jpdemo-small-tomba"], build=JD, docs=("VRAM sweep", CUT))
 E("jpdemo-notice", "demos", JD, "Start-up notice", "dropped", "A Japanese notice: the software is in development and may misbehave, and the disc cannot be exchanged.", "Shown by the demo only.", [("Texture", "SYSTEM/A00007.000, 4 bpp, 256x256: the left half above the right half"), ("Palette", "SYSTEM/A00006.000")], ["jpdemo-notice"], build=JD, docs=("VRAM sweep", CUT))
 E("jpdemo-baron", "demos", JD, "Baron lying on the ground", "dropped", "The dog Baron placed as an item to pick up.", "No final disc places item 14; there he joins through an event.", [("Placement", "AREA00 section 2, layer 5 type 4 subtype 14 at (3020,-512)")], build=JD, docs=("Items of the JP demo", CUT))
 E("pp8-title", "demos", PP8, "The first title landscape", "dropped", "A rock spire over a river and green plains, behind the title.", "The final game has another landscape in the same format.", [("Picture", "SYSTEM/SYS005.GAM"), ("Palette", "SYSTEM/SYS006.000")], ["pp8-title"], build=PP8, docs=("Study of the cut content", CUT))
-E("pp8-bird", "demos", PP8, "Flying enemy", "dropped", "A purple bird with bat wings, yellow beak and claws: perched, flying, hit and spinning.", "It is in no later disc. Its palette comes from the demo's own sprite data.",
-  [("Texture", "AREA00/TIM000.GAM, x 1792 to 2047"), ("Sprite table", "AREA00/DATA000.GAM +0x74F0, 18 frames"), ("Scripts", "TOMBA.EXE, seven, table at 0x80013DE4")], ["pp8-bird"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"),
-  purpose="Earlier notes call it the grey bird: it had only been seen without its palette. No behaviour for it was identified in the final game.")
+E("pp8-bird", "demos", PP8, "Flying enemy", "dropped", "A purple bird with bat wings, yellow beak and claws. It flies over the village of the demo; Tomba can hit it, jump on it and throw it.", "It is in no later disc. Seen working in the demo (run in an emulator).",
+  [("Texture", "AREA00/TIM000.GAM, x 1792 to 2047"), ("Sprite table", "AREA00/DATA000.GAM +0x74F0, 18 frames"), ("Scripts", "TOMBA.EXE, seven, table at 0x80013DE4"), ("Code", "TOMBA.EXE 0x8007C58C"), ("Placement", "one in the village, at (1024, -200, 87)")], ["pp8-bird"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"),
+  purpose="When Tomba throws it, the demo holds frame 14 and turns the whole drawing, about 28 degrees per screen refresh. Frames 15-17 were drawn for the same spin and are never seen.")
 E("pp8-eventicons", "demos", PP8, "Earliest event icons", "dropped", "Puddle, axe and green-hat dwarf.", "Their pictures are not on the final disc.", [("Texture", "SYSTEM/SYS008.000")], ["event-icons-prepre8"], build=PP8, docs=("Event icons", CUT))
 E("pp8-menus", "demos", PP8, "Test menus", "verified", "Sound output, music player, memory card and CD loading tests, and an enemy counter.", "Code without a caller in the demo.", [("Code", "TOMBA.EXE 0x800854B4, 0x80083D88")], build=PP8, docs=("PrePre 8 code findings", CUT))
 E("pp8-house", "demos", PP8, "The elder's house as a flat picture", "dropped", "An interior seen as a single painted background.", "The final game has no room of that kind for this house.", [("Files", "AREA00/TIM007.GAM (8 bpp), DATA002.GAM (collision)")], build=PP8, docs=("Possible", CUT))
@@ -612,9 +612,12 @@ E("pp8-man", "demos", PP8, "Big man with a bundle", "dropped", "A heavy man who 
 E("pp8-old-man", "demos", PP8, "An early old man", "verified", "An old man drawn on the page of the elder's house.",
   "The demo's table has his frame and a script, but nothing points at the script. He is not on any later disc.",
   [("Texture", "AREA00/TIM007.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x4388, frame 203"), ("Script", "TOMBA.EXE 0x800148D8")], ["pp8-old-man"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
-E("pp8-countdown", "demos", PP8, "Countdown dial from 8 to 1", "dropped", "A dial of eight slices that empties from green to red, with the number in the middle.",
-  "The drawings are on the demo's page of numbers and gauges. The Hyper PlayStation Re-mix No. 12 demo (SLPM-80167) has them too; no later disc does.",
+E("pp8-countdown", "demos", PP8, "The first vitality meter", "dropped", "A dial of eight slices that empties from green to red, with the number in the middle.",
+  "It is Tomba's vitality in this demo, at the top left of the screen. The Hyper PlayStation Re-mix No. 12 demo (SLPM-80167) has the drawings too; no later disc does.",
   [("Texture", "SYSTEM/SYS000.GAM"), ("Sprite table", "AREA00/DATA000.GAM +0x5F00, frames 2-9")], ["pp8-countdown"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
+E("pp8-tombi", "demos", PP8, "Tomba's first drawings: 14 moves nobody can perform", "verified", "The June 1997 versions of the moves that PrePre Vol. 9 also leaves unused: lifting and carrying, balancing, hanging from a ledge, swinging a weapon in the air.",
+  "No word and no instruction of the demo's program holds the address of these scripts. Every drawing was made again for the later demos.",
+  [("Frames", "AREA00/PLAYER.WPP (313 frames)"), ("Part table", "AREA00/DATA000.GAM +0x1440"), ("Scripts", "TOMBA.EXE 0x800110AC..0x80011720")], ["pp8-tombi"], build=PP8, docs=("PrePre 8", "../PREPRE8.md"))
 
 # ================================================================== theories
 THEORY = {}
@@ -653,7 +656,7 @@ TH("pp8-monkey", "disc", "He gives the dash in exchange for a banana: his lines 
 TH("pp8-yan", "guess", "A guide to the Hidden Village. The name is our reading of his first line.")
 TH("pp8-man", "guess", "The owner of the house with the pig sign.", ("pp8-man", "pp8-rooms"))
 TH("pp8-old-man", "guess", "Perhaps the first drawing of the 100 Year Old Man: he shares the page with the elder's house.", ("pp8-old-man", "pp8-house"))
-TH("pp8-countdown", "guess", "A timer, perhaps for the breath under water or for a trial against the clock.")
+
 TH("item-pickups", "guess", "All three belong to the cut story of the civilization towns. That their objects were drawn suggests that Tomba was to find or receive them in the world, not only in the menu.", ("item-59", "item-61", "item-62"))
 TH("stone-plants", "guess", "Ground plants that would have moved in the pig's jungle room, like the swaying plants of Masakari Jungle. The empty CLUT places suggest that they were dropped before the room was coloured.")
 TH("evil-pig-weapons", "guess", "The weapons look drawn as a full turn, one picture per angle, and each pig's attacks then used only some of the angles.")
@@ -734,8 +737,8 @@ TH("event-45", "disc", "A slot machine whose prizes get better the more AP Tomba
 TH("event-32", "guess", "Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.", ("wind-villagers",))
 TH("pig-island", "guess", "An island of the Evil Pigs that would have been a place of its own. Only the name is left, given to the walls at the top of the tower.")
 TH("caterpillar-route flower-seeker-walk seven-friends-fly water-level", "guess", "An earlier version, or the end of a scene, that was replaced by the behaviour the game has now.")
-TH("jpdemo-tomba", "guess", "Probably the extra-life icon. The Japanese text of item 133 is still called 1UP.", ("item-placeholders",), None)
-TH("pp9-tombi", "guess", "Moves for a stronger Tomba who fights with his fists and moves heavy things. The final game does it all with bites, throws and weapons.")
-TH("pp8-bird", "guess", "An enemy of the first areas: it has poses for being hit and for spinning away.")
+TH("pp8-tombi", "guess", "He carried something large in his arms: he leans back and takes short steps. What it was is not on the disc: no object, text or code of the demos goes with it, and the move was already unused in June 1997. A box or a rock would fit the pose.", ("pp9-tombi",))
+TH("pp9-tombi", "guess", "Carrying: a large, heavy thing such as a box or a rock; no object, text or code of the demos goes with it. Squatting with his hands on the ground may be the start of another lift, but in PrePre Vol. 8 the same move ends with a small jump. Balance walk, loss of balance, hanging and hand over hand are stored one after the other, as if for a rope or a beam. \"Brings something up\" is stored right before the animation of the final game in which the Kokka chicks come out of Tomba's mouth, so it may be its first version. The three weapon swings in the air use the same three directions as the swings on the ground.", ("pp8-tombi",))
+TH("pp8-bird", "guess", "An enemy of the first version of the village, gone when the village was redrawn.")
 for n, old, en, jp, fr, level, text, see in UNTITLED:
     TH("event-%d" % n, level, text, see)

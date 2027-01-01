@@ -39,6 +39,7 @@ class Pic:
 
     def __init__(self):
         self.frames, self.anims, self.meta, self.pals = [], [], [], {}
+        self.extra = []         # frames that only the animations show
 
     def add(self, label, im, off=(0, 0)):
         """Adds a drawn frame."""
@@ -302,8 +303,9 @@ def flat(name, rel, stride, boxes, clut_rel, clut_w, clut_org, page_xy, sure, no
     return draw
 
 
-def wpp_frames(name, wpp_rel, wpp_off, spr_rel, spr_off, clut_rel, frames, anims=()):
-    """Tomba's own frames: a WPP table (compressed 4 bpp pictures) with an SPR table that says which CLUT row colours each piece."""
+def wpp_frames(name, wpp_rel, wpp_off, spr_rel, spr_off, clut_rel, frames, anims=(), rows=None, instead=None):
+    """Tomba's own frames: a WPP table (compressed 4 bpp pictures) with an SPR table that cuts each picture into parts, says where each part goes and
+    which CLUT row colours it.  rows: {frame: {part: row}} where the disc names a wrong row.  instead: {frame: finished drawing to show in the animations}."""
     def draw():
         """Draws the entry."""
         import wpp
@@ -314,35 +316,34 @@ def wpp_frames(name, wpp_rel, wpp_off, spr_rel, spr_off, clut_rel, frames, anims
         parts = vram.parse_spr(load(fs, spr_rel)[spr_off:])
         clut = load(fs, clut_rel)
 
-        def row(r):
-            """16 colours of row r of the area palette."""
-            return struct.unpack_from("<16H", clut, r * 512)
-        for i in frames or sorted({f for a in anims for f, _ in script(*a)[2]}):
-            rows, w, h = vram.wpp_plane(wpp.wpp_decode(d[offs[i]:offs[i + 1]]))
+        def frame(i):
+            """Frame i put together from its parts: (picture, offset, size of the stored picture, CLUT rows)."""
+            px, w, h = vram.wpp_plane(wpp.wpp_decode(d[offs[i]:offs[i + 1]]))
             ps = [p for p in parts[i] if p[8] and p[9]]
-            r0 = ((ps[0][2] >> 6) & 0x1FF) - 480 if ps else 0
-            r0 = r0 if 0 <= r0 < 32 else 0
-            use = [[r0] * w for _ in range(h)]
-            for p in ps[1:]:
-                pr = ((p[2] >> 6) & 0x1FF) - 480
-                if not 0 <= pr < 32:
-                    continue
-                u0, v0 = min(p[0], p[3], p[6], p[10]), min(p[1], p[4], p[7], p[11])
-                for y in range(max(v0, 0), min(v0 + p[9], h)):
-                    for x in range(max(u0, 0), min(u0 + p[8], w)):
-                        use[y][x] = pr
-            im = Image.new("RGBA", (w, h))
-            im.putdata([rgba(row(use[y][x])[rows[y][x]]) if rows[y][x] else (0, 0, 0, 0) for y in range(h) for x in range(w)])
-            off = (min(p[12] for p in ps), min(p[13] for p in ps)) if ps else (0, 0)
+            x0, y0 = min(p[12] for p in ps), min(p[13] for p in ps)
+            im, used = Image.new("RGBA", (max(p[12] + p[8] for p in ps) - x0, max(p[13] + p[9] for p in ps) - y0)), set()
+            for k, p in enumerate(ps):
+                r = ((p[2] >> 6) & 0x1FF) - 480
+                r = (rows or {}).get(i, {}).get(k, r if 0 <= r < 32 else 0)
+                used.add(r)
+                pal = [rgba(c) for c in struct.unpack_from("<16H", clut, r * 512)]
+                u, v = min(p[0], p[3], p[6], p[10]), min(p[1], p[4], p[7], p[11])
+                part = Image.new("RGBA", (p[8], p[9]))
+                part.putdata([pal[px[y][x]] if y < h and x < w and px[y][x] else (0, 0, 0, 0) for y in range(v, v + p[9]) for x in range(u, u + p[8])])
+                im.alpha_composite(part, (p[12] - x0, p[13] - y0))
+            return im, (x0, y0), (w, h), sorted(used)
+        for i in frames or sorted({f for a in anims for f, _ in script(*a)[2]}):
+            im, off, (w, h), rr = frame(i)
             pic.add(i, im, off)
-            rr = sorted({r for q in use for r in q})
             words = [(480 + r) << 6 | 8 for r in rr]
             pic.meta.append(dict(frame="frame %d" % i, file="%s%s, WPP entry %d" % (wpp_rel, " +0x%X" % wpp_off if wpp_off else "", i),
                                  page=None, uv=[0, 0], size=[w, h], bpp=4, clut=" / ".join("0x%04X" % x for x in words), clut_xy=[128, 480 + rr[0]],
                                  clut_src="%s rows %s column 0" % (clut_rel, " and ".join(map(str, rr)))))
             for r, x in zip(rr, words):
-                pic.pal(x, row(r), "%s row %d column 0" % (clut_rel, r), "table")
-        pic.anims = [script(*a) for a in anims]
+                pic.pal(x, struct.unpack_from("<16H", clut, r * 512), "%s row %d column 0" % (clut_rel, r), "table")
+        for i in set((instead or {}).values()):
+            pic.extra.append((str(i),) + frame(i)[:2])
+        pic.anims = [(ad, note, [((instead or {}).get(f, f), t) for f, t in fr], lo) for ad, note, fr, lo in (script(*a) for a in anims)]
         return pic
     draw.disc = name
     return draw
@@ -436,7 +437,8 @@ def resident(area, sub, seq, first, anims, order=None):
 
 
 def bird():
-    """The flying enemy of PrePre 8: the 18-frame sprite table at +0x74F0 of AREA00/DATA000.GAM, its texture TIM000 and its seven scripts (table 0x80013DE4)."""
+    """The flying enemy of PrePre 8: the 18-frame sprite table at +0x74F0 of AREA00/DATA000.GAM, its texture TIM000 and its seven scripts (table 0x80013DE4).
+    Thrown, the game holds frame 14 and turns the whole drawing by 20/256 of a turn on every tick (measured in the emulator); the GIF shows every second tick."""
     fs, pic = disc("pp8"), Pic()
     bank, page, clut = load(fs, "AREA00/DATA000.GAM")[0x74F0:], load(fs, "AREA00/TIM000.GAM"), load(fs, "AREA00/CLUT00.GAM")
     ws = struct.unpack_from("<16H", clut, (16 * 640 + 96) * 2)
@@ -458,11 +460,59 @@ def bird():
             out.alpha_composite(im, (x - x0, y - y0))
         pic.add(f, out, (x0, y0))
     pic.pal(0x7C1E, ws, "AREA00/CLUT00.GAM row 16 column 6", "table")
-    pic.anims = [script("pp8", *a) for a in ((0x80013E14, "flying"), (0x80013E58, "hit"), (0x80013E7C, "spinning"))]
+    pic.anims = [script("pp8", *a) for a in ((0x80013E14, "flying"), (0x80013E58, "hit"))]
+    im, off = next((i, o) for la, i, o in pic.frames if la == "14")
+    R0, spin = 48, []
+    for k in range(32):
+        c = Image.new("RGBA", (2 * R0, 2 * R0))
+        c.alpha_composite(im, (R0 + off[0], R0 + off[1]))
+        c = c.rotate(-360 * 40 * k / 256, Image.NEAREST)
+        pic.extra.append(("14 turned %d/256" % (40 * k % 256), c, (-R0, -R0)))
+        spin.append(("14 turned %d/256" % (40 * k % 256), 2))
+    pic.anims.append(("0x80013E7C", "thrown by Tomba: the game keeps the first drawing and turns it", spin, True))
     return pic
 
 
 bird.disc = "pp8"
+PP8_MOVES = [
+    ("pp8", 0x800110AC, "lifts something heavy, part 1: picks it up"),
+    ("pp8", 0x800110C4, "lifts something heavy, part 2: walks with it in his arms"),
+    ("pp8", 0x80011720, "squats with his hands on the ground, then springs up"),
+    ("pp8", 0x800110F4, "on an edge, about to fall, swinging his arms"),
+    ("pp8", 0x800111A4, "hangs from a ledge by both hands, seen from behind"),
+    ("pp8", 0x80011634, "walks with his arms out, keeping his balance"),
+    ("pp8", 0x80011674, "loses his balance, on one foot"),
+    ("pp8", 0x8001154C, "brings something up (the Kokka chicks?)"),
+    ("pp8", 0x8001138C, "swings a weapon in the air: forwards"),
+    ("pp8", 0x800113AC, "swings a weapon in the air: diagonally up"),
+    ("pp8", 0x800113CC, "swings a weapon in the air: straight up"),
+    ("pp8", 0x800115C8, "straight punch from a wide stance"),
+    ("pp8", 0x8001160C, "falls on his back and rolls over"),
+    ("pp8", 0x8001152C, "lying face down on his arms")]
+
+
+def early_tomba():
+    """Tomba's first drawings in PrePre 8 (AREA00/PLAYER.WPP, part table at +0x1440 of DATA000.GAM, palette in the program): the moves that the later demos also leave unused."""
+    import wpp
+    fs, pic = disc("pp8"), Pic()
+    d, bank = load(fs, "AREA00/PLAYER.WPP"), load(fs, "AREA00/DATA000.GAM")[0x1440:]
+    offs = struct.unpack_from("<%dI" % (struct.unpack_from("<I", d)[0] + 1), d, 4)
+    ws = struct.unpack_from("<16H", open(os.path.join(fs, "TOMBA.EXE"), "rb").read(), 0x989A8)
+    P = [rgba(w) for w in ws]
+    pic.anims = [script(*a) for a in PP8_MOVES]
+    for i in sorted({f for a in pic.anims for f, _ in a[2]}):
+        px, w, h = vram.wpp_plane(wpp.wpp_decode(d[offs[i]:offs[i + 1]]))
+        o = struct.unpack_from("<HH", bank, 4 * i)[1]
+        im = Image.new("RGBA", (w, h))
+        im.putdata([P[px[y][x]] if px[y][x] else (0, 0, 0, 0) for y in range(h) for x in range(w)])
+        pic.add(i, im, struct.unpack_from("<bb", bank, o + 14))
+        pic.meta.append(dict(frame="frame %d" % i, file="AREA00/PLAYER.WPP, entry %d" % i, page=None, uv=[0, 0], size=[w, h], bpp=4, clut="0x7800",
+                             clut_xy=[0, 480], clut_src="TOMBA.EXE +0x989A8"))
+    pic.pal(0x7800, ws, "TOMBA.EXE +0x989A8", "table")
+    return pic
+
+
+early_tomba.disc = "pp8"
 
 
 def glide():
@@ -610,26 +660,26 @@ def script(src, addr, note):
 J, K = "AR10", (lambda i: ("AR10", i))
 PP9 = ("pp9", "AREA01/A007.000", 0, "AREA01/A008.GAM", 0x14A0, "AREA01/CLUT01.GAM")
 ORPHANS = [
-    ("pp9", 0x80011A50, "lift, part 1: crouch and grab"),
-    ("pp9", 0x80011ECC, "lift, part 2: raise it overhead"),
-    ("pp9", 0x80011EFC, "lift, part 3: put it down"),
-    ("pp9", 0x800123B8, "pull with both hands"),
-    ("pp9", 0x80012178, "strike pose 1"),
-    ("pp9", 0x80012198, "strike pose 2"),
-    ("pp9", 0x800121B8, "strike pose 3"),
-    ("pp9", 0x80012400, "fast wind-up, then a long hold"),
-    ("pp9", 0x80012428, "slow heavy walk"),
-    ("pp9", 0x80012468, "strain, rocking back and forth"),
-    ("pp9", 0x800124A8, "raised fist"),
-    ("pp9", 0x800124C8, "flip with kicks"),
-    ("pp9", 0x80012308, "lying down"),
-    ("pp9", 0x80012328, "scream / shiver"),
-    ("pp9", 0x80011FAC, "arms up, seen from behind"),
-    ("pp9", 0x80012530, "three-frame gesture"),
-    ("pp9", 0x80012550, "guard pose"),
-    ("pp9", 0x800125C8, "crouched, charging"),
-    ("pp9", 0x800125E8, "hunched walk"),
-    ("pp9", 0x80011B80, "two-frame pose")]
+    ("pp9", 0x80011A50, "lifts something heavy, part 1: picks it up"),
+    ("pp9", 0x80011ECC, "lifts something heavy, part 2: walks with it in his arms"),
+    ("pp9", 0x80011B80, "squats with both hands on the ground (to lift something?)"),
+    ("pp9", 0x80011EFC, "on an edge, about to fall, swinging his arms to keep his balance"),
+    ("pp9", 0x80011FAC, "hangs from a ledge by both hands, seen from behind"),
+    ("pp9", 0x80012428, "walks with his arms out, keeping his balance"),
+    ("pp9", 0x80012468, "loses his balance, on one foot"),
+    ("pp9", 0x800124A8, "hangs from the ceiling or a rope by one hand"),
+    ("pp9", 0x800124C8, "moves along the ceiling hand over hand"),
+    ("pp9", 0x80012530, "hangs by one hand (same drawings as 282-284)"),
+    ("pp9", 0x80012550, "back to us, pressed against a wall, edging along"),
+    ("pp9", 0x80012328, "brings something up (the Kokka chicks?)"),
+    ("pp9", 0x80012178, "swings a weapon in the air: forwards"),
+    ("pp9", 0x80012198, "swings a weapon in the air: diagonally up"),
+    ("pp9", 0x800121B8, "swings a weapon in the air: straight up"),
+    ("pp9", 0x800123B8, "straight punch from a wide stance"),
+    ("pp9", 0x80012400, "falls on his back and rolls over"),
+    ("pp9", 0x80012308, "lying face down on his arms"),
+    ("pp9", 0x800125C8, "end of the crawling hop, shown with the finished drawings 334-337"),
+    ("pp9", 0x800125E8, "slow walk, leaning forward")]
 DWARF = [(480 + r) << 6 | 0x13 for r in (17, 18, 19)]
 EV = "table"
 
@@ -767,7 +817,7 @@ PICS = {
     "civ-boy": resident(16, 1, civ_anim.BOY, 60, [(0x80108ED4, "walks sideways"), (0x80108F08, "walks towards us")], civ_anim.BOY_COMPS),
     "civ-man": resident(16, 2, [1, 2, 3], 90, [], [29, 32, 34]),
     "civ-iron": resident(17, 0, civ_anim.IRON, 0, WALK_TALK(0x801084E8, 0x8010851C, 0x80108550, 0x80108584, 0x801085B8, 0x801085EC), "rows"),
-    "pp9-tombi": wpp_frames(*PP9, None, ORPHANS),
+    "pp9-tombi": wpp_frames(*PP9, None, ORPHANS, rows={285: {1: 1}}, instead={317: 334, 318: 335, 319: 336, 320: 337}),
     "jpdemo-topdown": wpp_frames("jpdemo", "AREA08/D002.000", 0x3FA28, "AREA08/D003.GAM", 0, "AREA08/CLUT01.GAM",
                                  R(25, 36) + R(77, 85) + [88, 89, 95, 96, 97], [("jpdemo", a, t) for a, t in (
                                      (0x80011848, "pushes, from behind"), (0x80011858, "pushes, sideways"), (0x80011868, "pushes, facing us"),
@@ -776,11 +826,12 @@ PICS = {
                                      (0x80011A68, "nod"), (0x80011AC0, "looks around"))]),
     "wings-glide": glide,
     "pp9-dwarf-sheet": flat("pp9", "AREA02/B000.GAM", None, [("CLUT 0x%04X" % c, 0, 0, 512, 160, c) for c in DWARF], "AREA01/CLUT01.GAM", 256, (128, 480), (0, 0), "match"),
-    "jpdemo-small-tomba": flat("jpdemo", "SYSTEM/A00012.000", 768, [("small Tomba", 10, 67, 28, 36, (489 << 6) | 0x12)], "SYSTEM/DSPCLUT.TIM", 48, (288, 480), (0, 0), "match"),
+    "jpdemo-small-tomba": flat("jpdemo", "SYSTEM/A00012.000", 768, [("small Tomba", 10, 67, 28, 36, (489 << 6) | 0x12)], "SYSTEM/DSPCLUT.TIM", 48, (288, 480), (0, 0), "table"),
     "jpdemo-notice": disclaimer,
     "pp8-title": early_title,
     "pp9-dwarf-walk": dwarf_walks,
     "pp8-bird": bird,
+    "pp8-tombi": early_tomba,
     "menu-body-words": menu([(34, "Thin"), (35, "Fat"), (26, "Chick"), (27, "Frog"), (28, "Banana"), (29, "Missing Child"), (30, "Dwarf Language")], 0x7C15, (226, 212, 176, 255)),
     "menu-body-icon": menu([(4, "body icon")], 0x7852, None, "jp"),
     "jp-menu-icons": flat("jp", "SYSTEM/A00014.000", None, [(n, 8 + 24 * k, 8, 24, 24, 0x7852 if "body" in n else 0x7892) for k, n in enumerate(
@@ -843,7 +894,7 @@ def sheet(pic, path):
 
 def gif(pic, an, path, hz):
     """One animation script with its own timing, at hz ticks per second.  GIF times are hundredths of a second: the rounding never adds up."""
-    by = {la: (im, off) for la, im, off in pic.frames}
+    by = {la: (im, off) for la, im, off in pic.frames + pic.extra}
     fr = [(by[str(n)], t) for n, t in an[2]]
     x0, y0 = min(o[0] for (_, o), _ in fr), min(o[1] for (_, o), _ in fr)
     x1, y1 = max(o[0] + i.width for (i, o), _ in fr), max(o[1] + i.height for (i, o), _ in fr)

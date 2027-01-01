@@ -1009,26 +1009,29 @@ the shape of retail's multi-stage actions.
 
 | script (vram) | frames / ticks | end | reading of the pose |
 |---|---|---|---|
-| 0x80011A50 | 112/12 113/8 114/16 | hold | lift, part 1: crouch and grab (long holds) |
-| 0x80011ECC | 115/7 116/9 117/10 118/7 119/9 120/10 | hold | lift, part 2: raise to the chest / overhead |
-| 0x80011EFC | 121/6 122/5 123/4 124/5 | hold | lift, part 3: lower / put down |
-| 0x800123B8 | 255/10 256/6 257/10 258/14 | hold | pull something with both hands, held on the last tug |
-| 0x80012178 / 0x80012198 / 0x800121B8 | 195-197, 198-200, 201-203 (6 ticks each, ping-pong) | hold | three punch / strike poses with the leg raised |
-| 0x80012400 | 264/2 265/2 266/3 267/4 268/60 | hold | fast wind-up, 60-tick hold |
-| 0x80012428 | 269-276, 10-12 ticks each | hold | slow heavy walk (carrying?) |
-| 0x80012468 | 277-281 ping-pong, 7-11 ticks | hold | strain / rock back and forth |
-| 0x800124A8 | 282/10 283/10 284/10 283/10 | hold | |
-| 0x800124C8 | 285-292, 5-8 ticks | hold | flip with kicks |
-| 0x80012308 | 238/32 239/8 240/24 239/10 | hold | lying down, two long holds |
-| 0x80012328 | 241/6 242/1 243/2 244/3 245/4 244/1 243/1 242/1 | hold | scream / shiver |
-| 0x80011FAC | 138/10 139/8 140/10 139/8 | hold | arms up, seen from behind |
-| 0x80012530 | 298/10 299/10 300/10 299/10 | hold | |
-| 0x80012550 | 304/20 305/8 306/14 305/8 | hold | guard pose |
-| 0x800125C8 | 317/3 318/4 319/5 320/6 | hold | crouched with dotted effect boxes (charge?) |
-| 0x800125E8 | 321/14 322/10 323/9 324/14 325/10 326/8 | loop | hunched walk, follows 317-320 |
-| 0x80011B80 | 339/32 340/60 | hold | |
+| 0x80011A50 | 112/12 113/8 114/16 | hold | lifts something heavy, part 1: picks it up |
+| 0x80011ECC | 115/7 116/9 117/10 118/7 119/9 120/10 | hold | part 2: walks with it in his arms, leaning back |
+| 0x80011EFC | 121/6 122/5 123/4 124/5 | hold | not a lift: on an edge, about to fall, swinging his arms |
+| 0x800123B8 | 255/10 256/6 257/10 258/14 | hold | straight punch from a wide stance |
+| 0x80012178 / 0x80012198 / 0x800121B8 | 195-197, 198-200, 201-203 (6 ticks each, ping-pong) | hold | swings a weapon in the air: forwards, diagonally up, straight up (the directions of the used swings) |
+| 0x80012400 | 264/2 265/2 266/3 267/4 268/60 | hold | falls on his back and rolls over |
+| 0x80012428 | 269-276, 10-12 ticks each | hold | walks with his arms out, keeping his balance |
+| 0x80012468 | 277-281 ping-pong, 7-11 ticks | hold | loses his balance, on one foot |
+| 0x800124A8 | 282/10 283/10 284/10 283/10 | hold | hangs from the ceiling or a rope by one hand |
+| 0x800124C8 | 285-292, 5-8 ticks | hold | moves along the ceiling hand over hand (285: wrong CLUT row on the disc, pink shorts) |
+| 0x80012308 | 238/32 239/8 240/24 239/10 | hold | lying face down on his arms |
+| 0x80012328 | 241/6 242/1 243/2 244/3 245/4 244/1 243/1 242/1 | hold | brings something up; stored right before the used script of the Kokka chicks (246-248), perhaps its first version |
+| 0x80011FAC | 138/10 139/8 140/10 139/8 | hold | hangs from a ledge by both hands, seen from behind |
+| 0x80012530 | 298/10 299/10 300/10 299/10 | hold | hangs by one hand: 298-300 are byte copies of 282-284 |
+| 0x80012550 | 304/20 305/8 306/14 305/8 | hold | back to us, pressed against a wall, edging along |
+| 0x800125C8 | 317/3 318/4 319/5 320/6 | hold | end of the crawling hop, badly cut (boxes of the sheet); 334-337 are the same drawings cut properly |
+| 0x800125E8 | 321/14 322/10 323/9 324/14 325/10 326/8 | loop | slow walk, leaning forward |
+| 0x80011B80 | 339/32 340/60 | hold | squats with both hands on the ground (to lift something?) |
 
 The 84 frames these scripts use are exactly the new frames no table reaches; the demo cannot play them.
+
+Names corrected 2027-01-01 by drawing each frame from its sprite parts. The same moves are in PrePre 8 (`AREA00/PLAYER.WPP`, scripts
+0x800110AC..0x80011720, no reference in the program either): unused already in June 1997. There 307-309 is the squat and it ends in a small jump.
 
 ### What was checked for the object they act on (nothing demo-only found)
 
@@ -1049,7 +1052,7 @@ The 84 frames these scripts use are exactly the new frames no table reaches; the
   (retail reorganised them) and `AREA01/A005`, `AREA02/A003` have no retail counterpart: not comparable 1:1.
 - **Pre8** (PCPX-96084) `TOMBA/AREA00/PLAYER.WPP`: 313 frames of older, smaller art (24-32 px wide, one palette at
   TOMBA.EXE +0x989A8, uploaded to VRAM (0,480)); no frame identical to Pre9 or retail (21 / 19 similar by silhouette);
-  its script tables in the exe only cover NPC frames (<= 87), Tombi is animated by code. Pre8 has back-flips, a
+  Tombi's scripts are at 0x80010CBC..0x80011738 of the exe (corrected 2027-01-01). Pre8 has back-flips, a
   head-first fall and a spinning kick (frames 96-111, 115-125, 208-223) that neither Pre9 nor retail keep.
 
 - **JP demo SLPM-80165** (`GAME_FILES_URL_JP_DEMO`, checked 2026-11-10): `AREA00/A005.000` = Pre9's 379-frame table
@@ -1173,7 +1176,7 @@ committed. What came out as art retail does not have:
 | Disc, page | Find | Palette | Status |
 |---|---|---|---|
 | PrePre 9 `TOMBA/AREA02/B000.GAM` (0,0)-(512,170); byte-identical copies in the sub-screen pages `A00061`/`A00064`/`A00067`/`A00069` | **An unused dwarf sprite sheet**: about 24 poses of the forest dwarf (idle, walk, kick, knocked back), six 36x40 robed, bearded elders (front / side / back), five pennants on poles, two small dark silhouettes. 0 % sampled by any Pre9 part or polygon; 5-25 % block matches with PAL/JP (noise level). | The retail forest dwarfs (AREA01 list 1, SPR 0x32) use CLUT 0x7C13 / 0x7C53 / 0x7C93 / 0x7CD3 = `CLUT01` rows 16-19 col 11 (pink, tan, light tan, green); the same four rows are in Pre9 `TOMBA/AREA01/CLUT01.GAM` and colour the sheet exactly like the retail dwarfs. | Cut art: an SPR-page version of the dwarfs retail only keeps as WPP / the AREA01 table. |
-| JP demo `SYSTEM/A00012.000` (10,67) 28x36 | A small full-body Tomba (pink hair, green shorts) on the sub-screen page, next to the マップ label. Not in PAL, JP retail or Pre9 (3-4 % block matches). Probably the extra-life icon of the demo's sub-screen, drawn by DSPSUB code (not modelled); the user notes retail's extra-life icon differs. | `SYSTEM/DSPCLUT.TIM` row 9 col 0. | Demo-only sub-screen art. |
+| JP demo `SYSTEM/A00012.000` (10,67) 28x36 | A small full-body Tomba (pink hair, green shorts) on the sub-screen page, next to the マップ label. Not in PAL, JP retail or Pre9 (3-4 % block matches). It is the "you are here" marker of the map (corrected 2027-01-01): DSPSUB.BIN +0x4278 places it with CLUT 0x7A52 over the current area; the final game does the same (SUBSCREEN_MAP_OBJECTS[2]) with a new drawing. | `SYSTEM/DSPCLUT.TIM` row 9 col 0. | Demo-only sub-screen art. |
 | JP demo `SYSTEM/A00007.000` (4 bpp, 64x256 words at (0,256), left half of the notice above the right half, CLUT `A00006.000`) | Eight strips of Japanese text: the demo's start-up disclaimer ("this software is under development, unexpected bugs may occur... the disc cannot be exchanged"). | `A00006.000` | Demo-only. |
 
 Not new, after checking: the Pre9 scarf runner in `TOMBA/AREA01/B001.GAM` (255,118), two 35x43 frames of a running
@@ -1445,7 +1448,7 @@ the sprite tables placed on the page offset that the recording shows. What none 
 | Signboard with writing | SYSTEM/A00000.GAM (200,184), SPR 0x34 f51 | 0x7B97. Entry 1 of 0x8001219C; the tables 0x800EED84 and 0x800FED58 always say 0 |
 | Turning feather | SYSTEM/A10003.GAM, SPR 0x34 f160-168 | 0x7AD6. Scripts 0x8001283C / 5C / 64 without pointer; item descriptor 7 uses f159 only |
 | Tomba: 11 of his 358 drawings | AREA00/A004.000 f50, 51, 100, 106-108, 196, 320-323 | Scripts 0x80010A0C, 0x80010A3C, 0x80010CC8, 0x800110BC, 0x800115E0 without pointer. f52 = copy of 97, f116 = copy of 117, f356-357 fillers |
-| PrePre 8: monkey with umbrella, Yan, big man, early old man, countdown dial | AREA00/TIM001, TIM010, TIM007, SYSTEM/SYS000; tables DATA000 +0x4388 and +0x5F00 | see [PREPRE8.md](PREPRE8.md) |
+| PrePre 8: monkey with umbrella, Yan, big man, early old man, first vitality meter (dial from 8 to 1) | AREA00/TIM001, TIM010, TIM007, SYSTEM/SYS000; tables DATA000 +0x4388 and +0x5F00 | see [PREPRE8.md](PREPRE8.md) |
 
 Checked and not unused art: the SCES-01330 disc (its 660 video memory files equal the SCES-01331 ones), the Rev 0 of Steam (button letters only), the differences of the USA disc (title logo, "TM", option letters), of the beta of 1998-02-03 (earlier versions of effects, grass, a statue and a rock) and of the Japanese game (the West retouched its drawings;
 same poses). Dengeki D5 and Yoi Ko 2 add nothing to the Japanese demo; Hyper No. 12 has PrePre 8's dial. `SYSTEM/A00900` (Now Loading and its two pigs) is in use.
