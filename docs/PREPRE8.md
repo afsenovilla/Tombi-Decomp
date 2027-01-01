@@ -58,7 +58,7 @@ discs, by frame/sample comparison, or by eye.
    different shading and hair, a pig-carrying pose, and no swimming set.
 3. **Early title screen** (`SYS005`): a landscape with a rock spire and a river, plus a "オレっ！トンパ" logo with a
    different layout from retail. There is also a WhoopeeCamp logo page (`SYS003`).
-4. **Flying enemy** (purple; older notes: grey bird/dragon) (TIM000, about 16 poses: flying, swooping, perched). It is not in any later page.
+4. **Flying enemy** (purple; older notes: grey bird/dragon) (TIM000, about 16 poses: flying, swooping, perched). It is the **first version of the Kokka bird** (compared 2027-01-01: the same poses in the same order as frames 0-17 of the red one, drawn again; an earlier note said that no later disc has it).
 5. **Event-title strip** (TIM000): pre-rendered 16x16 glyphs for the event names, which retail renders from WFM
    text. Titles that can be rebuilt from it: ポンプ岩の謎 (retail ポンプ岩のナゾ), ジィちゃんの形見, １００年老人と出会い,
    霧を吹き飛ばせ！, モトクロスコース, キミ、だあれ？, 卵の中身 (retail コッカタマゴの中身), ドワーフの長老. Two exist only here:
@@ -75,7 +75,7 @@ discs, by frame/sample comparison, or by eye.
    SLPM-80165 `OP_UTA`. It is a cut of the same animation (landscape, feet in the grass, Tomba, the red bird, Tomba
    shouting, a pig). `MIST.STR` has 311 frames against 266 in PAL. `ffmpeg -f psxstr` plays the `.STR.raw` output
    of `tools/prepre8.py extract`.
-9. **Sound**: 15 samples are new (JOCHU 1, 5, 11, 12 (2.4 s), 19-21, 23-25, 27; S_AREA01 0, 25, 28, 29). The others are
+9. **Sound** (recounted 2027-01-01 against every bank of PAL, JP and USA: 22 samples are in no finished game, 11 of them still on SLPM-80165; list in `tools/unused_media.py` SAMPLES, numbered from 1). Older count: 15 samples are new (JOCHU 1, 5, 11, 12 (2.4 s), 19-21, 23-25, 27; S_AREA01 0, 25, 28, 29). The others are
    in PAL `SND_INI`/`SND0000`/`SND0044X`... and SLPM-80165 `SND002_`. No SEQ file is on the disc; one `pQES`
    sequence sits inside DATA000.
 10. **Graffiti rocks (checked 2026-11-12): not in this build.** PrePre 8 has only AREA00 rooms (no forest, where the
@@ -110,7 +110,7 @@ No TIM/CLUT page holds a top-down or isometric map: the pages are the village, i
   `func_80034C34` (object type in the table at 0x800A2760), which hard-codes area 0, room 2, entry 1. That is the
   elder's-house exit back to the village (from the code only; not checked in an emulator).
 - **Dialogue text**: found in TOMBA.EXE (not in the GAMs), see "Text (event titles and dialogue)".
-- **Flying enemy** ("grey bird" in older notes; solved 2027-01-01): handler 0x8007C58C (pointer at 0x800A1ACC), one placed in the village at
+- **Flying enemy, the first Kokka bird** ("grey bird" in older notes; solved 2027-01-01): handler 0x8007C58C (pointer at 0x800A1ACC), one placed in the village at
   (1024,-200,87). Scripts at 0x80013DE4: flying 6 ticks a frame, hit 10/11 at 3 ticks for 120 ticks, held 12/13. Thrown, it keeps frame 14 and
   the whole drawing turns 20/256 of a turn per tick (measured in the emulator); 15-17 are never shown.
 - **Old event titles**: the TIM000 strip is a runtime glyph cache, filled from the event-title font (see below); the

@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code: mechanics and leftovers - Tomba! unused content</title>
+<title>Leftover mechanics - Tomba! unused content</title>
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body data-page="mechanics">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html" class="on" aria-current="page">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html" class="on" aria-current="page">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
 <main id="main">
-<h1>Code: mechanics and leftovers</h1>
+<h1>Leftover mechanics</h1>
 <p class="lead">Pieces of game logic that survive without a caller, explained.</p>
 <p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p class="toc"><a href="#s-game-logic">Game logic (7)</a><a href="#s-script-engine">Script engine (2)</a></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-game-logic">Game logic</a></dt><dd><a href="#koma-wall">Koma pigs that test walls in the first forest</a><a href="#golden-flower-code">One-shot creators and triggers</a><a href="#step-copies">Stand-alone copies of object steps</a><a href="#player-helpers">Player helpers</a><a href="#area-dispatch">Per-area dispatchers</a><a href="#clock-gears">Mending the Clock Tower's gears</a></dd><dt><a href="#s-script-engine">Script engine</a></dt><dd><a href="#script-old-runner">An older runner of the scene scripts</a><a href="#wss-orphans">Scene script routines nobody calls</a></dd></dl></div>
 <section id="s-game-logic"><h2>Game logic</h2>
 <article id="koma-wall" data-disc="pal">
 <h3><a href="#koma-wall">Koma pigs that test walls in the first forest</a></h3>
@@ -45,7 +46,8 @@
 <p>Tilting towards a slope, timed air control, aiming with the pad, starting bites and spins. The player's code is linked into every area, so each unused helper is on the disc 17 times.</p>
 <dl>
 <dt>Overlays</dt><dd>every X0nn; see the function list</dd>
-<dt>Why it is unused</dt><dd>Unused in every copy.</dd></dl></article>
+<dt>Why it is unused</dt><dd>Unused in every copy.</dd>
+<dt>Part of</dt><dd><a href="stories.html#story-tomba">What Tomba could do</a></dd></dl></article>
 <article id="area-dispatch" data-disc="pal">
 <h3><a href="#area-dispatch">Per-area dispatchers</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -60,14 +62,8 @@
 <dl>
 <dt>Code</dt><dd>X016 <code>brokenStoneGearsTalk</code> 0x801175E0, <code>brokenStoneGearsRepair</code> 0x80117710</dd>
 <dt>Why it is unused</dt><dd>The wheel is only given in the cut iron town.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a></p></dd></dl></article>
-<article id="flower-tower-gate" data-disc="pal">
-<h3><a href="#flower-tower-gate">The million-point gate</a></h3>
-<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p>The Flower Tower opens with 1,000,000 AP, and its top holds one item, the Sacred Fish. It is listed here because it is often taken for cut content.</p>
-<dl>
-<dt>Code</dt><dd>X001 <code>updateAreaScroll</code> 0x80116990</dd>
-<dt>Evidence</dt><dd>The check and the room are alive in PAL and Japan.</dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-clock-tower">Mending the Clock Tower</a></dd></dl></article>
 </section>
 <section id="s-script-engine"><h2>Script engine</h2>
 <article id="script-old-runner" data-disc="pal">
@@ -89,6 +85,7 @@
 <dt>0220.WSS</dt><dd>entry 6</dd>
 <dt>Why it is unused</dt><dd>A scene starts at its entry 0 and reaches others only with a call instruction; no call in the reachable code names these.</dd></dl></article>
 </section>
+<section class="elsewhere"><h2>On other pages</h2><p>These belong here too, but are explained with the disc or the code they come from.</p><ul class="links"><li><a href="rooms.html#flower-seeker-walk">The flower-tears seeker leaves</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li><li><a href="rooms.html#seven-friends-fly">One of the Seven Friends flies away</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li><li><a href="rooms.html#caterpillar-route">The green caterpillar's first route</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li><li><a href="rooms.html#jp-tower">A fourth swaying stone tower</a> <span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></li></ul></section>
 </main></div>
 <script src="img/manifest.js"></script>
 <script src="search.js"></script>

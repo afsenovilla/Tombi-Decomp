@@ -9,14 +9,15 @@
 <body data-page="events">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html" class="on" aria-current="page">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html">Items</a><a href="events.html" class="on" aria-current="page">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
 <main id="main">
 <h1>Events</h1>
-<p class="lead">Event numbers that the retail game never starts, never finishes, or finishes only in code nobody reaches.</p>
+<p class="lead">Event numbers that the finished game never starts, never finishes, or finishes only in code nobody reaches.</p>
 <p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p class="toc"><a href="#s-jungle">Jungle (7)</a><a href="#s-dwarf-village">Dwarf Village (1)</a><a href="#s-other">Other (4)</a><a href="#s-civilization-towns">Civilization towns (11)</a><a href="#s-three-sisters">Three sisters (3)</a><a href="#s-no-title-but-a-hint">No title, but a hint (13)</a><a href="#s-numbers-with-nothing-left">Numbers with nothing left (1)</a></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-jungle">Jungle</a></dt><dd><a href="#event-6">A Big Puddle?</a><a href="#event-59">The Chief's Favor?</a><a href="#event-60">Masakari Language</a><a href="#event-61">The Masakari Secret</a><a href="#event-74">Catch the Electric Eel!</a><a href="#event-184">Am I a Bad Kid?</a><a href="#event-186">The Masakari Village?</a></dd><dt><a href="#s-dwarf-village">Dwarf Village</a></dt><dd><a href="#event-18">The Dwarves' Help</a></dd><dt><a href="#s-other">Other</a></dt><dd><a href="#event-32">Miniature Making Trumpets</a><a href="#event-45">AP Slot Machine</a><a href="#event-52">No Way Across...</a><a href="#event-67">Decipher? The Graffiti Rock</a></dd><dt><a href="#s-civilization-towns">Civilization towns</a></dt><dd><a href="#event-76">The Black Water</a><a href="#event-77">The Civilization Machine</a><a href="#event-83">The Rusty Steel Car</a><a href="#event-89">The Green Fortune Teller</a><a href="#event-94">Let's Get Along</a><a href="#event-95">The Wood Village's Big Rock</a><a href="#event-96">The Unfinished Bridge...</a><a href="#event-97">The Stopped Clock Tower</a><a href="#event-98">An Unbreakable Gear?</a><a href="#event-99">Where's the Material!?</a><a href="#event-100">The Iron Keyhole</a></dd><dt><a href="#s-three-sisters">Three sisters</a></dt><dd><a href="#event-138">Catch Me If You Can</a><a href="#event-139">Three Sisters' Hide and Seek</a><a href="#event-140">A Letter to the Three Sisters</a></dd><dt><a href="#s-no-title-but-a-hint">No title, but a hint</a></dt><dd><a href="#event-75">Event 75: Incident! Find the Culprit!</a><a href="#event-91">Event 91: Pig Town</a><a href="#event-106">Event 106: The Forest Guide</a><a href="#event-109">Event 109: The Pig Glasses of Pig Town</a><a href="#event-117">Event 117: Where's the Tunnel?</a><a href="#event-122">Event 122: Treasure of the Sea Folk</a><a href="#event-130">Event 130: Careful! Fall and You Die</a><a href="#event-136">Event 136: Heavy to the Earth, Light to the Sky</a><a href="#event-137">Event 137: What's Inside the Cloud</a><a href="#event-143">Event 143: The Crystal Cave</a><a href="#event-165">Event 165: Grand Finale 1</a><a href="#event-198">Event 198</a><a href="#event-199">Event 199</a></dd><dt><a href="#s-numbers-with-nothing-left">Numbers with nothing left</a></dt><dd><a href="#event-empty">32 event numbers with neither title nor hint</a></dd></dl></div>
 <section id="s-jungle"><h2>Jungle</h2>
 <article id="event-6" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/79" title="Run tools/unused_gfx.py to see it"><figcaption>Original icon, Japanese demo</figcaption></figure><figure class="icon" data-icon="event-icons/107" title="Run tools/unused_gfx.py to see it"><figcaption>In the slot now</figcaption></figure></div>
@@ -30,6 +31,7 @@
 <dt>Icon</dt><dd>frame 107</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> In the Japanese jungle's title list it stands next to The Old Man in the Puddle, so the rumour is probably about the big pool above the waterfall, where the 10,000 Year Old Man lives. In the Japanese text the iron town's people call that pool "the big puddle".</p><p>Related: <a href="events.html#event-77">The Civilization Machine</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-village">The first Village of All Beginnings</a></dd>
 <dt>Notes</dt><dd>The original icon is still in the Japanese demo (shown first). The slot of this event now holds the icon of another event, Underground Treasure.</dd></dl></article>
 <article id="event-59" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/192" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -41,7 +43,8 @@
 <dt>Event number</dt><dd>59 (flag byte 0x8009CDDF)</dd>
 <dt>Icon</dt><dd>frame 192</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The spear is the goal of event 59: its hint reads "Find the Masakari Chief's spear". What the chief gave in return is not known.</p><p>Related: <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="events.html#event-184">Am I a Bad Kid?</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The spear is the goal of event 59: its hint reads "Find the Masakari Chief's spear". What the chief gave in return is not known.</p><p>Related: <a href="characters.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="events.html#event-184">Am I a Bad Kid?</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga">The Funga chief and the Masakari people</a></dd></dl></article>
 <article id="event-60" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/112" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-60">Masakari Language</a></h3>
@@ -51,7 +54,8 @@
 <dl>
 <dt>Event number</dt><dd>60 (flag byte 0x8009CDE0)</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-61">The Masakari Secret</a>, <a href="events.html#event-186">The Masakari Village?</a>, <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-61">The Masakari Secret</a>, <a href="events.html#event-186">The Masakari Village?</a>, <a href="characters.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga">The Funga chief and the Masakari people</a></dd>
 <dt>Notes</dt><dd>The original icon is still in the Japanese demo (shown first). .</dd></dl></article>
 <article id="event-61" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/194" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -63,7 +67,8 @@
 <dt>Event number</dt><dd>61 (flag byte 0x8009CDE1)</dd>
 <dt>Icon</dt><dd>frame 194</dd>
 <dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-60">Masakari Language</a>, <a href="events.html#event-186">The Masakari Village?</a>, <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-60">Masakari Language</a>, <a href="events.html#event-186">The Masakari Village?</a>, <a href="characters.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga">The Funga chief and the Masakari people</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, The 8th Evil Pig Bag?, so its own drawing is lost.</dd></dl></article>
 <article id="event-74" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/199" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -75,7 +80,8 @@
 <dt>Event number</dt><dd>74 (flag byte 0x8009CDEE)</dd>
 <dt>Icon</dt><dd>frame 199</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> An ingredient of a bomb. In the Japanese text Dr. Gantetsu, of the cut iron town, needs a little electricity to run the machine in his hut and asks for an electric eel from the jungle, plus black water, to blow up the rusted door of the Iron Castle.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-76">The Black Water</a>, <a href="sprites.html#electric-eel">Electric eel</a></p></dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> An ingredient of a bomb. In the Japanese text Dr. Gantetsu, of the cut iron town, needs a little electricity to run the machine in his hut and asks for an electric eel from the jungle, plus black water, to blow up the rusted door of the Iron Castle.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-76">The Black Water</a>, <a href="creatures.html#electric-eel">Electric eel</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-electric-eel">An electric eel, black water and a bomb</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Healing Herbs for Baron, so its own drawing is lost.</dd></dl></article>
 <article id="event-184" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/193" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -87,7 +93,8 @@
 <dt>Event number</dt><dd>184 (flag byte 0x8009CE5C)</dd>
 <dt>Icon</dt><dd>frame 193</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> The chief's trial: its Japanese hint says that friends are important, and his speech judges whether Tomba hurt his friends.</p><p>Related: <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> The chief's trial: its Japanese hint says that friends are important, and his speech judges whether Tomba hurt his friends.</p><p>Related: <a href="characters.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga">The Funga chief and the Masakari people</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Seven Friends, so its own drawing is lost.</dd></dl></article>
 <article id="event-186" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/203" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -99,7 +106,8 @@
 <dt>Event number</dt><dd>186 (flag byte 0x8009CE5E)</dd>
 <dt>Icon</dt><dd>frame 203</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-60">Masakari Language</a>, <a href="events.html#event-61">The Masakari Secret</a>, <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the Masakari chain of the jungle, together with the chief's request and trial: the titles stand together in the Japanese jungle's own list.</p><p>Related: <a href="events.html#event-60">Masakari Language</a>, <a href="events.html#event-61">The Masakari Secret</a>, <a href="characters.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga">The Funga chief and the Masakari people</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Delicious Knowledge Fruit, so its own drawing is lost.</dd></dl></article>
 </section>
 <section id="s-dwarf-village"><h2>Dwarf Village</h2>
@@ -114,7 +122,8 @@
 <dt>Event number</dt><dd>18 (flag byte 0x8009CDB6)</dd>
 <dt>Icon</dt><dd>frame 115</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Wood for a raft. The Japanese description says it is just the wood to make one, the hint of event 18 says to ask the lumberjack dwarf for wood, and a craftsman of the cut wood town offers to build a raft if Tomba brings the wood. No single text joins all three.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Wood for a raft. The Japanese description says it is just the wood to make one, the hint of event 18 says to ask the lumberjack dwarf for wood, and a craftsman of the cut wood town offers to build a raft if Tomba brings the wood. No single text joins all three.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-raft">The woodcutter, the raft and the broken bridge</a></dd></dl></article>
 </section>
 <section id="s-other"><h2>Other</h2>
 <article id="event-32" data-disc="pal">
@@ -128,7 +137,7 @@
 <dt>Event number</dt><dd>32 (flag byte 0x8009CDC4)</dd>
 <dt>Icon</dt><dd>frame 172</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.</p><p>Related: <a href="sprites.html#wind-villagers">Phoenix Mountain villagers: unused gestures</a></p></dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.</p><p>Related: <a href="characters.html#wind-villagers">Phoenix Mountain villagers: unused gestures</a></p></dd>
 <dt>Notes</dt><dd>The original icon is still in the Japanese demo (shown first). The slot of this event now holds the icon of another event, What the Witch Lost....</dd></dl></article>
 <article id="event-45" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons-jpdemo/111" title="Run tools/unused_gfx.py to see it"><figcaption>Original icon, Japanese demo</figcaption></figure><figure class="icon" data-icon="event-icons/139" title="Run tools/unused_gfx.py to see it"><figcaption>In the slot now</figcaption></figure></div>
@@ -154,6 +163,7 @@
 <dt>Icon</dt><dd>frame 183</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Only the Japanese Phoenix Mountain has this title, so the missing bridge was probably there. PrePre 8 calls it Baby Bridge?.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="events.html#event-18">The Dwarves' Help</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-raft">The woodcutter, the raft and the broken bridge</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Power Up for Tools?!, so its own drawing is lost.</dd></dl></article>
 <article id="event-67" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/197" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -165,7 +175,8 @@
 <dt>Event number</dt><dd>67 (flag byte 0x8009CDE7)</dd>
 <dt>Icon</dt><dd>frame 197</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut puzzle of the graffiti floor: read the numbers on six rocks and use them in the underground maze.</p><p>Related: <a href="sprites.html#tunnel-glyphs">Underground maze: numeral and symbol tiles</a>, <a href="sprites.html#graffiti-rocks">Graffiti rock plaques 18, 139 and 59</a>, <a href="text.html#graffiti-lines">Hints about the graffiti rocks</a>, <a href="demos.html#pp9-rock">Examining the graffiti rock</a>, <a href="sprites.html#question-bubble">Big and small "?" speech bubbles</a></p></dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut puzzle of the graffiti floor: read the numbers on six rocks and use them in the underground maze.</p><p>Related: <a href="scenery.html#tunnel-glyphs">Underground maze: numeral and symbol tiles</a>, <a href="scenery.html#graffiti-rocks">Graffiti rock plaques 18, 139 and 59</a>, <a href="text.html#graffiti-lines">Hints about the graffiti rocks</a>, <a href="demos.html#pp9-rock">Examining the graffiti rock</a>, <a href="scenery.html#question-bubble">Big and small "?" speech bubbles</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-graffiti">The graffiti rocks and the floor puzzle</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, The Flower Tower, so its own drawing is lost.</dd></dl></article>
 </section>
 <section id="s-civilization-towns"><h2>Civilization towns</h2>
@@ -179,7 +190,8 @@
 <dt>Event number</dt><dd>76 (flag byte 0x8009CDF0)</dd>
 <dt>Icon</dt><dd>frame 201</dd>
 <dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The base of the bomb that Dr. Gantetsu, of the cut iron town, would make to blow up the rusted door of the Iron Castle. By its description (a strange, dangerous black water) it is most likely oil.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="sprites.html#electric-eel">Electric eel</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The base of the bomb that Dr. Gantetsu, of the cut iron town, would make to blow up the rusted door of the Iron Castle. By its description (a strange, dangerous black water) it is most likely oil.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="creatures.html#electric-eel">Electric eel</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-electric-eel">An electric eel, black water and a bomb</a></dd></dl></article>
 <article id="event-77" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/202" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-77">The Civilization Machine</a></h3>
@@ -190,7 +202,8 @@
 <dt>Event number</dt><dd>77 (flag byte 0x8009CDF1)</dd>
 <dt>Icon</dt><dd>frame 202</dd>
 <dt>Why it is unused</dt><dd>Partly alive: see above.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> The machine of the reunited towns: its Japanese hint reads "the machine that came back to life".</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> The machine of the reunited towns: its Japanese hint reads "the machine that came back to life".</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="event-83" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/253" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-83">The Rusty Steel Car</a></h3>
@@ -201,7 +214,8 @@
 <dt>Event number</dt><dd>83 (flag byte 0x8009CDF7)</dd>
 <dt>Icon</dt><dd>frame 253</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint wonders how an iron car can be made to run, and the title list of the Dwarf Village has it too, as The Iron Car That Won't Move. It may be the mine cart of the tunnels, where some lines talk of burning water.</p><p>Related: <a href="items.html#item-109">Black Water</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint wonders how an iron car can be made to run, and the title list of the Dwarf Village has it too, as The Iron Car That Won't Move. It may be the mine cart of the tunnels, where some lines talk of burning water.</p><p>Related: <a href="items.html#item-109">Black Water</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="event-89" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/227" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-89">The Green Fortune Teller</a></h3>
@@ -212,7 +226,8 @@
 <dt>Event number</dt><dd>89 (flag byte 0x8009CDFD)</dd>
 <dt>Icon</dt><dd>frame 227</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A visit to the green fortune-teller's hut. A resident of the cut wood town says a fortune-teller lives there, but has a condition.</p><p>Related: <a href="sprites.html#civ-residents">Residents of the three cut towns, seen from above</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A visit to the green fortune-teller's hut. A resident of the cut wood town says a fortune-teller lives there, but has a condition.</p><p>Related: <a href="characters.html#civ-residents">Residents of the three cut towns, seen from above</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="event-94" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/159" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-94">Let's Get Along</a></h3>
@@ -224,6 +239,7 @@
 <dt>Icon</dt><dd>frame 159</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Making peace between the three towns: the residents say they were better friends in the past, and blame the wall for their quarrel.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, The Mouse Pig Bag, so its own drawing is lost.</dd></dl></article>
 <article id="event-95" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/230" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -235,7 +251,8 @@
 <dt>Event number</dt><dd>95 (flag byte 0x8009CE03)</dd>
 <dt>Icon</dt><dd>frame 230</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Two halves of the same obstacle on the way to the wood town. The hint of event 95 says that a broken bridge blocks the way, and a resident complains about a big rock. The raft may have been the way round.</p><p>Related: <a href="events.html#event-96">The Unfinished Bridge...</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="items.html#item-91">Wood</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Two halves of the same obstacle on the way to the wood town. The hint of event 95 says that a broken bridge blocks the way, and a resident complains about a big rock. The raft may have been the way round.</p><p>Related: <a href="events.html#event-96">The Unfinished Bridge...</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="items.html#item-91">Wood</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a>, <a href="stories.html#story-raft">The woodcutter, the raft and the broken bridge</a></dd></dl></article>
 <article id="event-96" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/213" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-96">The Unfinished Bridge...</a></h3>
@@ -247,6 +264,7 @@
 <dt>Icon</dt><dd>frame 213</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Two halves of the same obstacle on the way to the wood town. The hint of event 95 says that a broken bridge blocks the way, and a resident complains about a big rock. The raft may have been the way round.</p><p>Related: <a href="events.html#event-95">The Wood Village's Big Rock</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="items.html#item-91">Wood</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a>, <a href="stories.html#story-raft">The woodcutter, the raft and the broken bridge</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the same drawing as The Civilization Machine, so it may not be its own icon.</dd></dl></article>
 <article id="event-97" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/214" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -258,7 +276,8 @@
 <dt>Event number</dt><dd>97 (flag byte 0x8009CE05)</dd>
 <dt>Icon</dt><dd>frame 214</dd>
 <dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-clock-tower">Mending the Clock Tower</a></dd></dl></article>
 <article id="event-98" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/210" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-98">An Unbreakable Gear?</a></h3>
@@ -270,6 +289,7 @@
 <dt>Icon</dt><dd>frame 210</dd>
 <dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-clock-tower">Mending the Clock Tower</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the same drawing as an icon that no event uses, so it may not be its own icon.</dd></dl></article>
 <article id="event-99" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/216" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -281,7 +301,8 @@
 <dt>Event number</dt><dd>99 (flag byte 0x8009CE07)</dd>
 <dt>Icon</dt><dd>frame 216</dd>
 <dt>Why it is unused</dt><dd>The code that uses it is in the cut Civilization towns, which cannot be entered.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The raw material of the Iron Wheel. The Japanese text calls it a lump of iron that could make a strong tool, and the smith of the cut iron town looks for something harder than stone.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The raw material of the Iron Wheel. The Japanese text calls it a lump of iron that could make a strong tool, and the smith of the cut iron town looks for something harder than stone.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-clock-tower">Mending the Clock Tower</a></dd></dl></article>
 <article id="event-100" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/209" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-100">The Iron Keyhole</a></h3>
@@ -293,6 +314,7 @@
 <dt>Icon</dt><dd>frame 209</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese hint speaks of a door with a keyhole that will not open. It may be the rusted door of the Iron Castle, first opened with a key and later with a bomb.</p><p>Related: <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="items.html#item-108">Electric Eel</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a>, <a href="stories.html#story-electric-eel">An electric eel, black water and a bomb</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Take Two of These, so its own drawing is lost.</dd></dl></article>
 </section>
 <section id="s-three-sisters"><h2>Three sisters</h2>
@@ -303,7 +325,8 @@
 <dl>
 <dt>Event number</dt><dd>138 (flag byte 0x8009CE2E)</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Games of the three sisters of the Trick Village: PrePre 8 calls them the three sisters of the Trick Fort. The Japanese hint of Catch Me If You Can says to keep calm and look for the exit, so it may have been a chase in a maze.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a>, <a href="events.html#event-140">A Letter to the Three Sisters</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Games of the three sisters of the Trick Village: PrePre 8 calls them the three sisters of the Trick Fort. The Japanese hint of Catch Me If You Can says to keep calm and look for the exit, so it may have been a chase in a maze.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a>, <a href="events.html#event-140">A Letter to the Three Sisters</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-sisters">The three sisters of Trick Village</a></dd></dl></article>
 <article id="event-139" data-disc="pal">
 <h3><a href="#event-139">Three Sisters' Hide and Seek</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -311,7 +334,8 @@
 <dl>
 <dt>Event number</dt><dd>139 (flag byte 0x8009CE2F)</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Games of the three sisters of the Trick Village: PrePre 8 calls them the three sisters of the Trick Fort. The Japanese hint of Catch Me If You Can says to keep calm and look for the exit, so it may have been a chase in a maze.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-140">A Letter to the Three Sisters</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Games of the three sisters of the Trick Village: PrePre 8 calls them the three sisters of the Trick Fort. The Japanese hint of Catch Me If You Can says to keep calm and look for the exit, so it may have been a chase in a maze.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-140">A Letter to the Three Sisters</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-sisters">The three sisters of Trick Village</a></dd></dl></article>
 <article id="event-140" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/226" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-140">A Letter to the Three Sisters</a></h3>
@@ -322,7 +346,8 @@
 <dt>Event number</dt><dd>140 (flag byte 0x8009CE30)</dd>
 <dt>Icon</dt><dd>frame 226</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The letter of event 140, A Letter to the Three Sisters. The Japanese description says it is addressed to them and that its content is strange. Who wrote it is not known.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The letter of event 140, A Letter to the Three Sisters. The Japanese description says it is addressed to them and that its content is strange. Who wrote it is not known.</p><p>Related: <a href="items.html#item-90">Letter</a>, <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-sisters">The three sisters of Trick Village</a></dd></dl></article>
 </section>
 <section id="s-no-title-but-a-hint"><h2>No title, but a hint</h2>
 <article id="event-75" data-disc="pal">
@@ -343,7 +368,8 @@
 <dl>
 <dt>Event number</dt><dd>91 (flag byte 0x8009CDFF)</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> PrePre 8 calls it Pig Town, a place that is on no disc. The hint about weight goes better with events 136 and 137, so the number may have changed hands.</p><p>Related: <a href="events.html#event-109">Event 109: The Pig Glasses of Pig Town</a>, <a href="events.html#event-136">Event 136: Heavy to the Earth, Light to the Sky</a>, <a href="events.html#event-137">Event 137: What's Inside the Cloud</a>, <a href="rooms.html#pig-island">Pig Island</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> PrePre 8 calls it Pig Town, a place that is on no disc. The hint about weight goes better with events 136 and 137, so the number may have changed hands.</p><p>Related: <a href="events.html#event-109">Event 109: The Pig Glasses of Pig Town</a>, <a href="events.html#event-136">Event 136: Heavy to the Earth, Light to the Sky</a>, <a href="events.html#event-137">Event 137: What's Inside the Cloud</a>, <a href="rooms.html#pig-island">Pig Island</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-pigs">Pig Town, Pig Island and the clouds</a></dd></dl></article>
 <article id="event-106" data-disc="pal">
 <h3><a href="#event-106">Event 106: The Forest Guide</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -359,7 +385,8 @@
 <dl>
 <dt>Event number</dt><dd>109 (flag byte 0x8009CE11)</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> An item: glasses from Pig Town that see through anything. Neither the glasses nor the town are on the disc.</p><p>Related: <a href="events.html#event-91">Event 91: Pig Town</a>, <a href="rooms.html#pig-island">Pig Island</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> An item: glasses from Pig Town that see through anything. Neither the glasses nor the town are on the disc.</p><p>Related: <a href="events.html#event-91">Event 91: Pig Town</a>, <a href="rooms.html#pig-island">Pig Island</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-pigs">Pig Town, Pig Island and the clouds</a></dd></dl></article>
 <article id="event-117" data-disc="pal">
 <h3><a href="#event-117">Event 117: Where's the Tunnel?</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -386,7 +413,8 @@
 <dl>
 <dt>Event number</dt><dd>130 (flag byte 0x8009CE26)</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A dangerous crossing, where a fall means death. The place is not known.</p><p>Related: <a href="events.html#event-52">No Way Across...</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A dangerous crossing, where a fall means death. The place is not known.</p><p>Related: <a href="events.html#event-52">No Way Across...</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-raft">The woodcutter, the raft and the broken bridge</a></dd></dl></article>
 <article id="event-136" data-disc="pal">
 <h3><a href="#event-136">Event 136: Heavy to the Earth, Light to the Sky</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -394,7 +422,8 @@
 <dl>
 <dt>Event number</dt><dd>136 (flag byte 0x8009CE2C)</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A place where weight decides the way: the heavy go down, the light go up to the sky. Event 137, in the clouds, comes right after it, and the hint of event 91 says that the light ones float.</p><p>Related: <a href="events.html#event-91">Event 91: Pig Town</a>, <a href="events.html#event-137">Event 137: What's Inside the Cloud</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> A place where weight decides the way: the heavy go down, the light go up to the sky. Event 137, in the clouds, comes right after it, and the hint of event 91 says that the light ones float.</p><p>Related: <a href="events.html#event-91">Event 91: Pig Town</a>, <a href="events.html#event-137">Event 137: What's Inside the Cloud</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-pigs">Pig Town, Pig Island and the clouds</a></dd></dl></article>
 <article id="event-137" data-disc="pal">
 <h3><a href="#event-137">Event 137: What's Inside the Cloud</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -402,7 +431,8 @@
 <dl>
 <dt>Event number</dt><dd>137 (flag byte 0x8009CE2D)</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Somebody important lives in the clouds. Event 136, just before it, looks like the way up.</p><p>Related: <a href="events.html#event-136">Event 136: Heavy to the Earth, Light to the Sky</a>, <a href="events.html#event-91">Event 91: Pig Town</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Somebody important lives in the clouds. Event 136, just before it, looks like the way up.</p><p>Related: <a href="events.html#event-136">Event 136: Heavy to the Earth, Light to the Sky</a>, <a href="events.html#event-91">Event 91: Pig Town</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-pigs">Pig Town, Pig Island and the clouds</a></dd></dl></article>
 <article id="event-143" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="event-icons/205" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#event-143">Event 143: The Crystal Cave</a></h3>
@@ -414,6 +444,7 @@
 <dt>Icon</dt><dd>frame 205</dd>
 <dt>Why it is unused</dt><dd>Nothing starts, completes or reads this number: not in the code, the room data or the scene scripts, in PAL, USA, Japan or any of the demos.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The happy end of the Civilization towns: the spell breaks and the wood, stone and iron towns become one. In June 1997 the number was a crystal cave, so it was given a new meaning later.</p><p>Related: <a href="events.html#event-94">Let's Get Along</a>, <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd>
 <dt>Notes</dt><dd>The slot of this event now holds the icon of another event, Seaweed for Your Health, so its own drawing is lost.</dd></dl></article>
 <article id="event-165" data-disc="pal">
 <h3><a href="#event-165">Event 165: Grand Finale 1</a></h3>
@@ -451,6 +482,7 @@
 <dt>Titles</dt><dd>PrePre 8, TOMBA.EXE; its list is numbered one higher</dd>
 <dt>Why it is unused</dt><dd>Checked one by one in the European game: every call that starts, completes or reads an event, every direct access to the flags, the nine scene scripts and the tables that hold event numbers. Nothing touches any of them, and the same search does find every event that the game uses. The code of the American and Japanese games, the beta and the demos does not name them either.</dd></dl></article>
 </section>
+<section class="elsewhere"><h2>On other pages</h2><p>These belong here too, but are explained with the disc or the code they come from.</p><ul class="links"><li><a href="interface.html#event-icons">Event list icons that are never shown</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li><li><a href="demos.html#pp8-events">Event titles that never came back</a> <span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></li><li><a href="beta.html#beta-titles">Event titles that were changed</a> <span class="tag disc beta" title="Disc it was taken from">February 1998 prototype <small>no serial</small></span></li><li><a href="demos.html#pp9-switched-off">Quests switched off inside the demo</a> <span class="tag disc pp9" title="Disc it was taken from">PrePre Vol. 9 demo <small>PCPX-96093</small></span></li></ul></section>
 </main></div>
 <script src="img/manifest.js"></script>
 <script src="search.js"></script>

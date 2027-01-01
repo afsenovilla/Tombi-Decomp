@@ -1455,3 +1455,15 @@ same poses). Dengeki D5 and Yoi Ko 2 add nothing to the Japanese demo; Hyper No.
 
 Ruled out: the smoke columns of AREA03/B202 (SPR 0x33 f41-52) are drawn by `updateL3Type3EObject`; the front mask at AREA10/B000 290,200 and the puddles of AREA04/A003 are copies of drawings in use;
 the bucket of AREA02/B503 is the one that AREA03, 08, 10 and 11 draw as an object (frame 3, CLUT 0x79D3).
+
+## Kokka birds, movies and early rooms (2027-01-01)
+
+- **Blue Kokka bird** (AREA04, layer 2 type 0x1E): 47 of its 117 frames (SPR 0x35, 16-23, 44-57, 70-72, 83-104) belong to scripts of its own table (X004 `0x801345B4`..) that its
+  code never takes: a walk, two looks down, a flight with the legs hanging, lying flat, three long glides. Drawn with texture page offset 1 (`w1e`) and CLUT 0x7C0E.
+- **Red Kokka bird** (AREA00): frames 30-33 (table entries X000 `0x8013AD54` / `58`) and 74-81 (no script) are never shown.
+- **The bird over time**: purple in PrePre 8 (18 frames); red in Hyper 12 (`COCKA.WPP`, 82 frames, 66 of them identical to PAL; 22-29 and 34-41 were drawn again); purple at the mansion in the trailer
+  `TOMBA.STR` of SLPM-80165 (47 to 54 s), where the sky is plain purple.
+- **`GET!!` label**: the same trailer shows it at 1:22, in a box with the item's name (カエル GET!!).
+- **`BUNMEI.STR`** (movie 11; PAL, USA, JP and beta): never played. `waterfallElderHintScene` starts movie 12 (X017 0x80119204); a leftover `cdSeekStream(0xB)` at 0x801191A0.
+- PrePre 8's painted interior (TIM007) goes together from three pieces of the page: (128,0) 360x256, and below it (640,0) 256x136 and (488,0) 104x136.
+- Pictures, movies and samples: `tools/unused_media.py`, shown in the index of unused content.

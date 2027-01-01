@@ -177,6 +177,7 @@ def player(wpp, out):
     print(n, "frames")
 
 
+COMMON = [("TIM000", 0, 0, 512), ("TIM001", 512, 0, 512), ("TIM002", 0, 256, 320)]
 ROOMS = {"village": ([("TIM003", 320, 0, 64), ("TIM004", 448, 0, 64)], "DATA001", 0, 181348),
          "street": ([], "DATA003", 1892, 1892 + 71936),
          "house": ([("TIM010", 448, 0, 64)], "DATA004", 2628, 2628 + 55012)}
@@ -190,7 +191,7 @@ def rooms(un, out):
     for name, (extra, f, a, b) in ROOMS.items():
         v = V.Vram()
         v.load(384, 480, 640, 32, rd("CLUT00"), "CLUT00", "clut")
-        for n, x, y, w in [("TIM000", 0, 0, 512), ("TIM001", 512, 0, 512), ("TIM002", 0, 256, 320)] + extra:
+        for n, x, y, w in COMMON + extra:
             v.load(x, y, w, 256, rd(n), n)
         pk = J.parse_wmd_demo(rd(f)[a:b])
         open(os.path.join(out, "room_%s_%s.png" % (name, f)), "wb").write(room.render(v, pk, 2))

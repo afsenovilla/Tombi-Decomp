@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code: every unused function - Tomba! unused content</title>
+<title>Every unused function - Tomba! unused content</title>
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body data-page="functions">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html" class="on" aria-current="page">Code: every unused function</a><a href="files.html">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html" class="on" aria-current="page">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
 <main id="main">
-<h1>Code: every unused function</h1>
+<h1>Every unused function</h1>
 <p class="lead">The full list from a static scan of the disc: name, address, size and what it does.</p>
 <p class="src">All of them taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p class="note">These are finished functions that no code calls and no table points at. Most are not cut features: the compiler copied them into the function that used them, or the linker brought a whole library. The interesting ones are explained in <a href="mechanics.html">Code: mechanics and leftovers</a>. A call through a computed address would be invisible to this scan.</p>

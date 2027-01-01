@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Looks cut, but is not - Tomba! unused content</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body data-page="notcut">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
+<input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
+<div id="results" hidden></div>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html" class="on" aria-current="page">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
+<main id="main">
+<h1>Looks cut, but is not</h1>
+<p class="lead">Things that are often taken for cut content, checked one by one.</p>
+<p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-sound">Sound</a></dt><dd><a href="#snd-music">Music: nothing is left over</a></dd><dt><a href="#s-places">Places</a></dt><dd><a href="#flower-tower-gate">The million-point gate</a><a href="#lava-caves">A cursed Lava Caves that cannot be visited</a></dd><dt><a href="#s-text">Text</a></dt><dd><a href="#mailbox-sign">The mailbox sign</a></dd><dt><a href="#s-characters">Characters</a></dt><dd><a href="#backpack-man">The man with the backpack</a></dd></dl></div>
+<section id="s-sound"><h2>Sound</h2>
+<article id="snd-music" data-disc="pal">
+<h3><a href="#snd-music">Music: nothing is left over</a></h3>
+<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>Every song and every sound bank on the disc is played by some room, so there is no unused track.</p>
+<dl>
+<dt>Table</dt><dd>MAIN0 0x80077C4C, 0x8007D1B4</dd>
+<dt>Evidence</dt><dd>All the sound sets and the SOUND folder were matched (<code>tools/music_refs.py</code>).</dd></dl></article>
+</section>
+<section id="s-places"><h2>Places</h2>
+<article id="flower-tower-gate" data-disc="pal">
+<h3><a href="#flower-tower-gate">The million-point gate</a></h3>
+<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>The Flower Tower opens with 1,000,000 AP, and its top holds one item, the Sacred Fish. It is listed here because it is often taken for cut content.</p>
+<dl>
+<dt>Code</dt><dd>X001 <code>updateAreaScroll</code> 0x80116990</dd>
+<dt>Evidence</dt><dd>The check and the room are alive in PAL and Japan.</dd></dl></article>
+<article id="lava-caves" data-disc="pal">
+<h3><a href="#lava-caves">A cursed Lava Caves that cannot be visited</a></h3>
+<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>Before the Fire Pig is beaten, flames stop Tomba at the start of the Lava Caves. It looks as if a whole cursed cave lay behind, but there is only one cave, and it is the one you visit later.</p>
+<dl>
+<dt>Room</dt><dd>AREA03 section 2</dd>
+<dt>Code</dt><dd><code>stepPhoenixSpiritHintTalk</code> holds Tomba at x 160 while the cave is cursed</dd>
+<dt>Evidence</dt><dd>The room has one set of files for both states. Flying past the flames shows the same model, enemies, chests and items. The curse only adds three curtains of fire and a villager who will not let Tomba pass.</dd></dl></article>
+</section>
+<section id="s-text"><h2>Text</h2>
+<article id="mailbox-sign" data-disc="pal">
+<h3><a href="#mailbox-sign">The mailbox sign</a></h3>
+<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>The line "To whom it may concern, please stop stealing my mail!" was once listed as unused.</p>
+<dl>
+<dt>Placement</dt><dd>AREA00 section 0 at (180,-32,35)</dd>
+<dt>Evidence</dt><dd>A sign of the Village of All Beginnings shows it.</dd></dl></article>
+</section>
+<section id="s-characters"><h2>Characters</h2>
+<article id="backpack-man" data-disc="pal">
+<h3><a href="#backpack-man">The man with the backpack</a></h3>
+<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>A man with a backpack, a big man in a strapped shirt, a bald old man and a walker with a helmet are on a page of the Iron Castle where nobody uses them.</p>
+<dl>
+<dt>File</dt><dd>AREA17/B201, the same as in AREA10</dd>
+<dt>Evidence</dt><dd>The same page, byte by byte, is loaded in Masakari Jungle, where these people appear.</dd></dl></article>
+</section>
+</main></div>
+<script src="img/manifest.js"></script>
+<script src="search.js"></script>
+<script src="wiki.js"></script>
+</body>
+</html>

@@ -55,6 +55,8 @@ Update this file whenever something lands or a task is decided. Newest first.
   `tools/unused_functions.py` (582 without a live reference); pictures and WAVs: `tools/unused_gfx.py` from the reader's disc into `docs/unused/img/`
   (git-ignored; only coordinates in `docs/unused/tables/`).  New finds: docs/CUT_CONTENT.md "Found while building the index".  Checked in Chromium from
   `file://`, with and without pictures, desktop and phone width.
+  Structure since 2027-01-01 (the user: "le faltan secciones y estar mejor estructurada"): the menu is `NAV` in blocks; cut stories are `STORIES` (links to entries of every page), `ELSEWHERE`
+  links entries of other pages, versions come from docs/BUILDS.md; movies, early rooms and demo samples from `tools/unused_media.py` (needs ffmpeg). `sprites.html` only forwards old addresses.
   Public copy (the user, 2026-12-31: "monta una web como la de las salas de guardado"): https://afsenovilla.github.io/Tombi-Decomp/unusedcontent/,
   `python3 tools/unused_wiki.py --site DIR/unusedcontent`, with the pictures, GIFs and sounds (the user's decision the same day; on gh-pages only) and no mention of the port (his rule),
   not linked from the players' site; keep the folder when the site is rebuilt (AGENT_GUIDE section 7).  Every sprite set that moves has its GIF, with

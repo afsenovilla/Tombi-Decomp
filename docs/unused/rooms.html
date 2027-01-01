@@ -3,60 +3,69 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rooms, places and objects - Tomba! unused content</title>
+<title>Places and routes - Tomba! unused content</title>
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body data-page="rooms">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html" class="on" aria-current="page">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html" class="on" aria-current="page">Places and routes</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
 <main id="main">
-<h1>Rooms, places and objects</h1>
-<p class="lead">Towns, place names, object types and patrol routes that no playable room uses.</p>
-<p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p class="toc"><a href="#s-civilization-towns">Civilization towns (4)</a><a href="#s-place-names">Place names (3)</a><a href="#s-closed-areas">Closed areas (1)</a><a href="#s-objects-and-routes">Objects and routes (7)</a></p>
+<h1>Places and routes</h1>
+<p class="lead">Towns, place names, objects and walking routes that no playable room uses.</p>
+<p class="filter" hidden>Show: <button data-disc="" aria-pressed="true">All (18)</button><button data-disc="pal" aria-pressed="false">European game (15)</button><button data-disc="jp" aria-pressed="false">Japanese game (3)</button></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-civilization-towns">Civilization towns</a></dt><dd><a href="#town-11">Wood town (Lumberjack Town)</a><a href="#town-16">Stone town (Stonetown)</a><a href="#town-17">Iron town (Iron Town)</a><a href="#town-18">The reunited town of the Village of Civilization</a></dd><dt><a href="#s-place-names">Place names</a></dt><dd><a href="#name-towns">Save-list names of rooms that cannot be played</a><a href="#pig-island">Pig Island</a><a href="#name-mismatch">Names that do not match their room</a></dd><dt><a href="#s-closed-areas">Closed areas</a></dt><dd><a href="#funga-stage">The Funga stage behind the palisade</a></dd><dt><a href="#s-objects-and-routes">Objects and routes</a></dt><dd><a href="#caterpillar-route">The green caterpillar's first route</a><a href="#flower-seeker-walk">The flower-tears seeker leaves</a><a href="#seven-friends-fly">One of the Seven Friends flies away</a><a href="#town-patrols">Patrol boxes of the cut towns</a><a href="#unplaced-slots">Object types no room places</a><a href="#water-level">An older water surface for the jungle</a><a href="#woodcutter">The chopping dwarf nobody can reach</a></dd><dt><a href="#s-only-placed-in-the-japanese-game">Only placed in the Japanese game</a></dt><dd><a href="#jp-logs">Log floors in the Dwarf Village's underground maze</a><a href="#jp-blocks">Five grassy blocks in the Village of All Beginnings</a><a href="#jp-tower">A fourth swaying stone tower</a></dd></dl></div>
 <section id="s-civilization-towns"><h2>Civilization towns</h2>
 <article id="town-11" data-disc="pal">
 <h3><a href="#town-11">Wood town (Lumberjack Town)</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
+<div class="pic" data-pic="still-wood"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><p class="src">Taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span> <code>MOVIE/BUNMEI.STR</code></p></div>
 <dl>
 <dt>Room</dt><dd>AREA11 section 0</dd>
 <dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0D</dd>
 <dt>Text</dt><dd>MFNT110</dd>
 <dt>Why it is unused</dt><dd>Section 0 of AREA11 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The three peoples of wood, stone and iron had fallen out. Tomba would mend the clock tower and the generator, and the towns would become one, as the movie BUNMEI.STR still shows.</p><p>Related: <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a>, <a href="events.html#event-94">Let's Get Along</a>, <a href="events.html#event-77">The Civilization Machine</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The three peoples of wood, stone and iron had fallen out. Tomba would mend the clock tower and the generator, and the towns would become one, as the movie BUNMEI.STR still shows.</p><p>Related: <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a>, <a href="events.html#event-94">Let's Get Along</a>, <a href="events.html#event-77">The Civilization Machine</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="town-16" data-disc="pal">
 <h3><a href="#town-16">Stone town (Stonetown)</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
+<div class="pic" data-pic="still-stone"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><p class="src">Taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span> <code>MOVIE/BUNMEI.STR</code></p></div>
 <dl>
 <dt>Room</dt><dd>AREA16 section 0</dd>
 <dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0E</dd>
 <dt>Text</dt><dd>MFNT160</dd>
 <dt>Why it is unused</dt><dd>Section 0 of AREA16 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The three peoples of wood, stone and iron had fallen out. Tomba would mend the clock tower and the generator, and the towns would become one, as the movie BUNMEI.STR still shows.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a>, <a href="events.html#event-94">Let's Get Along</a>, <a href="events.html#event-77">The Civilization Machine</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The three peoples of wood, stone and iron had fallen out. Tomba would mend the clock tower and the generator, and the towns would become one, as the movie BUNMEI.STR still shows.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a>, <a href="events.html#event-94">Let's Get Along</a>, <a href="events.html#event-77">The Civilization Machine</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="town-17" data-disc="pal">
 <h3><a href="#town-17">Iron town (Iron Town)</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>An overhead village with residents who patrol, talk and react to events. The code, dialogue and residents' positions are complete.</p>
+<div class="pic" data-pic="still-iron"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><p class="src">Taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span> <code>MOVIE/BUNMEI.STR</code></p></div>
 <dl>
 <dt>Room</dt><dd>AREA17 section 0</dd>
 <dt>Code</dt><dd>SYSTEM/I0NFO2.BIN, NPC set 0x0F</dd>
 <dt>Text</dt><dd>MFNT170</dd>
 <dt>Why it is unused</dt><dd>Section 0 of AREA17 has an empty load list, and the map, sprite and palette files it needs are on no disc we have. Entering it from the debug menu crashes the game.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The three peoples of wood, stone and iron had fallen out. Tomba would mend the clock tower and the generator, and the towns would become one, as the movie BUNMEI.STR still shows.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a>, <a href="events.html#event-94">Let's Get Along</a>, <a href="events.html#event-77">The Civilization Machine</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The three peoples of wood, stone and iron had fallen out. Tomba would mend the clock tower and the generator, and the towns would become one, as the movie BUNMEI.STR still shows.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a>, <a href="events.html#event-94">Let's Get Along</a>, <a href="events.html#event-77">The Civilization Machine</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="town-18" data-disc="pal">
 <h3><a href="#town-18">The reunited town of the Village of Civilization</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
 <p>An overhead square where the three peoples would live together. It never got past test data: ten figures without patrols or props, and a routine that only flips through their poses while a button is held.</p>
+<div class="pic" data-pic="still-united"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><p class="src">Taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span> <code>MOVIE/BUNMEI.STR</code></p></div>
 <dl>
 <dt>Room</dt><dd>AREA18 section 0</dd>
 <dt>Code</dt><dd>I0NFO2, NPC set 0x10; <code>topdownA18ActorHandler</code> 0x800F548C</dd>
 <dt>Why it is unused</dt><dd>Section 0 of AREA18 has an empty load list, and the dialogue written for it (complete in Japanese) has no caller.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The three peoples of wood, stone and iron had fallen out. Tomba would mend the clock tower and the generator, and the towns would become one, as the movie BUNMEI.STR still shows.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="events.html#event-94">Let's Get Along</a>, <a href="events.html#event-77">The Civilization Machine</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd>
 <dt>Notes</dt><dd>Its ten figures stand exactly where the residents are in the movie MOVIE/BUNMEI.STR.</dd></dl></article>
 </section>
 <section id="s-place-names"><h2>Place names</h2>
@@ -66,7 +75,8 @@
 <p>Lumberjack Town, Stonestown, Iron Town and, for area 15, Village of All Beginnings (question marks in the Japanese version).</p>
 <dl>
 <dt>Table</dt><dd>SYSTEM/D0SPSUB2.BIN <code>MEMCARD_LOCATION_STRINGS</code></dd>
-<dt>Why it is unused</dt><dd>The save list looks names up by area and section. These sections cannot be entered; checked by forcing a save in every room that loads.</dd></dl></article>
+<dt>Why it is unused</dt><dd>The save list looks names up by area and section. These sections cannot be entered; checked by forcing a save in every room that loads.</dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="pig-island" data-disc="pal">
 <h3><a href="#pig-island">Pig Island</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -75,7 +85,8 @@
 <dt>Room</dt><dd>AREA13 section 0</dd>
 <dt>Table</dt><dd>SYSTEM/D0SPSUB2.BIN</dd>
 <dt>Why it is unused</dt><dd>The tower's top has no save sign, so the name cannot show in normal play. No dialogue mentions an island. The Japanese save screen says Pig Island too.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> An island of the Evil Pigs that would have been a place of its own. Only the name is left, given to the walls at the top of the tower.</p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> An island of the Evil Pigs that would have been a place of its own. Only the name is left, given to the walls at the top of the tower.</p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-pigs">Pig Town, Pig Island and the clouds</a></dd></dl></article>
 <article id="name-mismatch" data-disc="pal">
 <h3><a href="#name-mismatch">Names that do not match their room</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -93,7 +104,8 @@
 <dt>Room</dt><dd>AREA10 section 2, x 1,300 to 1,920</dd>
 <dt>Gate</dt><dd>layer 4 type 7 subtype 2 at (1288, -187, 180)</dd>
 <dt>Why it is unused</dt><dd>The gate never opens (nothing moves its object) and the camera stops before it, at 1,038; the ground goes on to 1,920. The torches and drums are placed objects of the room.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Most likely where the Funga chief was to be met: his drawings and animations are loaded in this same room, and his speech is in this area's text.</p><p>Related: <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="events.html#event-184">Am I a Bad Kid?</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Most likely where the Funga chief was to be met: his drawings and animations are loaded in this same room, and his speech is in this area's text.</p><p>Related: <a href="characters.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="events.html#event-184">Am I a Bad Kid?</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga">The Funga chief and the Masakari people</a></dd></dl></article>
 </section>
 <section id="s-objects-and-routes"><h2>Objects and routes</h2>
 <article id="caterpillar-route" data-disc="pal">
@@ -128,7 +140,8 @@
 <dl>
 <dt>Code</dt><dd>I0NFO2, sets 0x0D, 0x0E, 0x0F</dd>
 <dt>Why it is unused</dt><dd>They hang from the NPC sets of rooms that cannot be entered.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut towns of the Village of Civilization.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut towns of the Village of Civilization.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="unplaced-slots" data-disc="pal">
 <h3><a href="#unplaced-slots">Object types no room places</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -152,8 +165,42 @@
 <dt>Script</dt><dd>AREA15/0200.WSS object 16</dd>
 <dt>Room</dt><dd>AREA02 section 0, position (8, 154)</dd>
 <dt>Why it is unused</dt><dd>The scene script prepares a line for him (he offers to cut trees), but the talk code has no case for that villager.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> He would have cut the tree of event 18, The Dwarves' Help. The wood was probably for a raft: a craftsman of the cut wood town asks for it.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="events.html#event-18">The Dwarves' Help</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> He would have cut the tree of event 18, The Dwarves' Help. The wood was probably for a raft: a craftsman of the cut wood town asks for it.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="events.html#event-18">The Dwarves' Help</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-raft">The woodcutter, the raft and the broken bridge</a></dd></dl></article>
 </section>
+<section id="s-only-placed-in-the-japanese-game"><h2>Only placed in the Japanese game</h2>
+<article id="jp-logs" data-disc="jp">
+<h3><a href="#jp-logs">Log floors in the Dwarf Village's underground maze</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></p>
+<p>26 half logs lie on the floor of the maze in the Japanese game, in groups of three and in a row of six.</p>
+<dl>
+<dt>Placement</dt><dd>AREA02 section 3, layer 4 type 0x41, model 6</dd>
+<dt>Files</dt><dd>AREA02/D307.GAM (Japan), D306.GAM (Europe)</dd>
+<dt>Code</dt><dd><code>tunnelStaticObjHandler</code></dd>
+<dt>Why it is unused</dt><dd>The European and American discs place none, but keep the 3D model and the code that draws it, and their floor still has a tile cut out exactly under every missing log. The ground can be walked on in both, so they were decoration.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Logs to walk on, perhaps related to the floor puzzle of the same maze.</p><p>Related: <a href="scenery.html#tunnel-glyphs">Underground maze: numeral and symbol tiles</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-graffiti">The graffiti rocks and the floor puzzle</a></dd></dl></article>
+<article id="jp-blocks" data-disc="jp">
+<h3><a href="#jp-blocks">Five grassy blocks in the Village of All Beginnings</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></p>
+<p>Solid blocks with grass or hay on top: three rising like a staircase on the left side of the village, and two higher up further right.</p>
+<dl>
+<dt>Placement</dt><dd>AREA00 at (1021,-120), (1117,-197), (1198,-251), (2546,-476) and (2612,-370)</dd>
+<dt>Models</dt><dd>AREA00/D003.GAM, 0x2E to 0x30, 0x35 and 0x36</dd>
+<dt>Code</dt><dd>X00 0x8011D824; <code>updateL4Type08Object</code> in Europe</dd>
+<dt>Why it is unused</dt><dd>The European and American games place none, have no model for them, and their handler for this kind of object is an empty function.</dd>
+<dt>Part of</dt><dd><a href="stories.html#story-village">The first Village of All Beginnings</a></dd></dl></article>
+<article id="jp-tower" data-disc="jp">
+<h3><a href="#jp-tower">A fourth swaying stone tower</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></p>
+<p>A tower of eight stacked stones near the other three of the Village of All Beginnings.</p>
+<dl>
+<dt>Placement</dt><dd>AREA00 section 2, layer 4 type 1 subtype 3 at (2792,-298)</dd>
+<dt>Code left in Europe</dt><dd><code>updateStackedRocks</code>, X000 <code>D_80138814[3]</code></dd>
+<dt>Why it is unused</dt><dd>The European game only places the first three. Its code still knows the fourth, and the place where that tower's companion object would appear is still in the data.</dd>
+<dt>Part of</dt><dd><a href="stories.html#story-village">The first Village of All Beginnings</a></dd></dl></article>
+</section>
+<section class="elsewhere"><h2>On other pages</h2><p>These belong here too, but are explained with the disc or the code they come from.</p><ul class="links"><li><a href="demos.html#pp8-rooms">Two early rooms</a> <span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></li><li><a href="demos.html#pp8-house">The elder's house as a painted picture</a> <span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></li><li><a href="demos.html#early-village">An earlier Village of All Beginnings</a> <span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></li><li><a href="movies.html#mov-bunmei">The three towns become one (BUNMEI.STR)</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li></ul></section>
 </main></div>
 <script src="img/manifest.js"></script>
 <script src="search.js"></script>

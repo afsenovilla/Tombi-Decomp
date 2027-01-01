@@ -9,14 +9,15 @@
 <body data-page="items">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html" class="on" aria-current="page">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html" class="on" aria-current="page">Items</a><a href="events.html">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
 <main id="main">
 <h1>Items</h1>
 <p class="lead">Inventory entries nobody can get, with their icon and what is left of their purpose.</p>
 <p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p class="toc"><a href="#s-cut-from-phoenix-mountain">Cut from Phoenix Mountain (1)</a><a href="#s-without-a-use">Without a use (3)</a><a href="#s-masakari-and-funga-story">Masakari and Funga story (7)</a><a href="#s-civilization-towns">Civilization towns (5)</a><a href="#s-three-sisters">Three sisters (1)</a><a href="#s-dwarf-village">Dwarf Village (1)</a><a href="#s-candies">Candies (5)</a><a href="#s-placeholders">Placeholders (1)</a></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-cut-from-phoenix-mountain">Cut from Phoenix Mountain</a></dt><dd><a href="#item-52">Rain Essence</a></dd><dt><a href="#s-without-a-use">Without a use</a></dt><dd><a href="#item-57">Torn Map 1</a><a href="#item-58">Torn Map 2</a><a href="#item-97">Shovel</a></dd><dt><a href="#s-masakari-and-funga-story">Masakari and Funga story</a></dt><dd><a href="#item-59">Rubber Gloves</a><a href="#item-108">Electric Eel</a><a href="#item-119">Funga Leather</a><a href="#item-122">Funga Tree</a><a href="#item-123">Funga Sap</a><a href="#item-137">Small Drum</a><a href="#item-140">Chief's Spear</a></dd><dt><a href="#s-civilization-towns">Civilization towns</a></dt><dd><a href="#item-61">Iron</a><a href="#item-109">Black Water</a><a href="#item-147">Coal</a><a href="#item-62">Iron Wheel</a><a href="#item-pickups">Rubber Gloves, Iron and Iron Wheel as objects in the world</a></dd><dt><a href="#s-three-sisters">Three sisters</a></dt><dd><a href="#item-90">Letter</a></dd><dt><a href="#s-dwarf-village">Dwarf Village</a></dt><dd><a href="#item-91">Wood</a></dd><dt><a href="#s-candies">Candies</a></dt><dd><a href="#item-110">Red Candy</a><a href="#item-111">Blue Candy</a><a href="#item-112">Green Candy</a><a href="#item-113">Black Candy</a><a href="#item-114">Silver Candy</a></dd><dt><a href="#s-placeholders">Placeholders</a></dt><dd><a href="#item-placeholders">Empty item slots</a></dd></dl></div>
 <section id="s-cut-from-phoenix-mountain"><h2>Cut from Phoenix Mountain</h2>
 <article id="item-52" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/52" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -76,7 +77,8 @@
 <dt>Item number</dt><dd>59 (0x3B)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 59</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> To catch the electric eel. In the Japanese text Dr. Gantetsu stops Tomba: "Are you going to catch an electric eel with your bare hands? Here, take this." The gloves are described as safe for holding dangerous things.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="events.html#event-76">The Black Water</a>, <a href="sprites.html#electric-eel">Electric eel</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> To catch the electric eel. In the Japanese text Dr. Gantetsu stops Tomba: "Are you going to catch an electric eel with your bare hands? Here, take this." The gloves are described as safe for holding dangerous things.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="events.html#event-76">The Black Water</a>, <a href="creatures.html#electric-eel">Electric eel</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-electric-eel">An electric eel, black water and a bomb</a></dd></dl></article>
 <article id="item-108" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/108" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-108">Electric Eel</a></h3>
@@ -87,7 +89,8 @@
 <dt>Item number</dt><dd>108 (0x6C)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 108</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> An ingredient of a bomb. In the Japanese text Dr. Gantetsu, of the cut iron town, needs a little electricity to run the machine in his hut and asks for an electric eel from the jungle, plus black water, to blow up the rusted door of the Iron Castle.</p><p>Related: <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="events.html#event-76">The Black Water</a>, <a href="sprites.html#electric-eel">Electric eel</a></p></dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> An ingredient of a bomb. In the Japanese text Dr. Gantetsu, of the cut iron town, needs a little electricity to run the machine in his hut and asks for an electric eel from the jungle, plus black water, to blow up the rusted door of the Iron Castle.</p><p>Related: <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-109">Black Water</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="events.html#event-76">The Black Water</a>, <a href="creatures.html#electric-eel">Electric eel</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-electric-eel">An electric eel, black water and a bomb</a></dd>
 <dt>Notes</dt><dd>The prize of event 74, Catch the Electric Eel!, used on the generator of the cut towns by the look of the place.</dd></dl></article>
 <article id="item-119" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/119" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -99,7 +102,8 @@
 <dt>Item number</dt><dd>119 (0x77)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 119</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> One of the three materials of the great Funga drum. The Japanese descriptions call them drum materials: leather that sounds good, hard wood, and glue that joins the two. A Civilization craftsman offers to build the drum if Tomba brings them, and the chief says he would dance if he had one.</p><p>Related: <a href="items.html#item-122">Funga Tree</a>, <a href="items.html#item-123">Funga Sap</a>, <a href="items.html#item-137">Small Drum</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> One of the three materials of the great Funga drum. The Japanese descriptions call them drum materials: leather that sounds good, hard wood, and glue that joins the two. A Civilization craftsman offers to build the drum if Tomba brings them, and the chief says he would dance if he had one.</p><p>Related: <a href="items.html#item-122">Funga Tree</a>, <a href="items.html#item-123">Funga Sap</a>, <a href="items.html#item-137">Small Drum</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga-drum">The materials of the great drum</a></dd></dl></article>
 <article id="item-122" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/122" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-122">Funga Tree</a></h3>
@@ -110,7 +114,8 @@
 <dt>Item number</dt><dd>122 (0x7A)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 122</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> One of the three materials of the great Funga drum. The Japanese descriptions call them drum materials: leather that sounds good, hard wood, and glue that joins the two. A Civilization craftsman offers to build the drum if Tomba brings them, and the chief says he would dance if he had one.</p><p>Related: <a href="items.html#item-119">Funga Leather</a>, <a href="items.html#item-123">Funga Sap</a>, <a href="items.html#item-137">Small Drum</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> One of the three materials of the great Funga drum. The Japanese descriptions call them drum materials: leather that sounds good, hard wood, and glue that joins the two. A Civilization craftsman offers to build the drum if Tomba brings them, and the chief says he would dance if he had one.</p><p>Related: <a href="items.html#item-119">Funga Leather</a>, <a href="items.html#item-123">Funga Sap</a>, <a href="items.html#item-137">Small Drum</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga-drum">The materials of the great drum</a></dd></dl></article>
 <article id="item-123" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/123" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-123">Funga Sap</a></h3>
@@ -121,7 +126,8 @@
 <dt>Item number</dt><dd>123 (0x7B)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 123</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> One of the three materials of the great Funga drum. The Japanese descriptions call them drum materials: leather that sounds good, hard wood, and glue that joins the two. A Civilization craftsman offers to build the drum if Tomba brings them, and the chief says he would dance if he had one.</p><p>Related: <a href="items.html#item-119">Funga Leather</a>, <a href="items.html#item-122">Funga Tree</a>, <a href="items.html#item-137">Small Drum</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> One of the three materials of the great Funga drum. The Japanese descriptions call them drum materials: leather that sounds good, hard wood, and glue that joins the two. A Civilization craftsman offers to build the drum if Tomba brings them, and the chief says he would dance if he had one.</p><p>Related: <a href="items.html#item-119">Funga Leather</a>, <a href="items.html#item-122">Funga Tree</a>, <a href="items.html#item-137">Small Drum</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga-drum">The materials of the great drum</a></dd></dl></article>
 <article id="item-137" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/137" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-137">Small Drum</a></h3>
@@ -132,7 +138,8 @@
 <dt>Item number</dt><dd>137 (0x89)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 137</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese name is simply Small Drum: "small, but it sounds good". It may be a practice or toy version of the great Funga drum, whose drawing it shares.</p><p>Related: <a href="items.html#item-119">Funga Leather</a>, <a href="items.html#item-122">Funga Tree</a>, <a href="items.html#item-123">Funga Sap</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Its Japanese name is simply Small Drum: "small, but it sounds good". It may be a practice or toy version of the great Funga drum, whose drawing it shares.</p><p>Related: <a href="items.html#item-119">Funga Leather</a>, <a href="items.html#item-122">Funga Tree</a>, <a href="items.html#item-123">Funga Sap</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga-drum">The materials of the great drum</a></dd></dl></article>
 <article id="item-140" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/140" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-140">Chief's Spear</a></h3>
@@ -143,7 +150,8 @@
 <dt>Item number</dt><dd>140 (0x8C)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 140</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The spear is the goal of event 59: its hint reads "Find the Masakari Chief's spear". What the chief gave in return is not known.</p><p>Related: <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="events.html#event-184">Am I a Bad Kid?</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The spear is the goal of event 59: its hint reads "Find the Masakari Chief's spear". What the chief gave in return is not known.</p><p>Related: <a href="characters.html#funga-chief">The Funga chief</a>, <a href="text.html#chief-speech">The Funga chief's judgement</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="events.html#event-184">Am I a Bad Kid?</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga">The Funga chief and the Masakari people</a></dd></dl></article>
 </section>
 <section id="s-civilization-towns"><h2>Civilization towns</h2>
 <article id="item-61" data-disc="pal">
@@ -156,7 +164,8 @@
 <dt>Item number</dt><dd>61 (0x3D)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 61</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The raw material of the Iron Wheel. The Japanese text calls it a lump of iron that could make a strong tool, and the smith of the cut iron town looks for something harder than stone.</p><p>Related: <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The raw material of the Iron Wheel. The Japanese text calls it a lump of iron that could make a strong tool, and the smith of the cut iron town looks for something harder than stone.</p><p>Related: <a href="items.html#item-62">Iron Wheel</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a>, <a href="stories.html#story-clock-tower">Mending the Clock Tower</a></dd></dl></article>
 <article id="item-109" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/109" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-109">Black Water</a></h3>
@@ -167,7 +176,8 @@
 <dt>Item number</dt><dd>109 (0x6D)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 109</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The base of the bomb that Dr. Gantetsu, of the cut iron town, would make to blow up the rusted door of the Iron Castle. By its description (a strange, dangerous black water) it is most likely oil.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-59">Rubber Gloves</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="events.html#event-76">The Black Water</a>, <a href="sprites.html#electric-eel">Electric eel</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The base of the bomb that Dr. Gantetsu, of the cut iron town, would make to blow up the rusted door of the Iron Castle. By its description (a strange, dangerous black water) it is most likely oil.</p><p>Related: <a href="items.html#item-108">Electric Eel</a>, <a href="items.html#item-59">Rubber Gloves</a>, <a href="events.html#event-74">Catch the Electric Eel!</a>, <a href="events.html#event-76">The Black Water</a>, <a href="creatures.html#electric-eel">Electric eel</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a>, <a href="stories.html#story-electric-eel">An electric eel, black water and a bomb</a></dd></dl></article>
 <article id="item-147" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/147" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-147">Coal</a></h3>
@@ -178,7 +188,8 @@
 <dt>Item number</dt><dd>147 (0x93)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 147</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Fuel for the generator of the cut towns: their Japanese dialogue talks about fuel and coal, and the item is described as "it seems there are stones that burn".</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Fuel for the generator of the cut towns: their Japanese dialogue talks about fuel and coal, and the item is described as "it seems there are stones that burn".</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="item-62" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="item-iron-wheel/62" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-62">Iron Wheel</a></h3>
@@ -190,7 +201,8 @@
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 62</dd>
 <dt>Used by</dt><dd>X016 <code>brokenStoneGearsRepair</code> 0x80117710</dd>
 <dt>Why it is unused</dt><dd>The only code that gives it is the smith of the cut iron town (<code>npcSet0FSceneStep4</code>, I0NFO2), so it can never be obtained.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a>, <a href="stories.html#story-clock-tower">Mending the Clock Tower</a></dd></dl></article>
 <article id="item-pickups" data-disc="pal">
 <h3><a href="#item-pickups">Rubber Gloves, Iron and Iron Wheel as objects in the world</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -201,7 +213,8 @@
 <dt>Position</dt><dd>gloves x 156, y 129; beam x 120, y 153; cog x 153, y 116</dd>
 <dt>Items</dt><dd>59, 61 and 62</dd>
 <dt>Why it is unused</dt><dd>The beam and the cog have the same shape as the menu icons of items 61 and 62, and the gloves match item 59. The sprite tables that go with this sheet have frames for its chests and for other objects, but none for these three, and none was drawn in the recorded run. With no frame there is no CLUT for them on the disc: they are painted here with a grey one loaded in the same room, <code>0x784A</code>, like their menu icons.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> All three belong to the cut story of the civilization towns. That their objects were drawn suggests that Tomba was to find or receive them in the world, not only in the menu.</p><p>Related: <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> All three belong to the cut story of the civilization towns. That their objects were drawn suggests that Tomba was to find or receive them in the world, not only in the menu.</p><p>Related: <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a>, <a href="stories.html#story-clock-tower">Mending the Clock Tower</a>, <a href="stories.html#story-electric-eel">An electric eel, black water and a bomb</a></dd></dl></article>
 </section>
 <section id="s-three-sisters"><h2>Three sisters</h2>
 <article id="item-90" data-disc="pal">
@@ -214,7 +227,8 @@
 <dt>Item number</dt><dd>90 (0x5A)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 90</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The letter of event 140, A Letter to the Three Sisters. The Japanese description says it is addressed to them and that its content is strange. Who wrote it is not known.</p><p>Related: <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a>, <a href="events.html#event-140">A Letter to the Three Sisters</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The letter of event 140, A Letter to the Three Sisters. The Japanese description says it is addressed to them and that its content is strange. Who wrote it is not known.</p><p>Related: <a href="events.html#event-138">Catch Me If You Can</a>, <a href="events.html#event-139">Three Sisters' Hide and Seek</a>, <a href="events.html#event-140">A Letter to the Three Sisters</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-sisters">The three sisters of Trick Village</a></dd></dl></article>
 </section>
 <section id="s-dwarf-village"><h2>Dwarf Village</h2>
 <article id="item-91" data-disc="pal">
@@ -227,7 +241,8 @@
 <dt>Item number</dt><dd>91 (0x5B)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 91</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Wood for a raft. The Japanese description says it is just the wood to make one, the hint of event 18 says to ask the lumberjack dwarf for wood, and a craftsman of the cut wood town offers to build a raft if Tomba brings the wood. No single text joins all three.</p><p>Related: <a href="events.html#event-18">The Dwarves' Help</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> Wood for a raft. The Japanese description says it is just the wood to make one, the hint of event 18 says to ask the lumberjack dwarf for wood, and a craftsman of the cut wood town offers to build a raft if Tomba brings the wood. No single text joins all three.</p><p>Related: <a href="events.html#event-18">The Dwarves' Help</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="text.html#woodcutter-lines">The lumberjack dwarf's offer</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-raft">The woodcutter, the raft and the broken bridge</a></dd></dl></article>
 </section>
 <section id="s-candies"><h2>Candies</h2>
 <article id="item-110" data-disc="pal">
@@ -240,7 +255,8 @@
 <dt>Item number</dt><dd>110 (0x6E)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 110</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> One of a set of candies with a surprise effect: every one of them is described as "you will know when you eat it". This one's effect was never written.</p><p>Related: <a href="items.html#item-111">Blue Candy</a>, <a href="items.html#item-112">Green Candy</a>, <a href="items.html#item-113">Black Candy</a>, <a href="items.html#item-114">Silver Candy</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> One of a set of candies with a surprise effect: every one of them is described as "you will know when you eat it". This one's effect was never written.</p><p>Related: <a href="items.html#item-111">Blue Candy</a>, <a href="items.html#item-112">Green Candy</a>, <a href="items.html#item-113">Black Candy</a>, <a href="items.html#item-114">Silver Candy</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-candies">Five candies with a surprise</a></dd></dl></article>
 <article id="item-111" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/111" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-111">Blue Candy</a></h3>
@@ -251,7 +267,8 @@
 <dt>Item number</dt><dd>111 (0x6F)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 111</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Healing items. The green candy shares its code with the Lunch Box and the black one with the Large Lunch Box, so those may have made the candies unnecessary.</p><p>Related: <a href="items.html#item-110">Red Candy</a>, <a href="items.html#item-112">Green Candy</a>, <a href="items.html#item-113">Black Candy</a>, <a href="items.html#item-114">Silver Candy</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Healing items. The green candy shares its code with the Lunch Box and the black one with the Large Lunch Box, so those may have made the candies unnecessary.</p><p>Related: <a href="items.html#item-110">Red Candy</a>, <a href="items.html#item-112">Green Candy</a>, <a href="items.html#item-113">Black Candy</a>, <a href="items.html#item-114">Silver Candy</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-candies">Five candies with a surprise</a></dd></dl></article>
 <article id="item-112" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/112" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-112">Green Candy</a></h3>
@@ -262,7 +279,8 @@
 <dt>Item number</dt><dd>112 (0x70)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 112</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Healing items. The green candy shares its code with the Lunch Box and the black one with the Large Lunch Box, so those may have made the candies unnecessary.</p><p>Related: <a href="items.html#item-110">Red Candy</a>, <a href="items.html#item-111">Blue Candy</a>, <a href="items.html#item-113">Black Candy</a>, <a href="items.html#item-114">Silver Candy</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Healing items. The green candy shares its code with the Lunch Box and the black one with the Large Lunch Box, so those may have made the candies unnecessary.</p><p>Related: <a href="items.html#item-110">Red Candy</a>, <a href="items.html#item-111">Blue Candy</a>, <a href="items.html#item-113">Black Candy</a>, <a href="items.html#item-114">Silver Candy</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-candies">Five candies with a surprise</a></dd></dl></article>
 <article id="item-113" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/113" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-113">Black Candy</a></h3>
@@ -273,7 +291,8 @@
 <dt>Item number</dt><dd>113 (0x71)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 113</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Healing items. The green candy shares its code with the Lunch Box and the black one with the Large Lunch Box, so those may have made the candies unnecessary.</p><p>Related: <a href="items.html#item-110">Red Candy</a>, <a href="items.html#item-111">Blue Candy</a>, <a href="items.html#item-112">Green Candy</a>, <a href="items.html#item-114">Silver Candy</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Healing items. The green candy shares its code with the Lunch Box and the black one with the Large Lunch Box, so those may have made the candies unnecessary.</p><p>Related: <a href="items.html#item-110">Red Candy</a>, <a href="items.html#item-111">Blue Candy</a>, <a href="items.html#item-112">Green Candy</a>, <a href="items.html#item-114">Silver Candy</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-candies">Five candies with a surprise</a></dd></dl></article>
 <article id="item-114" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/114" title="Run tools/unused_gfx.py to see it"></figure></div>
 <h3><a href="#item-114">Silver Candy</a></h3>
@@ -284,7 +303,8 @@
 <dt>Item number</dt><dd>114 (0x72)</dd>
 <dt>Icon</dt><dd>SYSTEM/A00300.000, cell 114</dd>
 <dt>Why it is unused</dt><dd>In PAL no code gives it, no room places it and no enemy or reward table drops it. Searched: every constant call of <code>addItemToInventory</code>, the placement records, the drop lists and the scene scripts.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> One of a set of candies with a surprise effect: every one of them is described as "you will know when you eat it". This one's effect was never written.</p><p>Related: <a href="items.html#item-110">Red Candy</a>, <a href="items.html#item-111">Blue Candy</a>, <a href="items.html#item-112">Green Candy</a>, <a href="items.html#item-113">Black Candy</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> One of a set of candies with a surprise effect: every one of them is described as "you will know when you eat it". This one's effect was never written.</p><p>Related: <a href="items.html#item-110">Red Candy</a>, <a href="items.html#item-111">Blue Candy</a>, <a href="items.html#item-112">Green Candy</a>, <a href="items.html#item-113">Black Candy</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-candies">Five candies with a surprise</a></dd></dl></article>
 </section>
 <section id="s-placeholders"><h2>Placeholders</h2>
 <article id="item-placeholders" data-disc="pal">
@@ -296,6 +316,7 @@
 <dt>Why it is unused</dt><dd>Named ITEM (133 and 134: Chick) in the PAL table, with no giver and no use.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The Japanese names give some of them away: an extra life (133), one more point of maximum vitality (134), a map of the underground maze (131) and a letter from the 10,000 Year Old Man (107).</p></dd></dl></article>
 </section>
+<section class="elsewhere"><h2>On other pages</h2><p>These belong here too, but are explained with the disc or the code they come from.</p><ul class="links"><li><a href="demos.html#jpdemo-items">Item icons that were replaced</a> <span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></li><li><a href="demos.html#jpdemo-appraisal">An old man who appraises items</a> <span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></li><li><a href="scenery.html#berries">Silver and golden berries</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li><li><a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li></ul></section>
 </main></div>
 <script src="img/manifest.js"></script>
 <script src="search.js"></script>

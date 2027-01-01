@@ -3,20 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Text - Tomba! unused content</title>
+<title>Dialogue and signs - Tomba! unused content</title>
 <link rel="stylesheet" href="wiki.css">
 </head>
 <body data-page="text">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html" class="on" aria-current="page">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="text.html" class="on" aria-current="page">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
 <main id="main">
-<h1>Text</h1>
-<p class="lead">Dialogue lines, signs and save-point names no code shows. Quotes are kept short.</p>
+<h1>Dialogue and signs</h1>
+<p class="lead">Lines, signs and save-point names that no code shows. Quotes are kept short.</p>
 <p class="filter" hidden>Show: <button data-disc="" aria-pressed="true">All (18)</button><button data-disc="pal" aria-pressed="false">European game (17)</button><button data-disc="jp" aria-pressed="false">Japanese game (1)</button></p>
-<p class="toc"><a href="#s-cut-scenes">Cut scenes (10)</a><a href="#s-signs-and-boards">Signs and boards (6)</a><a href="#s-japanese-only">Japanese only (1)</a><a href="#s-filler">Filler (1)</a></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-cut-scenes">Cut scenes</a></dt><dd><a href="#chief-speech">The Funga chief's judgement</a><a href="#graffiti-lines">Hints about the graffiti rocks</a><a href="#woodcutter-lines">The lumberjack dwarf's offer</a><a href="#thief-wire">The thief's wire</a><a href="#digger-lines">The digger dwarf finishes the tunnel</a><a href="#friends-lines">Being pushed back</a><a href="#lunch-lines">The food basket</a><a href="#iron-found">"Found me again, eh?"</a><a href="#boatman">The boatman's three extra lines</a><a href="#civ-lines">Dialogue of the Civilization towns</a></dd><dt><a href="#s-signs-and-boards">Signs and boards</a></dt><dd><a href="#motocross">Dirt motocross race sign</a><a href="#baccus-letter">Letter in Baccus Village</a><a href="#baccus-board">Baccus notice board</a><a href="#save-names">Save signs that no room has</a><a href="#leaf-slider">Leaf Slider sign</a><a href="#button-hints">Tutorial signs for other button layouts</a></dd><dt><a href="#s-japanese-only">Japanese only</a></dt><dd><a href="#jp-only">Not enough potential</a></dd><dt><a href="#s-filler">Filler</a></dt><dd><a href="#place-holders">Placeholder lines</a></dd></dl></div>
 <section id="s-cut-scenes"><h2>Cut scenes</h2>
 <article id="chief-speech" data-disc="pal">
 <h3><a href="#chief-speech">The Funga chief's judgement</a></h3>
@@ -25,7 +26,8 @@
 <dl>
 <dt>Text bank</dt><dd>MFNT100 group 2, lines 11-18 (AREA10)</dd>
 <dt>Why it is unused</dt><dd>No static call reaches them. The computed calls of X010 resolve to other lines and the nine scene scripts do not use them.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The trial of a cut jungle story, probably event 184, Am I a Bad Kid?. Its Japanese hint says that friends are important, and the speech judges whether Tomba hurt the chief's friends.</p><p>Related: <a href="sprites.html#funga-chief">The Funga chief</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="events.html#event-184">Am I a Bad Kid?</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The trial of a cut jungle story, probably event 184, Am I a Bad Kid?. Its Japanese hint says that friends are important, and the speech judges whether Tomba hurt the chief's friends.</p><p>Related: <a href="characters.html#funga-chief">The Funga chief</a>, <a href="events.html#event-59">The Chief's Favor?</a>, <a href="items.html#item-140">Chief's Spear</a>, <a href="events.html#event-184">Am I a Bad Kid?</a>, <a href="rooms.html#funga-stage">The Funga stage behind the palisade</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-funga">The Funga chief and the Masakari people</a></dd></dl></article>
 <article id="graffiti-lines" data-disc="pal">
 <h3><a href="#graffiti-lines">Hints about the graffiti rocks</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -33,7 +35,8 @@
 <dl>
 <dt>Text bank</dt><dd>MFNT160 group 2, lines 3-4 (AREA16); MFNT020 group 6, line 16</dd>
 <dt>Why it is unused</dt><dd>No reference in X016. The digger's code shows lines 15 and 17 and skips 16 in every version.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut puzzle of the graffiti floor: read the numbers on six rocks and use them in the underground maze.</p><p>Related: <a href="sprites.html#tunnel-glyphs">Underground maze: numeral and symbol tiles</a>, <a href="sprites.html#graffiti-rocks">Graffiti rock plaques 18, 139 and 59</a>, <a href="events.html#event-67">Decipher? The Graffiti Rock</a>, <a href="demos.html#pp9-rock">Examining the graffiti rock</a>, <a href="sprites.html#question-bubble">Big and small "?" speech bubbles</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut puzzle of the graffiti floor: read the numbers on six rocks and use them in the underground maze.</p><p>Related: <a href="scenery.html#tunnel-glyphs">Underground maze: numeral and symbol tiles</a>, <a href="scenery.html#graffiti-rocks">Graffiti rock plaques 18, 139 and 59</a>, <a href="events.html#event-67">Decipher? The Graffiti Rock</a>, <a href="demos.html#pp9-rock">Examining the graffiti rock</a>, <a href="scenery.html#question-bubble">Big and small "?" speech bubbles</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-graffiti">The graffiti rocks and the floor puzzle</a></dd></dl></article>
 <article id="woodcutter-lines" data-disc="pal">
 <h3><a href="#woodcutter-lines">The lumberjack dwarf's offer</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -41,7 +44,8 @@
 <dl>
 <dt>Text bank</dt><dd>MFNT020 group 2, lines 54-56</dd>
 <dt>Why it is unused</dt><dd>Line 54 is prepared for a villager whose talk code is missing; nothing reaches 55 and 56.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> He would have cut the tree of event 18, The Dwarves' Help. The wood was probably for a raft: a craftsman of the cut wood town asks for it.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="events.html#event-18">The Dwarves' Help</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> He would have cut the tree of event 18, The Dwarves' Help. The wood was probably for a raft: a craftsman of the cut wood town asks for it.</p><p>Related: <a href="items.html#item-91">Wood</a>, <a href="events.html#event-18">The Dwarves' Help</a>, <a href="rooms.html#woodcutter">The chopping dwarf nobody can reach</a>, <a href="events.html#event-52">No Way Across...</a>, <a href="events.html#event-96">The Unfinished Bridge...</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-raft">The woodcutter, the raft and the broken bridge</a></dd></dl></article>
 <article id="thief-wire" data-disc="pal">
 <h3><a href="#thief-wire">The thief's wire</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -77,7 +81,8 @@
 <dl>
 <dt>Text bank</dt><dd>MFNT170 group 4, line 0</dd>
 <dt>Why it is unused</dt><dd>No call in the area's code, tables or scene scripts reaches these lines.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut towns of the Village of Civilization.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut towns of the Village of Civilization.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="boatman" data-disc="pal">
 <h3><a href="#boatman">The boatman's three extra lines</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -92,7 +97,8 @@
 <dl>
 <dt>Text bank</dt><dd>MFNT110, 160, 170, 180</dd>
 <dt>Why it is unused</dt><dd>Called by the towns' code, which never runs. Many lines are placeholders in PAL and complete in Japanese.</dd>
-<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut towns of the Village of Civilization.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd></dl></article>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut towns of the Village of Civilization.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 </section>
 <section id="s-signs-and-boards"><h2>Signs and boards</h2>
 <article id="motocross" data-disc="pal">
@@ -156,6 +162,7 @@
 <dt>Text bank</dt><dd>MFNT020, 030, 110, 130, 140, 170</dd>
 <dt>Why it is unused</dt><dd>They have no content; listed so that nobody searches for them again.</dd></dl></article>
 </section>
+<section class="elsewhere"><h2>On other pages</h2><p>These belong here too, but are explained with the disc or the code they come from.</p><ul class="links"><li><a href="demos.html#pp8-script">An earlier dialogue script</a> <span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></li><li><a href="demos.html#jpdemo-appraisal">An old man who appraises items</a> <span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></li><li><a href="demos.html#yoiko2-lines">Two lines that only this disc has</a> <span class="tag disc yoiko2" title="Disc it was taken from">Taikenban Vol. 2 demo <small>PAPX-90023</small></span></li><li><a href="beta.html#beta-script">The first English script</a> <span class="tag disc beta" title="Disc it was taken from">February 1998 prototype <small>no serial</small></span></li></ul></section>
 </main></div>
 <script src="img/manifest.js"></script>
 <script src="search.js"></script>

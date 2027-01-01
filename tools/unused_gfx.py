@@ -30,6 +30,7 @@ BG = (54, 58, 74, 255)
 import animobj as M     # noqa: E402
 import area000 as A     # noqa: E402
 import civ_anim         # noqa: E402
+import unused_media     # noqa: E402
 import vram             # noqa: E402
 from PIL import Image, ImageDraw, ImageFont    # noqa: E402
 
@@ -40,6 +41,7 @@ class Pic:
     def __init__(self):
         self.frames, self.anims, self.meta, self.pals = [], [], [], {}
         self.extra = []         # frames that only the animations show
+        self.files = []         # disc files of a photograph (tools/unused_media.py), which has no parts or palettes
 
     def add(self, label, im, off=(0, 0)):
         """Adds a drawn frame."""
@@ -53,7 +55,8 @@ class Pic:
 # ------------------------------------------------------------------ helpers
 def disc(name):
     """Root folder of a disc (the folder that holds AREAnn and SYSTEM), or None when it is not there."""
-    p = {"pal": "game/disc/fs", "pp9": "game_prepre9/fs/TOMBA", "pp8": "game_prepre8/fs/TOMBA", "jpdemo": "game_jp_demo/fs", "jp": "game_jp/fs"}[name]
+    p = {"pal": "game/disc/fs", "pp9": "game_prepre9/fs/TOMBA", "pp8": "game_prepre8/fs/TOMBA", "jpdemo": "game_jp_demo/fs", "jp": "game_jp/fs", "beta": "game_beta980203/fs",
+         "hyper12": "game_hyper12/fs/TOMBA"}[name]
     p = os.path.join(ROOT, p)
     return p if os.path.isdir(p) else None
 
@@ -474,6 +477,31 @@ def bird():
 
 
 bird.disc = "pp8"
+
+
+def red_bird():
+    """The red Kokka bird of the village: the 12 drawings of its 83-frame WPP table that the game never shows.  Its CLUT is set by updateRedBird."""
+    import wpp
+    fs, pic = disc("pal"), Pic()
+    d = load(fs, "AREA00/A004.000")[0x2E008:]
+    offs = struct.unpack_from("<84I", d, 4)
+    ws = struct.unpack_from("<16H", load(fs, "AREA00/CLUT01.GAM"), 16 * 512 + 192)
+    pal = [rgba(w) for w in ws]
+    parts = vram.parse_spr(M.spr_table("AR00", 0, red_bird.kind))
+    for f in R(30, 33) + R(74, 81):
+        px, w, h = vram.wpp_plane(wpp.wpp_decode(d[offs[f]:offs[f + 1]]))
+        im = Image.new("RGBA", (w, h))
+        im.putdata([pal[px[y][x]] if px[y][x] else (0, 0, 0, 0) for y in range(h) for x in range(w)])
+        q = [p for p in parts[f] if p[8] and p[9]][0]
+        pic.add(f, im, (q[12], q[13]))
+        pic.meta.append(dict(frame="frame %d" % f, file="AREA00/A004.000 +0x2E008, WPP entry %d" % f, page=None, uv=[0, 0], size=[w, h], bpp=4, clut="0x7C0E",
+                             clut_xy=[224, 496], clut_src="AREA00/CLUT01.GAM row 16 column 6"))
+    pic.pal(0x7C0E, ws, "AREA00/CLUT01.GAM row 16 column 6", "code")
+    pic.anims = [script(0, 0x8013AEFC, "shakes its wings on its perch"), script(0, [(f, 7) for f in R(74, 81)], "one more way of flying, with its legs hanging")]
+    return pic
+
+
+red_bird.disc, red_bird.kind = "pal", 0x35
 PP8_MOVES = [
     ("pp8", 0x800110AC, "lifts something heavy, part 1: picks it up"),
     ("pp8", 0x800110C4, "lifts something heavy, part 2: walks with it in his arms"),
@@ -831,6 +859,11 @@ PICS = {
     "pp8-title": early_title,
     "pp9-dwarf-walk": dwarf_walks,
     "pp8-bird": bird,
+    "red-bird-moves": red_bird,
+    "blue-bird-moves": spr(("AR04", 1, 0x35), ("AR04", 1), 1, R(16, 23) + R(44, 57) + R(70, 72) + R(83, 104), [
+        (4, 0x80134704, "walks"), (4, 0x801347C0, "looks down to one side"), (4, 0x801347EC, "looks down to the other side"), (4, 0x801348B4, "flies with its legs down"),
+        (4, 0x80134848, "lies flat on the ground"), (4, 0x8013490C, "turns round in the air"), (4, 0x80134950, "turns round and glides away"),
+        (4, 0x801349AC, "glides in circles")], clut=0x7C0E, sure="code"),
     "pp8-tombi": early_tomba,
     "menu-body-words": menu([(34, "Thin"), (35, "Fat"), (26, "Chick"), (27, "Frog"), (28, "Banana"), (29, "Missing Child"), (30, "Dwarf Language")], 0x7C15, (226, 212, 176, 255)),
     "menu-body-icon": menu([(4, "body icon")], 0x7852, None, "jp"),
@@ -855,6 +888,20 @@ PICS = {
 
 
 # ------------------------------------------------------------------ output
+def photo(f):
+    """A drawing function for a photograph of tools/unused_media.py."""
+    def draw():
+        """Draws the entry."""
+        pic = Pic()
+        f(pic)
+        return pic
+    draw.disc = f.disc
+    return draw
+
+
+PICS.update({k: photo(f) for k, f in unused_media.PHOTOS.items()})
+
+
 def font(size):
     """Label font: DejaVu when installed, else the one inside PIL."""
     try:
@@ -866,13 +913,13 @@ def font(size):
 def sheet(pic, path):
     """All frames of an entry, enlarged, with their numbers under them."""
     big = max(im.width for _, im, _ in pic.frames)
-    z = 2 if big > 150 else ZOOM
+    z = 1 if pic.files else 2 if big > 150 else ZOOM
     f = font(12)
     cells = [(la, im.resize((im.width * z, im.height * z), Image.NEAREST)) for la, im, _ in pic.frames]
     cw = [max(im.width, int(f.getlength(la))) + 14 for la, im in cells]
     rows, cur, x = [], [], 0
     for c, w in zip(cells, cw):
-        if cur and x + w > 960:
+        if cur and x + w > (1010 if pic.files else 960):
             rows.append(cur)
             cur, x = [], 0
         cur.append((x, w, c))
@@ -949,6 +996,8 @@ def main(argv):
             continue
         pic = f()
         e = dict(anims=[], pals=[])
+        if pic.files:
+            e["photo"] = True
         if not getattr(pic, "frames_hidden", False):
             e["sheet"], e["size"] = k + ".png", sheet(pic, os.path.join(OUT, k + ".png"))
         if k in ICON_SETS:
@@ -964,11 +1013,15 @@ def main(argv):
             e["anims"].append(dict(src=fn, size=gif(pic, an, os.path.join(OUT, fn), HZ.get(f.disc, 60)), name=an[0], note=an[1]))
         e["pals"] = [dict(clut="0x%04X" % w, colours=["#%02x%02x%02x" % rgba(c)[:3] if c else "" for c in cols]) for w, (cols, _, _) in pic.pals.items()]
         man[k] = e
-        meta[k] = dict(parts=pic.meta, pals=[dict(clut="0x%04X" % w, xy=clut_xy(w), src=s, sure=q) for w, (_, s, q) in pic.pals.items()],
+        meta[k] = dict(parts=pic.meta, pals=[dict(clut="0x%04X" % w, xy=clut_xy(w), src=s, sure=q) for w, (_, s, q) in pic.pals.items()], **(dict(files=pic.files) if pic.files else {}),
                        anims=[dict(name=a[0], note=a[1], frames=[list(x) for x in a[2]], loop=a[3]) for a in pic.anims])
         print("%-22s %d frames, %d animations, %d palettes" % (k, len(pic.frames), len(pic.anims), len(pic.pals)))
     if not only:
-        man["sounds"] = sounds()
+        man["sounds"] = dict(sounds(), **unused_media.demo_samples(OUT))
+    if "samples" in only:
+        man["sounds"].update(unused_media.demo_samples(OUT))
+    if not only or "videos" in only:
+        man["videos"] = unused_media.videos(OUT)
     json.dump(man, open(man_path, "w"))
     with open(os.path.join(OUT, "manifest.js"), "w") as fh:
         fh.write("window.UNUSED_IMG = %s;\n" % json.dumps(man))

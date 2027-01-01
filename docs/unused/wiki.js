@@ -46,6 +46,41 @@
     });
   }
 
+  /* Movies, and the small pictures of the cards. */
+  function media() {
+    document.querySelectorAll('[data-vid]').forEach(function (d) {
+      var v = (man.videos || {})[d.dataset.vid];
+      if (v) { d.append(el('video', { controls: true, preload: 'none', playsInline: true, width: 480, poster: 'img/' + v.poster, src: 'img/' + v.src })); d.classList.add('has'); }
+    });
+    document.querySelectorAll('[data-thumb]').forEach(function (d) {
+      var k = d.dataset.thumb;
+      if (!k.indexOf('icons:')) {
+        k.slice(6).split(' ').forEach(function (i) { var q = i.split('/'); if (man[q[0]]) d.append(el('img', { src: 'img/' + man[q[0]].icons[q[1]], alt: '', loading: 'lazy' })); });
+        return;
+      }
+      var m = k.indexOf('video:') ? man[k] : (man.videos || {})[k.slice(6)];
+      var src = m && (m.poster || (m.anims[0] ? m.anims[0].src : m.sheet));
+      if (src) d.append(el('img', { src: 'img/' + src, alt: '', loading: 'lazy', className: m.poster || m.photo ? 'photo' : '' }));
+    });
+  }
+
+  /* The list of sections on a small screen. */
+  function menu() {
+    var b = document.getElementById('menu');
+    b.hidden = false;
+    document.body.classList.add('js');
+    b.addEventListener('click', function () { b.setAttribute('aria-expanded', String(document.body.classList.toggle('menu'))); scrollTo(0, 0); });
+  }
+
+  /* An address of an entry that now lives on another page. */
+  function moved(id) {
+    (window.UNUSED_INDEX || []).some(function (x) {
+      if (x[2].split('#')[1] !== id) return false;
+      location.replace(x[2]);
+      return true;
+    });
+  }
+
   function search() {
     var q = document.getElementById('q'), box = document.getElementById('results'), idx = window.UNUSED_INDEX || [];
     function close() { box.hidden = true; }
@@ -92,18 +127,20 @@
   }
 
   function start() {
-    if (man) pictures();
+    if (man) { pictures(); media(); }
     var st = document.getElementById('state');
-    if (st) st.textContent = man ? 'Pictures found: ' + Object.keys(man).filter(function (k) { return k !== 'sounds'; }).length + ' sheets, ' + Object.keys(man.sounds || {}).length + ' samples.'
+    if (st) st.textContent = man ? 'Pictures found: ' + Object.keys(man).filter(function (k) { return k !== 'sounds' && k !== 'videos'; }).length + ' sheets, ' + Object.keys(man.sounds || {}).length + ' samples.'
       : st.dataset.none;
     /* the pictures move the page: go again to the entry of the address */
     if (location.hash) {
       var t = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (t) t.scrollIntoView();
+      else moved(decodeURIComponent(location.hash.slice(1)));
       if (document.readyState !== 'complete') window.addEventListener('load', function () { if (t) t.scrollIntoView(); });
     }
   }
 
+  menu();
   search();
   filter();
   start();
