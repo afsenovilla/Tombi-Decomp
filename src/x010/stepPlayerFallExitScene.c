@@ -6,7 +6,8 @@
 extern TObj PLAYER;
 extern void playerSetAnim(TObj *, int, int);
 
-/* Scene in which the player falls down the waterfall and leaves the room. The exact place is not certain. */
+/* Scene at the left end of the jungle river (rooms 10:1 and 10:5): the current takes the player over the edge,
+ * and they fall out of the room. */
 void stepPlayerFallExitScene(TObj *o)
 {
     switch (o->state) {

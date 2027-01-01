@@ -14,7 +14,8 @@ extern void AnimLoadDuration(TObj *o);
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
 
-/* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
+/* Handler of type 0x66: an animation that follows the player at the height of the water surface (-0x24, or -0xF0
+ * in the higher water). Nothing that creates it has been found, so what it shows is not known. */
 void updatePoolType66Object(TObj *o)
 {
     unsigned char s = o->b04;
@@ -75,7 +76,8 @@ extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
 extern signed char *D_800893C8;
 
-/* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
+/* Handler of type 0x66: an animation that follows the player at the height of the water surface (-0x24, or -0xF0
+ * in the higher water). Nothing that creates it has been found, so what it shows is not known. */
 void updatePoolType66Object(TObj *o)
 {
     unsigned char s = o->b04;
@@ -134,7 +136,8 @@ extern void AnimLoadDuration(TObj *o);
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
 
-/* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
+/* Handler of type 0x66: an animation that follows the player at the height of the water surface (-0x24, or -0xF0
+ * in the higher water). Nothing that creates it has been found, so what it shows is not known. */
 void updatePoolType66Object(TObj *o)
 {
     unsigned char s = o->b04;
@@ -192,7 +195,8 @@ extern void AnimLoadDuration(TObj *o);
 extern void ObjCullRegister(TObj *o);
 extern void ObjFree(TObj *o);
 
-/* Handler of type 0x66: an animated effect placed at the player. What it shows is not certain. */
+/* Handler of type 0x66: an animation that follows the player at the height of the water surface (-0x24, or -0xF0
+ * in the higher water). Nothing that creates it has been found, so what it shows is not known. */
 void updatePoolType66Object(TObj *o)
 {
     unsigned char s = o->b04;

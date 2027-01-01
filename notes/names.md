@@ -503,7 +503,7 @@ Player steps are the cases of the shared dispatcher `func_80100788` (`o->step`).
 - `8011bf68 updateA00L4Type02` (was func_8011BF68) - AREA00-only object handler: layer 4 type 0x2 slot (MAIN0 table 80079D7C) while AREA00 (X000) is loaded
 - `801288b8 updateA00L2Type2C` (was func_801288B8) - AREA00-only object handler: layer 2 type 0x2C slot (MAIN0 table 80077E4C) while AREA00 (X000) is loaded
 - `80132174 updateRedBird` (was FUN_80132174) - AREA00-only object handler: layer 2 type 0x8 slot (MAIN0 table 80077DBC) while AREA00 (X000) is loaded
-- `8011b8c0 updateA00L4Type01` (was FUN_8011b8c0) - AREA00-only object handler: layer 4 type 0x1 slot (MAIN0 table 80079D78) while AREA00 (X000) is loaded
+- `8011b8c0 updateStackedRocks` (was FUN_8011b8c0, then updateA00L4Type01) - the columns of stacked rocks of area 0, with a koma pig on top: layer 4 type 0x1 slot (MAIN0 table 80079D78) while AREA00 (X000) is loaded
 - `8012d294 updateA00L2Type2B` (was FUN_8012d294) - AREA00-only object handler: layer 2 type 0x2B slot (MAIN0 table 80077E48) while AREA00 (X000) is loaded
 - `8011ec68 updateA00L4Type0A` (was FUN_8011ec68) - AREA00-only object handler: layer 4 type 0xA slot (MAIN0 table 80079D9C) while AREA00 (X000) is loaded
 - `8012e8c4 updateA00L2Type06` (was func_8012E8C4) - AREA00-only object handler: layer 2 type 0x6 slot (MAIN0 table 80077DB4) while AREA00 (X000) is loaded
@@ -519,7 +519,7 @@ Player steps are the cases of the shared dispatcher `func_80100788` (`o->step`).
 - `801195f4 updateA00PoolType09` (was FUN_801195f4) - AREA00-only object handler: pool type 0x9 slot (MAIN0 table 80079BD0) while AREA00 (X000) is loaded
 - `801224c0 updateA00L7Type01` (was func_801224C0) - AREA00-only object handler: layer 7 type 0x1 slot (MAIN0 table 80079FE8) while AREA00 (X000) is loaded
 - `80134c20 updateNpcCharles` (was updateA00L2Type15; psx_tomba name) - AREA00-only object handler: layer 2 type 0x15 slot (MAIN0 table 80077DF0) while AREA00 (X000) is loaded
-- `800ed024 updateL4Type00Object` (was FUN_800ed024) - layer 4 type 0x0 handler (MAIN0 table slot 80079D74)
+- `800ed024 updatePumpRock` (was FUN_800ed024, then updateL4Type00Object) - layer 4 type 0x0 handler (MAIN0 table slot 80079D74): the pump rocks (round green top on a golden spring), event 0x3F "The Pump Rocks"
 - `80126fec updateMushroomCluster` (was FUN_80126fec) - AREA00-only object handler: layer 2 type 0x1 slot (MAIN0 table 80077DA0) while AREA00 (X000) is loaded
 - `80118f90 updateA00PoolType03` (was FUN_80118f90) - AREA00-only object handler: pool type 0x3 slot (MAIN0 table 80079BB8) while AREA00 (X000) is loaded
 - `80118438 updateA00PoolType01` (was FUN_80118438) - AREA00-only object handler: pool type 0x1 slot (MAIN0 table 80079BB0) while AREA00 (X000) is loaded
@@ -568,7 +568,7 @@ Player steps are the cases of the shared dispatcher `func_80100788` (`o->step`).
 - updateL2Type07Object -> `8012ed60 l2Type07Update`, by subtype `8012f1b4 l2Type07Sub0` (`8012f228 l2Type07Sub0Step`, `8012f36c l2Type07Sub0End`), `8012f380 l2Type07Sub1` (`8012f3f4 / 8012f864 / 8012f9e0 l2Type07Sub1StepA/B/C`), `8012fb3c l2Type07Sub2` (`8012fbb0 l2Type07Sub2Step`, `8012fe84 l2Type07Sub2End`), `8012fe98 l2Type07Sub3`, `801302a0 l2Type07Sub4` (`80130314 l2Type07Sub4Step`)
 - Renderers: `80123fd0 drawObjectSpriteRotatedFT4` (drawObject kind 6, also used by drawObjectSpriteRotated/RotScaled: FT4 rotated by d8c), drawCategory3Objects `80123e04 drawObjectProjectedSpriteB` (kind 5: projected FT4 with offsets wb6/wb8/wba), `80124780 drawObjectPolyFT4Strip` (kind 17), `800ecd88 drawObjectModelKind19` (kind 19: model rotated by d84/d88/d8c)
 - Area-0 handlers of MAIN0 layer 4 types (structural names): updateL4Type38Object -> `80122118 l4Type38Update` (steps `80121b28 / 80121e50 / 80121fe0 l4Type38StepA/B/C`), updateL4Type1BObject -> `80120d04 l4Type1BArea0Update` (`80120734 l4Type1BInitModel` -> `80120494 l4Type1BDeformModel` (copyModelPrimGroups + subtractScaledVertices), `80120bcc l4Type1BProbe`, `80120890 l4Type1BCarryPlayer` (playerSetAnim)), updateL4Type03Object steps `800edc14 l4Type03Step` / `800eddfc l4Type03StepB`
-- `80114968 spawnGroundDebrisPiece` (spawnGroundDebris helper, allocObjectLayer2), `801148d0 spawnDebrisObjectB` (no caller found, same kind of layer-2 allocation)
+- `80114968 spawnLeafButterfly` (leaf butterfly, layer 2 type 0x1F; called by spawnGroundDebris, allocObjectLayer2), `801148d0 spawnDebrisObjectB` (no caller found, same kind of layer-2 allocation)
 
 # Area overlay function names (X001..X019)
 
@@ -696,7 +696,7 @@ placed object runs (`tools/objects.py`: handler table[layer][type]); enemy names
 - `x005 80116cf8 safeMushroomHintTalk` - MFNT050S 2/98: healing mushrooms vs laughing/crying/suspicious mushrooms
 - `x011 80119498 stepFactoryNpcTalk` - subtype/step switch over the GoGo car, Bonsugee, factory boss and power plant talk functions
 - `x011 80118328 factoryBossIronCastleDoorTalk` - MFNT110S 2/13-15: the Iron castle door is old, "make a bomb? just kidding", the hidden bomb
-- `x011 8011921c gratefulHelperTalk` - MFNT110S 3/21 "you've done a lot for me, I'm ready to help" (subtype 3; speaker uncertain)
+- `x011 8011921c sevenFriendsFactoryTalk` - MFNT110S 3/21 "you've done a lot for me, I'm ready to help" (subtype 3: one of the Seven Friends, adds to the count D_8009CFF7)
 - `x016 801174b8 brokenStoneGearsTalk` - MFNT160S 4/0 "the stone gears are broken..."
 - `x017 801179ec pigGateFavorTalk` - MFNT170S 2/48: "the evil pig gate near the underground labyrinth? if it's a favor for you, I'll do it"
 - `x017 80118ea0 waterfallElderHintScene` - MFNT170S 2/32-39 scene (bgm/events): we owe you, the 10,000-year elder, Old pond key, raft back
@@ -840,7 +840,7 @@ placed object runs (`tools/objects.py`: handler table[layer][type]); enemy names
   spawns debris and an applyItemEffect burst, sets GCD.bceae = 4, frees itself and its partner d94 and sets both area flag bits),
   `8011c574 updateRopeChains` (type 0x0F, uncertain: builds six chains of layer 4 segments from the table D_8013C498 copied to D_800A4470),
   `80120f4c updateBackdropSprite` / `801210e8 updateParallaxBackdropSprite` (layer 7 types 4 / 7: screen-space backdrop sprites positioned from the
-  camera SPAD.i174 / s186), `8012f448 updateChainSegmentEnemy` (layer 2 type 0x0B, 22 placements, uncertain kind: each part follows the root of its d90
+  camera SPAD.i174 / s186), `8012f448 updateStalkHanger` (layer 2 type 0x0B, 22 placements, a koma pig or a round fruit on the swinging stalks: each part follows the root of its d90
   chain at a fixed offset rotated by the root's d8c; biting (b04 2, subtype 0 shows spawnItemNotification(0, 6)) frees the chain, then the part flies off
   like a defeated enemy (movetab D_80077D0C));
   `8011a1c0 updateSpringVine` (layer 4 type 5, 29 placements, uncertain kind: subtype 0 = the handle, subtype 2 = the rope quad drawn to the parent d90;
@@ -886,7 +886,7 @@ placed object runs (`tools/objects.py`: handler table[layer][type]); enemy names
   x009 `8011b6bc updateTearJar` (the held object of MAIN0 dispatchEffectByVariant in area 9, like updateBucket in area 1; kind uncertain: the code only
   shows the event): `8011b508 stepTearJar`, `8011b01c tearJarHeld` (follows the player's hand, freed when another item 5/7/0x0E/0x7C/0x97/0x98 is used;
   completes event 0x28 "Tears from a Flower"); `801248d4 updateRedPlusBlueObject` (layer 2 type 0x1C, uncertain kind: subtype 4 completes event 0xBD
-  "Red+Blue=?" and sets PLAYER.obj.subtype = 1); `8011bb0c updateBobbingPlatform` (layer 4 type 0x36, uncertain: only when GCD.bcdac (event 0x08 "I Can't
+  "Red+Blue=?" and sets PLAYER.obj.subtype = 1); `8011bb0c updateCrossingBoat` (layer 4 type 0x36, the wooden boat of room 9:1: only when GCD.bcdac (event 0x08 "I Can't
   Swim...") is set; a 0x40 wide platform bobbing on a sine at one of two spots D_8012B26C)
 - `playerInitAreaHook` (x001 801212a0, x003 8011dc4c, x004 8011d8c4, x009 8011d334) - the per-area call of MAIN0 playerInitMode (`switch (selectedArea)`:
   1/7, 3, 4/12, 9; area 0 calls X000 801228bc): clears D_8009F0EC, puts the player into a scripted entry state for some spawn points (b04 5 step 9 ...);
@@ -1107,7 +1107,7 @@ placed object runs (`tools/objects.py`: handler table[layer][type]); enemy names
   by distance, heading/pitch with ratan2), `80118810 motocrossBikeSetSpeed` (speed by GVARS.b58 / input; uncertain), `8011a73c motocrossBikeBob`
   (sine bob + jump/land morphs; uncertain)
 - x004 `8011c890 updateHangingRope` (layer 4 type 0x37: strip shows a knotted hanging rope, 0xA0 x 0xC4 box), `8012bf58 updateAnimDecorSprite`
-  (layer 2 type 0x36); x003 `8011910c updateAnimDecorSprite` (layer 3 type 0x35); x009 `8011b8e0 updateSwingingPendulum` (layer 4 type 0x2C, uncertain
+  (layer 2 type 0x36); x003 `8011910c updateAnimDecorSprite` (layer 3 type 0x35); x009 `8011b8e0 updateSwingingChandelier` (layer 4 type 0x2C, uncertain
   kind: subtype 0 swings d8c from a growing phase, subtype 1 hangs 0x4C from its parent at the parent's angle)
 - x001 area player steps (the x001 copies of the playerNormalModeDispatch targets, mostly uncertain): `801237e4 playerStepSlopeSlideB` (step 0x1E,
   slides with playerSlopeSlideUpdateAnim while the contact bits +0xBE hold), `80121b58 playerStepContactStop` (step 0x1F: sfx 0x3E + pad vibration,
@@ -1131,7 +1131,7 @@ placed object runs (`tools/objects.py`: handler table[layer][type]); enemy names
 - x001 race rival (layer 2 type 0x0D, the opponent of the race event GCD.bce59; kind uncertain): `801312f8 updateRaceRival` with the steps
   `80130298 raceRivalWaitStart`, `80130420 raceRivalRun`, `801305d0 raceRivalRunCourse`, `80130dc4 raceRivalTurn`, `80130f4c raceRivalFall`,
   `8013109c raceRivalFinish` (sets GCD.bcedf) and, for subtype 0, `8012ff4c raceRivalIdleWander`, `80130114 raceRivalHopAway` (step names uncertain)
-- x001 misc: `80131904 updateAnimProp` (layer 2 type 0x10, 2 placements: a culled looping animation; uncertain kind), `80132698
+- x001 misc: `80131904 updateRopeStake` (layer 2 type 0x10, 2 placements: the rope wound round its stake at the end of the rope bridge), `80132698
   spawnRollingBarrelDebris` (rollingBarrelWeaponHit: 7 type 0x21 pieces) -> `80132760 updateBarrelDebrisPiece` (uncertain), segmented crawler
   `80132964 segmentedCrawlerCheckWall`, `80132a3c segmentedCrawlerWiggle` (head angle sway), `801334dc segmentedCrawlerWander` (uncertain),
   `80134674 segmentedCrawlerHurtFlyOff` (stepSegmentedCrawlerHurt: the head and body pieces fly off; uncertain), `801319c8 updateParentFollowModel` (layer 8
@@ -1274,7 +1274,7 @@ placed object runs (`tools/objects.py`: handler table[layer][type]); enemy names
   8/10/0xC: player box + da0+2 like stepAreaSwitch), `8011b138 stepAreaRotatingPart` (17/19/21: copies the parent state, turns d88 by 0x600),
   `8011b438 stepAreaEventDoor` (moves once D_800A4555 reaches the subtype's values); `8011dc0c playerStep3AArea4` (playerNormalModeDispatch step
   0x3A); D_801310EC subtype table of updateKomaPig: `801231d0 komaPigSubtype0Step`, `80123310 komaPigSubtype1Step`, `80123558 komaPigSubtype2Step`,
-  entries 3-6 `801242b0 area4Type07StepA`, `80124954 area4Type07StepB`, `80124b4c area4Type07StepC`, `80124e88 area4Type07StepD` (also run by
+  entries 3-6 `801242b0 bitingPlantLungeHead`, `80124954 bitingPlantLungeStemB`, `80124b4c bitingPlantHitWobbleStep`, `80124e88 bitingPlantBiteCarry` (also run by
   `80123b94 updateArea4Type07Object`, the area 4 branch of MAIN0 updateL2Type07Object); `8012747c testGcdFlagBitBcefc`, `801274b0
   setScriptGlobalFlagBit` (SCRIPT_GLOBALS[0x58 + n / 8] |= bit)
 - x010 (roles uncertain unless noted): `80116b08 animateArea10Palettes` (area 10 entry of MAIN0 data_80079B3C, LoadImage CLUT rows),
@@ -1283,12 +1283,12 @@ placed object runs (`tools/objects.py`: handler table[layer][type]); enemy names
   l2Type1FContact` (type 0x1F outside area 1), `8012095c l2Type07Contact` (type 7, area 10); `80121bac updateArea10Type07Object` (area 10 branch of
   updateL2Type07Object) with helpers `801220f8 area10Type07NearSfx`, `801226a8 area10Type07StepBPart`, `80122878 area10Type07Swing`, `80122bb4
   area10Type07StepDPart`; unlayered objects `8012d1bc updateSpearPigAmbushSpawner` (subtype 0, section 0: `8012cfcc spearPigAmbushSpawnStep` waits
-  for GVARS.b38, then allocates 8 layer 2 type 0x3A spear pigs from D_8012F4AC), `8012d200 updateRandomEnemySpawner` (FUN_80114968 at random
+  for GVARS.b38, then allocates 8 layer 2 type 0x3A spear pigs from D_8012F4AC), `8012d200 updateLeafButterflySpawner` (FUN_80114968 at random
   intervals until GCD.bceaf + bd0b4 reach 0x1E), `8012d858 updatePlayerFallExitTrigger` (variant 0x26: `8012d678 stepPlayerFallExitScene` walks the
   player left off a ledge), `8012eee0 spawnL2Type32Object` (variant 0x18, one layer 2 type 0x32 object from D_8012F598) / `8012ee18
   spawnL2Type32ObjectB` (unreferenced)
 - x003: `80117de4 animateArea3Palettes` (area 3 entry of data_80079B3C; `80118284 loadArea3ClutRows`), `801188fc spawnApAwardNumber`, handlers named by
-  table slot (kinds unknown) `80119838 updateL3Type39Object`, `8011992c updateL3Type3EObject` (22 placements), `801287f8 updateL3Type2FObject`,
+  table slot (kinds unknown) `80119838 updateL3Type39Object`, `8011992c updateL3Type3EObject` (22 placements), `801287f8 updateSpikyLizardShell`,
   `801251c4 updateL2Type20Object`; updateSpikyLizard subtype table D_80135D6C: `80126d18 spikyLizardSubtype0Step`, `80126e24
   spikyLizardSubtype1Step`, `80126f38 spikyLizardSubtype2Step` (walks with sfx 0x76), `8012724c spikyLizardSubtype3Step`
 - x001: spring vine step tables (stepSpringVine; roles uncertain): own D_8013C44C (src/data/x001/D_8013C404.c ptrs_8013C44C) steps 2-4 `8011b164
@@ -1297,7 +1297,7 @@ placed object runs (`tools/objects.py`: handler table[layer][type]); enemy names
   MAIN0 data_80079B3C: picks the model column range lo..hi (80 px columns) around the scroll position per section into the list q->e; so the
   data_80079B3C entries are per-area script ops, the x003/x009/x010/x014 ones mostly upload CLUTs), `80117de0 updateL8Type06Object` (layer 8 table
   slot 6), `8011832c spawnApAwardNumber`, `8011e40c updateL4Type16Object` (layer 4 type 0x16; `8011e524 l4Type16ObjectStep`)
-- x006: `801167a0 area6ScriptOp` (area 6 entry of data_80079B3C), `80117148 updateL3Type3BObject`
+- x006: `801167a0 area6ScriptOp` (area 6 entry of data_80079B3C), `80117148 updateMotocrossRider`
 - Strip-identified renames (tools/anim.py strips of each handler, rendered with the emulated init of tools/objinit.py):
   - X000 `80132174 updateRedBird` (was updateA00L2Type08, layer 2 type 8, 9 placements in area 0): every animation of the handler draws a red bird
     with a yellow belly and beak (perched, flapping, gliding, landing; SPR 0x35); its steps `801307a0..801320a8 redBirdStep0..4 / Step1B / Step1C`
@@ -1512,7 +1512,7 @@ twin of the same function at another address of an overlay keeps its generic nam
   screen-sized black quad, L4/0A part 3 (record 00040a02..) a small pink two-lobed shape and part 1 a vertical brown pole: not identified,
   L4/0A stays generic; 4/06:1 one brown wooden plank model (the segments of updateA00L4Type06, role unknown).
 - `8011926c updateA00SplashDroplets` (was updateA00PoolType06; capture P/06: blue droplets spraying up, sfx 0x30, one-shot anim
-  D_8013B1F0): spawned by updateL4Type00Object subtype 0 at anim frame 4 of its stretch.
+  D_8013B1F0): spawned by updatePumpRock subtype 0 at anim frame 4 of its stretch.
 - `80134404 updateA00DarkCloakedFigure` / `80134190 a00DarkCloakedFigureIdle` (were updateA00L2Type14 / a00L2Type14Step; capture 2/14
   synthetic in room 1: a dark hooded figure with a scarf standing and gesturing; made by spawnA00DarkCloakedFigure at 0xA38/-0x124 or, with
   DAT_8009c984 bits 8|0x10, subtype 1 at 0xC29/-0x2E3): random idle anims D_8013B270 / D_8013B274 (step by subtype), when GCD.bcda9 ==
@@ -1570,7 +1570,7 @@ Names from code reading only (no captures), table slots from pointer scans of MA
 - `80127380 komaPigAnimAdvance` (was func_80127380; komaPigState0): AnimAdvance variant that loads the box from D_80138FD8[frame].
 - Left generic with a `// probably:` line in the source (purpose readable but owner unknown, mostly unreferenced player step entry
   code): clampCameraYOffsetToObjBounds, padDirSendCommand, padDirReadBlockCount, padDirSioTransfer, padDirNextPort, padBuildActuatorMap (libpad, no US names), eventObjAnimStep800EB29C,
-  villagerNpcWalkPath, villagerNpcSpringMotion (villager step table D_80114C58[1]/[2]), playerStepEntrySfxAnim4State5, playerAirControlTimed, playerStepEntryLandDebris, copyGrabbedObjB0cToPlayerExt,
+  pumpRockSquash, pumpRockHitWobble (pump rock step table D_80114C58[1]/[2]), playerStepEntrySfxAnim4State5, playerAirControlTimed, playerStepEntryLandDebris, copyGrabbedObjB0cToPlayerExt,
   playerStepEntrySfxAnim4Tilt, playerStepEntrySfxAnim1State5, playerStepEntryAnim1ShiftY, playerStepEntryAnim80010CA0, playerBiteEntryImpactMark, playerBiteEntryAlign, playerBiteEntryImpactBoxY, playerBiteEntryCopyPos, playerBiteEntryPullObject,
   playerStepEntryImpactSfx9, playerStepEntryAnim80010E34, playerStepEntryResetAnimNext, playerStepEntryResetAnimState4, playerGrabSpinEntry, playerEventWaitMessageClose, playerEventSinkStep, playerEventTimedMessageStep, updateChainedPartsObj,
   chainedPartPlaceChild, chainedPartFrameTo80 (chained three-part object, table 80138B80), a00SwingGateMechanism (a mechanism of updateAreaMechanisms),
@@ -1667,7 +1667,7 @@ Names from code reading only (no captures), table slots from pointer scans of MA
 - `800f18a8 subScreenCondFlag40` (was func_800F18A8; D0SPSUB) - condition op: bit 0x40 of D_8009C984
 - `800f18c0 subScreenCondVarD0E6Under5` (was func_800F18C0; D0SPSUB) - condition op: D_8009D0E6 (GAME+0x786) < 5
 - `800f18d0 subScreenCondVar6102Set` (was func_800F18D0; D0SPSUB) - condition op: D_800A6102 != 0
-- `800e82a4 memCardFileListStep` (was func_800E82A4; D0SPSUB2) - save/load file list of the selected card: sub 1 reads the directory (memCardReadDirectory) and sorts the slots, sub 2 browses (messages 3/5/7), save (x1C): overwrite prompt, erase, build the save data (func_800E999C) and write it (memCardWriteFile), load: read the 0xC00 block, checksum (memCardVerifyChecksum), copy into GAME
+- `800e82a4 memCardFileListStep` (was func_800E82A4; D0SPSUB2) - save/load file list of the selected card: sub 1 reads the directory (memCardReadDirectory) and sorts the slots, sub 2 browses (messages 3/5/7), save (x1C): overwrite prompt, erase, build the save data (memCardFillSaveData) and write it (memCardWriteFile), load: read the 0xC00 block, checksum (memCardVerifyChecksum), copy into GAME
 - `800e90d4 memCardFormatStep` (was func_800E90D4; D0SPSUB2) - format prompt (message 0xD, yes/no cursor D_800F7148), then format() with 3 retries, message 0xC on success / 8 on failure
 - `800e9308 memCardScreenStep` (was func_800E9308; D0SPSUB2) - the memory card screen: sub 0 resets both Card records, sub 1 probes the two slots every 0x1E frames (memCardProbe) and picks one, sub 2 runs memCardFileListStep / memCardFormatStep by the card status, subs 3/4 scroll the list (D_800F70F0/F4/F8)
 - `800e9888 memCardScreenUpdate` (was func_800E9888; D0SPSUB2) - the D0SPSUB2 entry: d-pad auto-repeat into 1F8001FC then memCardScreenStep in save mode (w12 4, x1C = 1) or load mode (w12 5)
@@ -2004,7 +2004,7 @@ Names from code reading only (no captures), table slots from pointer scans of MA
   playerSetJumpRiseVelocity's D_80115468 are its +0xa / +0xc fields, left as fields), PLAYER_DECEL_PARAMS (9 rows of 0x74),
   SLOPE_TILT_TABLE / _SLOW, PLAYER_FOOT_OFFSET_BY_DIR, PLAYER_PERCH/SWING_ANIM_PAIRS, PLAYER_SPIN_JUMP_ANIMS, PLAYER_SPIN_RELEASE_SPEEDS,
   PLAYER_POWER_AURA_DEFS, TREASURE_CHEST_ANIM_SETS / _A3S9_, ITEM_DROP_ENTRIES/LISTS/VELOCITIES, SCRIPT_ACTOR_DEFS, WEAPON_TRAIL_DEFS,
-  VILLAGER_NPC_STEP_TABLE / _WALK_PATHS, BREAK_PIECE_DEFS, FLASH_EFFECT_DEFS_BY_AREA, EGG_SHELL_PIECE_VELOCITIES, KOMA_PIG_ANIMS (58
+  PUMP_ROCK_STEP_TABLE / _SQUASH_SHAPES, BREAK_PIECE_DEFS, FLASH_EFFECT_DEFS_BY_AREA, EGG_SHELL_PIECE_VELOCITIES, KOMA_PIG_ANIMS (58
   pointers; D_8013A178..D_8013A268 are its elements and keep their names), KOMA_PIG_ANIM_BOXES, KOMA_PIG_IDLE/WAIT_ANIM_BY_SUBTYPE,
   KOMA_PIG_RAND_TABLE, RED_BIRD_RAND_STATE_TABLE / _SUBTYPE_PARAMS, ENEMY_DISTANCE_ACTION_TABLES, CHICK_WANDER_RAND_TABLE,
   YELLOW_CHICK_CLUT_Y, the A00_* tables (SCROLL_CONTROLLER_HANDLERS, FOG_CLOUD_QUADS, SPORE_BRANCH_SUBTYPE_OFS, WOODEN_BRANCH_HANDLERS /
@@ -2017,7 +2017,7 @@ Names from code reading only (no captures), table slots from pointer scans of MA
   A00_*_ANIMS for the fog cloud / far backdrops / koma pig spawner / spore cloud / tornado / splash droplets / dark cloaked figure /
   backdrop sprites / L4 type 18 / variant-0 scene parts, KOMA_PIG_DUST_PUFF_*_BY_AREA, MUSHROOM_CLUSTER_* , YELLOW_CHICK_ANIMS,
   EGG_SHELL_PIECE_ANIMS, POOL_TYPE04_ANIMS) named after their one owner, and small per-subtype tables (POOL_TYPE05_RING_DEFS,
-  GROUND_DEBRIS_RAND_VEL_H/V, VILLAGER_NPC_SPRING_PARAMS, PLAYER_ROPE_JUMP_OFF_SPEEDS, A00_POOL_TYPE24_CLUT_X/Y,
+  GROUND_DEBRIS_RAND_VEL_H/V, PUMP_ROCK_WOBBLE_PARAMS, PLAYER_ROPE_JUMP_OFF_SPEEDS, A00_POOL_TYPE24_CLUT_X/Y,
   A00_SCROLL_CONTROLLER_MODE_BY_SECTION, A00_INIT_OBJECT_ANGLE_OFFSETS, A00_L2_TYPE06_PHASE_LIMITS/WAITS/BOXES, BITING_PLANT_BOXES /
   _BAIT_VEL_BY_FRAME, A00_AP_BOX_100K_ITEM_ENTRY, A00_VARIANT0_SCENE_ITEM_ENTRY, L8_TYPE00_BOX0_BY_VARIANT). Only the base of each
   pointer table is named: the element externs (DAT_8013ad38.., D_8013B180.., D_8013B2D0..) keep their address names, the csv row says which.
@@ -2205,7 +2205,7 @@ Names from code reading only (no captures), table slots from pointer scans of MA
   GROUND_DEBRIS_ANIMS_AREA1_7 / _AREA9 (8013E584 / 8012E02C), A00_ITEM_OBJ_ANIM_SUBTYPE0 / 1 (8013B0E0 / 80134DC4). The 160 or so
   overlay symbols still spelled by address are the animation scripts themselves (char D_xxx[] byte data), the elements of the named
   animation pointer tables (KOMA_PIG_ANIMS, NPC_CHARLES_ANIMS, RED_BIRD_ANIMS, A00_L4_TYPE18_ANIMS, ...) whose code picks an index
-  without a state name to pin it, and the untyped tables of updateA00L4Type01 / updateA00L4Type0A / updateA00SporeBranch /
+  without a state name to pin it, and the untyped tables of updateStackedRocks / updateA00L4Type0A / updateA00SporeBranch /
   a00BuildPlacedObjectList, whose meaning the code does not make clear.
 - MAIN0 leftovers of the SYSTEM round + X000 round 2 batch 2 (Oct 27 2026): 16 rows in notes/data_names_main0.csv.
   SAVE_DATA_BUFFER (800E1E28, 0xC00: the save file image memCardFileListStep writes / reads back; the checksummed game state at
@@ -2224,8 +2224,8 @@ Names from code reading only (no captures), table slots from pointer scans of MA
 - `8006b62c padDirNextPort` (was func_8006B62C; MAIN0) - libpad padportd.c: records the port result and starts _padInitSioMode on the next port
 - `8006b7ec padBuildActuatorMap` (was func_8006B7EC; MAIN0) - libpad padportd.c: builds actuatorEnabled from the actuator map and payload
 - `800eb29c eventObjAnimStep800EB29C` (was FUN_800eb29c; X000) - three sub-states calling h(0xe,4)/h(0xe,0) then anim advance; unreferenced
-- `800ed258 villagerNpcWalkPath` (was FUN_800ed258; X000) - updateVillagerNpc step 1: walk along the per-subtype path
-- `800ed750 villagerNpcSpringMotion` (was FUN_800ed750; X000) - updateVillagerNpc step 2: two-axis spring motion with per-subtype item effect
+- `800ed258 pumpRockSquash` (was FUN_800ed258, then villagerNpcWalkPath; X000) - updatePumpRock step 1: squashed under the player, springs back
+- `800ed750 pumpRockHitWobble` (was FUN_800ed750, then villagerNpcSpringMotion; X000) - updatePumpRock step 2: wobble after a hit, drops the item of the subtype
 - `800ee560 playerStepEntrySfxAnim4State5` (was FUN_800ee560; X000) - dead player step entry: sfx, anim 80010c50 sub 4, clears motion, state 5
 - `800ee7e0 playerAirControlTimed` (was FUN_800ee7e0; X000) - player air control: drift, setVelXFromPadLR, timer then adjustVelYFromPadDown
 - `800f35e0 playerStepEntryLandDebris` (was FUN_800f35e0; X000) - dead player step entry: step 3 state 1, slope tilt, ground debris when bbe&0x20
@@ -2544,9 +2544,9 @@ Names from code reading only (no captures), table slots from pointer scans of MA
 - `8011dae0 playerStepAnim42Timed` (was func_8011DAE0; X004) - player anim 0x42, sfx 0x20, timed states
 - `8011e4ec a04SpawnL5Type7Child` (was FUN_8011e4ec; X004) - layer 5 type 7 object with subtype c at record q, parent p (as X000 a00SpawnL5Type7Child)
 - `8011fc88 komaPigAnimAdvanceX04` (was func_8011FC88; X004) - AnimAdvance variant loading the box from D_80130FD4[frame]
-- `80124ad8 area4Type07StepCChain` (was FUN_80124ad8; X004) - area4Type07StepC on the head, parts copy the angle
-- `80124e00 copyParentB8cToD8c` (was FUN_80124e00; X004) - +0x8c = parent d90 byte +0x8c
-- `80124e14 area4Type07StepDChain` (was FUN_80124e14; X004) - area4Type07StepD on the head and the two parts
+- `80124ad8 bitingPlantHitWobble` (was FUN_80124ad8; X004) - bitingPlantHitWobbleStep on the head, parts copy the angle
+- `80124e00 bitingPlantHitCopyParent` (was FUN_80124e00; X004) - +0x8c = parent d90 byte +0x8c
+- `80124e14 bitingPlantStep3` (was FUN_80124e14; X004) - bitingPlantBiteCarry on the head and the two parts
 - `80129194 a04ItemTriggerCheck` (was func_80129194; X004) - selects steps by item 0x94 use, player y / exp bar, b68 contact
 - `80129bb8 stepOnContact` (was func_80129BB8; X004) - b68 -> step++
 - `8012a2c0 contactStepIfSpadLow` (was func_8012A2C0; X004) - contact (b68) with GCD.bcf2d clear advances the step when SPAD.s246 < 2
@@ -2613,3 +2613,20 @@ Names from code reading only (no captures), table slots from pointer scans of MA
 - `80118880 updateA17EntranceEvent` (was func_80118880; X017) - b04 switch around a17EntranceEventStep
 - `80118b30 a17ClearPlayerExtB1e` (was func_80118B30; X017) - clears PLAYER_EXT b1e in an x band
 - `80116f4c juiceManJoinFightStep` (was FUN_80116f4c; X018) - step 0 juiceManJoinFightTalk
+
+## Functions of the common game without a name or with an unclear purpose (2027-01-01)
+
+Read in the code and the room tables (`tools/objects.py list`), and seen in the PAL port at the placement (debug select + the player moved there).
+
+- D0SPSUB `800e89f8` / D0SPSUB3 `800e8950 subScreenUseItem` (were func_), `800efd6c subScreenDraw` (the four pages), D0SPSUB2
+  `800e999c memCardFillSaveData`, X000 `80132bb8 woodenBranchBendMiddle` / `80132dd0 woodenBranchBendEnd` (A00_WOODEN_BRANCH_HANDLERS [1] / [2])
+- Renamed: `spawnGroundDebrisPiece` -> `spawnLeafButterfly` and X010 `updateRandomEnemySpawner` -> `updateLeafButterflySpawner` (layer 2 type 0x1F is
+  updateLeafButterfly; both stop at 30 caught), X000 `updateA00L4Type01` -> `updateStackedRocks`, X001 `updateAnimProp` -> `updateRopeStake` and
+  `updateChainSegmentEnemy` -> `updateStalkHanger`, X003 `updateL3Type2FObject` -> `updateSpikyLizardShell` (spikyLizardHit creates it), X006
+  `updateL3Type3BObject` -> `updateMotocrossRider`, X009 `updateBobbingPlatform` -> `updateCrossingBoat` and `updateSwingingPendulum` ->
+  `updateSwingingChandelier`, X011 `gratefulHelperTalk` -> `sevenFriendsFactoryTalk`
+- X004 `area4Type07StepA / B / C / CChain / D / DChain` and `copyParentB8cToD8c` -> the names of their X000 twins: `bitingPlantLungeHead`,
+  `bitingPlantLungeStemB`, `bitingPlantHitWobbleStep`, `bitingPlantHitWobble`, `bitingPlantBiteCarry`, `bitingPlantStep3`, `bitingPlantHitCopyParent`
+- `updateL4Type00Object`, `villagerNpcWalkPath`, `villagerNpcSpringMotion` -> `updatePumpRock`, `pumpRockSquash`, `pumpRockHitWobble`; tables
+  VILLAGER_NPC_* -> PUMP_ROCK_*
+- No reference found to: `updatePoolType66Object`, `updateL2Type20Object`, `updateHomingCarrierFlyer` (only their slots in the type tables)

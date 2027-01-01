@@ -11,8 +11,8 @@ extern void cullObjectPerspective(TObj *);
 extern int ObjCullRegister(TObj *);
 extern void bitingPlantSway(TObj *);
 extern void bitingPlantLunge(TObj *);
-extern void area4Type07StepCChain(TObj *);
-extern void area4Type07StepDChain(TObj *);
+extern void bitingPlantHitWobble(TObj *);
+extern void bitingPlantStep3(TObj *);
 extern void freeObjectLayer2(TObj *);
 
 /* Checks if the object is near the player or the camera. */
@@ -102,11 +102,11 @@ void updateA04BitingPlant(TObj *o)
             bitingPlantLunge(o);
             break;
         case 2:
-            area4Type07StepCChain(o);
+            bitingPlantHitWobble(o);
             if (o->b0c == 7 && o->subtype == 0) o->visible = 0;
             break;
         case 3:
-            area4Type07StepDChain(o);
+            bitingPlantStep3(o);
             break;
         case 4:
             if (o->b0c == 7 && o->subtype == 0) o->visible = 0;

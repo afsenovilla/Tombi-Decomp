@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Tombi! / Tomba! memory card saves: open a card image, list the game's saves, decode / edit the fields, rewrite the
-checksum and write the card back (docs/SAVE_FORMAT.md has the layout, derived from D0SPSUB2: func_800E999C builds the
+checksum and write the card back (docs/SAVE_FORMAT.md has the layout, derived from D0SPSUB2: memCardFillSaveData builds the
 save, memCardFileListStep writes / loads it, memCardStoreChecksum / memCardVerifyChecksum).
 
 Containers: raw 128 KB cards (.mcd .mcr .mc .srm .ps, the native port's tombi_mc0.mcd), DexDrive .gme
@@ -35,7 +35,7 @@ PRODUCTS = {"BESCES-01331": "PAL (SCES-01331) Tombi!", "BASCUS-94236": "USA (SCU
 
 # What differs between the releases' saves (docs/SAVE_FORMAT.md "USA saves"): the GAME block (0x200..0xBFF), its
 # checksum and the list fields are the same in every release; the play time counts vblanks at the release's own rate,
-# and the title's digits sit at other offsets (each save builder writes them: PAL D0SPSUB2 func_800E999C, USA
+# and the title's digits sit at other offsets (each save builder writes them: PAL D0SPSUB2 memCardFillSaveData, USA
 # DSPSUB2 func_800E954C).
 #   hz      vblanks per second of GAME.totalTimePlayed (PAL 50; USA divides by 216000 / 3600: 60; the JP play-time
 #           draw func_800ED850_slps01144 too)
@@ -312,7 +312,7 @@ class Save:
 
     def update_title(self):
         """Rewrites the digits of the Shift-JIS title (play time hhh:mm, P=lives, Level) like the release's save builder
-        (PAL func_800E999C, USA func_800E954C: LAYOUTS digits); positions that are not fullwidth digits (another title
+        (PAL memCardFillSaveData, USA func_800E954C: LAYOUTS digits); positions that are not fullwidth digits (another title
         layout) are left alone, and a release whose layout is not known (JP) keeps its title."""
         d, b = self.card.data, self.base
         pos = self.layout["digits"]

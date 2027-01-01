@@ -10,7 +10,8 @@
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
 
-/* Starts a slide, limiting the initial speed. Its use is not certain. */
+/* First state of playerStepSlopeSlideB, the slide down a slope: limits the starting speed to 0x144 in either
+ * direction. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;
@@ -40,7 +41,8 @@ void playerSlideEntry(TObj *o)
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
 
-/* Starts a slide, limiting the initial speed. Its use is not certain. */
+/* First state of playerStepSlopeSlideB, the slide down a slope: limits the starting speed to 0x144 in either
+ * direction. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;
@@ -70,7 +72,8 @@ void playerSlideEntry(TObj *o)
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
 
-/* Starts a slide, limiting the initial speed. Its use is not certain. */
+/* First state of playerStepSlopeSlideB, the slide down a slope: limits the starting speed to 0x144 in either
+ * direction. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;
@@ -99,7 +102,8 @@ void playerSlideEntry(TObj *o)
 extern unsigned char *PLAYER_EXT;
 extern char MOVE_TABLE_2[];
 
-/* Starts a slide, limiting the initial speed. Its use is not certain. */
+/* First state of playerStepSlopeSlideB, the slide down a slope: limits the starting speed to 0x144 in either
+ * direction. */
 void playerSlideEntry(TObj *o)
 {
     ((unsigned char *)o)[0xc7] = 1;

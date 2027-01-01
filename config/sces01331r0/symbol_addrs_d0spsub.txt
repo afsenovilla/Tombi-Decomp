@@ -1,6 +1,6 @@
 subScreenApplyPendingEquip = 0x800E82BC; // type:func size:0x118  PAL d0spsub 0x800E87BC
 subScreenApplyPendingGauges = 0x800E83D4; // type:func size:0x124  PAL d0spsub 0x800E88D4
-func_800E84F8_sces01331r0 = 0x800E84F8; // type:func size:0x10B8  PAL d0spsub 0x800E89F8
+subScreenUseItem = 0x800E84F8; // type:func size:0x10B8  PAL d0spsub 0x800E89F8
 subScreenDrawStatusNotes = 0x800E95B0; // type:func size:0x204  PAL d0spsub 0x800E9AB0
 subScreenDrawDigitsSprite = 0x800E97B4; // type:func size:0x1EC  PAL d0spsub 0x800E9CB4
 subScreenDrawTabs = 0x800E99A0; // type:func size:0x2C8  PAL d0spsub 0x800E9EA0
@@ -34,7 +34,7 @@ subScreenMapStep = 0x800EE4AC; // type:func size:0xB8C  PAL d0spsub 0x800EE9AC
 subScreenMessageStep = 0x800EF038; // type:func size:0x56C  PAL d0spsub 0x800EF538
 subScreenUpdate = 0x800EF5A4; // type:func size:0x26C  PAL d0spsub 0x800EFAA4
 subScreenCountEvents = 0x800EF810; // type:func size:0x5C  PAL d0spsub 0x800EFD10
-func_800EF86C_sces01331r0 = 0x800EF86C; // type:func size:0xBC4  PAL d0spsub 0x800EFD6C
+subScreenDraw = 0x800EF86C; // type:func size:0xBC4  PAL d0spsub 0x800EFD6C
 subScreenMapDrawNode = 0x800F0430; // type:func size:0x12C  PAL d0spsub 0x800F0930 identical
 subScreenMapDrawRoutes = 0x800F055C; // type:func size:0x3B0  PAL d0spsub 0x800F0A5C
 subScreenMapDrawAreaName = 0x800F090C; // type:func size:0x114  PAL d0spsub 0x800F0E0C

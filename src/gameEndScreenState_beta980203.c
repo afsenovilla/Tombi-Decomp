@@ -7,8 +7,8 @@
 
 extern void queueSystemLoadList(int);
 
-/* Game state 2: loads the final screen, shows it for 240 frames (it can be skipped), stops the music and
- * restarts. Its exact use is not certain. */
+/* Game state 2: loads the G0OVER overlay and runs its final screen for 240 frames (it can be skipped), stops the
+ * music and restarts. No code of the game that selects this state has been found. */
 void gameEndScreenState(void)
 {
     Task* task = TASK_C;

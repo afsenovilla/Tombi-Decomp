@@ -4,7 +4,7 @@
 #include "TOBJ.H"
 #include "gamestate.h"
 
-/* Moving part that turns when the player comes near. What it is is not certain. */
+/* Left shutter of the window of the wooden house (room 1:1): opens when the player is in front of it. */
 void mechanismRotateWhenPlayerNear(TObj *o)
 {
     switch (o->state) {

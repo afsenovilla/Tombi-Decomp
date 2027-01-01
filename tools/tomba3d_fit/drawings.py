@@ -27,7 +27,7 @@ for a in an:
         for k,g in enumerate((e[i-1] if i or L else -1, e[(i+1)%len(e)] if i+1<len(e) or L else -1)):
             if o[k]<0 and g!=f: o[k]=g
 for f in EXTRA: nb.setdefault(f,[g if g in EXTRA else -1 for g in (f-1,f+1)])
-# the 20 of the rider of the motocross (area 6's own sprites, frames 25-44 of its table 0x36; src/x006/updateL3Type3BObject.c) are
+# the 20 of the rider of the motocross (area 6's own sprites, frames 25-44 of its table 0x36; src/x006/updateMotocrossRider.c) are
 # 370-389 here and in tomba3d_poses.inc.  They face left on the disc: turned over, as the poses are kept
 RIDER=345
 def rider():

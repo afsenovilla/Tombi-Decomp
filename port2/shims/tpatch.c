@@ -834,7 +834,7 @@ void port_tpatch_install_pause(void) {}
 /* The Status page's words that are sprite frames ("Next", "Normal", the bitten states...) of a language the disc lacks:
    the patch stores them as list-font strings in the padding of EXE/MAIN0.EXE's header (tools/subscreen_text.py
    status_block: "TSLB", then {frame, glyphs..., -3, -1} per word, then frame -1), and the Status page draws a string
-   where port_status_label has one for the frame (port/fixes.txt, func_800EFD6C). */
+   where port_status_label has one for the frame (port/fixes.txt, subScreenDraw). */
 short *port_status_label[64];
 /* where the list font is from a word sprite's place: strings are drawn 16 px lower than sprites; PAL has the font on
    the next texture page, the USA disc on the sprites' own page */

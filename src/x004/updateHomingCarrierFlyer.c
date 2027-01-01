@@ -12,7 +12,8 @@ extern void homingCarrierFlyerChase(TObj *);
 extern void homingCarrierFlyerReturn(TObj *);
 extern void freeObjectLayer2(TObj *);
 
-/* Handler of a flying animal that waits, follows the player and goes away. Its exact role is not certain. */
+/* Handler of a flying animal that waits, flies to the player, stays on them until they are high enough, and
+ * returns to its place. No room places it and no code that creates it has been found. */
 void updateHomingCarrierFlyer(TObj *o)
 {
     switch (o->b04) {

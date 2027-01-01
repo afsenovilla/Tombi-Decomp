@@ -2,7 +2,7 @@
 // FLAGS -O2 -G0
 // ASPSX.PCPX_96084 2.34
 #if defined(VERSION_PCPX_96084)
-// PrePre 8 version of PAL x001 80131904 (src/x001/updateAnimProp.c): the word copied into +0x3C is scratchpad
+// PrePre 8 version of PAL x001 80131904 (src/x001/updateRopeStake.c): the word copied into +0x3C is scratchpad
 // 0x1F80015C (PAL 0x1F8002D4).
 #include "spad.h"
 #include "TOBJ.H"

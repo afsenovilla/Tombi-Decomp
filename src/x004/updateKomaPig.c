@@ -176,11 +176,11 @@ extern void komaPigSubtype1Step();
 extern void komaPigSubtype2Step();
 extern void bitingPlantSway();
 extern void bitingPlantLunge();
-extern void area4Type07StepCChain();
-extern void area4Type07StepDChain();
+extern void bitingPlantHitWobble();
+extern void bitingPlantStep3();
 static Fn D_801310EC[7] = {
     (Fn)komaPigSubtype0Step, (Fn)komaPigSubtype1Step, (Fn)komaPigSubtype2Step, (Fn)bitingPlantSway,
-    (Fn)bitingPlantLunge, (Fn)area4Type07StepCChain, (Fn)area4Type07StepDChain,
+    (Fn)bitingPlantLunge, (Fn)bitingPlantHitWobble, (Fn)bitingPlantStep3,
 };
 extern int isObjectInView(TObj *);
 extern int ObjCullRegister(TObj *);

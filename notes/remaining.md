@@ -10,11 +10,11 @@ every draft compiles with the default gcc-2.7.2-psx + maspsx, no `// CC` or `// 
 
 | Unit | Function | Address | Size | Score | Draft | What remains |
 |---|---|---|---|---|---|---|
-| D0SPSUB | func_800E89F8 | 800E89F8 | 4280 | 6 | `src/wip/d0spsub_func_800E89F8.c` | sub-screen state machine; registers only after the case-0x84 tail fix (in-struct stores to D_8009CD98..9E so the scheduler stall reproduces) |
-| D0SPSUB | func_800EFD6C | 800EFD6C | 3012 | 786 | `src/wip/d0spsub_func_800EFD6C.c` | text/slot drawing loops; prologue, 0x90 frame, s0-s4 and the first 0x138 bytes match, the rest is shifted register names (the score counts every one) |
-| D0SPSUB2 | func_800E999C | 800E999C | 1852 | 182 | `src/wip/d0spsub2_func_800E999C.c` | memory card save: builds the header in SAVE_DATA_BUFFER; structure matches, s0/s1 swapped (global alloc ranks the buffer pointer above the slot parameter) |
+| D0SPSUB | subScreenUseItem | 800E89F8 | 4280 | 6 | `src/wip/d0spsub_func_800E89F8.c` | sub-screen state machine; registers only after the case-0x84 tail fix (in-struct stores to D_8009CD98..9E so the scheduler stall reproduces) |
+| D0SPSUB | subScreenDraw | 800EFD6C | 3012 | 786 | `src/wip/d0spsub_func_800EFD6C.c` | text/slot drawing loops; prologue, 0x90 frame, s0-s4 and the first 0x138 bytes match, the rest is shifted register names (the score counts every one) |
+| D0SPSUB2 | memCardFillSaveData | 800E999C | 1852 | 182 | `src/wip/d0spsub2_func_800E999C.c` | memory card save: builds the header in SAVE_DATA_BUFFER; structure matches, s0/s1 swapped (global alloc ranks the buffer pointer above the slot parameter) |
 
-D0SPSUB3 also carries the 4280-byte twin of D0SPSUB func_800E89F8 (`dup` in the overlay table of `docs/PROGRESS.md`);
+D0SPSUB3 also carries the 4280-byte twin of D0SPSUB subScreenUseItem (`dup` in the overlay table of `docs/PROGRESS.md`);
 it follows automatically once the D0SPSUB function matches, the same way the x0NN twins do.
 
 All three are register allocation and scheduler order problems with the structure already right; the drafts in `src/wip`

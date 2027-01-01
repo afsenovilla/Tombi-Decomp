@@ -17,7 +17,7 @@ extern void factoryBossDontUseBombTalk(TObj *o);
 extern void factoryBossDoorAskTalk(TObj *o);
 extern void powerPlantThanksTalk(TObj *o);
 extern void powerPlantElevatorHintTalk(TObj *o);
-extern void gratefulHelperTalk(TObj *o);
+extern void sevenFriendsFactoryTalk(TObj *o);
 
 /* Chooses the conversation of each character of the factory, by who they are and by the events. */
 void stepFactoryNpcTalk(TObj *o)
@@ -99,7 +99,7 @@ void stepFactoryNpcTalk(TObj *o)
         }
         break;
     case 3:
-        gratefulHelperTalk(o);
+        sevenFriendsFactoryTalk(o);
         break;
     }
     AnimAdvance(o);

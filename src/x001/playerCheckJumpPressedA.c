@@ -4,7 +4,8 @@
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
 
-/* If the jump button is pressed, throws the bitten object. The exact action is not certain. */
+/* While the player jumps with a bitten crawler (playerBittenJumpCrawler): throws it if the jump or attack button
+ * is pressed, with another animation if down is held. */
 void playerCheckJumpPressedA(TObj *o)
 {
     unsigned short m = *(unsigned short *)0x1f8001fc;

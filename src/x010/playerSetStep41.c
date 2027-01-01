@@ -2,8 +2,8 @@
 // MATCHING 8011f5fc 72
 #include "TOBJ.H"
 
-/* Changes the player to the step that lets go of the zip line or bug in the air. The exact case is not
- * certain. */
+/* Starts the jump of area 10 in which the player attacks (step 0x41, or 0x3F from other steps); from step 10
+ * goes back to step 4. Nothing calls it. */
 void playerSetStep41(TObj *o)
 {
     if (o->step == 4 || o->step == 0x41) {

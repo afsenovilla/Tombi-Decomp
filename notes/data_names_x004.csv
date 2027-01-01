@@ -15,5 +15,5 @@ address,name,size,source
 801314c0,HIDING_SON_DEFS,,usage: {box; w1e; ...; anims}[subtype] initHidingSon copies refs=7
 801314c8,HIDING_SON_DEFS_ANIMS,,usage: HIDING_SON_DEFS+8: the anims column (hidingSonTalk) refs=11
 80131108,BITING_PLANT_BOXES,,usage: short[4] box per subtype of the biting plant (updateA04BitingPlant); X000 80139208 layout refs=1
-80134d38,BITING_PLANT_ANIMS,,usage: anim pointers by subtype of the biting plant (updateA04BitingPlant / area4Type07Step*); X000 8013b224 layout refs=3
+80134d38,BITING_PLANT_ANIMS,,usage: anim pointers by subtype of the biting plant (updateA04BitingPlant / bitingPlant*); X000 8013b224 layout refs=3
 8013145c,BIG_KEY_PAINTING_PIECE_DEFS,,usage: per piece i the spawn record of the big key painting pieces (spawnBigKeyPaintingPieces / spawnBigKeyPiece / bigKeyPaintingCheckPiece) refs=3

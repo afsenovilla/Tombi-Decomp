@@ -7,7 +7,8 @@
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
 
-/* Starts the jump if the jump or attack button was pressed, with the animation for the held direction. */
+/* While the player jumps with a bitten crawler (playerBittenJumpCrawler): throws it if the jump or attack button
+ * is pressed, with another animation if down is held. */
 void playerCheckJumpPressedA(TObj *o)
 {
     unsigned short m = *(unsigned short *)0x1f8001fc;
@@ -27,7 +28,8 @@ void playerCheckJumpPressedA(TObj *o)
 #include "TOBJ.H"
 extern TObj *PLAYER_EXT;
 
-/* Starts the jump if the jump or attack button was pressed, with the animation for the held direction. */
+/* While the player jumps with a bitten crawler (playerBittenJumpCrawler): throws it if the jump or attack button
+ * is pressed, with another animation if down is held. */
 void playerCheckJumpPressedA(TObj *o)
 {
     unsigned short m = *(unsigned short *)0x1f8001fc;

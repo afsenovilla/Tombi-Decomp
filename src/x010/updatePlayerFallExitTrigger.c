@@ -7,7 +7,7 @@
 extern void stepPlayerFallExitScene(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
-/* Controller of the scene in which the player falls and leaves the room. */
+/* Controller of the scene in which the player falls over the left end of the jungle river. */
 void updatePlayerFallExitTrigger(TObj *o)
 {
     switch (o->b04) {
@@ -29,7 +29,7 @@ void updatePlayerFallExitTrigger(TObj *o)
 extern void stepPlayerFallExitScene(TObj *);
 extern void PoolFree_1F800210(TObj *);
 
-/* Controller of the scene in which the player falls and leaves the room. */
+/* Controller of the scene in which the player falls over the left end of the jungle river. */
 void updatePlayerFallExitTrigger(TObj *o)
 {
     switch (o->b04) {

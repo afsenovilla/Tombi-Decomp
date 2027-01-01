@@ -1,7 +1,7 @@
 address,name,size,source
 8013c800,KOMA_PIG_ANIM_BOXES,,usage: u8[4] {box0 box1 box2 box3} per anim box index (anim w2) of the koma pig (AnimAdvanceWithBox / komaPig*); X000 80138fd8 layout refs=14
 8013dae8,KOMA_PIG_ANIMS,,usage: anim pointers by wac of the koma pig (komaPigIdle / Grabbed / Defeated / DropIn); X000 8013a160 layout refs=6
-8013c928,CHAIN_SEGMENT_ENEMY_DEFS,,usage: {u8 box0..3; u16 w1e; sprite idx; wac; void **anims}[subtype] updateChainSegmentEnemy copies at init (subtype 0 anims = KOMA_PIG_ANIMS) refs=17
+8013c928,CHAIN_SEGMENT_ENEMY_DEFS,,usage: {u8 box0..3; u16 w1e; sprite idx; wac; void **anims}[subtype] updateStalkHanger copies at init (subtype 0 anims = KOMA_PIG_ANIMS) refs=17
 8013c730,BUCKET_DEFS,,usage: {box0..3 w1e ... anims}[subtype] updateBucket copies at init refs=7
 8013c6a4,SWINGING_ROPE_HEIGHT_PROFILES,,usage: u16 *[subtype]: per 8-unit drop the h offset of the rope surface (swingingRopeGrabProbe / ObjectCollision / OverlapTest) refs=5
 8013c44c,SPRING_VINE_STEP_HANDLERS,,usage: void (*[])(TObj *) indexed by o->step (stepSpringVine) refs=1

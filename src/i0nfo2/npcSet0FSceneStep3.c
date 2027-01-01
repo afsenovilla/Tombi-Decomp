@@ -13,7 +13,8 @@ extern unsigned char D_8009C93F;
 extern unsigned char D_8009CF9F[];
 extern unsigned char D_8009CFA2[];
 
-/* Iron Town scene: the player uses one of the spots of the room. What they do is not certain. */
+/* Iron Town scene: the player calls the moving platform to the stop where they are, gets on it, rides along and
+ * gets off at the next stop. */
 void npcSet0FSceneStep3(TObj *o)
 {
     short k = U16(o, 0x24) >= 4;

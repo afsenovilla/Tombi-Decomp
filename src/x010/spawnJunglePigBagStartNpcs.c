@@ -17,7 +17,8 @@ extern E *D_8012F574;
 extern TObj *allocObjectLayer4(void);
 extern TObj *allocObjectLayer2(void);
 
-/* Creates the characters of the jungle while its Evil Pig is free. The condition is not certain. */
+/* Creates the characters of the jungle that are there until event 0xB7 "The Jungle Pig Bag" is complete. Leaves
+ * out character 0x28 once event 0x4E "Find Charles!" is. */
 void spawnJunglePigBagStartNpcs(TObj *o)
 {
     E *tbl = D_8012F574;

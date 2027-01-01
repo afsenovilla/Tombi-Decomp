@@ -1,7 +1,7 @@
 address,size,name,twin
 800e8714,280,subScreenApplyPendingEquip,D0SPSUB:800e87bc
 800e882c,292,subScreenApplyPendingGauges,D0SPSUB:800e88d4
-800e8950,4280,func_800E8950,D0SPSUB:800e89f8
+800e8950,4280,subScreenUseItem,D0SPSUB:800e89f8
 800e9a08,516,subScreenDrawStatusNotes,D0SPSUB:800e9ab0
 800e9c0c,492,subScreenDrawDigitsSprite,D0SPSUB:800e9cb4
 800e9df8,712,subScreenDrawTabs,D0SPSUB:800e9ea0

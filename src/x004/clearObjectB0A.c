@@ -2,7 +2,7 @@
 // MATCHING 801128f0 8
 #include "TOBJ.H"
 
-/* Clears byte +0xA of the object. Its meaning here is not certain. */
+/* Sets the draw layer of the object (+0xA) to 0. Nothing calls it. */
 void clearObjectB0A(TObj *o)
 {
     o->b0a = 0;

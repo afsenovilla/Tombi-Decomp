@@ -27,9 +27,9 @@ address,size,name,twin
 800ec84c,372,spawnColorBurst,X000:800ec84c
 800ec9c0,968,updateColorBurstParticle,X000:800ec9c0
 800ecd88,668,drawObjectModelKind19,X000:800ecd88
-800ed024,564,updateL4Type00Object,X000:800ed024
-800ed258,1272,villagerNpcWalkPath,X000:800ed258
-800ed750,1212,villagerNpcSpringMotion,X000:800ed750
+800ed024,564,updatePumpRock,X000:800ed024
+800ed258,1272,pumpRockSquash,X000:800ed258
+800ed750,1212,pumpRockHitWobble,X000:800ed750
 800edc0c,8,stubNop800EDC0C,
 800edc14,488,l4Type03Step,X000:800edc14
 800eddfc,408,l4Type03StepB,X000:800eddfc
@@ -303,7 +303,7 @@ address,size,name,twin
 8011468c,516,updateScriptActor,X000:8011468c
 80114890,64,updateLeafButterflyByArea,X000:80114890
 801148d0,152,spawnDebrisObjectB,X000:801148d0
-80114968,160,spawnGroundDebrisPiece,X000:80114968
+80114968,160,spawnLeafButterfly,X000:80114968
 80114a08,64,updateVillagerNpc,X000:80114a08
 801165e0,832,updateAreaScroll,
 80116920,156,func_80116920,
@@ -500,7 +500,7 @@ address,size,name,twin
 8012ce80,332,updateShieldSpearPig,
 8012cfcc,496,spearPigAmbushSpawnStep,
 8012d1bc,68,updateSpearPigAmbushSpawner,
-8012d200,440,updateRandomEnemySpawner,
+8012d200,440,updateLeafButterflySpawner,
 8012d3b8,244,spawnNpcSet21,
 8012d4ac,280,func_8012D4AC,
 8012d5c4,8,stubNop8012D5C4,

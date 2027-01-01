@@ -29,7 +29,7 @@ extern Info D_800F608A[2][15];
 extern void SfxPlay2(int a, int b);
 extern void playSFX(int id);
 extern int erase(char *name);
-extern void func_800E954C(int slot);
+extern void memCardFillSaveData(int slot);
 extern int memCardVerifyChecksum(void *p, int n);
 extern int memCardProbe(Card *c, int n);
 extern short memCardReadDirectory(Card *c, int n);
@@ -228,7 +228,7 @@ int memCardFileListStep(Menu *m, Card *c)
         m->sub++;
         break;
     case 8:
-        func_800E954C((unsigned char)c->slot[MEMCARD_FILE_ORDER[m->card][m->cursor]]);
+        memCardFillSaveData((unsigned char)c->slot[MEMCARD_FILE_ORDER[m->card][m->cursor]]);
         strcpy(MEMCARD_FILE_PATH, MEMCARD_PORT_PREFIXES_2[m->card]);
         strncat(MEMCARD_FILE_PATH, D_800E7468, 0xC);
         strncat(MEMCARD_FILE_PATH, MEMCARD_FILE_SUFFIX, 8);

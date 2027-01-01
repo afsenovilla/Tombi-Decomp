@@ -1227,7 +1227,7 @@ confirmed with Circle at 1300 (the values of the room sweep). Addresses: `GAME` 
 checked headless on the PAL build (vitality poked to 1 of 4 in GAME+0x10 and the player object's +0x98/+0x9A, saved at
 the AREA06 s1 save sign with `--cut-content`, then loaded from the title's Continue): neither the save sign
 (`updateL4Type1AObject`), the "Save DATA?" message box (`func_8002CF40`, `openMenuScreen(4)`), the menu task
-(`inventoryScreenHandler`) nor the save writer (`func_800E999C`, which copies GAME with the current vitality into the
+(`inventoryScreenHandler`) nor the save writer (`memCardFillSaveData`, which copies GAME with the current vitality into the
 file) touches it: after saving and back in the room the vitality is still 1, and the card holds 1. The refill is on
 **load**: `memCardFileListStep` (D0SPSUB2) sub 10 copies the file's 0x988-byte game block into GAME and then sets
 `GAME.playerHealth = GAME.playerMaxHealth` (PAL 0x800E8E30 `sb a0,-0x5AC(s4)`, s4 = GAME+0x5BC; USA DSPSUB2
@@ -6539,7 +6539,7 @@ is the 256-line PAL picture, text, and a handful of later bug fixes, which the 6
 | Frame rate | 50 | 60.00 | 59.94 | 0.1 % (deliberate) |
 
 **What differs PAL vs NTSC (the complete list from `tools/ntsc_diff.py` and the data comparison).**
-- *Frame-rate related:* only the play-time clock: `memCardDrawPlayTime` (D0SPSUB2), D0SPSUB2 `func_800E999C` (the save
+- *Frame-rate related:* only the play-time clock: `memCardDrawPlayTime` (D0SPSUB2), D0SPSUB2 `memCardFillSaveData` (the save
   list) and X013 `updateSceneSequence` (the ending's statistics) divide the frame counter by 50·60 / 50·3600 where the
   US divides by 60·60 / 60·3600. Not compensated in PAL: the race clock (frames / 60 in PAL too, so it runs slow at 50 Hz).
 - *256-line picture:* screen centre and projection (`initGraphics` 128→112 in US, `computeCameraMatrix` /
@@ -6628,7 +6628,7 @@ draft) and `runtime/titlebg.c`. The console build is unchanged (port-only substi
 | Backdrop / parallax sprites (X000 `updateA00FarBackdropEast`, X001, X004 `updateStormBackdrop`, X006, X009, X010, X014) | +24 (+16) lines at spawn, X006/X010/X014 follow scratch 0x186 | no offset, scratch 0x17A (X004: the USA vertical parallax shift) |
 | Title (`titleLogoDraw`, `loopTitleScreen`, carousel) | black band over the top 8 lines, landscape at 8, rows 160/208, carousel 184 | no band, landscape at 0, rows 144/192, carousel 168 (arrows 166) |
 | Options / screen adjust / button config (O0PTSUB0 drawers) | | 16 lines up |
-| Sub-screen: Status page (`func_800EFD6C`, notes, "Next N" labels), map area / room names | | 16 lines up; names 216/232 -> 184/200 |
+| Sub-screen: Status page (`subScreenDraw`, notes, "Next N" labels), map area / room names | | 16 lines up; names 216/232 -> 184/200 |
 | Sub-screen item / event lists (D0SPSUB Select, D0SPSUB3 Triangle item screen: `subScreenItemListStep`, `subScreenDrawItemGrid` / `Names`, `subScreenMoveGridCursor`, event list...; slot tables patched as the menu opens, `port_ntsc_subscreen` in `runtime/ntsc.c`) | 10 rows a page (the 10th at 216 / 224), footer / arrows at 248, list backdrop at 128 | 8 rows a page, footer / arrows at 216, backdrop at 112 (the USA DSPSUB / DSPSUB3 tables); the port's event-page counter in the left column at 184, its arrows at 168 |
 | Movies (`moviePlayerTask`) | VRAM rows 272.. | rows 256.. |
 
@@ -7102,7 +7102,7 @@ at that moment (`classify()`: each colour of the model's is a place between two 
 the same picture as the sprite.  With the Normal Pants the colours are exactly the ones it had before.  The cut of the shorts stays the model's.
 
 **On the bike of the Motocross Course** (area 6 section 0, 2026-12-27).  There he is no player sprite but an object of layer 3
-(type 0x3B, `src/x006/updateL3Type3BObject.c`, its movements started by `motocrossBikeRide` and the jump steps) with 20 drawings
+(type 0x3B, `src/x006/updateMotocrossRider.c`, its movements started by `motocrossBikeRide` and the jump steps) with 20 drawings
 of his own, 25 to 44 of the area's sprite table 0x36: leaning on the bike, legs in the air, the jump, thrown forward, the
 fall flat on it.  None is one of the biting ones.  Each has its pose, fitted the same way: drawings 370-389 of `tomba3d_poses.inc`
 (`RIDER` = 345 more than the table's; the sprites look left, so `drawings.py` turns them over).  Hook: `port_tomba3d_rider()` in
@@ -7485,7 +7485,7 @@ canvas pixels per picture pixel (or the mean of whole n x n blocks when zoomed o
   `D_800F67C8`, order `D_800F68E8[GAME.inventory.sortMode]`: keys, weapons, clothes and gear, key items, consumables;
   *Ordenar* runs the menu's sort entry), the in-use items marked as `subScreenDrawItemGrid` does. Confirming an item
   (tap the selected one, its action plank, Enter) does the menu's confirm path: the item's condition script
-  (`D_800F665C[D_800F584C[item]]`, ops `subScreenCond*`), then `func_800E8950` (equip a weapon, change pants, toggle the
+  (`D_800F665C[D_800F584C[item]]`, ops `subScreenCond*`), then `subScreenUseItem` (equip a weapon, change pants, toggle the
   umbrella / fish / jewels, eat, bells, `GVARS.useItemPending` for the room: chicks, tornado...) and its result's item
   popup; Baron / the Wings (7, 14) ask for a destination among the revealed regions and start the flight as state 3 does.
   While the menu is open the game does not run at all (the task runs menu mode 3, the area overlay is swapped for
@@ -7574,7 +7574,7 @@ canvas pixels per picture pixel (or the mean of whole n x n blocks when zoomed o
    the `round` rule of the relocator keeps a genuine `0x80NN0000` pointer of an overlay unrelocated (none is
    known; a fault at such an address in the report would be one). A function the game jumps to without a csv
    row (`func_8011E028` was one: the other global function of `chainedPartPlaceChild.c`) is split out in
-   `notes/functions_x*.csv` or registered as `x000_handwritten.c` does (`func_80132BB8`, `func_80132DD0`).
+   `notes/functions_x*.csv` or registered as `x000_handwritten.c` does (`woodenBranchBendMiddle`, `woodenBranchBendEnd`).
 2. Assets are never relocated; a data file that carries absolute pointers (beyond the load lists) would show up
    as a bad pointer at use. The null-pointer emulation covers reads/writes of page 0 only; a fault elsewhere is
    reported with the nearest native symbols and the return addresses on the stack.

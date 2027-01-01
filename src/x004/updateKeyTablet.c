@@ -7,7 +7,8 @@ extern void *D_80134D60[];
 extern int ObjCullRegister(TObj *);
 extern void ObjFree(TObj *);
 
-/* Handler of a stone tablet with a key and of its golden pieces. Their exact use is not certain. */
+/* Handler of the stone slab of room 4:18 with the outline of a key (subtype 0), and of the golden pieces of the
+ * key panel that fit in it (the other subtypes). */
 void updateKeyTablet(TObj *o)
 {
     switch (o->b04) {

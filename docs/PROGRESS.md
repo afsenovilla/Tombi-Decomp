@@ -1,6 +1,6 @@
 # Tombi! decompilation progress (PAL Rev 1, SCES-01331 / SCES-01330; MAIN0.EXE, the English build)
 
-_Generated with `python tools/progress.py` (2026-11-09). Do not edit by hand._
+_Generated with `python tools/progress.py` (2027-01-01). Do not edit by hand._
 
 ## Summary
 
@@ -17,7 +17,7 @@ _Generated with `python tools/progress.py` (2026-11-09). Do not edit by hand._
 - Bytes of machine code in game functions, counted exactly like the objdiff report on decomp.dev (`tools/units.py` is the common list); Sony's Psy-Q library (100904 B) is not counted: 100876 B of it (100.0 %) also matches, from Psy-Q sources ported from psx_tomba and other decompilations (THIRD_PARTY_NOTICES.md), and is tracked apart.
 - Each function counts once. The 16 area overlays share about 4800 functions with MAIN0/X000 or with each
   other; those copies match automatically and are not added again (counting every copy separately gives 100.0 %).
-- Also tracked for MAIN0 + X000: 98.3 % of the code named by us, 67.3 % typed with the TObj structure.
+- Also tracked for MAIN0 + X000: 98.5 % of the code named by us, 67.3 % typed with the TObj structure.
 
 "Game code" = functions inside the code of the analyzed programs, **excluding** those from
 Sony's library (Psy-Q), which Ghidra already identifies. Those are an extra 100904 bytes (896 functions).
@@ -27,7 +27,7 @@ Sony's library (Psy-Q), which Ghidra already identifies. Those are an extra 1009
 | Program | Game code | Named | Typed (TObj) | Matching | Psy-Q library | Psy-Q matching |
 |---|---|---|---|---|---|---|
 | MAIN0.EXE (game core) | 286092 B (812 f) | 100.0 % | 45.2 % | 100.0 % (1328 f) | 100864 B | 100836 B (100.0 %) |
-| X000.BIN (AREA00 overlay) | 307596 B (588 f) | 96.8 % | 87.9 % | 100.0 % (531 f) | 40 B | 40 B (100.0 %) |
+| X000.BIN (AREA00 overlay) | 307596 B (588 f) | 97.1 % | 87.9 % | 100.0 % (531 f) | 40 B | 40 B (100.0 %) |
 
 ## Area overlays (X001..X019) and SYSTEM overlays
 
@@ -84,14 +84,14 @@ figure in the summary counts each function once.
 ## Where things stand (October 2026)
 
 - Code: the whole-game figure of the summary above (2950 of 2955 functions). What does not match is five functions of the
-  memory card / sub-screen overlays (D0SPSUB func_800E89F8, func_800ED0C4, func_800EFD6C; D0SPSUB2 func_800E999C;
-  D0SPSUB3 func_800EC89C, plus the D0SPSUB3 twin of func_800E89F8). Each has functionally equivalent C in `src/wip/`
+  memory card / sub-screen overlays (D0SPSUB subScreenUseItem, func_800ED0C4, subScreenDraw; D0SPSUB2 memCardFillSaveData;
+  D0SPSUB3 func_800EC89C, plus the D0SPSUB3 twin of subScreenUseItem). Each has functionally equivalent C in `src/wip/`
   whose header documents the remaining difference (register allocation and scheduler order only, the structure matches);
   [notes/remaining.md](../notes/remaining.md) lists them.
 - Function names: essentially complete; 0 functions keep a generic name (`notes/unnamed.json`: empty stubs, unreferenced
   code and event scenes nothing pins a behaviour to).
-- Data names: done by usage for MAIN0 (342 globals in `notes/data_names_main0.csv`), X000 (115) and the eight SYSTEM
-  overlays (266: D0SPSUB 67, D0SPSUB2 51, D0SPSUB3 43, G0OVER 4, I0NFO 11, I0NFO2 46, I0NFO3 11, O0PTSUB0 33), applied to the sources with `tools/rename_data.py`. What is still spelled by
+- Data names: done by usage for MAIN0 (545 globals in `notes/data_names_main0.csv`), X000 (115) and the eight SYSTEM
+  overlays (399: D0SPSUB 73, D0SPSUB2 51, D0SPSUB3 46, G0OVER 4, I0NFO 11, I0NFO2 46, I0NFO3 11, O0PTSUB0 33, X001 30, X002 5, X003 20, X004 18, X005 3, X006 2, X009 10, X010 13, X011 2, X013 5, X014 2, X016 4, X017 4, X018 6), applied to the sources with `tools/rename_data.py`. What is still spelled by
   address: animation scripts, elements of named pointer tables, field aliases and Psy-Q internals.
 - Other versions: the Japanese release (75 %, hand matching) and the demo (40.9 %, `tools/demo_sweep.py`) have their own README blocks.
 
@@ -117,8 +117,6 @@ figure in the summary counts each function once.
 | 728 B | `8011ca00` | X000.BIN |
 | 672 B | `80122f54` | X000.BIN |
 | 640 B | `801180ac` | X000.BIN |
-| 536 B | `80132bb8` | X000.BIN |
-| 432 B | `80132dd0` | X000.BIN |
 | 364 B | `8011eae8` | X000.BIN |
 | 332 B | `801213d0` | X000.BIN |
 | 296 B | `80118440` | X000.BIN |
@@ -127,6 +125,8 @@ figure in the summary counts each function once.
 | 248 B | `8011e688` | X000.BIN |
 | 220 B | `80116d50` | X000.BIN |
 | 196 B | `801237e4` | X000.BIN |
+| 184 B | `8011d334` | X000.BIN |
+| 184 B | `801169bc` | X000.BIN |
 
 ## How it is measured
 

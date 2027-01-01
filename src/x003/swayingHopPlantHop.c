@@ -6,7 +6,7 @@ extern void *D_80138E94;
 extern void *D_80138E98;
 extern void *D_80138E9C;
 
-/* The hopping plant jumps up and falls back. */
+/* The white flower jumps up, opens and falls back. */
 void swayingHopPlantHop(TObj *o)
 {
     switch (o->state) {

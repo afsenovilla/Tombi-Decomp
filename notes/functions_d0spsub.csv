@@ -1,7 +1,7 @@
 address,size,name,twin
 800e87bc,280,subScreenApplyPendingEquip,
 800e88d4,292,subScreenApplyPendingGauges,
-800e89f8,4280,func_800E89F8,
+800e89f8,4280,subScreenUseItem,
 800e9ab0,516,subScreenDrawStatusNotes,
 800e9cb4,492,subScreenDrawDigitsSprite,
 800e9ea0,712,subScreenDrawTabs,
@@ -35,7 +35,7 @@ address,size,name,twin
 800ef538,1388,subScreenMessageStep,
 800efaa4,620,subScreenUpdate,
 800efd10,92,subScreenCountEvents,
-800efd6c,3012,func_800EFD6C,
+800efd6c,3012,subScreenDraw,
 800f0930,300,subScreenMapDrawNode,
 800f0a5c,944,subScreenMapDrawRoutes,
 800f0e0c,276,subScreenMapDrawAreaName,

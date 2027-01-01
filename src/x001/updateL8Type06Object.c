@@ -8,7 +8,8 @@
 extern void cullObjectToDrawList(TObj *, int);
 extern void freeObjectLayer8(TObj *);
 
-/* Handler of a scenery model that can rise when its event says so. What it is is not certain. */
+/* Handler of the two scenery models that spawnLeafButterflySwarm creates for event 0xB2 "Leaf Butterflies": stay
+ * in their place and rise when the event tells them to. */
 void updateL8Type06Object(TObj *o)
 {
     TObj *p;
@@ -61,7 +62,8 @@ void updateL8Type06Object(TObj *o)
 extern void cullObjectToDrawList(TObj *, int);
 extern void freeObjectLayer8(TObj *);
 
-/* Handler of a scenery model that can rise when its event says so. What it is is not certain. */
+/* Handler of the two scenery models that spawnLeafButterflySwarm creates for event 0xB2 "Leaf Butterflies": stay
+ * in their place and rise when the event tells them to. */
 void updateL8Type06Object(TObj *o)
 {
     TObj *p;

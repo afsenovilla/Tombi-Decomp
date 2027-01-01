@@ -25,8 +25,8 @@ static __inline__ void spawn(short sub, int idx)
     }
 }
 
-/* Starts the player's power effect: the aura and the pieces that turn around the player. The exact power
- * of each number is not certain. */
+/* Starts the effect of a jewel's power around the player: 0 Jewel of Fire, 1 Jewel of Water (six pieces that
+ * turn around the player), 2 Jewel of Wind. */
 void spawnPlayerPowerEffect(short n)
 {
     PLAYER = 7;

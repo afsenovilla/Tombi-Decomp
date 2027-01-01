@@ -12,8 +12,8 @@ extern TObj *ObjAlloc(void);
 extern void setEventStarted(int, int, int);
 extern void ObjFreeDup(TObj *);
 
-/* Handler of an object that starts event 0x18 when it is hit, with an effect. The use of its other kinds
- * is not certain. */
+/* Handler of an object of the Flower Tower (room 1:3). Hitting subtype 0 starts event 0x18 "What is this?";
+ * subtypes 1 to 3 are parts that move during the scene of event 0x4D "The Civilization Machine". */
 void updateEventHitSwitch(TObj *o)
 {
     unsigned char s;

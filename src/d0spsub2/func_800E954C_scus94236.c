@@ -26,7 +26,7 @@ extern void *memset(void *p, int c, int n);
 extern void memCardStoreChecksum(void *p, int n);
 
 /* Fills the save data of a memory card slot: header, icon, title, game state and checksum. */
-void func_800E954C(int slot_)
+void memCardFillSaveData(int slot_)
 {
     int slot;
     char *h = D_800E1188;

@@ -27,9 +27,9 @@ address,name,size,typed
 800ec84c,spawnColorBurst,372,0
 800ec9c0,updateColorBurstParticle,968,1
 800ecd88,drawObjectModelKind19,668,1
-800ed024,updateL4Type00Object,564,1
-800ed258,villagerNpcWalkPath,1272,1
-800ed750,villagerNpcSpringMotion,1212,1
+800ed024,updatePumpRock,564,1
+800ed258,pumpRockSquash,1272,1
+800ed750,pumpRockHitWobble,1212,1
 800edc0c,stubNop800EDC0C,8,0
 800edc14,l4Type03Step,488,1
 800eddfc,l4Type03StepB,408,1
@@ -303,7 +303,7 @@ address,name,size,typed
 8011468c,updateScriptActor,516,1
 80114890,updateLeafButterflyByArea,64,0
 801148d0,spawnDebrisObjectB,152,0
-80114968,spawnGroundDebrisPiece,160,0
+80114968,spawnLeafButterfly,160,0
 80114a08,updateVillagerNpc,64,0
 80116758,a00SectionScrollAdjust,192,0
 80116818,a00IntroEventScroll,336,1
@@ -364,7 +364,7 @@ address,name,size,typed
 8011b6e0,updateA00TutorialHint,244,0
 8011b7d4,FUN_8011b7d4,28,0
 8011b7f0,updateA00FlagGatedSprite,208,1
-8011b8c0,updateA00L4Type01,1536,1
+8011b8c0,updateStackedRocks,1536,1
 8011beac,FUN_8011beac,168,0
 8011bf68,updateA00SporeBranch,2052,1
 8011c758,FUN_8011c758,152,0
@@ -556,8 +556,8 @@ address,name,size,typed
 80132174,updateRedBird,1856,1
 801328b4,updateA00WoodenBranch,764,1
 80132bb0,stubNop80132BB0,8,0
-80132bb8,func_80132BB8,536,0
-80132dd0,func_80132DD0,432,0
+80132bb8,woodenBranchBendMiddle,536,0
+80132dd0,woodenBranchBendEnd,432,0
 80132f80,frogHop,724,1
 80133254,frogStep0,544,1
 80133474,updateFrog,3152,1

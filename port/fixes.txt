@@ -1263,7 +1263,7 @@ src/drawObjectSpriteRotatedFT4.c |     ang = o->d8c; |     { extern int port_pig
 # --no-save-heal (mod, tools/port_mods.py "nosaveheal"): loading a save keeps the vitality it was saved with.  Retail
 # PAL / USA refill it on every load: memCardFileListStep sub 10 copies the file's game block into GAME and then sets
 # GAME.playerHealth = GAME.playerMaxHealth (PAL D0SPSUB2 0x800E8E30 `sb a0,-0x5AC(s4)`, USA DSPSUB2 0x800E8A50); the
-# save itself stores the current health (func_800E999C copies GAME) and does not refill.  JP has no such store (its
+# save itself stores the current health (memCardFillSaveData copies GAME) and does not refill.  JP has no such store (its
 # load copies the block and nothing else), so JP already behaves like this mod.  A saved health of 0 or above the
 # maximum (an edited card) is still refilled.
 src/d0spsub2/memCardFileListStep.c | D_8009C960g.f10 = D_8009C960g.f11; | { extern int port_no_save_heal; if (!port_no_save_heal || D_8009C960g.f10 == 0 || D_8009C960g.f10 > D_8009C960g.f11) D_8009C960g.f10 = D_8009C960g.f11; }
@@ -1864,11 +1864,11 @@ src/updateStaticDecorModel.c | f2(); | f2(); { extern void port_rock_tick(char *
 # Leftovers asks for both)
 src/updateStaticDecorModel.c | f1(); | f1(); { extern void port_rock_tick(char *); port_rock_tick(o); }
 # For Whom the Bell Tolls (runtime/ach_record.inc): the item the menu uses, told to the achievements (the four bells)
-src/d0spsub3/func_800E8950.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = item; { extern void port_ach_item_used(int); port_ach_item_used(item); }
-src/d0spsub/func_800E89F8.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = item; { extern void port_ach_item_used(int); port_ach_item_used(item); }
+src/d0spsub3/subScreenUseItem.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = item; { extern void port_ach_item_used(int); port_ach_item_used(item); }
+src/d0spsub/subScreenUseItem.c | GVARS_USE_ITEM_ID = item; | GVARS_USE_ITEM_ID = item; { extern void port_ach_item_used(int); port_ach_item_used(item); }
 # Just As I Started (runtime/ach_record.inc): every item the menu's handler is given, before it acts (equipment changes)
-src/d0spsub/func_800E89F8.c | int func_800E89F8(int item) | static int port_item_handler_(int item); int func_800E89F8(int item) { extern void port_ach_item_chosen(int); port_ach_item_chosen(item); return port_item_handler_(item); } static int port_item_handler_(int item)
-src/d0spsub3/func_800E8950.c | int func_800E8950(int item) | static int port_item_handler_(int item); int func_800E8950(int item) { extern void port_ach_item_chosen(int); port_ach_item_chosen(item); return port_item_handler_(item); } static int port_item_handler_(int item)
+src/d0spsub/subScreenUseItem.c | int subScreenUseItem(int item) | static int port_item_handler_(int item); int subScreenUseItem(int item) { extern void port_ach_item_chosen(int); port_ach_item_chosen(item); return port_item_handler_(item); } static int port_item_handler_(int item)
+src/d0spsub3/subScreenUseItem.c | int subScreenUseItem(int item) | static int port_item_handler_(int item); int subScreenUseItem(int item) { extern void port_ach_item_chosen(int); port_ach_item_chosen(item); return port_item_handler_(item); } static int port_item_handler_(int item)
 # --fast-load (shims/psyq.c port_cdl_wait): the loader task (PAL / USA / Rev 0 / demos) takes one step a vblank (Setloc,
 # CdSync, CdRead, CdReadSync, unpack, upload, next): six to eight vblanks a file whatever its size, a room of 19 files
 # 130 vblanks.  The port's CD answers at once, so with --fast-load a step that moved on goes straight to the next one.
@@ -1956,7 +1956,7 @@ src/x016/spawnGroundDebris.c | (Rand() & 0xf) == 0) | (Rand() & ({ extern unsign
 src/x017/spawnGroundDebris.c | (Rand() & 0xf) == 0) | (Rand() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
 src/x018/spawnGroundDebris.c | (Rand() & 0xf) == 0) | (Rand() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
 src/x019/spawnGroundDebris.c | (Rand() & 0xf) == 0) | (Rand() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(0xf); })) == 0)
-src/x010/updateRandomEnemySpawner.c | (Rand() & 3) == 0) | (Rand() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(3); })) == 0)
+src/x010/updateLeafButterflySpawner.c | (Rand() & 3) == 0) | (Rand() & ({ extern unsigned port_ap_butterfly_mask(unsigned); port_ap_butterfly_mask(3); })) == 0)
 src/cameraModeHandler5.c | if (GAME_AREA00_INTRO_PHASE == 3 || GCD.bcda6 == 0xff) o->b3 = 0; | if (GAME_AREA00_INTRO_PHASE == 3 || GCD.bcda6 == 0xff || ({ extern int port_ap_fog_scene(void); port_ap_fog_scene(); })) o->b3 = 0;
 src/updateItemObject.c | (D_8009CE0D == 0 || D_8009CE0D == 0xff) | (D_8009CE0D == 0 || (D_8009CE0D == 0xff && !({ extern int port_ap_coconut_keep(void); port_ap_coconut_keep(); })))
 src/charlesTalkCheck.c | (GAME.area00_eventControl & 0x40) | (GAME.area00_eventControl & ({ extern int port_ap_monkey_dash_mask(void); port_ap_monkey_dash_mask(); }))

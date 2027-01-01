@@ -181,7 +181,7 @@ store), `spawnPigGateSceneNpcs` (every group lowers by 0x12c), `treasureChestGua
 unconditional), `purpleCrawlerHit` (no `cloneItemPickupObject`), `komaPigLeap` (anim ids -7, 60-frame timers,
 `active = 1`), `stepPuppyBaron` (no `D_800A609C` branch), `motocrossBikeJumpStepB` (pad mask), `animateArea9Palettes`
 (0x104 record, columns -0x50), `playerStepRideSeesaw` (x01: pad masks, ext fields -0x10, `playerSetFallLean` inlined
-with `a = 16` hoisted, no `GV2.bb0` store), `updateChainSegmentEnemy` (`b6b != 0xff`, no anim-frame stash),
+with `a = 16` hoisted, no `GV2.bb0` store), `updateStalkHanger` (`b6b != 0xff`, no anim-frame stash),
 `updateA00L2Type2C` (`b9d & 2`, no `b9d = 0`, one exit sets `state = 0; substep = 6`) and the x00 copy of
 `updateHoodedOldMan` (no health branch, no `GAME_PLAYER_MODE == 3` tests, `BUTTON_MASK_C`, no `PLAYER_STATE = 5`
 resets, `GCD.bcdad = 0xff` instead of the health refill). tools/jp_autofix.py --pair on the mid-size pairs adds
@@ -334,7 +334,7 @@ storing `b->w7a = bh < ah` first thing in case 2; `wingedForkPigCheckCollide` ha
 `updateFlowerGardenEvent` sets b04 to 3 when nothing spawned (the result copied through an asm barrier for the
 `move v0,a0`); `wingedForkPigShotContact` / `burningFireContact` / `phoenixSpiritHintTalk` / `windblownMonkey
 RepeatTalk` lose the b1a4 guard, the `d1 = 1` byte, the player-facing frame or get the standard talk-end player
-reset; `updateL3Type3BObject` tests only `GCD.bcf06`; the x00 `playerStepSwimSpin` copy keeps two
+reset; `updateMotocrossRider` tests only `GCD.bcf06`; the x00 `playerStepSwimSpin` copy keeps two
 `playerSetAnim(o, 0x44, 0)` calls (the `velY < 0` exit skips `b69 = 0`); `wingedForkPigHit` leaps 16 and drops the
 clone on the landing (`t = hit(o); if (t || velV > 0x580)` keeps a single block). The JP-only files must name
 callees by their JP symbol (`func_80020DB4`, `probeSidesAndApplyTileResponse`), the PAL `FUN_` names do not link, and the x00 copies name the
