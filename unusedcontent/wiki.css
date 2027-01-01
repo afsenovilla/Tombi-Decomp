@@ -124,3 +124,6 @@ small { color: var(--dim); }
   dl, dl.legend { grid-template-columns: minmax(0, 1fr); gap: 0; }
   dd { margin-bottom: 9px; }
 }
+.mem { width: 100%; }
+.mem td, .mem th { text-align: left; vertical-align: top; padding-right: 14px; }
+.mem .nw { white-space: nowrap; }

@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tomba! unused content</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="wiki.css?v=35f07ae1">
+<link rel="stylesheet" href="wiki.css?v=e40e3de7">
 </head>
 <body data-page="index">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html" class="on" aria-current="page">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html" class="on" aria-current="page">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
 <main id="main">
 <h1>Tomba! unused content</h1>
 <p class="lead">Everything found on the discs of Tombi! / Tomba! that the finished game never uses: what it is, where it is and how we know.</p>
 <div class="cards">
-<a class="card" href="sprites.html"><b>Sprites and textures</b><span class="n">31</span><span>Characters, creatures, scenery and textures that are on the disc but never drawn, each with its own palette.</span></a>
+<a class="card" href="sprites.html"><b>Sprites and textures</b><span class="n">40</span><span>Characters, creatures, scenery and textures that are on the disc but never drawn, each with its own palette.</span></a>
 <a class="card" href="items.html"><b>Items</b><span class="n">24</span><span>Inventory entries nobody can get, with their icon and what is left of their purpose.</span></a>
 <a class="card" href="events.html"><b>Events</b><span class="n">40</span><span>Event numbers that the retail game never starts, never finishes, or finishes only in code nobody reaches.</span></a>
 <a class="card" href="rooms.html"><b>Rooms, places and objects</b><span class="n">15</span><span>Towns, place names, object types and patrol routes that no playable room uses.</span></a>
@@ -26,15 +26,16 @@
 <a class="card" href="mechanics.html"><b>Code: mechanics and leftovers</b><span class="n">9</span><span>Pieces of game logic that survive without a caller, explained.</span></a>
 <a class="card" href="functions.html"><b>Code: every unused function</b><span class="n">582</span><span>The full list from a static scan of the disc: name, address, size and what it does.</span></a>
 <a class="card" href="files.html"><b>Files and data</b><span class="n">6</span><span>Files the game never loads, and tables with entries nothing reads.</span></a>
+<a class="card" href="memory.html"><b>Video memory map</b><span class="n">660 files</span><span>Every file that goes to video memory, room by room: place, size and whether the other discs have the same one.</span></a>
 <a class="card" href="debug.html"><b>Debug leftovers</b><span class="n">5</span><span>Test menus, flags and the debug font.</span></a>
 <a class="card" href="discs.html"><b>By disc</b><span class="n">5</span><span>Every entry again, sorted by the disc it was taken from.</span></a>
-<a class="card" href="demos.html"><b>Only in the demos</b><span class="n">19</span><span>Art, moves and objects that the 1997-1998 demo discs have and the final game dropped.</span></a>
+<a class="card" href="demos.html"><b>Only in the demos</b><span class="n">24</span><span>Art, moves and objects that the 1997-1998 demo discs have and the final game dropped.</span></a>
 </div><section><h2>Where everything comes from</h2><p>Every entry, picture and sound carries the label of the disc it was taken from.</p><dl class="legend">
-<dt><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></dt><dd><a href="discs.html#d-pal">168 entries</a> and the 582 functions. The finished European game in English. The main source of this index: every section was searched on it.</dd>
-<dt><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></dt><dd><a href="discs.html#d-jp">3 entries</a>. The finished Japanese game. Listed only for what the European disc does not have.</dd>
+<dt><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></dt><dd><a href="discs.html#d-pal">176 entries</a> and the 582 functions. The finished European game in English. The main source of this index: every section was searched on it.</dd>
+<dt><span class="tag disc jp" title="Disc it was taken from">Japanese game <small>SLPS-01144</small></span></dt><dd><a href="discs.html#d-jp">4 entries</a>. The finished Japanese game. Listed only for what the European disc does not have.</dd>
 <dt><span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></dt><dd><a href="discs.html#d-jpdemo">7 entries</a>. A playable demo given out before the Japanese release.</dd>
 <dt><span class="tag disc pp9" title="Disc it was taken from">PrePre Vol. 9 demo <small>PCPX-96093</small></span></dt><dd><a href="discs.html#d-pp9">3 entries</a>. The demo of the game on the PrePre Vol. 9 sampler disc.</dd>
-<dt><span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></dt><dd><a href="discs.html#d-pp8">9 entries</a>. The demo of the game on the PrePre Vol. 8 sampler disc, older than the one of Vol. 9.</dd>
+<dt><span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></dt><dd><a href="discs.html#d-pp8">14 entries</a>. The demo of the game on the PrePre Vol. 8 sampler disc, older than the one of Vol. 9.</dd>
 </dl></section><section><h2>How sure each entry is</h2><dl class="legend">
 <dt><span class="tag verified">Verified unused</span></dt><dd>Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading.</dd>
 <dt><span class="tag inferred">Unused, meaning inferred</span></dt><dd>The facts are checked; what it was for, or part of its look, is our reading.</dd>
@@ -53,8 +54,8 @@ Every entry says which file the row comes from and how we know it is the right o
 <p>The European disc (SCES-01331): every program file, the room placement records, the scene scripts, the dialogue banks, the sprite tables of the 20 areas and the sound banks. A thing is listed when no code, table or script reaches it.
 References built at run time are the limit of the method, which is why some entries stay uncertain. The other discs were used to compare and for the demo section.</p></section>
 </main></div>
-<script src="img/manifest.js?v=5f21c643"></script>
-<script src="search.js?v=589d82b0"></script>
+<script src="img/manifest.js?v=3617488d"></script>
+<script src="search.js?v=472a742f"></script>
 <script src="wiki.js?v=1b5b7759"></script>
 </body>
 </html>
