@@ -17,7 +17,7 @@
 <h1>Items</h1>
 <p class="lead">Inventory entries nobody can get, with their icon and what is left of their purpose.</p>
 <p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p class="toc"><a href="#s-cut-from-phoenix-mountain">Cut from Phoenix Mountain (1)</a><a href="#s-without-a-use">Without a use (3)</a><a href="#s-masakari-and-funga-story">Masakari and Funga story (7)</a><a href="#s-civilization-towns">Civilization towns (4)</a><a href="#s-three-sisters">Three sisters (1)</a><a href="#s-dwarf-village">Dwarf Village (1)</a><a href="#s-candies">Candies (5)</a><a href="#s-placeholders">Placeholders (1)</a></p>
+<p class="toc"><a href="#s-cut-from-phoenix-mountain">Cut from Phoenix Mountain (1)</a><a href="#s-without-a-use">Without a use (3)</a><a href="#s-masakari-and-funga-story">Masakari and Funga story (7)</a><a href="#s-civilization-towns">Civilization towns (5)</a><a href="#s-three-sisters">Three sisters (1)</a><a href="#s-dwarf-village">Dwarf Village (1)</a><a href="#s-candies">Candies (5)</a><a href="#s-placeholders">Placeholders (1)</a></p>
 <section id="s-cut-from-phoenix-mountain"><h2>Cut from Phoenix Mountain</h2>
 <article id="item-52" data-disc="pal">
 <div class="icons"><figure class="icon" data-icon="items-unused/52" title="Run tools/unused_gfx.py to see it"></figure></div>
@@ -192,6 +192,17 @@
 <dt>Used by</dt><dd>X016 <code>brokenStoneGearsRepair</code> 0x80117710</dd>
 <dt>Why it is unused</dt><dd>The only code that gives it is the smith of the cut iron town (<code>npcSet0FSceneStep4</code>, I0NFO2), so it can never be obtained.</dd>
 <dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> Part of the cut quest to mend the Clock Tower: Tomba finds the stone gears broken, the iron town's smith makes one of iron, and the clock runs again.</p><p>Related: <a href="items.html#item-61">Iron</a>, <a href="events.html#event-97">The Stopped Clock Tower</a>, <a href="events.html#event-98">An Unbreakable Gear?</a>, <a href="events.html#event-99">Where's the Material!?</a>, <a href="mechanics.html#clock-gears">Mending the Clock Tower's gears</a></p></dd></dl></article>
+<article id="item-pickups" data-disc="pal">
+<h3><a href="#item-pickups">Rubber Gloves, Iron and Iron Wheel as objects in the world</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>The small drawings these three items would have shown when lying in the world: a pair of work gloves, a steel beam and a cog seen from above. They are on the sheet of chests and item objects that the Dwarf Village loads, beside the valve wheel of the Pipe and the coin.</p>
+<div class="pic" data-pic="item-pickups"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><p class="src">Taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span> <code>AREA02/B503.000</code></p><p class="src">Best CLUT we found: <code>0x784A</code> at VRAM (160, 481), AREA02/CLUT06.GAM row 1 column 2 (chosen by eye among the palettes loaded with it)</p><table class="pals"><caption>Palettes (CLUT)</caption><tr><th>CLUT</th><th>VRAM x, y</th><th>File and row</th><th>How we know</th><th>Colours</th></tr><tr data-clut="0x784A"><td><code>0x784A</code></td><td>160, 481</td><td>AREA02/CLUT06.GAM row 1 column 2</td><td>chosen by eye among the palettes loaded with it</td><td class="sw"></td></tr></table><details><summary>Where the pixels are (3 parts)</summary><div class="scroll"><table><tr><th>Frame</th><th>File</th><th>VRAM page</th><th>u, v</th><th>Size</th><th>Depth</th><th>CLUT</th></tr><tr><td>Rubber Gloves</td><td>AREA02/B503.000</td><td>960, 0</td><td>156, 129</td><td>19 x 15</td><td>4 bpp</td><td><code>0x784A</code></td></tr><tr><td>Iron</td><td>AREA02/B503.000</td><td>960, 0</td><td>120, 153</td><td>23 x 20</td><td>4 bpp</td><td><code>0x784A</code></td></tr><tr><td>Iron Wheel</td><td>AREA02/B503.000</td><td>960, 0</td><td>153, 116</td><td>22 x 11</td><td>4 bpp</td><td><code>0x784A</code></td></tr></table></div></details></div>
+<dl>
+<dt>Texture</dt><dd>AREA02/B503.000 (the same in AREA02/B103.000 and AREA19/B103.000)</dd>
+<dt>Position</dt><dd>gloves x 156, y 129; beam x 120, y 153; cog x 153, y 116</dd>
+<dt>Items</dt><dd>59, 61 and 62</dd>
+<dt>Why it is unused</dt><dd>The beam and the cog have the same shape as the menu icons of items 61 and 62, and the gloves match item 59. The sprite tables that go with this sheet have frames for its chests and for other objects, but none for these three, and none was drawn in the recorded run. With no frame there is no CLUT for them on the disc: they are painted here with a grey one loaded in the same room, <code>0x784A</code>, like their menu icons.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> All three belong to the cut story of the civilization towns. That their objects were drawn suggests that Tomba was to find or receive them in the world, not only in the menu.</p><p>Related: <a href="items.html#item-59">Rubber Gloves</a>, <a href="items.html#item-61">Iron</a>, <a href="items.html#item-62">Iron Wheel</a></p></dd></dl></article>
 </section>
 <section id="s-three-sisters"><h2>Three sisters</h2>
 <article id="item-90" data-disc="pal">
@@ -287,8 +298,8 @@
 <dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The Japanese names give some of them away: an extra life (133), one more point of maximum vitality (134), a map of the underground maze (131) and a letter from the 10,000 Year Old Man (107).</p></dd></dl></article>
 </section>
 </main></div>
-<script src="img/manifest.js?v=7591fa75"></script>
-<script src="search.js?v=0133bd25"></script>
+<script src="img/manifest.js?v=5f21c643"></script>
+<script src="search.js?v=589d82b0"></script>
 <script src="wiki.js?v=1b5b7759"></script>
 </body>
 </html>
