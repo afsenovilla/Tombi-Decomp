@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movies - Tomba! unused content</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="wiki.css?v=57f3e44d">
+</head>
+<body data-page="movies">
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
+<input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
+<div id="results" hidden></div>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html" class="on" aria-current="page">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
+<main id="main">
+<h1>Movies</h1>
+<p class="lead">Movies that are on a disc and never play, and the ones that only the early versions have.</p>
+<p class="filter" hidden>Show: <button data-disc="" aria-pressed="true">All (5)</button><button data-disc="pal" aria-pressed="false">European game (1)</button><button data-disc="jpdemo" aria-pressed="false">Japanese demo (1)</button><button data-disc="pp8" aria-pressed="false">PrePre Vol. 8 demo (1)</button><button data-disc="beta" aria-pressed="false">February 1998 prototype (2)</button></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-on-the-finished-disc-never-played">On the finished disc, never played</a></dt><dd><a href="#mov-bunmei">The three towns become one (BUNMEI.STR)</a></dd><dt><a href="#s-only-the-early-versions">Only the early versions</a></dt><dd><a href="#mov-trailer">Trailer with early scenes (TOMBA.STR)</a><a href="#mov-100us">The 100 Year Old Man's story with English subtitles (100US.STR)</a><a href="#mov-opening-pp8">The first, short opening (OPING.STR)</a><a href="#mov-instrumental">The Japanese opening without the song (OP_INST.STR)</a></dd></dl></div>
+<section id="s-on-the-finished-disc-never-played"><h2>On the finished disc, never played</h2>
+<article id="mov-bunmei" data-disc="pal">
+<h3><a href="#mov-bunmei">The three towns become one (BUNMEI.STR)</a></h3>
+<p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
+<p>A 15-second movie in which the three cut towns of the Village of Civilization light up one after the other, first the wood town, then the stone town and the iron town, until a white flash turns them into one town.</p>
+<div class="vid" data-vid="bunmei"><div class="missing">Movie not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div></div>
+<dl>
+<dt>File</dt><dd>MOVIE/BUNMEI.STR, 227 frames, 320x224</dd>
+<dt>Scene</dt><dd><code>waterfallElderHintScene</code>, X017 0x80119204 (plays 12) and 0x801191A0 (looks for 11)</dd>
+<dt>Also on</dt><dd>the Japanese, American and prototype discs, never played there either</dd>
+<dt>Why it is unused</dt><dd>It is movie number 11 of the game's list. The scene that should play it, in front of the waterfall, starts number 12 instead, a movie of the village without these towns. One leftover instruction still moves the disc's reading head to number 11 just before.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag disc-backed">Backed by the disc</span> The end of the story of the three towns: Tomba brings them together. The scene that is left plays another movie, without the towns.</p><p>Related: <a href="rooms.html#town-11">Wood town (Lumberjack Town)</a>, <a href="rooms.html#town-16">Stone town (Stonetown)</a>, <a href="rooms.html#town-17">Iron town (Iron Town)</a>, <a href="rooms.html#town-18">The reunited town of the Village of Civilization</a>, <a href="events.html#event-77">The Civilization Machine</a></p></dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd>
+<dt>Notes</dt><dd>It is the only place where the three towns can be seen: their maps are on no disc.</dd></dl></article>
+</section>
+<section id="s-only-the-early-versions"><h2>Only the early versions</h2>
+<article id="mov-trailer" data-disc="jpdemo">
+<h3><a href="#mov-trailer">Trailer with early scenes (TOMBA.STR)</a></h3>
+<p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></p>
+<p>A 97-second trailer shown at the end of the Japanese demo. It was recorded from a game that was still being made, and some of what it shows is different in the finished one.</p>
+<div class="pic" data-pic="still-trailer"><div class="shots"></div><div class="missing">Picture not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div><p class="src">Taken from: <span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span> <code>MOVIE/TOMBA.STR</code></p></div>
+<div class="vid" data-vid="trailer"><div class="missing">Movie not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div></div>
+<div class="scroll"><table><tr><th>Time</th><th>In the trailer</th><th>In the finished game</th></tr><tr><td>0:47 to 0:54</td><td>Purple Kokka birds at the Haunted Mansion, sitting on the big spotted eggs, over a plain purple sky</td><td>Blue birds, and a forest with a lake behind</td></tr><tr><td>1:22</td><td>Picking up a frog shows its name and the word GET!! in a box at the bottom</td><td>The word GET!! is on the disc and is never drawn</td></tr></table></div>
+<dl>
+<dt>File</dt><dd>MOVIE/TOMBA.STR, 1,455 frames</dd>
+<dt>Also on</dt><dd>the Taikenban Vol. 2 disc</dd>
+<dt>Evidence</dt><dd>Watched from start to end and compared with the rooms of the finished game.</dd>
+<dt>Part of</dt><dd><a href="stories.html#story-kokka">How the Kokka birds changed</a></dd></dl></article>
+<article id="mov-100us" data-disc="beta">
+<h3><a href="#mov-100us">The 100 Year Old Man's story with English subtitles (100US.STR)</a></h3>
+<p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag disc beta" title="Disc it was taken from">February 1998 prototype <small>no serial</small></span></p>
+<p>The movie of the first old man, with the Japanese voices and the English text burned into the picture. It calls the Evil Pigs "KOMABUTA", a Japanese word that the finished text no longer has.</p>
+<div class="vid" data-vid="oldman-us"><div class="missing">Movie not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div></div>
+<dl>
+<dt>File</dt><dd>MOVIE/100US.STR, 467 frames, dated 26 October 1997</dd>
+<dt>Evidence</dt><dd>The American disc has a file with the same name, but it is another, longer recording without subtitles in the picture.</dd>
+<dt>Theory</dt><dd class="theory"><p><span class="tag guess">Our guess</span> A first try at the American version: subtitles on the Japanese recording, before a longer one was made.</p></dd></dl></article>
+<article id="mov-opening-pp8" data-disc="pp8">
+<h3><a href="#mov-opening-pp8">The first, short opening (OPING.STR)</a></h3>
+<p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></p>
+<p>A 42-second cut of the opening: the landscape, feet in the grass, Tomba, the red bird, Tomba shouting and a pig. The finished opening is more than twice as long.</p>
+<div class="vid" data-vid="opening-pp8"><div class="missing">Movie not generated. Run <code>python3 tools/unused_gfx.py</code> with your own disc extracted.</div></div>
+<dl>
+<dt>File</dt><dd>TOMBA/MOVIE/OPING.STR</dd>
+<dt>Evidence</dt><dd>626 frames against the 1,395 of the European opening.</dd>
+<dt>Part of</dt><dd><a href="stories.html#story-village">The first Village of All Beginnings</a></dd></dl></article>
+<article id="mov-instrumental" data-disc="beta">
+<h3><a href="#mov-instrumental">The Japanese opening without the song (OP_INST.STR)</a></h3>
+<p class="tags"><span class="tag dropped" title="Present in a demo disc and missing from the finished game">Dropped after the demo</span><span class="tag disc beta" title="Disc it was taken from">February 1998 prototype <small>no serial</small></span></p>
+<p>The same pictures as the Japanese opening, with an instrumental track in place of the song.</p>
+<dl>
+<dt>File</dt><dd>MOVIE/OP_INST.STR, 1,414 frames, dated 25 October 1997</dd>
+<dt>Evidence</dt><dd>All the 10,850 picture sectors are the same as in the Japanese file OP_UTA.STR, and all the 1,550 sound sectors are different. The American file of the same name is a longer recording.</dd></dl></article>
+</section>
+</main></div>
+<script src="img/manifest.js?v=b4cd5ee1"></script>
+<script src="search.js?v=b0267aff"></script>
+<script src="wiki.js?v=736089ee"></script>
+</body>
+</html>

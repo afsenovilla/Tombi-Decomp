@@ -5,18 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Files and data - Tomba! unused content</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="wiki.css?v=e40e3de7">
+<link rel="stylesheet" href="wiki.css?v=57f3e44d">
 </head>
 <body data-page="files">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html" class="on" aria-current="page">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html" class="on" aria-current="page">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
 <main id="main">
 <h1>Files and data</h1>
 <p class="lead">Files the game never loads, and tables with entries nothing reads.</p>
 <p class="filter" hidden>Show: <button data-disc="" aria-pressed="true">All (6)</button><button data-disc="pal" aria-pressed="false">European game (5)</button><button data-disc="jp" aria-pressed="false">Japanese game (1)</button></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-files">Files</a></dt><dd><a href="#file-x019">A separate program for the purified Dwarf Village</a><a href="#file-infocopies">Copies of the towns' program in the area folders</a><a href="#file-cluts">Filler palettes</a><a href="#file-dummy">ZZZ/DUMMY.DAT</a></dd><dt><a href="#s-areas">Areas</a></dt><dd><a href="#jp-folders">Folders for areas 20 to 24</a></dd><dt><a href="#s-tables">Tables</a></dt><dd><a href="#sign-rows">Rows of the sign table without a sign</a></dd></dl></div>
 <section id="s-files"><h2>Files</h2>
 <article id="file-x019" data-disc="pal">
 <h3><a href="#file-x019">A separate program for the purified Dwarf Village</a></h3>
@@ -32,7 +34,8 @@
 <p>I0NFO2.BIN to I8NFO2.BIN, repeated in the folders of areas 11, 16, 17 and 18.</p>
 <dl>
 <dt>Files</dt><dd>AREA11, AREA16, AREA17, AREA18 / I?NFO2.BIN</dd>
-<dt>Why it is unused</dt><dd>No file table lists them, and they are identical to the ones in SYSTEM.</dd></dl></article>
+<dt>Why it is unused</dt><dd>No file table lists them, and they are identical to the ones in SYSTEM.</dd>
+<dt>Part of</dt><dd><a href="stories.html#story-civilization">The three towns of the Village of Civilization</a></dd></dl></article>
 <article id="file-cluts" data-disc="pal">
 <h3><a href="#file-cluts">Filler palettes</a></h3>
 <p class="tags"><span class="tag verified" title="Checked in the disc's code and data: nothing reaches it. This is about its use: what it was meant to be can still be our reading">Verified unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
@@ -66,9 +69,10 @@
 <dt>Table</dt><dd>MAIN0 0x80079EBC</dd>
 <dt>Why it is unused</dt><dd>No room places those kinds.</dd></dl></article>
 </section>
+<section class="elsewhere"><h2>On other pages</h2><p>These belong here too, but are explained with the disc or the code they come from.</p><ul class="links"><li><a href="demos.html#jpdemo-overlays">Program pieces of fourteen areas</a> <span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></li><li><a href="movies.html#mov-bunmei">The three towns become one (BUNMEI.STR)</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li></ul></section>
 </main></div>
-<script src="img/manifest.js?v=200ef0f6"></script>
-<script src="search.js?v=4575f932"></script>
-<script src="wiki.js?v=1b5b7759"></script>
+<script src="img/manifest.js?v=b4cd5ee1"></script>
+<script src="search.js?v=b0267aff"></script>
+<script src="wiki.js?v=736089ee"></script>
 </body>
 </html>

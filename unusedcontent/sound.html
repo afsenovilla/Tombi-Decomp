@@ -3,21 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sound - Tomba! unused content</title>
+<title>Sounds - Tomba! unused content</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="wiki.css?v=e40e3de7">
+<link rel="stylesheet" href="wiki.css?v=57f3e44d">
 </head>
 <body data-page="sound">
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="bar"><a class="home" href="index.html">Tomba! unused content</a>
+<button id="menu" type="button" aria-expanded="false" hidden>Sections</button>
 <input id="q" type="search" placeholder="Search everything" aria-label="Search everything" autocomplete="off"></div></header>
 <div id="results" hidden></div>
-<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><a href="sprites.html">Sprites and textures</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="rooms.html">Rooms, places and objects</a><a href="text.html">Text</a><a href="sound.html" class="on" aria-current="page">Sound</a><a href="mechanics.html">Code: mechanics and leftovers</a><a href="functions.html">Code: every unused function</a><a href="files.html">Files and data</a><a href="memory.html">Video memory map</a><a href="debug.html">Debug leftovers</a><a href="discs.html">By disc</a><a href="demos.html">Only in the demos</a></nav>
+<div class="cols"><nav aria-label="Sections"><a href="index.html">Overview</a><p>Start here</p><a href="stories.html">Cut stories</a><a href="notcut.html">Looks cut, but is not</a><p>Pictures</p><a href="characters.html">Characters</a><a href="creatures.html">Creatures and enemies</a><a href="scenery.html">Objects and scenery</a><a href="interface.html">Menus and icons</a><p>The world</p><a href="rooms.html">Places and routes</a><a href="items.html">Items</a><a href="events.html">Events</a><a href="text.html">Dialogue and signs</a><p>Sound and film</p><a href="movies.html">Movies</a><a href="sound.html" class="on" aria-current="page">Sounds</a><p>Early versions</p><a href="demos.html">Only in the demos</a><a href="beta.html">Prototype of February 1998</a><a href="timeline.html">All known versions</a><p>Program and data</p><a href="mechanics.html">Leftover mechanics</a><a href="functions.html">Every unused function</a><a href="debug.html">Debug tools</a><a href="files.html">Files and data</a><p>Reference</p><a href="discs.html">By disc</a><a href="memory.html">Video memory map</a><a href="about.html">How to read this site</a></nav>
 <main id="main">
-<h1>Sound</h1>
-<p class="lead">Instrument samples loaded with a song that no note plays.</p>
+<h1>Sounds</h1>
+<p class="lead">Instrument samples that are loaded with a song and that no note plays.</p>
 <p class="src">Everything on this page was taken from: <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p class="toc"><a href="#s-instrument-samples">Instrument samples (21)</a><a href="#s-sound-effects">Sound effects (1)</a><a href="#s-music">Music (1)</a></p>
+<div class="contents"><b>On this page</b><dl><dt><a href="#s-instrument-samples">Instrument samples</a></dt><dd><a href="#snd-snd0000">Village of All Beginnings (AREA00)</a><a href="#snd-snd001-">Forest of 100 Flowers (AREA01)</a><a href="#snd-snd0003">The wise men's huts</a><a href="#snd-snd0023">Dwarf Village, underground maze (AREA02)</a><a href="#snd-snd0030">Phoenix Mountain (AREA03)</a><a href="#snd-snd0030x">Phoenix Mountain, purified (AREA03)</a><a href="#snd-snd0032">Lava Caves (AREA03)</a><a href="#snd-snd004-x">Haunted Mansion, purified (AREA12)</a><a href="#snd-snd0050">Baccus Village (AREA05)</a><a href="#snd-snd0060">Go-kart race on the beach (AREA06)</a><a href="#snd-snd0062">Mermaid Singing Rock (AREA06)</a><a href="#snd-snd0090">Mushroom Forest (AREA09)</a><a href="#snd-snd0103">Trick Village (AREA10)</a><a href="#snd-snd0103x">Trick Village, purified (AREA10)</a><a href="#snd-snd010-x">Masakari Jungle, purified (AREA10)</a><a href="#snd-snd0110">Lumberjack Factory (AREA11)</a><a href="#snd-snd0130">Flower Tower (AREA13)</a><a href="#snd-snd0140">Evil Pigs (AREA14)</a><a href="#snd-snd0170">Iron Castle (AREA17)</a><a href="#snd-snd0181">Village of Civilization (AREA18)</a><a href="#snd-snd-sys">Resident sound bank</a></dd><dt><a href="#s-sound-effects">Sound effects</a></dt><dd><a href="#snd-effects">Effects with no direct play call</a></dd></dl></div>
 <section id="s-instrument-samples"><h2>Instrument samples</h2>
 <article id="snd-snd0000" data-disc="pal">
 <h3><a href="#snd-snd0000">Village of All Beginnings (AREA00)</a></h3>
@@ -226,18 +227,10 @@
 <dt>Bank table</dt><dd>MAIN0 0x800782CC</dd>
 <dt>What we checked</dt><dd>This is weak evidence: many effects are played with a number computed at run time or read from an animation. None is claimed as unused.</dd></dl></article>
 </section>
-<section id="s-music"><h2>Music</h2>
-<article id="snd-music" data-disc="pal">
-<h3><a href="#snd-music">Music: nothing is left over</a></h3>
-<p class="tags"><span class="tag not-unused" title="Listed because it is often taken for cut content">Not unused</span><span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></p>
-<p>Every song and every sound bank on the disc is played by some room, so there is no unused track.</p>
-<dl>
-<dt>Table</dt><dd>MAIN0 0x80077C4C, 0x8007D1B4</dd>
-<dt>Evidence</dt><dd>All the sound sets and the SOUND folder were matched (<code>tools/music_refs.py</code>).</dd></dl></article>
-</section>
+<section class="elsewhere"><h2>On other pages</h2><p>These belong here too, but are explained with the disc or the code they come from.</p><ul class="links"><li><a href="demos.html#pp8-samples">22 sound samples</a> <span class="tag disc pp8" title="Disc it was taken from">PrePre Vol. 8 demo <small>PCPX-96084</small></span></li><li><a href="demos.html#jpdemo-samples">One more sound sample</a> <span class="tag disc jpdemo" title="Disc it was taken from">Japanese demo <small>SLPM-80165</small></span></li><li><a href="beta.html#beta-voices">Everybody has the same voice</a> <span class="tag disc beta" title="Disc it was taken from">February 1998 prototype <small>no serial</small></span></li><li><a href="notcut.html#snd-music">Music: nothing is left over</a> <span class="tag disc pal" title="Disc it was taken from">European game <small>SCES-01331</small></span></li></ul></section>
 </main></div>
-<script src="img/manifest.js?v=200ef0f6"></script>
-<script src="search.js?v=4575f932"></script>
-<script src="wiki.js?v=1b5b7759"></script>
+<script src="img/manifest.js?v=b4cd5ee1"></script>
+<script src="search.js?v=b0267aff"></script>
+<script src="wiki.js?v=736089ee"></script>
 </body>
 </html>
