@@ -755,7 +755,7 @@ BODY = ("menu-body-words", "menu-body-icon", "jp-menu-icons")
 TH("menu-body-words menu-body-icon jp-menu-icons", "disc", "The Status page was meant to show Tomba's state with two icons, a face for his mood and a belly for his body (normal, fat or thin), and with words for what he carried or had learned. "
    "The code of an early demo draws both icons, with the body always normal. Only the face was kept.", BODY)
 TH("signboard", "guess", "For a sign that could be read, next to the plain one of the direction signs.")
-TH("turning-feather", "guess", "For a feather that fell or floated while turning, instead of the still one. In the Japanese demo the Charity Wings made Tomba glide seen from above, with a feather over him: these drawings may have been made for a scene like that.", ("wings-glide",))
+TH("turning-feather", "guess", "For a feather that fell or floated while turning, instead of the still one. The Japanese demo keeps a pose of Tomba gliding, seen from above, perhaps with the Charity Wings: these drawings may have been made for it.", ("wings-glide",))
 TH("tomba-moves", "guess", "Steps between two used moves, left out so that Tomba answers the buttons faster. The drawings in the water are a slow turn that the game skips.")
 TH("pal-dwarf-sheet", "guess", "The dwarfs of an earlier version of the village. When their sheet was replaced, the page was taken out of the room but not out of the two files that bring the characters back after the menu.", ("pal-dwarf-sheet", "pp9-dwarfs"))
 TH("pp8-monkey", "disc", "He gives the dash in exchange for a banana: his lines in the demo say so.", ("pp8-monkey",))

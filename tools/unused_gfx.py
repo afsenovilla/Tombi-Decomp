@@ -331,7 +331,7 @@ def painted(name, rel, size, regions, marks=None):
             out.paste(im, (x0, y0))
             src = "%s row %d column %d" % (f, cy - 480, (cx - 128) // 16)
             pic.meta.append(dict(frame=what, file=rel, page=None, uv=[x0, y0], size=[w, h], bpp=4, clut="0x%04X" % cl, clut_xy=[cx, cy], clut_src=src))
-            pic.pal(cl, ws, src, "match")
+            pic.pal(cl, ws, src, "guess" if cl == ELDER else "match")
         pic.add("", out)
         return pic
     draw.disc = name
