@@ -1489,6 +1489,9 @@ before counted the dwarf language levels that follow). All of them, with reading
   139 Trick Fort. Same subject only [guess]: 68-72 and 66 the island, 131 the shrine, 148 the tower, 84 light, 86-88 cold, 83 the castle.
 - No dialogue of JP retail names a lost place (`tools/jp_text.py` dump searched). AREA16 #198 says that the Clock Tower, the Iron Castle and the workshop together are 文明の国.
 - Which place belongs to which region is a reading of the order; the discs do not say it.
+- **Compared with JP retail name by name (2027-01-02), for the site's column "Possible final location":** 86 職人の国 = retail's 文明の国 (same towns, workshop, tower and castle); 92 / 74 黄金郷 -> 宝物庫 (event 161's
+  title swaps the word; AREA02 #432 puts a legendary treasury under the Underground Maze); 50 文明2 -> perhaps 三叉路 (second of area 18); 46 -> perhaps からくり村 (event 124 was いにしえの村); 61 -> Iron Town / Iron Castle
+  (キカイ室, AREA16 #196); 55 / 85 -> perhaps ブタ島. Nothing in retail for the library, the lightless land and its frozen village, the face places, the undersea passage or 常春の国.
 
 JP retail's lists (`DSPSUB.BIN` +0x1BD14, drawn too, and the save lists) say 文明の国 for the towns and ブタ島 / 魔ブタエリア1-8 for the pigs.
 

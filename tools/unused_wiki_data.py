@@ -460,20 +460,41 @@ E("name-towns", "rooms", P, "Save-list names of rooms that cannot be played", "v
 HY = "Hyper PlayStation Re-mix No. 12 (SLPM-80167)"
 BANK = [("Hyper Re-mix No. 12 (24 September 1997)", "SYSTEM/DSPSUB.BIN +0x4BA2 on, letters in SYS012.000"), ("PrePre Vol. 9 (20 October 1997)", "DSPSUB.BIN +0x77F2 on, letters in A00012.000"),
         ("Japanese demo, Taikenban Vol. 2 (10 October 1997), Dengeki D5 (13 October 1997)", "SYSTEM/DSPSUB.BIN +0x83EE on, letters in A00012.000")]
-REGION_OF = [("始まりの村", 1, 6), ("ドワーフの森", 7, 16), ("嵐の山", 17, 19), ("赤ちゃん村", 20, 21), ("怪物マンション", 22, 42), ("?", 43, 43), ("ジャングル奥地", 44, 47), ("図書館", 48, 48), ("文明の国", 49, 52),
-             ("光のない国", 53, 54), ("ブタの国", 55, 55), ("職人の国", 56, 62), ("離れ島", 63, 68), ("魔女の小屋", 69, 70), ("ダートモトクロスコース", 71, 71), ("隠れ里", 72, 72), ("人魚の海", 73, 73), ("黄金郷", 74, 74),
-             ("ミリオンの塔", 75, 75)]
+NO = "None"
+# number of the name: (what matches it in the finished Japanese game, where it could have ended up)
+FINAL = {
+    45: (NO, "Deep Jungle (ジャングル奥地)"),
+    46: ("The event The Ancient Village (いにしえの村) of PrePre 8 is now called Trick Village (からくり村)", "Deep Jungle, perhaps as part of Trick Village"),
+    48: (NO, "Unknown. The list has it between the Deep Jungle and the Land of Civilization"),
+    50: ("The second place of the Land of Civilization is now 三叉路, Y Crossing", "Y Crossing"),
+    51: (NO, "Land of Civilization (文明の国)"),
+    52: ("None: the Iron Castle (鉄の城) is another name of the same list", "Land of Civilization (文明の国)"),
+    53: (NO, "Unknown"),
+    54: (NO, "Unknown"),
+    55: ("Pig Island (ブタ島) and the Evil Pig Areas (魔ブタエリア) are the only places of pigs", "Pig Island"),
+    61: ("None by name. A dialogue speaks of a machine room (キカイ室) in the Iron Castle", "Iron Town or the Iron Castle: the list has it between the two"),
+    63: (NO, "Unknown, perhaps Pig Island, the only island left"),
+    64: (NO, "The same as No. 63"),
+    65: ("None: the tree of the Noble Tree Hill (老木の丘) is one of wisdom, and it already had an event of its own", "The same as No. 63"),
+    66: ("None: the Million Tower (ミリオンの塔) is another name of the same list", "The same as No. 63"),
+    67: (NO, "The same as No. 63"),
+    68: (NO, "Unknown, perhaps the Sea of the Mermaid (人魚の海)"),
+    70: ("The Witch's Hut (魔女の小屋) is there, as a single room", "Under the Witch's Hut"),
+    74: ("The treasury (宝物庫): see No. 92", "Underground Maze (森の地下迷宮)"),
+    82: (NO, "The same as No. 48"),
+    84: (NO, "Unknown"),
+    85: ("The same as No. 55", "Pig Island"),
+    86: ("Its towns, the workshop, the Clock Tower and the Iron Castle are all there with the same names, in the Land of Civilization (文明の国)", "Land of Civilization"),
+    87: ("The only island left is Pig Island (ブタ島)", "Unknown, perhaps Pig Island"),
+    92: ("The event Find El Dorado is now Find the Treasury (夢？幻？宝物庫を探せ), and a digger says that a legendary treasury lies under the maze", "Underground Maze (森の地下迷宮)"),
+    100: (NO, "Unknown"),
+}
 
 
 def lost_rows():
-    """The place names with no counterpart in the finished game: number, Japanese, reading, meaning, region, offsets in the three menu programs."""
-    mean = {r[0]: r[2] for r in PLACES[ROOMS:]}
-    rows = []
-    for n, r in enumerate(PLACES, 1):
-        if r[3].startswith("Lost"):
-            reg = next((mean.get(x, x) for x, a, b in REGION_OF if a <= n <= b), "(a region itself)")
-            rows.append([str(n), r[0] + (" (男気の大樹 in Hyper 12 and PrePre 9)" if n == 65 else ""), r[1], r[2], reg, "+0x%X" % r[4], "+0x%X" % r[5], "+0x%X" % r[6]])
-    return rows
+    """The place names that the finished game does not have: number, Japanese, reading, meaning, match, possible final location, offsets in the three menu programs."""
+    return [[str(n), r[0] + (" (男気の大樹 in Hyper 12 and PrePre 9)" if n == 65 else ""), r[1], r[2], FINAL[n][0], FINAL[n][1], "+0x%X, +0x%X, +0x%X" % tuple(r[4:])]
+            for n, r in enumerate(PLACES, 1) if r[3].startswith("Lost")]
 
 
 E("lost-places", "rooms", P, "The lost places: names planned in September 1997", "dropped",
@@ -482,10 +503,10 @@ E("lost-places", "rooms", P, "The lost places: names planned in September 1997",
   "The names are in the menu program of each demo, as codes of the letters of its font, and were read by drawing them. Nothing in those programs points at any of the names of this table, so no demo ever shows them: their lists only reach the first areas, up to "
   "Baby Village and the mansion. The lists of places of the finished Japanese game do not have them, and no dialogue of that game names them. No room of theirs is known on any disc.",
   BANK, ["demo-places"], build=HY,
-  table=(["No.", "Original", "Reading", "Meaning", "Region (our reading)", "Hyper 12", "PrePre 9", "Japanese demo, Taikenban 2, D5"], lost_rows()),
+  table=(["No.", "Original", "Reading", "Meaning", "Match in the finished Japanese game", "Possible final location", "Offset in Hyper 12, in PrePre 9 and in the other three"], lost_rows()),
   purpose="Three names need a remark. No. 65, the Great Tree of Courage, is 男気の大樹 (Otokogi no Taiju, Great Tree of Manly Spirit) in Hyper 12 and PrePre 9, and 勇気の大樹 in the other three. No. 74 is spelled 黄金卿 on the discs, with the character for a lord "
-  "instead of the one for a land, and the region, No. 92, has it right: a slip. 黄金郷 is literally Golden Land, and it is the usual Japanese name of El Dorado. The region of each place is a deduction: the discs hold the places and the regions one after the other, in the same order, "
-  "without saying which goes with which")
+  "instead of the one for a land, and the region, No. 92, has it right: a slip. 黄金郷 is literally Golden Land, and it is the usual Japanese name of El Dorado. No. 45 to 75 are places and No. 82 to 100 are regions. The possible final locations come from comparing the names with the place lists, the event titles and the dialogues of the finished Japanese game, "
+  "and from the neighbours of each name in the list. The discs do not say them")
 E("lost-places-events", "rooms", P, "The lost places in the event titles", "dropped",
   "The list of events of PrePre Vol. 8, three months older, already names some of the lost places. The first rows name the place itself. In the rows marked as a guess only the subject is the same.",
   "Compared with the 169 event titles of PrePre Vol. 8 and with the event hints of Dengeki D5. The numbers are those of the finished game, one less than in the list of PrePre 8. None of them can be played on any disc, except Underground Treasure, which kept its place in the list with another treasure.",
