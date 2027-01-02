@@ -1512,6 +1512,7 @@ the demos holds a 32-byte run of those pages or the code of I0NFO2.
 - **It is the island of event 22 "Look and See?!" (the user, 2027-01-02: it has the shape of a pig's head).** `MOVIE/NOZOITE1.STR` (movie 5) shows it from the Watch Tower;
   `NOZOITE2.STR` (movie 8, played when `GCD.bce40`, event 156 Source of Evil Magic, is not 0) shows two pigs rowing a boat of gold and then the island. Same ears, trees,
   snout and cave mouth as the map drawing. `updateLookAndSeeViewpoint` (X001 0x8011D73C) picks the movie; both are in every retail version.
+  Run on PAL (2027-01-02, flags poked): event 156 at 0 plays movie 5, started plays movie 8. Movie 8 is optional, and after event 156 starts movie 5 is no longer shown.
   So it is most likely ブタ島 Pig Island of the save list too [guess].
 - Reading [guess, strong]: it is 離れ島 Remote Island (region 87) with 耳のほこら, 頭の森, 勇気の大樹, 鼻の塔, 口の洞窟. The disc gives the island no name.
 - Nothing else joins the lost places: no world map on any demo; JP's `AREA20`..`AREA24` folders are empty; the demo's `CA01`..`CA14` are leftovers of rooms we know.
