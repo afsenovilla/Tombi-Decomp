@@ -1749,6 +1749,15 @@ What the cross build needed (`port2/CMakeLists.txt` `if(WIN32)`, `port2/cmake/mi
 - **Build id.** `port/cmake/build_id.cmake` writes `gen/build_id.c`; the first log line is
   `[port2] build <sha>[+] <date>` (`+` = modified tree).
 
+**Which controller** (2027-01-02; GitHub issue 9, dimx on the Steam forum: "the launcher recognizes my DirectInput gamepad and lets me
+assign buttons, but it doesn't work in the game"). Every controller is opened and the game listens to the last one touched (`ctrl_add`,
+`ctrl_use`, `ctrl_remove` in `runtime/sdl.c`); before, only the first of SDL's list, while the launcher reads them all. A joystick SDL has
+no button names for gets a usual DirectInput pad's (`joy_name_buttons`; the launcher's `PadListener._name_buttons` gives the same): hat or
+main axes = d-pad, buttons 1-4 = square cross circle triangle, 5-8 = L1 R1 L2 R2, 9 / 10 = Select / Start. Wheels, flight sticks and
+throttles are left out. The launcher lets go of the pad when the game starts (a DirectInput pad is opened for one program at a time).
+The log names every joystick found, used or not. To test without hardware: SDL's virtual joysticks
+(`SDL_JoystickAttachVirtualEx`) from an `LD_PRELOAD` library that wraps `SDL_Init` and `SDL_PollEvent`.
+
 **Launcher** (`tools/port_launcher.py`, same window as before: disc `.bin/.cue/.iso`, save folder, scale,
 fullscreen, 50/60 Hz, *Mods* and *Controls* tabs from `tools/port_mods.py`, *Copy log*, build id in the title):
 it runs `tombi2.exe --data <dir> --window --scale N [--fullscreen] --show-fps 2 [--save-dir DIR]` plus the
@@ -2777,6 +2786,8 @@ USA disc (credits in THIRD_PARTY_NOTICES.md), put on the port's text slots. What
   in `kb_charmap.inc`, so the keyboard wording works (кнопка -> клавиша, `kb_text.c`);
 - the menus' letters are ours, drawn by hand in the size of the disc's (`tools/cyrillic.py`): list, pop-up, options, title
   and memory card fonts. А, В, Е, К, М, Н, О, Р, С, Т, Х use the disc's Latin letters of the same shape;
+- NOW LOADING is the translators' two words, ИДЁТ over ЗАГРУЗКА, as NOW sits over LOADING (`newlangs.py` `loading_top`; only
+  ЗАГРУЗКА until 2027-01-02);
 - the title logo says ТОМБА!: `tools/gfx_preview/logo_ru.py` draws the changed letters over the disc's logo (USA: the Б; PAL,
   whose logo says TOMBI!: Б, А and the "!" moved, with the sprite list of the menus key `"logo"`). The page is 8bpp at VRAM
   (256,0); nobody asked for its rect before, so `port_title_bg_mark` (`titlebg.c`) does with `--gfx-loc`. The small pale logos
@@ -3064,6 +3075,8 @@ shape of an old TV, in every version.  `square`: lines * W / H columns shown one
 32:9; PAL's 256: 456, and at 32:9 the 267 limit leaves a bar at each side).  It does nothing at `--aspect 4:3`; at `auto` on a
 4:3 display it is `--aspect square`.  Settings: PC launcher and Android "Square pixels in widescreen", Steam patcher
 `square_pixels=1`; all off by default.
+Only the wide shapes read it: `--aspect 4:3` is a TV's always and `--aspect square` always 1:1, also with `--zoom-out`, whose frame counts
+as a wide one (until 2027-01-02 both gave the same picture under zoom, and `--pixels` changed them; dimx, Steam forum).
 
 Off by default (with it off the standard regression stays byte-identical).  Done in the GPU shim and at the game's
 culls, not in the GTE: the projection keeps its scale, so nothing is stretched; the frame just gets wider.

@@ -4,6 +4,18 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **dimx's reports on 0.9.20 (Steam forum and chat, 2027-01-02); on master, not released.**
+  Fixed: the Russian pause / Select menu on PAL Rev 0 (the Steam game; `_rev0.tbtr` only, docs/REV0.md); NOW LOADING in Russian is ИДЁТ ЗАГРУЗКА; 4:3 and 1:1 were
+  the same picture with the zoom out on, and "Square pixels" changed both; a controller that is not the first of SDL's list, or that SDL
+  has no names for (docs/PORT.md "Which controller"; GitHub issue 9, still to be confirmed with the real pad); the launcher shows VSync off and
+  greyed with Unlimited, which never waits for the display.
+  Explained, nothing changed: PAL's 256 lines on a 4:3 TV make everything a little wider than the USA game's 224 (the real consoles do), its title screen
+  draws 240 of them, and the same 64 extra rows look like a stronger zoom because the picture already has 32 more.
+  Open: "above 60 the game still shows 60 fps": the in-between frames are only drawn when one fits before the next step, so a busy scene stays at the
+  game's rate and a still one runs free (the same pattern here with OpenGL on the processor). His log (`[port] fps:` lines: replay ms, vblanks without a blend) would
+  tell if it is his card's time.  Wishes: 5:4 and 16:10, a fifth zoom level on the USA game.
+  Run: i386 PAL, USA, Rev 0; the arm64 code on the PC (PAL, USA: same frames, controllers); simulated controllers; the launcher's tests.
+  Not run: Windows, a real DirectInput pad, a device, the arm64 code of Rev 0.
 - **The island of the Japanese map (2027-01-02, the user: "quizá haya un mapa o algo que los junte"; "Mira si hay nuevos puntos de guardado en esa demo también").**
   JP retail's world map has the pig's head island of the Look and See?! movies, which the western picture lacks, and every version keeps its map point (41) without roads: very likely the Remote
   Island of the demos' lists. `tools/unused_map.py` draws both maps; entry `remote-island`. The demos have no save sign that retail lacks. docs/CUT_CONTENT.md.

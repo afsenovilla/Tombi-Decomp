@@ -97,7 +97,8 @@ function (a 32-byte overlay thunk paired with MAIN0's `DecDCTout`, I0NFO2's `top
   They are `tools/tpatch_build.py data_rev0/ patches/NAME.tombipatch.json -o patches/NAME_rev0.tpatch` (pl_test and
   hy_test need `--max-literal 32768` / `65536`; es_mejorada `16384`, ru_test `65536`); the `.tbtr` from the language's pack over Rev 0's files
   (`tools/gfx_preview/lang_tbtx.py` build, then `tools/tbtx_recipe.py data_rev0 PACK.tbtx -o patches/NAME_rev0.tbtr`).
-  Rebuild them when the JSON changes. The Steam PAL fonts draw the face-button glyphs as letters (A B X Y); `tools/wfm_charmap.json`
+  Rebuild them when the JSON changes (`lang_tbtx.py` finds the executables' table of pause letters by its bytes: it lies elsewhere
+  on Rev 0, and the Russian pause menu showed bits of other drawings there until 2027-01-02). The Steam PAL fonts draw the face-button glyphs as letters (A B X Y); `tools/wfm_charmap.json`
   maps those bitmaps to the PlayStation symbols, so `check_text_patch.py` and the patch compiler read Rev 0's texts.
 - Launchers: the library tells a Rev 0 disc from a Rev 1 one of the same serial (`SCES-01330 Rev 0`), with its own
   data folder (`data-sces01330rev0`), card folder (`saves_rev0`), rebuilt-town cache (`civ_cache-sces01330rev0`) and

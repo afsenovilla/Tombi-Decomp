@@ -48,6 +48,7 @@ static int java_pad;                                    /* its natives are regis
 static void android_pad_register(void);
 #endif
 static void ctrl_opened(void);
+static void ctrl_add(int device);
 static void prompts_update(void);
 
 /* the audio device pulls the mixer (shims/sound.c): audio time is what the device consumes, so the sequencer's
@@ -248,11 +249,7 @@ void port_window_start(void) {
         SDL_PauseAudioDevice(dev, 0);
     } else
         port_printf("[port2] no audio device: %s (the mixer runs per vblank, without output)\n", SDL_GetError());
-    for (int i = 0; i < SDL_NumJoysticks(); i++)
-        if (SDL_IsGameController(i) && (ctrl = SDL_GameControllerOpen(i))) {
-            ctrl_opened();
-            break;
-        }
+    for (int i = 0; i < SDL_NumJoysticks(); i++) ctrl_add(i);
     if (!ctrl) prompts_update();   /* (the keyboard's, with the layout SDL knows now) */
 #ifdef __ANDROID__
     android_pad_register();
@@ -707,9 +704,94 @@ static void ctrl_opened(void) {
                 map ? map : "none");
     SDL_free(map);
 }
+/* Every controller is kept open and the game listens to the last one used (ctrl): with the first of the list only, a
+   pad was dead when Windows listed another device before it (a virtual pad, a wheel, a keyboard with a joystick of its
+   own), though the launcher, which reads them all, had assigned its buttons (dimx, Steam forum; GitHub issue 9) */
+#define MAX_CTRLS 8
+extern int port_dualshock, port_pad_lx, port_pad_ly;
+static SDL_GameController *ctrls[MAX_CTRLS];
+/* A joystick that SDL has no button names for gets the usual ones of a DirectInput pad, numbered as on a PlayStation
+   adapter (the launcher, PadListener._name_buttons, gives the same).  Wheels, throttles and the like are left out. */
+static void joy_name_buttons(int device) {
+    SDL_JoystickType t = SDL_JoystickGetDeviceType(device);
+    SDL_Joystick *j;
+    char guid[40], map[512];
+    if (t != SDL_JOYSTICK_TYPE_UNKNOWN && t != SDL_JOYSTICK_TYPE_GAMECONTROLLER && t != SDL_JOYSTICK_TYPE_ARCADE_STICK
+        && t != SDL_JOYSTICK_TYPE_DANCE_PAD && t != SDL_JOYSTICK_TYPE_ARCADE_PAD) return;
+    if (!(j = SDL_JoystickOpen(device))) {
+        port_printf("[port2] joystick: cannot open %s: %s\n", SDL_JoystickNameForIndex(device), SDL_GetError());
+        return;
+    }
+    int buttons = SDL_JoystickNumButtons(j), axes = SDL_JoystickNumAxes(j), hats = SDL_JoystickNumHats(j);
+    SDL_JoystickGetGUIDString(SDL_JoystickGetGUID(j), guid, sizeof guid);
+    SDL_JoystickClose(j);
+    if (buttons < 4 || (axes < 2 && !hats)) return;
+    snprintf(map, sizeof map, "%s,Joystick,x:b0,a:b1,b:b2,y:b3,leftshoulder:b4,rightshoulder:b5,lefttrigger:b6,"
+             "righttrigger:b7,back:b8,start:b9,leftstick:b10,rightstick:b11,%s", guid,
+             hats ? "dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8,leftx:a0,lefty:a1,"
+                  : "dpup:-a1,dpright:+a0,dpdown:+a1,dpleft:-a0,");
+    SDL_GameControllerAddMapping(map);
+    port_printf("[port2] joystick: %s (%d buttons, %d axes, %d hats) has no button names in SDL: a usual pad's are taken\n",
+                SDL_JoystickNameForIndex(device), buttons, axes, hats);
+}
+/* Opens a controller that is there or has just been plugged in. */
+static void ctrl_add(int device) {
+    SDL_JoystickID id = SDL_JoystickGetDeviceInstanceID(device);
+    SDL_GameController *c;
+    for (int k = 0; k < MAX_CTRLS; k++)
+        if (ctrls[k] && SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(ctrls[k])) == id) return;
+    if (!SDL_IsGameController(device)) joy_name_buttons(device);
+    if (!SDL_IsGameController(device)) {
+        port_printf("[port2] joystick: %s is not a controller (type %d)\n", SDL_JoystickNameForIndex(device),
+                    SDL_JoystickGetDeviceType(device));
+        return;
+    }
+    for (int k = 0; k < MAX_CTRLS; k++) {
+        if (ctrls[k]) continue;
+        if (!(c = SDL_GameControllerOpen(device))) {
+            port_printf("[port2] controller: cannot open %s: %s\n", SDL_GameControllerNameForIndex(device), SDL_GetError());
+            return;
+        }
+        ctrls[k] = c;
+        if (!ctrl) {
+            ctrl = c;
+            ctrl_opened();
+        } else
+            port_printf("[port2] controller: %s too (press a button on it to use it)\n", SDL_GameControllerName(c));
+        return;
+    }
+}
+/* Makes the controller that was touched the game's. */
+static void ctrl_use(SDL_JoystickID id) {
+    if (ctrl && SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(ctrl)) == id) return;
+    for (int k = 0; k < MAX_CTRLS; k++)
+        if (ctrls[k] && SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(ctrls[k])) == id) {
+            if (ctrl) SDL_GameControllerRumble(ctrl, 0, 0, 0);
+            ctrl = ctrls[k];
+            ctrl_opened();
+            return;
+        }
+}
+/* Closes a controller that was unplugged; another one that is in takes its place. */
+static void ctrl_remove(SDL_JoystickID id) {
+    for (int k = 0; k < MAX_CTRLS; k++) {
+        SDL_GameController *c = ctrls[k];
+        if (!c || SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(c)) != id) continue;
+        ctrls[k] = NULL;
+        if (c == ctrl) {
+            ctrl = NULL;
+            ctrl_down = 0;
+            port_pad_lx = port_pad_ly = 0x80;
+            for (int n = 0; n < MAX_CTRLS && !ctrl; n++) ctrl = ctrls[n];
+            if (ctrl) ctrl_opened();
+            else prompts_update();
+        }
+        SDL_GameControllerClose(c);
+        return;
+    }
+}
 /* --dualshock: the left stick for the pad's analog bytes (shims/pad.c): a 15 % dead zone, full deflection from 90 %
    (a real stick seldom reaches the ends, where the game reads the d-pad bits) */
-extern int port_dualshock, port_pad_lx, port_pad_ly;
 /* Turns a position of the stick into the console's, without the centre's noise. */
 static int stick_byte(int v) {
     float f = v / 32767.0f, a = f < 0 ? -f : f;
@@ -884,21 +966,22 @@ static void pump(void) {
             if (pwin && e.key.windowID == SDL_GetWindowID(pwin)) break;
             keys_down &= ~key_mask(e.key.keysym.scancode);
             break;
-        case SDL_CONTROLLERBUTTONDOWN: case SDL_CONTROLLERBUTTONUP: case SDL_CONTROLLERAXISMOTION:
-        case SDL_JOYBUTTONDOWN: case SDL_JOYBUTTONUP: case SDL_JOYAXISMOTION: case SDL_JOYHATMOTION:
+        case SDL_CONTROLLERBUTTONDOWN:
+            ctrl_use(e.cbutton.which);
             ctrl_update();
             break;
-        case SDL_CONTROLLERDEVICEADDED:
-            if (!ctrl && (ctrl = SDL_GameControllerOpen(e.cdevice.which))) ctrl_opened();
+        case SDL_CONTROLLERAXISMOTION:
+            if (e.caxis.value > 20000 || e.caxis.value < -20000) ctrl_use(e.caxis.which);
+            ctrl_update();
+            break;
+        case SDL_CONTROLLERBUTTONUP: case SDL_JOYBUTTONDOWN: case SDL_JOYBUTTONUP: case SDL_JOYAXISMOTION: case SDL_JOYHATMOTION:
+            ctrl_update();
+            break;
+        case SDL_JOYDEVICEADDED:   /* (every controller is a joystick too) */
+            ctrl_add(e.jdevice.which);
             break;
         case SDL_CONTROLLERDEVICEREMOVED:
-            if (ctrl && e.cdevice.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(ctrl))) {
-                SDL_GameControllerClose(ctrl);
-                ctrl = NULL;
-                ctrl_down = 0;
-                port_pad_lx = port_pad_ly = 0x80;
-                prompts_update();
-            }
+            ctrl_remove(e.cdevice.which);
             break;
         }
     }

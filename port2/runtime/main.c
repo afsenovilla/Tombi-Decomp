@@ -2404,7 +2404,10 @@ int main(int argc, char **argv) {
     }
     {   /* how runtime/sdl.c shows the wide frame (5:3 is the 3DS's top screen, 400 columns of its own square pixels) */
         extern int port_widescreen, port_window_px_lines;
-        if (port_pixels_square || (port_ws_224() && port_widescreen == 40)) port_window_px_lines = port_ws_224() ? 224 : 256;
+        /* (--aspect square keeps its pixels when --zoom-out makes its frame a wide one, and --pixels is the wide shapes'
+           only: 4:3 is always a TV's) */
+        if (port_window_square || (port_pixels_square && (port_widescreen || port_ws_auto))
+            || (port_ws_224() && port_widescreen == 40)) port_window_px_lines = port_ws_224() ? 224 : 256;
         if (port_pixels_square && port_ws_auto && !port_widescreen) port_window_square = 1;   /* (a 4:3 display) */
     }
     {   /* --zoom-out: the frame as many times wider as it is taller (the same screen shape), at least a column a side

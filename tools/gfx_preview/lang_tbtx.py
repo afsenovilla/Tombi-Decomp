@@ -58,7 +58,7 @@ def build(out, LANG, data=None, patch=None):
     rects = []
 
     # ---- the loading word
-    g = N.loading(N.LANGS[LANG]['loading'])
+    g = N.loading(N.LANGS[LANG]['loading'], N.LANGS[LANG].get('loading_top'))
     xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
     x0, y0 = min(xs), min(ys); w = (max(xs) - x0 + 1 + 3) // 4 * 4; h = max(ys) - y0 + 1
     g = [[r[x0 + x] if x0 + x < len(r) else 0 for x in range(w)] for r in g[y0:y0 + h]]
@@ -268,14 +268,19 @@ def build(out, LANG, data=None, patch=None):
         STRIPS9 = ["EGILMNPSY?adeimnopstuvx", "ACEFGHIMNOPQRSTUabeghijnortu?", "ABDEIJKLMNOPSU\xdcabdegijklnprstu?",
                    "ACEIMNOPRSUacdegi\x01lnoprstv?", "ADEGIJKLMNPRSTUVZabdeilnoprstuvw?", "ACEGILMNPRSUadegi\xedjlmnoprstuv\xbf?",
                    "ACEGIJMNPRSUa\xe3degimnoprstv?", "ABEHJKMNOPRSTUVYa\xe4bceijkmnorstuv?y", "ADEFHIJKL\x01NOPSTU\xc6abdefgijklnoprstu"]
-        UVTAB = [0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70b02, 0x70aea, 0x70b02, 0x70b02, 0x70b02]   # in EXE/MAINn.EXE: (u, v) of code 1..
+        # the (u, v) of code 1.. in EXE/MAINn.EXE, found by its start: eleven cells of row 144 (Rev 1 has it at 0x70b02, Rev 0,
+        # the Steam game's, at 0x705ee: with Rev 1's place its letters came out as bits of other drawings, 2027-01-02)
+        UVROW = bytes(b for k in range(11) for b in (k * 8, 144))
         _pages, _exes = {}, {}
         def _cell9(n, k):
             """Letter number k of a page of the 9-pixel font."""
             if n not in _pages:
                 _pages[n] = _A.read_resource("SYSTEM/A%d0003" % (n + 1), data)
-                _exes[n] = rd("EXE/MAIN%d.EXE" % n)
-            pg = _pages[n]; u, v = _exes[n][UVTAB[n] + 2 * k], _exes[n][UVTAB[n] + 2 * k + 1]
+                exe = rd("EXE/MAIN%d.EXE" % n)
+                at = exe.find(UVROW)
+                if at < 0: raise ValueError("EXE/MAIN%d.EXE: no table of the pause menu's letters" % n)
+                _exes[n] = exe[at:at + 128]
+            pg = _pages[n]; u, v = _exes[n][2 * k], _exes[n][2 * k + 1]
             return [[(pg[(v + r) * 128 + ((u + c) >> 1)] >> (4 * ((u + c) & 1))) & 15 for c in range(8)] for r in range(16)]
         def pick(ch):
             """Finds a letter in the disc's fonts."""

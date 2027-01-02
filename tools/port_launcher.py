@@ -1979,7 +1979,7 @@ class PadListener:
     BUTTONS, AXES = 21, 6
 
     def __init__(self):
-        self.sdl, self.failed, self.pads = None, False, {}
+        self.sdl, self.failed, self.pads, self.unnamed = None, False, {}, set()
 
     def _load(self):
         """Loads SDL to listen to the controllers."""
@@ -2001,6 +2001,15 @@ class PadListener:
             lib.SDL_GameControllerGetAxis.restype = ctypes.c_int16
             lib.SDL_GameControllerGetStringForButton.restype = ctypes.c_char_p
             lib.SDL_GameControllerGetStringForAxis.restype = ctypes.c_char_p
+            lib.SDL_JoystickOpen.restype = vp
+            lib.SDL_JoystickOpen.argtypes = [i]
+            for f in ("SDL_JoystickNumButtons", "SDL_JoystickNumAxes", "SDL_JoystickNumHats", "SDL_JoystickClose"):
+                getattr(lib, f).argtypes = [vp]
+            class Guid(ctypes.Structure):
+                """SDL_JoystickGUID, which SDL returns by value."""
+                _fields_ = [("data", ctypes.c_uint8 * 16)]
+            lib.SDL_JoystickGetDeviceGUID.restype = Guid
+            lib.SDL_GameControllerAddMapping.argtypes = [ctypes.c_char_p]
             lib.SDL_FlushEvents.argtypes = [ctypes.c_uint32, ctypes.c_uint32]
             lib.SDL_SetHint(b"SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", b"1")   # no SDL window: the launcher checks its own focus
             lib.SDL_SetHint(b"SDL_GAMECONTROLLER_USE_BUTTON_LABELS", b"0")   # positions, as the game (runtime/sdl.c)
@@ -2022,9 +2031,29 @@ class PadListener:
             return
         for gc in self.pads.values():
             lib.SDL_GameControllerClose(gc)
-        self.pads = {}
+        self.pads, self.unnamed = {}, set()
         lib.SDL_Quit()
         self.sdl = None
+
+    def _name_buttons(self, d, iid):
+        """A joystick SDL has no button names for gets a DirectInput pad's usual ones, as runtime/sdl.c
+        joy_name_buttons gives it, so the button assigned here is the one the game reads."""
+        lib = self.sdl
+        if iid in self.unnamed or lib.SDL_JoystickGetDeviceType(d) not in (0, 1, 3, 5, 8):
+            return
+        self.unnamed.add(iid)
+        j = lib.SDL_JoystickOpen(d)
+        if not j:
+            return
+        buttons, axes, hats = lib.SDL_JoystickNumButtons(j), lib.SDL_JoystickNumAxes(j), lib.SDL_JoystickNumHats(j)
+        lib.SDL_JoystickClose(j)
+        if buttons < 4 or (axes < 2 and not hats):
+            return
+        guid = bytes(lib.SDL_JoystickGetDeviceGUID(d).data).hex()
+        lib.SDL_GameControllerAddMapping((guid + ",Joystick,x:b0,a:b1,b:b2,y:b3,leftshoulder:b4,rightshoulder:b5,"
+            "lefttrigger:b6,righttrigger:b7,back:b8,start:b9,leftstick:b10,rightstick:b11," +
+            ("dpup:h0.1,dpright:h0.2,dpdown:h0.4,dpleft:h0.8,leftx:a0,lefty:a1," if hats > 0 else
+             "dpup:-a1,dpright:+a0,dpdown:+a1,dpleft:-a0,")).encode())
 
     def held(self):
         """The --pad-map sources held now on any controller: buttons, sticks pushed past 60 % (name + "-" / "+") and
@@ -2036,6 +2065,8 @@ class PadListener:
         lib.SDL_FlushEvents(0, 0xFFFFFFFF)
         for d in range(lib.SDL_NumJoysticks()):
             iid = lib.SDL_JoystickGetDeviceInstanceID(d)
+            if iid not in self.pads and not lib.SDL_IsGameController(d):
+                self._name_buttons(d, iid)
             if iid not in self.pads and lib.SDL_IsGameController(d):
                 gc = lib.SDL_GameControllerOpen(d)
                 if gc:
@@ -2899,7 +2930,7 @@ class App(QMainWindow):
     def setv(self, key, val):
         """Changes a setting and saves it."""
         self.s[key] = val
-        if key in ("renderer", "scale", "fullscreen", "internal_res", "aspect", "hz60"):
+        if key in ("renderer", "scale", "fullscreen", "internal_res", "aspect", "hz60", "fps"):
             self._refresh()
 
     def say(self, msg, level="info", short=None):
@@ -3314,6 +3345,12 @@ class App(QMainWindow):
                     w.setEnabled(gl)
             if hasattr(self, "sh_frame"):
                 self.sh_frame.setEnabled(gl)
+            if hasattr(self, "vsync_cb"):       # Unlimited never waits for the display: the switch shows off, the setting stays
+                free = s.get("fps") == "unlimited"
+                self.vsync_cb.blockSignals(True)
+                self.vsync_cb.setChecked(bool(s.get("vsync", True)) and not free)
+                self.vsync_cb.blockSignals(False)
+                self.vsync_cb.setEnabled(not free)
         except (RuntimeError, AttributeError):
             pass
 
@@ -4275,7 +4312,8 @@ class App(QMainWindow):
                                                          ("120", "120"), ("144", "144"), (tr("fps.unl").split(" (")[0], "unlimited")]))
         c.addWidget(wrap_label(tr("fps.auto") + " · " + tr("fps.unl") + ". " + tr("l.fpshint"), "muted"))
         c.addSpacing(10)
-        c.addWidget(self.check("vsync", tr("l.vsync"), True))           # --vsync (runtime/sdl.c)
+        self.vsync_cb = self.check("vsync", tr("l.vsync"), True)        # --vsync (runtime/sdl.c)
+        c.addWidget(self.vsync_cb)
         c.addWidget(wrap_label(tr("l.vsynchint"), "muted"))
         c.addSpacing(10)
         c.addWidget(self.check("fast_load", tr("l.fastload"), False))   # --fast-load (shims/psyq.c)
@@ -5999,6 +6037,7 @@ class App(QMainWindow):
         if self.extracting:
             self.warning(tr("s.busyextract"))
             return
+        self._pad_listen_end()          # Windows gives a DirectInput pad to one program at a time
         cmd = self.command()
         self._show_cmd(cmd)
         if not os.path.isfile(cmd[0]):

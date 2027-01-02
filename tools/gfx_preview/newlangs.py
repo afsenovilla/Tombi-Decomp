@@ -52,9 +52,17 @@ BEN = [[(0, 3), (5.4, 3), (5.4, 20), (0, 20)],
        [(0, 3.4), (1.2, 1), (3.6, 0), (10, 0), (12.6, 1), (14, 3.4), (14, 8.2), (8.6, 8.2), (8.6, 6), (7.8, 5.4), (6.2, 5.4), (5.4, 6), (5.4, 8), (0, 8)],
        [(0, 10.6), (15, 10.6), (15, 15.6), (0, 15.6)]]
 
+# Д and Ё drawn too: the font's close up at this size (the Д's hole, the Ё's dots)
+DE = [[(4.8, 0), (16, 0), (16, 13), (11.4, 13), (11.4, 4), (9, 4), (8, 13), (3, 13)],
+      [(0, 11), (19, 11), (19, 15.6), (0, 15.6)], [(0, 11), (4, 11), (4, 18.6), (0, 18.6)], [(15, 11), (19, 11), (19, 18.6), (15, 18.6)]]
+YO = [[(0, 5.4), (5.4, 5.4), (5.4, 20.4), (0, 20.4)], [(0, 5.4), (13.4, 5.4), (13.4, 9.8), (0, 9.8)],
+      [(0, 10.8), (11.4, 10.8), (11.4, 15), (0, 15)], [(0, 16), (13.8, 16), (13.8, 20.4), (0, 20.4)],
+      [(0.6, 0), (5.6, 0), (5.6, 4.4), (0.6, 4.4)], [(8, 0), (13, 0), (13, 4.4), (8, 4.4)]]
+
+DRAWN = {'Բ': BEN, 'Д': DE, 'Ё': YO}
 def logo_letter(ch, fam, deg):
     """Draws a letter of the "loading" picture that the disc does not have."""
-    if ch == 'Բ': return C._poly_letter(BEN, deg, fam, shade=False)
+    if ch in DRAWN: return C._poly_letter(DRAWN[ch], deg, fam, shade=False)
     if ch == 'Ł':        # literally LOADING's L (the disc's own pixels), with a stroke across its stem
         m = dict(L['L']); a, b = (0.9, 12.2), (9.6, 2.3)
         dx, dy = b[0]-a[0], b[1]-a[1]; n2 = dx*dx + dy*dy
@@ -70,24 +78,35 @@ def logo_letter(ch, fam, deg):
     b = C._despike(sil(ch, 16, deg, bold=BOLD.get(ch, 6))); f = C.FAM[fam][0]
     return C._norm(C._colour(b, holes_of(b), f, f))
 
-def loading(spec):
-    """spec: [(source, colour, turn)], source a font character, or ('cut', name) for one of the disc's letters"""
-    items = []; dxs = []
-    for src, col, deg, *dx in spec:
-        dxs.append(dx[0] if dx else 0)
-        if isinstance(src, tuple):
-            m = L[src[1]]
-            if col: m = C._shade(m, *C.FAM[col])
-        elif src == 'E': m = C._poly_letter([[(x, y*.93) for x, y in p] for p in C.E_POLY], deg, col, shade=False)
-        else: m = logo_letter(src, col, deg)
-        items.append(m)
-    n = len(items); arc = C._arch(n); wd = lambda m: max(p[0] for p in m)+1; ht = lambda m: max(p[1] for p in m)+1
-    hmax = max(ht(m) for m in items); x = 10; its = []
-    for m, a, dx in zip(items, arc, dxs):
+def loading(spec, top=None):
+    """spec: [(source, colour, turn)], source a font character, or ('cut', name) for one of the disc's letters.  top: a
+    shorter word over it, as NOW sits over LOADING: the same, with how many rows each letter goes down"""
+    def letters(line):
+        """The letters of a line: (drawing, what is added to its position across, to its position down)."""
+        for src, col, deg, *d in line:
+            if isinstance(src, tuple):
+                m = L[src[1]]
+                if col: m = C._shade(m, *C.FAM[col])
+            elif src == 'E': m = C._poly_letter([[(x, y*.93) for x, y in p] for p in C.E_POLY], deg, col, shade=False)
+            else: m = logo_letter(src, col, deg)
+            yield m, d[0] if d else 0, d[1] if len(d) > 1 else 0
+    wd = lambda m: max(p[0] for p in m)+1; ht = lambda m: max(p[1] for p in m)+1
+    items = list(letters(spec))
+    arc = C._arch(len(items)); hmax = max(ht(m) for m, _, _ in items)
+    its = []; x = 10; y = 12
+    if top:
+        row = list(letters(top)); h = max(ht(m) + dy for m, _, dy in row); tx = 0
+        for m, dx, dy in row:
+            tx += dx
+            its.append((m, tx, 4 + dy)); tx += wd(m) - 2
+        w = sum(wd(m) - 2 + dx for m, dx, _ in items)
+        its = [(m, 10 + (w - tx)//2 + px_, py) for m, px_, py in its]
+        y = 4 + h + 1
+    low = []
+    for (m, dx, _), a in zip(items, arc):
         x += dx
-        its.append((m, x, 12 + a + hmax - ht(m))); x += wd(m) - 2
-    g = C._soften(C._render(its[::-1], x + 20, 70))
-    return g
+        low.append((m, x, y + a + hmax - ht(m))); x += wd(m) - 2
+    return C._soften(C._render(its[::-1] + low[::-1], x + 20, 90))
 
 def band_grid(ch):
     """8x10-ish grid of the load / save lettering from the font (cap height 10)"""
@@ -179,8 +198,9 @@ LANGS = {
     bands=("ԲԵՌՆԵԼ", "ՊԱՀՊԱՆԵԼ", {'Ա': ['##....##.']*6 + ['##...###.', '###.####.', '.########', '..####.##']}),
     painted=[[('Փ', 'pink', -5), ('Ո', 'green', 4), ('Ր', 'red', -4), ('Ձ', 'yellow', 5), ('Ե', 'blue', -5), (d('Լ'), 'orange', 4)],
              [('Կ', 'yellow', 4), ('Ր', 'blue', -5), ('Կ', 'red', 5), ('Ի', 'green', -4), ('Ն', 'pink', 5)]]),
- 'ru': dict(name="Русский", words=["ЗАГРУЗКА", "ЗАГРУЗКА", "СОХРАНЕНИЕ", "ЕЩЕ РАЗОК!"],
+ 'ru': dict(name="Русский", words=["ИДЁТ ЗАГРУЗКА", "ЗАГРУЗКА", "СОХРАНЕНИЕ", "ЕЩЕ РАЗОК!"],
     loading=[('З', 'pink', -6), (c('A'), None, 0), ('Г', 'yellow', 6), ('Р', 'blue', -5), ('У', 'orange', 6), ('З', 'green', -5), ('К', 'pink', 6), (c('A'), 'red', 0)],
+    loading_top=[('И', 'red', -6, 0, 2), ('Д', 'green', 0, 0, 1), ('Ё', 'pink', -4, 1, -3), ('Т', 'blue', 6, 1, 1)],   # the translators' words
     bands=("ЗАГРУЗКА", "СОХРАНЕНИЕ", {}),
     painted=[[(d('E'), 'pink', -4), ('Щ', 'green', 4), (d('E'), 'blue', 4)],
              [('Р', 'yellow', -4), (c('A1'), 'red', 0), ('З', 'green', 4), (d('O'), 'orange', -5), ('К', 'blue', 5), ('!', 'pink', 4)]]),
@@ -189,7 +209,7 @@ def build(key):
     """Builds a language's pictures."""
     sp = LANGS[key]
     l, s = bands(key, *sp['bands'])
-    return dict(loading=png(loading(sp['loading']), P_LOAD), load=png(rect_grid(l), P_CG), save=png(rect_grid(s), P_CG),
+    return dict(loading=png(loading(sp['loading'], sp.get('loading_top')), P_LOAD), load=png(rect_grid(l), P_CG), save=png(rect_grid(s), P_CG),
                 tryagain=png(painted(sp['painted'], {'pl': 200, 'ru': 400}.get(key, 300)), P_TA))
 if __name__ == "__main__":
     S = sys.argv[1]

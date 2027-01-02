@@ -434,7 +434,7 @@ def build(out, LANG, data=None, patch=None):
         N.gam = A.read_resource(HUD, data)
         N.L = C._letters(N.raw)
         N.TL = TA.cut_letters(N.px)
-        g = N.loading(N.LANGS[LANG]["loading"])
+        g = N.loading(N.LANGS[LANG]["loading"], N.LANGS[LANG].get("loading_top"))
         xs = [x for r in g for x, v in enumerate(r) if v]; ys = [y for y, r in enumerate(g) if any(r)]
         x0, y0 = min(xs), min(ys); w = (max(xs) - x0 + 1 + 3) // 4 * 4; h = max(ys) - y0 + 1
         rects.append((C.VRAM_X, C.VRAM_Y, [[r[x0 + x] if x0 + x < len(r) else 0 for x in range(w)] for r in g[y0:y0 + h]], C.key(N.raw)))
