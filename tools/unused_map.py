@@ -11,7 +11,7 @@ import struct
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -119,6 +119,30 @@ def island():
     im = Image.fromarray(picture("jp")).crop((6, 68, 66, 128))
     big = im.resize((840, 840), Image.LANCZOS).rotate(-45, resample=Image.BICUBIC).crop((170, 170, 670, 670))
     return im.resize((480, 480), Image.NEAREST), big.resize((480, 480), Image.LANCZOS)
+
+
+# outlines of the three towns of Civilization, read by eye from the drawing (pixels of civilization()), west, east and south
+TOWNS = {"jp": {"Stone: Clock Tower": [(340, 195), (478, 250), (488, 378), (305, 518), (143, 490), (130, 350)],
+                "Wood: the Factory": [(675, 190), (808, 265), (808, 470), (705, 525), (622, 420), (480, 372), (474, 245)],
+                "Iron: Iron Castle": [(490, 365), (690, 440), (685, 640), (530, 715), (385, 675), (300, 515)]},
+         "usa": {"Stone: Clock Tower": [(350, 180), (482, 240), (495, 410), (365, 480), (215, 415), (213, 240)],
+                 "Wood: the Factory": [(618, 183), (750, 250), (755, 405), (690, 432), (505, 412), (490, 240)],
+                 "Iron: Iron Castle": [(500, 415), (632, 482), (632, 690), (508, 775), (365, 670), (365, 482)]}}
+
+
+def civilization(build, outlines=False):
+    """The Village of Civilization on the map, enlarged; with the outlines and names of its three towns when asked."""
+    im, at = from_above(build)
+    x, y = at(points(build)[0][36])                 # the point of the Y Crossing
+    im = im.crop((int(x) - 300, int(y) - 140, int(x) + 300, int(y) + 460)).resize((970, 970), Image.NEAREST)
+    if outlines:
+        dr = ImageDraw.Draw(im)
+        font = ImageFont.truetype("DejaVuSans-Bold.ttf", 30)
+        for (name, c), col, pos in zip(TOWNS[build].items(), ((255, 255, 255), (255, 200, 60), (90, 220, 255)), ((20, 115), (600, 115), (330, 800))):
+            dr.line(c + c[:1], fill="black", width=13, joint="curve")
+            dr.line(c + c[:1], fill=col, width=7, joint="curve")
+            dr.text(pos, name, font=font, fill=col, stroke_width=4, stroke_fill="black")
+    return im.crop((0, 90, 970, 860)).resize((776, 616), Image.LANCZOS)
 
 
 if __name__ == "__main__":

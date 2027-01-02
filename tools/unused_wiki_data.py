@@ -453,6 +453,14 @@ for i, a, name, n in ((11, "0x0D", "Wood town (Lumberjack Town)", 12), (16, "0x0
 E("town-18", "rooms", V, "The reunited town of the Village of Civilization", "verified", "An overhead square where the three peoples would live together. It never got past test data: ten figures without patrols or props, and a routine that only flips through their poses while a button is held.",
   "Section 0 of AREA18 has an empty load list, and the dialogue written for it (complete in Japanese) has no caller.", [("Room", "AREA18 section 0"), ("Code", "I0NFO2, NPC set 0x10; `topdownA18ActorHandler` 0x800F548C")], docs=("AREA18 section 0", CIV),
   purpose="Its ten figures stand exactly where the residents are in the movie MOVIE/BUNMEI.STR.")
+E("civ-map", "rooms", V, "Where the three towns stood: the Village of Civilization on the world map", "not unused",
+  "The world map that every player sees still shows the three towns as walled enclosures with six sides, side by side: the stone town in the west, the wood town in the east and the iron town in the south, next to the lake. "
+  "The iron town touches both of the others, and the Y Crossing is at the joint between stone and wood.",
+  "The menu names the point of each enclosure: Clock Tower for the stone one, Lumberjack Factory for the wooden one and Iron Castle for the iron one. The points are the same in the Japanese, American and European games. Only the drawing changed.",
+  [("Points", "36 Y Crossing, 37 Clock Tower, 38 Iron Castle, 39 Lumberjack Factory"), ("Stone town", "grey stone wall; a large light grey shape, round or square, in the south-west corner. In the Japanese map the wall is open or very low on that side"),
+   ("Wood town", "brown wall, which the Japanese map shows from outside as tall upright planks; yellow houses in the west and a large round red roof in the east"),
+   ("Iron town", "a double wall around a castle with two wings, the same on both sides; in the Western map a straight path runs from the castle to the south end")], ["civ-map"], build="Japan (SLPS-01144)",
+  purpose="The drawing is small: each town is about 45 pixels wide, so single houses cannot be told apart. The movie BUNMEI.STR shows a straight south front with a round gate in the iron town, while the Western map ends in a corner there")
 P = "Place names"
 E("name-towns", "rooms", P, "Save-list names of rooms that cannot be played", "verified", "Lumberjack Town, Stonestown, Iron Town and, for area 15, Village of All Beginnings (question marks in the Japanese version).",
   "The save list looks names up by area and section. These sections cannot be entered; checked by forcing a save in every room that loads.", [("Table", "SYSTEM/D0SPSUB2.BIN `MEMCARD_LOCATION_STRINGS`")],

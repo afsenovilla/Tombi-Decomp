@@ -83,5 +83,6 @@
 "beta-shot-map": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
 "beta-shot-rooms": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
 "demo-places": {"anims": [], "files": ["SYSTEM/DSPSUB.BIN", "SYSTEM/SYS012.000"], "pals": [], "parts": []},
+"civ-map": {"anims": [], "files": ["SYSTEM/A00024.000", "SYSTEM/SUBMAP.WMD", "SYSTEM/DSPSUB.BIN"], "pals": [], "parts": []},
 "remote-island": {"anims": [], "files": ["MOVIE/NOZOITE1.STR", "MOVIE/NOZOITE2.STR", "SYSTEM/A00024.000", "SYSTEM/SUBMAP.WMD", "SYSTEM/DSPSUB.BIN"], "pals": [], "parts": []}
 }

@@ -1179,7 +1179,12 @@ current entrances kept: the real wall cut-out with the flyover's door).
 - **Other props.** 5 / 6 sit on the outer fence either side of the gate; 7 / 10 at the foot of H5 / H2 (their doors
   from the lawn); 11 / 12 are the two ring-and-chain wall blocks of the upper terrace; 13 the gate; 18 / 19 the
   pillars at the plaza's edge; 20 the dome's roof.
-- **The outer outline is not known.** The flyover only shows a straight south front (fence and round gate); the
+- **The world map draws the three towns (2027-01-02, found by the user):** three six-sided walled enclosures, stone in the west (menu point 37 Clock Tower), wood in the
+  east (39 Lumberjack Factory), iron in the south (38 Iron Castle); point 36 The Y Crossing at the joint of stone and wood. JP `SYSTEM/A00024.000` and the western
+  redrawing agree on places and materials, not on details. Iron: double wall, symmetric castle, straight path to the south end (a corner in the western map, against the
+  straight front of the flyover). Stone: round light grey shape in the south-west corner. Wood: plank wall, round red roof in the east. About 45 texels per town.
+  `tools/unused_map.py` `civilization()`; site entry `rooms.html#civ-map`. No reconstruction was changed with it.
+- **The outer outline is only known from that map.** The flyover only shows a straight south front (fence and round gate); the
   page has no diagonal fence segment.
 
 **Exterior pieces of SYSTEM/A08000 (x >= 384).** The layout file catalogues 12; there are 35. Rectangles are

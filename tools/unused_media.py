@@ -246,5 +246,16 @@ def remote_island(pic):
     pic.files = ["MOVIE/NOZOITE1.STR", "MOVIE/NOZOITE2.STR", "SYSTEM/A00024.000", "SYSTEM/SUBMAP.WMD", "SYSTEM/DSPSUB.BIN"]
 
 
+def civ_map(pic):
+    """The three towns of Civilization on both world maps, plain and with their outlines and names."""
+    import unused_map
+    for outlines in (False, True):
+        for build, who in (("jp", "Japanese map"), ("usa", "American and European map")):
+            pic.add(who + (", outlines drawn by us" if outlines else ""), unused_map.civilization(build, outlines).convert("RGBA").resize((582, 462), Image.LANCZOS))
+    pic.files = ["SYSTEM/A00024.000", "SYSTEM/SUBMAP.WMD", "SYSTEM/DSPSUB.BIN"]
+
+
+civ_map.disc = "jp"
+PHOTOS["civ-map"] = civ_map
 remote_island.disc = "jp"
 PHOTOS["remote-island"] = remote_island
