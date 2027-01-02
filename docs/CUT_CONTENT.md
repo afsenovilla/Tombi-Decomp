@@ -1502,13 +1502,17 @@ the demos holds a 32-byte run of those pages or the code of I0NFO2.
 
 ## The island of the Japanese map (2027-01-02)
 
-- JP retail's world map picture (`SYSTEM/A00024.000`, 8 bpp 512x256, palette A00025.000) has an **island with a face** in the sea west of the coast
-  (texels x 16-55, y 78-116; upright when turned 45 degrees): two horns or ears, green top of the head, eyes, nose, mouth. PAL (`A00701.000`), USA and the
+- JP retail's world map picture (`SYSTEM/A00024.000`, 8 bpp 512x256, palette A00025.000) has an **island with a pig's head** in the sea west of the coast
+  (texels x 16-55, y 78-116; upright when turned 45 degrees): two ears, trees on top, snout, mouth. PAL (`A00701.000`), USA and the
   1998-02-03 prototype share one redrawn picture without it. The mesh is the same (`SUBMAP.WMD`, 1160 polygons; the JP packets keep the GPU order).
 - **Map point 41** of `MAP_NODES` = (-269, -974, -40) lies in the middle of it, in JP (`DSPSUB.BIN` +0x1955C) and, same values, in PAL, USA and the prototype.
   No `MAP_LINKS` entry uses it, its own list of roads (PAL `D_800FDE50[41]`, JP `D_801038A4[41]`) is empty and no `MAP_AREA_ROUTES` entry draws it. 43-46 have
   no roads either but are drawn: they bend the coast road 30-31. 55-64 (54 is the last point of area 14) are PAL / USA / prototype additions.
 - Seen in the running JP game (`tools/unused_shots.py jp`): every area marked as visited, hand at point 30, the island is in view.
+- **It is the island of event 22 "Look and See?!" (the user, 2027-01-02: it has the shape of a pig's head).** `MOVIE/NOZOITE1.STR` (movie 5) shows it from the Watch Tower;
+  `NOZOITE2.STR` (movie 8, played when `GCD.bce40`, event 156 Source of Evil Magic, is not 0) shows two pigs rowing a boat of gold and then the island. Same ears, trees,
+  snout and cave mouth as the map drawing. `updateLookAndSeeViewpoint` (X001 0x8011D73C) picks the movie; both are in every retail version.
+  So it is most likely ブタ島 Pig Island of the save list too [guess].
 - Reading [guess, strong]: it is 離れ島 Remote Island (region 87) with 耳のほこら, 頭の森, 勇気の大樹, 鼻の塔, 口の洞窟. The disc gives the island no name.
 - Nothing else joins the lost places: no world map on any demo; JP's `AREA20`..`AREA24` folders are empty; the demo's `CA01`..`CA14` are leftovers of rooms we know.
 - Drawn from the discs by `tools/unused_map.py`; site entry `rooms.html#remote-island`.

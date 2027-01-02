@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE)
-IMAGES = {"pal": "game/disc/Tombi.bin", "jpdemo": "game_jp_demo/disc.bin", "beta": "game_beta980203/disc.bin", "pp8": "game_prepre8/disc.bin"}
+IMAGES = {"pal": "game/disc/Tombi.bin", "jp": "game_jp/disc/tomba_jp.bin", "jpdemo": "game_jp_demo/disc.bin", "beta": "game_beta980203/disc.bin", "pp8": "game_prepre8/disc.bin"}
 # name: (disc, movie, frame shown before it plays)
 VIDEOS = {"bunmei": ("pal", "MOVIE/BUNMEI.STR", 200), "trailer": ("jpdemo", "MOVIE/TOMBA.STR", 30), "oldman-us": ("beta", "MOVIE/100US.STR", 120),
           "opening-pp8": ("pp8", "TOMBA/MOVIE/OPING.STR", 60)}
@@ -229,11 +229,13 @@ PHOTOS["demo-places"] = demo_places
 
 
 def remote_island(pic):
-    """The island that only the Japanese world map has: close up, in the game's Map page, and both maps from above with their points."""
+    """The island of the Japanese world map: in the movies of Look and See?!, close up, in the Map page, and both maps from above with their points."""
     import unused_map
     import unused_shots
     plain, turned = unused_map.island()
-    pic.add("The island, as drawn on the map", plain.convert("RGBA"))
+    for mov, n, label in (("NOZOITE1", 139, "Look and See?!, the island from the Watch Tower"), ("NOZOITE2", 64, "Later: pigs with a boat full of gold")):
+        pic.add(label, frame("jp", "MOVIE/%s.STR" % mov, n).convert("RGBA").resize((480, 336), Image.LANCZOS))
+    pic.add("The island, as drawn on the Japanese map", plain.convert("RGBA"))
     pic.add("Turned 45 degrees and smoothed", turned.convert("RGBA"))
     if not os.path.exists(unused_shots.path("jp", "island")):
         sys.exit("run tools/unused_shots.py jp first")
@@ -241,7 +243,7 @@ def remote_island(pic):
     pic.add("The Map page of the Japanese game, every area open", im.resize((640, 448), Image.NEAREST))
     for build, label in (("jp", "Japanese map from above, with its points and roads"), ("usa", "American map, the same points")):
         pic.add(label, unused_map.with_points(build).convert("RGBA"))
-    pic.files = ["SYSTEM/A00024.000", "SYSTEM/SUBMAP.WMD", "SYSTEM/DSPSUB.BIN"]
+    pic.files = ["MOVIE/NOZOITE1.STR", "MOVIE/NOZOITE2.STR", "SYSTEM/A00024.000", "SYSTEM/SUBMAP.WMD", "SYSTEM/DSPSUB.BIN"]
 
 
 remote_island.disc = "jp"
