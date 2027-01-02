@@ -1468,27 +1468,29 @@ the bucket of AREA02/B503 is the one that AREA03, 08, 10 and 11 draw as an objec
 - PrePre 8's painted interior (TIM007) goes together from three pieces of the page: (128,0) 360x256, and below it (640,0) 256x136 and (488,0) 104x136.
 - Pictures, movies and samples: `tools/unused_media.py`, shown in the index of unused content.
 
-## Places planned in September 1997 (menu lists of the demos, read 2027-01-01)
+## Places planned in September 1997 (menu lists of the demos, read 2027-01-01, checked again name by name 2027-01-02)
 
 The sub-screen name bank of Hyper 12 (`SYSTEM/DSPSUB.BIN` +0x4444, font `SYS012.000` at x 768 of the page), PrePre 9 (`DSPSUB.BIN` +0x7094,
 font `A00012.000`) and the JP demo / Taikenban 2 / Dengeki D5 (`SYSTEM/DSPSUB.BIN` +0x7C78, font `A00012.000` of the JP demo at x 256; the
-three programs hold the table at the same offset) ends with the places of the game: first the rooms, then the regions, in the same order.
-Read by drawing the strings with the font page (glyph index 1 = ink); Hyper 12, PrePre 9 and the JP demo were drawn.
+bank is byte-identical in the three) ends with **100 place names**: 75 places, then 25 regions, in the same order (the "104" written
+before counted the dwarf language levels that follow). All of them, with reading, meaning, retail name and offsets: `tools/demo_places.py`; on the site:
+`rooms.html#lost-places`, `#lost-places-events`, `#demo-place-list`. Glyph records are {u, v, w, h, s8 y}: only the two voicing marks have a y, -10 (drawn above the letter; the drawing code was not read).
 
-| Region | Rooms (by order) |
-|---|---|
-| 職人の国 Land of the Craftsmen | 木人の町, 木人の加工場, 石人の町, 時計台, 鉄人の町, 研究所 (Laboratory), 鉄の城 |
-| 文明の国 Land of Civilization | 文明の街, 文明2, 文明3, 城 (Castle) |
-| 光のない国 Land without Light | 凍り付いた村 (Frozen Village), 光のない2 |
-| ブタの国 Land of the Pigs | ブタの町 (Pig Town) |
-| 離れ島 Remote Island | 耳のほこら (Ear Shrine), 頭の森 (Head Forest), 勇気の大樹 (Great Tree of Courage; 男気の大樹 in Hyper 12 and PrePre 9), 鼻の塔 (Nose Tower), 口の洞窟 (Mouth Cave), 海底通路 (Undersea Passage) |
-| 図書館 Library, 黄金郷 Golden Land | their insides |
-| ジャングル奥地 Deep Jungle | 密林, 毒々洞窟 (Poison Cave), 忘れられた村 (Forgotten Village), からくり砦 (Trick Fort = Trick Village) |
-| 魔女の小屋 Witch's Hut | 魔女の小屋内部, 魔女の地下室 (Basement) |
-| 常春の国 Land of Eternal Spring | none; after the purified regions |
+- **No demo shows the lost names.** With each overlay's base (the one where all strings of the pointer tables match: 0x800EF518 Hyper 12, 0x800ED548 PrePre 9,
+  0x800E7698 JP demo, 0x800F4A48 D5, 0x800EA2C8 Taikenban 2) no data word points at any name from number 43 on but the regions 76, 77, 78 and 80; no
+  lui/addiu pair does either (checked in Hyper 12, PrePre 9 and the JP demo). The tables cover areas 0-5 only.
+- Lost places: 45 毒々洞窟 Poison Cave, 46 忘れられた村 Forgotten Village, 48 図書館内部, 50 文明2, 51 文明3, 52 城 Castle, 53 凍り付いた村 Frozen Village, 54 光のない2, 55 ブタの町 Pig Town,
+  61 研究所 Laboratory, 63 耳のほこら Shrine of the Ear, 64 頭の森 Forest of the Head, 65 勇気の大樹 Great Tree of Courage (男気の大樹 in Hyper 12 and PrePre 9),
+  66 鼻の塔 Tower of the Nose, 67 口の洞窟 Cave of the Mouth, 68 海底通路 Undersea Passage, 70 魔女の地下室 Witch's Basement, 74 黄金卿内部 (sic, 卿 for 郷) Inside El Dorado.
+- Lost regions: 82 図書館 Library, 84 光のない国 Land Without Light, 85 ブタの国 Land of the Pigs, 86 職人の国 Land of the Craftsmen, 87 離れ島 Remote Island, 92 黄金郷 El Dorado,
+  100 常春の国 Land of Everlasting Spring.
+- Renamed by retail (same position): 18 あっちっち渓谷 -> マグマの洞くつ, 20 赤ちゃん村 -> バッカスの村, 24-26 小部屋 -> 盗賊小部屋, 44 密林 -> マサカリ族の密林, 47 からくり砦 -> からくり村, 80 怪物マンション -> シーフマンション.
+- Event titles of PrePre 8 that name them (retail ids): 91 and 109 Pig Town, 108 Great Tree of Courage, 142 Poison Cave, 155 Undersea Passage, 161 El Dorado (retail: 宝物庫),
+  139 Trick Fort. Same subject only [guess]: 68-72 and 66 the island, 131 the shrine, 148 the tower, 84 light, 86-88 cold, 83 the castle.
+- No dialogue of JP retail names a lost place (`tools/jp_text.py` dump searched). AREA16 #198 says that the Clock Tower, the Iron Castle and the workshop together are 文明の国.
+- Which place belongs to which region is a reading of the order; the discs do not say it.
 
-赤ちゃん村 (Baby Village) is Baccus Village: 中央公園 follows it. JP retail's lists (`DSPSUB.BIN` +0x1BD14, drawn too) have none of the lost names;
-they say 文明の国 for the towns and ブタ島 / 魔ブタエリア1-8 for the pigs. The pairing of rooms and regions is a reading of the order.
+JP retail's lists (`DSPSUB.BIN` +0x1BD14, drawn too, and the save lists) say 文明の国 for the towns and ブタ島 / 魔ブタエリア1-8 for the pigs.
 
 Village of Civilization, disc by disc: PrePre 8 titles only; Hyper 12 these names; Dengeki D5 the first hints (94 "don't quarrel, get along", 95, 97-100, 143
 "the spell fades and the three towns become one"); JP retail the six pages (byte-identical to PAL's A06100 / A07600 / A07601 / A08000 / A08600, and A08601's

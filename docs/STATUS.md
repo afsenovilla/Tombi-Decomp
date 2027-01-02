@@ -4,6 +4,10 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **Lost places of the demos' menus, with their origin (2027-01-02, the user: "Añade más info sobre esos nombres de los lugares perdidos, de donde vienen, el nombre
+  original en el idioma original…").**  `tools/demo_places.py` (100 names: Japanese, reading, meaning, retail name, offsets) feeds three entries of rooms.html: the lost ones, the
+  event titles that name them, and the whole list; picture drawn with the demo's own font.  No pointer of the demos reaches the lost names.  docs/CUT_CONTENT.md
+  "Places planned in September 1997".
 - **Full review of the unused content site (2027-01-01, the user: "Folkin dijo que algunas cosas de la web de contenido recortado están mal.
   Revisa todo bien").**  Removed: the painted hut, the monkey "Santa" (both are in the finished games).  Rewritten: A Big Puddle?, the man of Ol' Pond, Yan,
   the Hungry Monkey, the early rooms, the PrePre 8 script and titles, the notice board (it can be read: only CONGRATULATIONS is cut), the thief's wire, Yan's lunch,
@@ -1169,7 +1173,7 @@ Update this file whenever something lands or a task is decided. Newest first.
   file of both discs (GAMs unpacked) scanned for WFM, MFNT, glyph tables + u16 strings, u16 glyph strings, 0xFFFE
   clusters and Shift-JIS. No description or hint bank on either disc. New: both keep PrePre 8's u16 glyph format for
   a sub-screen name bank in `DSPSUB*.BIN` (PrePre 9 +0x7094, Hyper +0x4444: 99 event titles in an order of their own,
-  59 items, 104 places; strings end 0xFFFD 0xFFFF 0xFFFF), so the earlier "no sub-screen name table" (2026-11-04,
+  59 items, 100 places and the dwarf language levels; strings end 0xFFFD 0xFFFF 0xFFFF), so the earlier "no sub-screen name table" (2026-11-04,
   below) and "DSPSUB.BIN holds no text block" came from WFM-only checks. Two PrePre 9 lines added as "Pure 9
   dialogue" (18, 68).
 - PrePre 8 event descriptions and wiki (2026-11-28): docs/PREPRE8_EVENTS.md has a "Description (source)" column

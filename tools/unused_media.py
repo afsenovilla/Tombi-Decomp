@@ -6,7 +6,7 @@ import os
 import struct
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -199,3 +199,30 @@ def pair(name):
 
 
 PHOTOS.update({k: pair(k) for k in PAIRS})
+
+
+def demo_places(pic):
+    """The 100 place names of the menu of Hyper Re-mix No. 12, drawn with the letters of its own font."""
+    import unused_gfx as G
+    from demo_places import PLACES, ROOMS
+    fs = G.disc("hyper12")
+    d, font = G.load(fs, "SYSTEM/DSPSUB.BIN"), G.load(fs, "SYSTEM/SYS012.000")
+    page = Image.new("1", (len(font) // 256 * 2, 256))
+    page.putdata([x for b in font[:len(font) // 256 * 256] for x in (b & 15 == 1, b >> 4 == 1)])
+    for label, a, b in (("Places 1 to 38", 0, 38), ("Places 39 to 75", 38, ROOMS), ("Regions 76 to 100", ROOMS, 100)):
+        im = Image.new("RGBA", (148, (b - a) * 17 + 4), (24, 26, 34, 255))
+        num = ImageDraw.Draw(im)
+        for i in range(a, b):
+            y, x, o = (i - a) * 17 + 5, 22, PLACES[i][4]
+            num.text((2, y), "%d" % (i + 1), fill=(150, 156, 170, 255))
+            while (c := struct.unpack_from("<H", d, o)[0]) < 0xFFF0:
+                u, v, w, h, up = struct.unpack_from("<4Bb", d, 0x4444 + 5 * c)       # the two voicing marks go above the letter
+                x -= w if up else 0
+                im.paste((255, 255, 255, 255), (x, y + up), page.crop((u + 768, v, u + 768 + w, v + h)).convert("L"))
+                x, o = x + w, o + 2
+        pic.add(label, im.resize((im.width * 2, im.height * 2), Image.NEAREST))
+    pic.files = ["SYSTEM/DSPSUB.BIN", "SYSTEM/SYS012.000"]
+
+
+demo_places.disc = "hyper12"
+PHOTOS["demo-places"] = demo_places

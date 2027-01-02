@@ -13,6 +13,8 @@ Text is plain; `code` between backquotes."""
 import json
 import os
 
+from demo_places import PLACES, ROOMS
+
 ENTRIES = []
 CUT = "../CUT_CONTENT.md"
 CIV = "../CIVILIZATION.md"
@@ -455,21 +457,62 @@ P = "Place names"
 E("name-towns", "rooms", P, "Save-list names of rooms that cannot be played", "verified", "Lumberjack Town, Stonestown, Iron Town and, for area 15, Village of All Beginnings (question marks in the Japanese version).",
   "The save list looks names up by area and section. These sections cannot be entered; checked by forcing a save in every room that loads.", [("Table", "SYSTEM/D0SPSUB2.BIN `MEMCARD_LOCATION_STRINGS`")],
   docs=("Place names of the save list", CUT))
-E("lost-places", "rooms", P, "The places of the game planned in September 1997", "dropped", "The menus of five demos carry a list of 104 places, written before the game was finished. Many are in the finished game. Others were lost: a laboratory, a frozen village, an island with places named after the parts of a face.",
-  "Read from the glyph text of the menu programs of Hyper Re-mix No. 12, the Japanese demo, Taikenban Vol. 2, Dengeki D5 and PrePre Vol. 9. The finished Japanese game kept the three towns, the workshop, the Clock Tower, the Iron Castle, the Deep Jungle, the Witch's Hut and the Land of Civilization. The other names of the table are in none of its lists, and no room of them is known. Two places only changed their name: Baccus Village was Baby Village, and Trick Village was Trick Fort.",
-  [("Hyper Re-mix No. 12", "SYSTEM/DSPSUB.BIN +0x4444"), ("PrePre Vol. 9", "DSPSUB.BIN +0x7094"), ("Japanese demo, Taikenban Vol. 2, Dengeki D5", "SYSTEM/DSPSUB.BIN +0x7C78")], build="Hyper PlayStation Re-mix No. 12 (SLPM-80167)",
-  table=(["Region", "Japanese", "Places of it"], [
-      ["Land of the Craftsmen", "職人の国", "Town of the Wood People (木人の町) and their workshop (木人の加工場), Town of the Stone People (石人の町), Clock Tower (時計台), Town of the Iron People (鉄人の町), Laboratory (研究所), Iron Castle (鉄の城)"],
-      ["Land of Civilization", "文明の国", "City of Civilization (文明の街), Civilization 2, Civilization 3, Castle (城)"],
-      ["Land without Light", "光のない国", "Frozen Village (凍り付いた村), Without Light 2"],
-      ["Land of the Pigs", "ブタの国", "Pig Town (ブタの町)"],
-      ["Remote Island", "離れ島", "Ear Shrine (耳のほこら), Head Forest (頭の森), Great Tree of Courage (勇気の大樹), Nose Tower (鼻の塔), Mouth Cave (口の洞窟), Undersea Passage (海底通路)"],
-      ["Library", "図書館", "Inside the Library"],
-      ["The Golden Land", "黄金郷", "Inside the Golden Land"],
-      ["Deep Jungle", "ジャングル奥地", "Poison Cave (毒々洞窟), Forgotten Village (忘れられた村)"],
-      ["Witch's Hut", "魔女の小屋", "Witch's Basement (魔女の地下室)"],
-      ["Land of Eternal Spring", "常春の国", "none"]]),
-  purpose="Which place belongs to which region is our reading: the discs give two separate lists, one of places and one of regions, in the same order.")
+HY = "Hyper PlayStation Re-mix No. 12 (SLPM-80167)"
+BANK = [("Hyper Re-mix No. 12 (24 September 1997)", "SYSTEM/DSPSUB.BIN +0x4BA2 on, letters in SYS012.000"), ("PrePre Vol. 9 (20 October 1997)", "DSPSUB.BIN +0x77F2 on, letters in A00012.000"),
+        ("Japanese demo, Taikenban Vol. 2 (10 October 1997), Dengeki D5 (13 October 1997)", "SYSTEM/DSPSUB.BIN +0x83EE on, letters in A00012.000")]
+REGION_OF = [("始まりの村", 1, 6), ("ドワーフの森", 7, 16), ("嵐の山", 17, 19), ("赤ちゃん村", 20, 21), ("怪物マンション", 22, 42), ("?", 43, 43), ("ジャングル奥地", 44, 47), ("図書館", 48, 48), ("文明の国", 49, 52),
+             ("光のない国", 53, 54), ("ブタの国", 55, 55), ("職人の国", 56, 62), ("離れ島", 63, 68), ("魔女の小屋", 69, 70), ("ダートモトクロスコース", 71, 71), ("隠れ里", 72, 72), ("人魚の海", 73, 73), ("黄金郷", 74, 74),
+             ("ミリオンの塔", 75, 75)]
+
+
+def lost_rows():
+    """The place names with no counterpart in the finished game: number, Japanese, reading, meaning, region, offsets in the three menu programs."""
+    mean = {r[0]: r[2] for r in PLACES[ROOMS:]}
+    rows = []
+    for n, r in enumerate(PLACES, 1):
+        if r[3].startswith("Lost"):
+            reg = next((mean.get(x, x) for x, a, b in REGION_OF if a <= n <= b), "(a region itself)")
+            rows.append([str(n), r[0] + (" (男気の大樹 in Hyper 12 and PrePre 9)" if n == 65 else ""), r[1], r[2], reg, "+0x%X" % r[4], "+0x%X" % r[5], "+0x%X" % r[6]])
+    return rows
+
+
+E("lost-places", "rooms", P, "The lost places: names planned in September 1997", "dropped",
+  "The menus of five Japanese demos carry the list of place names of the whole game, written before it was finished: 75 places, then the 25 regions they belong to. These are the names that the finished game does not have: a laboratory, a frozen village, "
+  "a library, El Dorado, an island with places named after the parts of a face. The Japanese is exactly what the discs say. The translation is ours, because the demos were never translated.",
+  "The names are in the menu program of each demo, as codes of the letters of its font, and were read by drawing them. Nothing in those programs points at any of the names of this table, so no demo ever shows them: their lists only reach the first areas, up to "
+  "Baby Village and the mansion. The lists of places of the finished Japanese game do not have them, and no dialogue of that game names them. No room of theirs is known on any disc.",
+  BANK, ["demo-places"], build=HY,
+  table=(["No.", "Original", "Reading", "Meaning", "Region (our reading)", "Hyper 12", "PrePre 9", "Japanese demo, Taikenban 2, D5"], lost_rows()),
+  purpose="Three names need a remark. No. 65, the Great Tree of Courage, is 男気の大樹 (Otokogi no Taiju, Great Tree of Manly Spirit) in Hyper 12 and PrePre 9, and 勇気の大樹 in the other three. No. 74 is spelled 黄金卿 on the discs, with the character for a lord "
+  "instead of the one for a land, and the region, No. 92, has it right: a slip. 黄金郷 is literally Golden Land, and it is the usual Japanese name of El Dorado. The region of each place is a deduction: the discs hold the places and the regions one after the other, in the same order, "
+  "without saying which goes with which")
+E("lost-places-events", "rooms", P, "The lost places in the event titles", "dropped",
+  "The list of events of PrePre Vol. 8, three months older, already names some of the lost places. The first rows name the place itself. In the rows marked as a guess only the subject is the same.",
+  "Compared with the 169 event titles of PrePre Vol. 8 and with the event hints of Dengeki D5. The numbers are those of the finished game, one less than in the list of PrePre 8. None of them can be played on any disc, except Underground Treasure, which kept its place in the list with another treasure.",
+  [("Event titles", "PrePre Vol. 8, TOMBA.EXE, list of 169 titles"), ("Hints", "Dengeki D5, SYSTEM/A00014.000")], build="PrePre Vol. 8 (PCPX-96084)",
+  table=(["Place", "Event", "Original title", "Meaning", "How sure"], [
+      ["Pig Town (ブタの町)", "91", "ブタの町", "Pig Town", "Same name"],
+      ["Pig Town (ブタの町)", "109", "ブタの町のブタメガネ", "The Pig Glasses of Pig Town. Hint of D5: glasses that see through anything", "Same name"],
+      ["Great Tree of Courage (勇気の大樹)", "108", "挑戦!勇気の大樹", "Challenge! The Great Tree of Courage", "Same name"],
+      ["Poison Cave (毒々洞窟)", "142", "毒毒どうくつのナゾ", "Riddle of the Poison Cave", "Same name, other spelling"],
+      ["Undersea Passage (海底通路)", "155", "海底通路の行き先", "Where the Undersea Passage Leads", "Same name"],
+      ["El Dorado (黄金郷)", "161", "夢?幻?黄金郷を探せ", "Dream? Illusion? Find El Dorado. In the finished game it is Underground Treasure, and the word became 宝物庫, treasury", "Same name"],
+      ["Trick Fort (からくり砦), now Trick Village", "139", "からくり砦の3姉妹", "The Three Sisters of the Trick Fort", "Same name"],
+      ["Civilization (文明)", "77", "文明のキカイ", "The Civilization Machine", "Same word"],
+      ["Town of the Wood People (木人の町)", "95", "木人の村の大岩", "The Big Rock of the Wood People's Village", "Same people; village, not town"],
+      ["Remote Island (離れ島)", "68 to 72", "島のヒミツその1 to その5", "Secret of the Island, Parts 1 to 5. The island has five places named after something: ear, head, tree, nose and mouth", "Guess"],
+      ["Remote Island (離れ島)", "66", "盗まれた島の絵本", "The Stolen Picture Book of the Island", "Guess"],
+      ["Shrine of the Ear (耳のほこら)", "131", "ほこらの中に何がある?", "What's in the Shrine?", "Guess: the only shrine of the list"],
+      ["Tower of the Nose (鼻の塔)", "148", "塔のもりびと", "The Keeper of the Tower. It may be the Million Tower instead", "Guess"],
+      ["Land Without Light (光のない国)", "84", "光がほしい", "I Want Light", "Guess"],
+      ["Frozen Village (凍り付いた村)", "86, 87, 88", "寒い!裸? / 溶かす、溶ければ… / 雪玉ゴロゴロその先は…", "Cold! Naked? / Melt It, and If It Melts... / Where the Rolling Snowball Goes... Hints of D5: melt it, and a path appears; become a snowball and roll down", "Guess"],
+      ["Castle (城)", "83", "お城の食事会", "The Castle Banquet. Hint of D5: there is plenty to eat at the banquet", "Guess"]]),
+  purpose="No event title names the Laboratory, the Library, the Forgotten Village, the Witch's Basement, the Forest of the Head, the Cave of the Mouth, the Land of the Craftsmen or the Land of Everlasting Spring")
+E("demo-place-list", "rooms", P, "The whole list of places of the demos", "dropped",
+  "The 100 names in the order of the discs, with what the finished Japanese game calls each place. Numbers 1 to 75 are places, 76 to 100 are regions. Numbers 94 to 99 repeat the first six regions, most likely as they are once their Evil Pig is caught.",
+  "Compared with the save list and the menu lists of the finished Japanese game. A place counts as renamed when it has the same position among its neighbours.",
+  BANK, build=HY,
+  table=(["No.", "Original", "Reading", "Meaning", "In the finished Japanese game"], [[str(n), r[0], r[1], r[2], "Same name" if r[3] == "=" else r[3]] for n, r in enumerate(PLACES, 1)]))
 E("pig-island", "rooms", P, "Pig Island", "verified", "Outer Walls of Pig Island is the save-list name of the top of the Flower Tower, and the same file has a plain Pig Island too.",
   "The tower's top has no save sign, so the name cannot show in normal play. No dialogue mentions an island. The Japanese save screen says Pig Island too.",
   [("Room", "AREA13 section 0"), ("Table", "SYSTEM/D0SPSUB2.BIN")], docs=("The Flower Tower area", CUT))
@@ -915,8 +958,9 @@ TH("gokart-cacti", "guess", "Roadside scenery for the go-kart race.")
 TH("jungle-decor", "guess", "Moving scenery for the jungle.")
 TH("event-45", "disc", "A slot machine whose prizes get better the more AP Tomba has. The Japanese lists of Baccus Village and of the Dwarf Village both have the title, so it may have stood in either.", ("jpdemo-eventicons",))
 TH("event-32", "guess", "Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.", ("wind-villagers",))
-TH("lost-places", "guess", "The three towns of wood, stone and iron were first a land of their own, apart from Civilization, and were joined to it later. Pig Island may be what was left of the Land of the Pigs or of the Remote Island, whose places (ear, head, nose and mouth) "
-   "suggest an island with the shape of a face.", ("name-towns", "pig-island", "event-91", "event-109", "town-11", "town-16", "town-17"))
+TH("lost-places", "guess", "The three towns of wood, stone and iron were first a land of their own, apart from Civilization, and were joined to it later: in the finished Japanese game a resident of the Clock Tower says that the tower, the Iron Castle and the workshop together are the "
+   "Land of Civilization. Pig Island may be what was left of the Land of the Pigs or of the Remote Island, whose places suggest an island with the shape of a face. The Land of Everlasting Spring comes last, just after the regions freed from their Evil Pig: it may be what the land of the Frozen Village turned into.",
+   ("lost-places-events", "demo-place-list", "name-towns", "pig-island", "event-91", "event-109", "town-11", "town-16", "town-17"))
 TH("pig-island", "guess", "An island of the Evil Pigs that would have been a place of its own. Only the name is left, given to the walls at the top of the tower.")
 TH("caterpillar-route flower-seeker-walk seven-friends-fly water-level", "guess", "An earlier version, or the end of a scene, that was replaced by the behaviour the game has now.")
 TH("pp8-tombi", "guess", "He carried something large in his arms: he leans back and takes short steps. What it was is not on the disc: no object, text or code of the demos goes with it, and the move was already unused in June 1997. A box or a rock would fit the pose.", ("pp9-tombi",))
@@ -969,7 +1013,7 @@ STORIES = [
      [("The quests", "event-138 event-139 event-140"), ("Things to carry", "item-90")]),
     ("pigs", "Pig Town, Pig Island and the clouds", "", "Places of the Evil Pigs that are only names.",
      ["Hints without a title speak of a Pig Town and of glasses to see it with. The save screen has the name of a Pig Island with an outer wall and a tower, and two more hints talk about the earth, the sky and the inside of a cloud. In the autumn of 1997 the menus of the demos still listed a Land of the Pigs with its town, and a Remote Island. There are no rooms, no people and no lines for any of them."],
-     [("The names", "pig-island lost-places"), ("The quests", "event-91 event-109 event-136 event-137")]),
+     [("The names", "pig-island lost-places lost-places-events demo-place-list"), ("The quests", "event-91 event-109 event-136 event-137")]),
     ("trick-village", "More life in the flooded Trick Village", "whelk", "Three kinds of sea creature that were never let out.",
      ["Before it is purified, Trick Village is under water and has two kinds of fish. Three more were drawn and animated for it: a whelk that hides in its shell, a puffer fish and a shoal of small fish in four colours."],
      [("The creatures", "whelk puffer-fish small-fish")]),

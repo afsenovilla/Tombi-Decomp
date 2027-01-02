@@ -81,5 +81,6 @@
 "beta-shot-dialogue": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
 "beta-shot-status": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
 "beta-shot-map": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
-"beta-shot-rooms": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []}
+"beta-shot-rooms": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
+"demo-places": {"anims": [], "files": ["SYSTEM/DSPSUB.BIN", "SYSTEM/SYS012.000"], "pals": [], "parts": []}
 }

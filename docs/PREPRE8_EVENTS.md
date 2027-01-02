@@ -73,7 +73,7 @@ Browsable version, one page per area with a section per event (descriptions, nei
   - **A sub-screen name bank in the PrePre 8 glyph format**, which the earlier check (WFM only) missed: a 377-record
     glyph table (kana 10x10; 200 kanji 12x12 in on-reading order; "100", "1000"), then strings ended by 0xFFFD 0xFFFF
     0xFFFF: 99 event titles (ジィちゃんの形見 ... 「大団円」, in an order of their own, not the id order of the PrePre 8
-    list), the `・・・・・・・・・・・` placeholder, 59 item names and 104 place names. PrePre 9 `DSPSUB.BIN` +0x7094
+    list), the `・・・・・・・・・・・` placeholder, 59 item names and 100 place names (`tools/demo_places.py`) with the dwarf language levels. PrePre 9 `DSPSUB.BIN` +0x7094
     (263 strings; the same bank in `DSPSUB3.BIN` +0x4424, font page `A00012.000` at x=768); Hyper 12 `SYSTEM/DSPSUB.BIN`
     +0x4444 and `DSPSUB3.BIN` +0x3408 (262: two item names swapped, one place fewer) and `DSPSUB2.BIN` +0x2B80 (the
     same plus 15 memory-card messages). Names only, one line each.
