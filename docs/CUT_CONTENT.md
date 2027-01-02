@@ -1491,7 +1491,7 @@ before counted the dwarf language levels that follow). All of them, with reading
 - Which place belongs to which region is a reading of the order; the discs do not say it.
 - **Compared with JP retail name by name (2027-01-02), for the site's column "Possible final location":** 86 職人の国 = retail's 文明の国 (same towns, workshop, tower and castle); 92 / 74 黄金郷 -> 宝物庫 (event 161's
   title swaps the word; AREA02 #432 puts a legendary treasury under the Underground Maze); 50 文明2 -> perhaps 三叉路 (second of area 18); 46 -> perhaps からくり村 (event 124 was いにしえの村); 61 -> Iron Town / Iron Castle
-  (キカイ室, AREA16 #196); 55 / 85 -> perhaps ブタ島. Nothing in retail for the library, the lightless land and its frozen village, the face places, the undersea passage or 常春の国.
+  (キカイ室, AREA16 #196); 55 / 85 -> perhaps ブタ島. Nothing in retail for the library, the lightless land and its frozen village, the undersea passage or 常春の国; the face places: next section.
 
 JP retail's lists (`DSPSUB.BIN` +0x1BD14, drawn too, and the save lists) say 文明の国 for the towns and ブタ島 / 魔ブタエリア1-8 for the pigs.
 
@@ -1499,6 +1499,24 @@ Village of Civilization, disc by disc: PrePre 8 titles only; Hyper 12 these name
 "the spell fades and the three towns become one"); JP retail the six pages (byte-identical to PAL's A06100 / A07600 / A07601 / A08000 / A08600, and A08601's
 128 columns inside a wider A00176), `INFO2.BIN` with the same NPC records (sets 0D-10: every word equal but the pointers) and the full dialogue. None of
 the demos holds a 32-byte run of those pages or the code of I0NFO2.
+
+## The island of the Japanese map (2027-01-02)
+
+- JP retail's world map picture (`SYSTEM/A00024.000`, 8 bpp 512x256, palette A00025.000) has an **island with a face** in the sea west of the coast
+  (texels x 16-55, y 78-116; upright when turned 45 degrees): two horns or ears, green top of the head, eyes, nose, mouth. PAL (`A00701.000`), USA and the
+  1998-02-03 prototype share one redrawn picture without it. The mesh is the same (`SUBMAP.WMD`, 1160 polygons; the JP packets keep the GPU order).
+- **Map point 41** of `MAP_NODES` = (-269, -974, -40) lies in the middle of it, in JP (`DSPSUB.BIN` +0x1955C) and, same values, in PAL, USA and the prototype.
+  No `MAP_LINKS` entry uses it, its own list of roads (PAL `D_800FDE50[41]`, JP `D_801038A4[41]`) is empty and no `MAP_AREA_ROUTES` entry draws it. 43-46 have
+  no roads either but are drawn: they bend the coast road 30-31. 55-64 (54 is the last point of area 14) are PAL / USA / prototype additions.
+- Seen in the running JP game (`tools/unused_shots.py jp`): every area marked as visited, hand at point 30, the island is in view.
+- Reading [guess, strong]: it is 離れ島 Remote Island (region 87) with 耳のほこら, 頭の森, 勇気の大樹, 鼻の塔, 口の洞窟. The disc gives the island no name.
+- Nothing else joins the lost places: no world map on any demo; JP's `AREA20`..`AREA24` folders are empty; the demo's `CA01`..`CA14` are leftovers of rooms we know.
+- Drawn from the discs by `tools/unused_map.py`; site entry `rooms.html#remote-island`.
+
+**Save signs of the demos (2027-01-02).** Layer 4 type 0x1A records searched in every unpacked file: Hyper 12, JP demo, Taikenban 2 and Dengeki D5 place the same
+eight signs of AREA00 as JP retail (subtypes 1-8; Hyper 12 has the first at x 189 instead of 180, the third is 10 deeper in the demos), PrePre 9 the one of
+AREA01 section 0, PrePre 8 none of that type. **No new save point.** Texts: PrePre 9 has the six AREA01 prompts of retail (Mushroom Forest and Leaf Slider included),
+the JP demo's early AREA08 three of the four of retail AREA02 (Underground Maze, Dwarf Village, its plaza): the same ones retail leaves unplaced. Saving was not tried in a demo.
 
 ## Corrections of 2027-01-01 (full review of the unused content site)
 

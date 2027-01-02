@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Screenshots of the February 1998 prototype next to the same moments of the American game, for the unused content index.
 
-  python3 tools/unused_shots.py [beta|usa]     plays both builds (or one) in tools/psxemu from the start and keeps the pictures
+  python3 tools/unused_shots.py [beta|usa|jp]  plays the builds (or one) in tools/psxemu from the start and keeps the pictures
+                                               (jp: only the Map page with the island in the western sea)
 
 The pictures go to build/unused_shots/ (never committed); tools/unused_media.py puts them in pairs.  Needs the discs of
-tools/disc_fetch.sh BETA980203 and USA.  Every step is fixed, so the pictures are the same each time."""
+tools/disc_fetch.sh BETA980203, USA and JP.  Every step is fixed, so the pictures are the same each time."""
 import os
 import sys
 
@@ -125,6 +126,30 @@ def play(build):
             shot(m, build, name)
 
 
+def play_jp():
+    """The Map page of the Japanese game with the hand on the west coast, where the island is in view (every area marked as visited)."""
+    from psxemu import machine
+    if os.path.exists(path("jp", "island")):
+        return
+    os.makedirs(OUT, exist_ok=True)
+    exact_edges()
+    m = machine.Machine(build="jp")
+    m.render = False
+    m.run_frames(1600, max_instr=1600 * 4_000_000)
+    m.cpu.w8(0x1F8001B4, 1)                         # the debug switch: area select
+    run(m, [(None, 10), ("start", 5), (None, 160)])
+    m.cpu.w16(0x8009E508, 0)
+    m.cpu.w16(0x8009E50A, 1)
+    run(m, [(None, 2), ("circle", 3), (None, 330), ("start", 6), (None, 40)] + DOWN * 3)
+    for i in range(8):
+        m.cpu.w16(0x8009EE6C + 2 * i, 0xFFFF)       # sections visited, by area
+    run(m, [("circle", 5), (None, 140)])
+    run(m, [s for b in ("left", "left", "left", "up", "up", "up", "up") for s in ((b, 4), (None, 70))])
+    m.render = True
+    m.run_frames(2, max_instr=12_000_000)
+    shot(m, "jp", "island")
+
+
 if __name__ == "__main__":
-    for b in sys.argv[1:] or ("beta", "usa"):
-        play(b)
+    for b in sys.argv[1:] or ("beta", "usa", "jp"):
+        play_jp() if b == "jp" else play(b)

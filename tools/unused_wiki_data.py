@@ -473,19 +473,19 @@ FINAL = {
     54: (NO, "Unknown"),
     55: ("Pig Island (ブタ島) and the Evil Pig Areas (魔ブタエリア) are the only places of pigs", "Pig Island"),
     61: ("None by name. A dialogue speaks of a machine room (キカイ室) in the Iron Castle", "Iron Town or the Iron Castle: the list has it between the two"),
-    63: (NO, "Unknown, perhaps Pig Island, the only island left"),
-    64: (NO, "The same as No. 63"),
-    65: ("None: the tree of the Noble Tree Hill (老木の丘) is one of wisdom, and it already had an event of its own", "The same as No. 63"),
-    66: ("None: the Million Tower (ミリオンの塔) is another name of the same list", "The same as No. 63"),
-    67: (NO, "The same as No. 63"),
-    68: (NO, "Unknown, perhaps the Sea of the Mermaid (人魚の海)"),
+    63: ("None by name. The Japanese world map has an island with the shape of a face: see The island of the Japanese map", "That island, on one of its two horns or ears"),
+    64: ("The green top of the island of No. 63", "That island, on top of the head"),
+    65: ("None: the tree of the Noble Tree Hill (老木の丘) is one of wisdom, and it already had an event of its own", "The island of No. 63"),
+    66: ("None: the Million Tower (ミリオンの塔) is another name of the same list", "The island of No. 63, in the middle of the face"),
+    67: ("The mouth drawn on the island of No. 63", "That island, at the mouth"),
+    68: (NO, "The sea between the west coast and the island of No. 63, or the Sea of the Mermaid (人魚の海)"),
     70: ("The Witch's Hut (魔女の小屋) is there, as a single room", "Under the Witch's Hut"),
     74: ("The treasury (宝物庫): see No. 92", "Underground Maze (森の地下迷宮)"),
     82: (NO, "The same as No. 48"),
     84: (NO, "Unknown"),
     85: ("The same as No. 55", "Pig Island"),
     86: ("Its towns, the workshop, the Clock Tower and the Iron Castle are all there with the same names, in the Land of Civilization (文明の国)", "Land of Civilization"),
-    87: ("The only island left is Pig Island (ブタ島)", "Unknown, perhaps Pig Island"),
+    87: ("None by name. Its drawing and its map point are still there: see The island of the Japanese map", "The island in the sea west of the Village of All Beginnings"),
     92: ("The event Find El Dorado is now Find the Treasury (夢？幻？宝物庫を探せ), and a digger says that a legendary treasury lies under the maze", "Underground Maze (森の地下迷宮)"),
     100: (NO, "Unknown"),
 }
@@ -507,6 +507,13 @@ E("lost-places", "rooms", P, "The lost places: names planned in September 1997",
   purpose="Three names need a remark. No. 65, the Great Tree of Courage, is 男気の大樹 (Otokogi no Taiju, Great Tree of Manly Spirit) in Hyper 12 and PrePre 9, and 勇気の大樹 in the other three. No. 74 is spelled 黄金卿 on the discs, with the character for a lord "
   "instead of the one for a land, and the region, No. 92, has it right: a slip. 黄金郷 is literally Golden Land, and it is the usual Japanese name of El Dorado. No. 45 to 75 are places and No. 82 to 100 are regions. The possible final locations come from comparing the names with the place lists, the event titles and the dialogues of the finished Japanese game, "
   "and from the neighbours of each name in the list. The discs do not say them")
+E("remote-island", "rooms", P, "The island of the Japanese map", "verified",
+  "The world map of the Japanese game has an island in the western sea that nobody can visit, and it has a face: two horns or ears, a forest on top of the head, eyes, a nose and a mouth. The American and European games have plain sea there. "
+  "The lists of the demos have a region called Remote Island (離れ島) whose places are the Shrine of the Ear, the Forest of the Head, the Great Tree of Courage, the Tower of the Nose and the Cave of the Mouth.",
+  "The two map pictures were compared and the Japanese one was opened in the running game, with every area marked as visited. The menu program joins 42 points of the land with 47 roads, and has four more to bend the road along the coast. One last point, number 41, lies in the middle of the island. "
+  "It has an empty list of roads and no road of the map ends at it, so the hand can never get there. The prototype of February 1998, the American game and the European game have no island, but they keep the same point, in the empty sea.",
+  [("Drawing", "SYSTEM/A00024.000, x 16 to 55, y 78 to 116, palette A00025.000, on the model SUBMAP.WMD"), ("Point 41", "SYSTEM/DSPSUB.BIN +0x1955C: x -269, height -974, z -40"), ("The same point in the American game", "SYSTEM/DSPSUB.BIN +0x152A4")],
+  ["remote-island"], build="Japan (SLPS-01144)")
 E("lost-places-events", "rooms", P, "The lost places in the event titles", "dropped",
   "The list of events of PrePre Vol. 8, three months older, already names some of the lost places. The first rows name the place itself. In the rows marked as a guess only the subject is the same.",
   "Compared with the 169 event titles of PrePre Vol. 8 and with the event hints of Dengeki D5. The numbers are those of the finished game, one less than in the list of PrePre 8. None of them can be played on any disc, except Underground Treasure, which kept its place in the list with another treasure.",
@@ -980,8 +987,10 @@ TH("jungle-decor", "guess", "Moving scenery for the jungle.")
 TH("event-45", "disc", "A slot machine whose prizes get better the more AP Tomba has. The Japanese lists of Baccus Village and of the Dwarf Village both have the title, so it may have stood in either.", ("jpdemo-eventicons",))
 TH("event-32", "guess", "Its Japanese hint asks where the coin was blown in from by the wind, and only the Phoenix Mountain list has the title. It may be a coin found in the windy part of the mountain.", ("wind-villagers",))
 TH("lost-places", "guess", "The three towns of wood, stone and iron were first a land of their own, apart from Civilization, and were joined to it later: in the finished Japanese game a resident of the Clock Tower says that the tower, the Iron Castle and the workshop together are the "
-   "Land of Civilization. Pig Island may be what was left of the Land of the Pigs or of the Remote Island, whose places suggest an island with the shape of a face. The Land of Everlasting Spring comes last, just after the regions freed from their Evil Pig: it may be what the land of the Frozen Village turned into.",
-   ("lost-places-events", "demo-place-list", "name-towns", "pig-island", "event-91", "event-109", "town-11", "town-16", "town-17"))
+   "Land of Civilization. The Remote Island is almost surely the island with a face of the Japanese world map. Pig Island may be what was left of the Land of the Pigs. The Land of Everlasting Spring comes last, just after the regions freed from their Evil Pig: it may be what the land of the Frozen Village turned into.",
+   ("remote-island", "lost-places-events", "demo-place-list", "name-towns", "pig-island", "event-91", "event-109", "town-11", "town-16", "town-17"))
+TH("remote-island", "guess", "This is the Remote Island of the demos' lists, a whole region that was cut: its five places are named after the parts of a face, and the map has an island with that face. The five events Secret of the Island, Parts 1 to 5, and the Challenge of the Great Tree of Courage "
+   "would have been played there. The island was painted out when the map was drawn again for the American game.", ("lost-places", "lost-places-events", "pig-island"))
 TH("pig-island", "guess", "An island of the Evil Pigs that would have been a place of its own. Only the name is left, given to the walls at the top of the tower.")
 TH("caterpillar-route flower-seeker-walk seven-friends-fly water-level", "guess", "An earlier version, or the end of a scene, that was replaced by the behaviour the game has now.")
 TH("pp8-tombi", "guess", "He carried something large in his arms: he leans back and takes short steps. What it was is not on the disc: no object, text or code of the demos goes with it, and the move was already unused in June 1997. A box or a rock would fit the pose.", ("pp9-tombi",))
@@ -1033,8 +1042,8 @@ STORIES = [
      ["Three events in a row belonged to three sisters: a chase, a game of hide and seek, and a letter addressed to them whose content \"is strange\". Nothing but the titles, the hints and the letter is left."],
      [("The quests", "event-138 event-139 event-140"), ("Things to carry", "item-90")]),
     ("pigs", "Pig Town, Pig Island and the clouds", "", "Places of the Evil Pigs that are only names.",
-     ["Hints without a title speak of a Pig Town and of glasses to see it with. The save screen has the name of a Pig Island with an outer wall and a tower, and two more hints talk about the earth, the sky and the inside of a cloud. In the autumn of 1997 the menus of the demos still listed a Land of the Pigs with its town, and a Remote Island. There are no rooms, no people and no lines for any of them."],
-     [("The names", "pig-island lost-places lost-places-events demo-place-list"), ("The quests", "event-91 event-109 event-136 event-137")]),
+     ["Hints without a title speak of a Pig Town and of glasses to see it with. The save screen has the name of a Pig Island with an outer wall and a tower, and two more hints talk about the earth, the sky and the inside of a cloud. In the autumn of 1997 the menus of the demos still listed a Land of the Pigs with its town, and a Remote Island. An island with a face is still drawn on the world map of the Japanese game. There are no rooms, no people and no lines for any of them."],
+     [("The names", "pig-island remote-island lost-places lost-places-events demo-place-list"), ("The quests", "event-91 event-109 event-136 event-137")]),
     ("trick-village", "More life in the flooded Trick Village", "whelk", "Three kinds of sea creature that were never let out.",
      ["Before it is purified, Trick Village is under water and has two kinds of fish. Three more were drawn and animated for it: a whelk that hides in its shell, a puffer fish and a shoal of small fish in four colours."],
      [("The creatures", "whelk puffer-fish small-fish")]),

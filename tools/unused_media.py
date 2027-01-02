@@ -226,3 +226,23 @@ def demo_places(pic):
 
 demo_places.disc = "hyper12"
 PHOTOS["demo-places"] = demo_places
+
+
+def remote_island(pic):
+    """The island that only the Japanese world map has: close up, in the game's Map page, and both maps from above with their points."""
+    import unused_map
+    import unused_shots
+    plain, turned = unused_map.island()
+    pic.add("The island, as drawn on the map", plain.convert("RGBA"))
+    pic.add("Turned 45 degrees and smoothed", turned.convert("RGBA"))
+    if not os.path.exists(unused_shots.path("jp", "island")):
+        sys.exit("run tools/unused_shots.py jp first")
+    im = Image.open(unused_shots.path("jp", "island")).convert("RGBA")
+    pic.add("The Map page of the Japanese game, every area open", im.resize((640, 448), Image.NEAREST))
+    for build, label in (("jp", "Japanese map from above, with its points and roads"), ("usa", "American map, the same points")):
+        pic.add(label, unused_map.with_points(build).convert("RGBA"))
+    pic.files = ["SYSTEM/A00024.000", "SYSTEM/SUBMAP.WMD", "SYSTEM/DSPSUB.BIN"]
+
+
+remote_island.disc = "jp"
+PHOTOS["remote-island"] = remote_island

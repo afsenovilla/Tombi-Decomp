@@ -4,6 +4,9 @@ Update this file whenever something lands or a task is decided. Newest first.
 
 ## Since v0.8.0
 
+- **The island of the Japanese map (2027-01-02, the user: "quizá haya un mapa o algo que los junte"; "Mira si hay nuevos puntos de guardado en esa demo también").**
+  JP retail's world map has an island with a face that the western picture lacks, and every version keeps its map point (41) without roads: very likely the Remote
+  Island of the demos' lists. `tools/unused_map.py` draws both maps; entry `remote-island`. The demos have no save sign that retail lacks. docs/CUT_CONTENT.md.
 - **Lost places of the demos' menus, with their origin (2027-01-02, the user: "Añade más info sobre esos nombres de los lugares perdidos, de donde vienen, el nombre
   original en el idioma original…").**  `tools/demo_places.py` (100 names: Japanese, reading, meaning, retail name, offsets) feeds three entries of rooms.html: the lost ones, the
   event titles that name them, and the whole list; picture drawn with the demo's own font.  No pointer of the demos reaches the lost names.  docs/CUT_CONTENT.md

@@ -82,5 +82,6 @@
 "beta-shot-status": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
 "beta-shot-map": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
 "beta-shot-rooms": {"anims": [], "files": ["screenshots"], "pals": [], "parts": []},
-"demo-places": {"anims": [], "files": ["SYSTEM/DSPSUB.BIN", "SYSTEM/SYS012.000"], "pals": [], "parts": []}
+"demo-places": {"anims": [], "files": ["SYSTEM/DSPSUB.BIN", "SYSTEM/SYS012.000"], "pals": [], "parts": []},
+"remote-island": {"anims": [], "files": ["SYSTEM/A00024.000", "SYSTEM/SUBMAP.WMD", "SYSTEM/DSPSUB.BIN"], "pals": [], "parts": []}
 }
